@@ -1669,7 +1669,7 @@ function renderResumen() {
   const nivel = sesiones.rows().find((r) => r.sesion_id === s.id)?.nivel_apoyo.find((n) => n.bloque === s.bloque)?.nivel;
   const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
   // Decisión R16 (Protocolo 3.1): fuera de la fase 3 el terapeuta no ve aciertos, omisiones ni tiempos.
-  const conIndicadores = muestraIndicadores(modo, state.sesion);
+  const conIndicadores = muestraIndicadores(s.modo, state.sesion);
   app.innerHTML = `
     <div class="adulto">
       ${marcaHTML()}
