@@ -1256,11 +1256,14 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
   // Regla de adaptación y envolvente (H4.1 a H4.3; Arquitectura 7.1): en los modos adaptativos, al
   // cerrar cada ventana de 10 ensayos válidos la regla propone y la envolvente decide. Si ejecuta un
   // cambio de banda, el bloque termina ahí y lo que falta sigue en la banda nueva.
+  // En los modos con dificultad fija la regla solo ofrece la pausa ante la señal de regulación
+  // (Arquitectura 14; INV-7; Protocolo 8.5; revisión integral, PRO-02).
   const adaptativo = Boolean(state.sesion?.modos?.[s.modo]?.adaptacion && s.envolvente);
+  const conRegla = Boolean(state.sesion?.modos?.[s.modo] && s.envolvente);
   let cortado = false;
   const ordenesDelBloque = () => (sesiones.rows().find((r) => r.sesion_id === s.id)?.ordenes_terapeuta ?? []).filter((o) => o.bloque === s.bloque);
   let adaptacion = null;
-  if (adaptativo) {
+  if (conRegla) {
     const historialPrevio = ensayosHistoricos().filter((r) => r.codigo_nino === s.codigo && r.actividad === ficha.id && r.sesion_id !== s.id);
     s.estadoAdaptacion ??= { sinSubir: false };
     adaptacion = crearAdaptacionDeBloque({
@@ -1270,6 +1273,7 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
       estado: s.estadoAdaptacion,
       base: lineaBaseRegulacion(historialPrevio),
       ordenesDelBloque,
+      soloPausa: !adaptativo,
       ensayosValidos: () => log.rows().filter((r) => r.sesion_id === s.id && r.actividad === ficha.id && utilizable(r)).length,
       usoMs: () => performance.now() - s.inicioMs,
       registrar: (registro, res) => {

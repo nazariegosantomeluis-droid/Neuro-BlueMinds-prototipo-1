@@ -17,7 +17,10 @@ import { motivoDeBloqueo } from './envolvente.js';
 // base: lineaBaseRegulacion(…) o null. ordenesDelBloque(): las órdenes del terapeuta del bloque
 // hasta ahora. ensayosValidos(): ensayos válidos de la actividad en la sesión (con los del bloque).
 // usoMs(): tiempo de uso de la sesión. registrar(registro, res): guarda cada decisión.
-export function crearAdaptacionDeBloque({ envolvente, actividad, bandas, estado, base = null, ordenesDelBloque = () => [], ensayosValidos, usoMs, registrar = () => {} }) {
+// soloPausa: en los modos con dificultad fija (Arquitectura 14; INV-7) la regla no propone cambios de
+// banda; solo ofrece la pausa cuando hay señal de regulación. No se registra ninguna propuesta: la
+// pausa ofrecida queda en las pausas de la sesión (ofrecida_por: 'regla').
+export function crearAdaptacionDeBloque({ envolvente, actividad, bandas, estado, base = null, ordenesDelBloque = () => [], ensayosValidos, usoMs, registrar = () => {}, soloPausa = false }) {
   const regla = contextoDeRegla({ bandas, estado, base });
   let vistas = 0;
 
@@ -50,10 +53,13 @@ export function crearAdaptacionDeBloque({ envolvente, actividad, bandas, estado,
       if (vs.length === vistas) return null;
       vistas = vs.length;
       regla.malestar = ordenesDelBloque().filter(ordenDeMalestar);
-      return decidir(proponerVentana(vs.at(-1), vs.length - 1, regla));
+      const p = proponerVentana(vs.at(-1), vs.length - 1, regla);
+      if (soloPausa) return p.senal ? { pausa: true, cambio: false, ejecutada: false, registro: null } : null;
+      return decidir(p);
     },
     // Al terminar el bloque: las órdenes de malestar que quedaron sin ventana.
     alTerminarBloque(filasDelBloque) {
+      if (soloPausa) return [];
       regla.malestar = ordenesDelBloque().filter(ordenDeMalestar);
       return propuestasFinales(filasDelBloque, regla).map(decidir);
     },
