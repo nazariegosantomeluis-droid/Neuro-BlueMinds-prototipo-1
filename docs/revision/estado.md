@@ -41,6 +41,6 @@ Rama `tanda11-c-innovacion` (apilada sobre `tanda11-b6-decisiones`). Lo nuevo qu
 - [x] Idea 5, formato abierto: `docs/datos/diccionario.md`, `docs/datos/esquemas/`, `test/formato-abierto.test.js`, `CITATION.cff` y `docs/datos/licencia-propuesta.md` (licencia y DOI: propuesta).
 - [x] Idea 6: `docs/investigacion/prerregistro-alerta-temprana.md`.
 - [x] Idea 8: `docs/investigacion/consejo-asesor.md`.
-- [ ] Idea 1, ficha de calidad del dato al cerrar cada sesión.
-- [ ] Idea 2, comparaciones n-de-1 en modo clínico.
-- [ ] Idea 3, apoyo por ensayo.
+- [x] Idea 1, ficha de calidad del dato al cerrar cada sesión (modo clínico).
+- [~] Idea 2, comparaciones n-de-1: cálculo y pruebas hechos (`src/clinico/n-de-1.js`). **Falta** la pantalla para elegir la pregunta de la lista cerrada, generar el plan alternante y correr los bloques en modo clínico, y mostrar el resultado con las plantillas NDE-01 a NDE-04.
+- [~] Idea 3, apoyo por ensayo: columna `apoyo` (vacía por defecto), cálculo y pruebas hechos (`src/clinico/apoyo.js`). **Falta** el toque discreto del terapeuta durante el bloque (fuera del modo de estudio), el registro del segundo observador y mostrar el desempeño con y sin apoyo en el panel.
