@@ -6,7 +6,7 @@
 import { esc } from './html.js';
 
 // Participación (decisión R9, 23 nov 2026): Pittsburgh Rehabilitation Participation Scale adaptada
-// (PRPS; Lenze et al., 2004), de 6 niveles, con las anclas de claude/Pendientes_clinicos_y_del_Modelo.md.
+// (PRPS; Lenze et al., 2004), de 6 niveles, con las anclas del registro de decisiones clínicas y del Modelo del proyecto.
 // Está validada en adultos en rehabilitación; el piloto mide su acuerdo entre evaluadores.
 export const ANCLAS_PARTICIPACION = {
   1: ['Ninguna', 'Rechazó toda la sesión o no participó en ninguna actividad'],

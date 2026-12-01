@@ -5,7 +5,7 @@
 //
 // Fuente: el Modelo matemático del zip del proyecto del 8 de noviembre de 2026, con las decisiones
 // D2 a D5 del 12 de noviembre (hoja de ruta del prototipo, sección 2) y las decisiones R1 a R11 del
-// 23 de noviembre (claude/Pendientes_clinicos_y_del_Modelo.md, sección 1), que mandan sobre los
+// 23 de noviembre (registro de decisiones clínicas y del Modelo del proyecto, sección 1), que mandan sobre los
 // valores provisionales.
 
 export const VERSION_INDICADORES = '0.4.0';

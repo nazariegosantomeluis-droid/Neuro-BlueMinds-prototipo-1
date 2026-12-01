@@ -4,7 +4,7 @@
 
 [![Verificación](https://github.com/nazariegosantomeluis-droid/Neuro-BlueMinds-prototipo-1/actions/workflows/verificacion.yml/badge.svg)](https://github.com/nazariegosantomeluis-droid/Neuro-BlueMinds-prototipo-1/actions/workflows/verificacion.yml)
 
-**AutiPal** es la aplicación de Neuro-BlueMinds: una herramienta de apoyo y medición para el terapeuta que trabaja con niñas y niños autistas de 4 a 10 años. Registra con precisión lo que el niño hace en actividades breves de selección en una pantalla táctil.
+**AutiPal** es la aplicación de Neuro-BlueMinds: una herramienta de apoyo y medición para el terapeuta que trabaja con niñas y niños autistas de 4 a 10 años. Registra cada ensayo, con sus tiempos y su calidad, de lo que el niño hace en actividades breves de selección en una pantalla táctil (la precisión de los tiempos en cada tableta se medirá con H8.2).
 
 > **Prototipo para revisión de expertos. No es una herramienta diagnóstica.**
 > No es una intervención ni un instrumento de diagnóstico. No calcula puntajes, niveles ni perfiles del niño.
@@ -869,7 +869,7 @@ No se usan fotografías inventadas ni generadas. Respeta las notas de cada conce
 - **Tamaño de las opciones (RNF-04).** Cada opción tocable mide al menos 2 cm de lado (hasta 4 cm, según la pantalla) y hay al menos 1 cm entre opciones; las cajas de ACT-07 están separadas por 3 cm. Los tamaños se expresan con la variable `--cm`:
   - En una tableta, el `cm` de CSS no mide un centímetro real; en un iPad de 10" mide unos 0.7 cm.
   - Por eso `--cm` se estima suponiendo una tableta de 10" (pantalla táctil) o un monitor de 96 ppp (computadora), y se ajusta en la página de Calibración.
-  - En pruebas con pantallas de iPad de 10", tableta Android de 10" e iPad mini, las opciones midieron de 2.97 a 4 cm.
+  - En pruebas en Chromium de escritorio con los tamaños de pantalla de un iPad de 10", una tableta Android de 10" y un iPad mini, las opciones midieron de 2.97 a 4 cm; falta medirlo en tabletas reales.
 - **Sin destellos (RNF-05).**
   - No hay animaciones en bucle ni parpadeos.
   - Las únicas transiciones (el marco de retroalimentación y el botón de pausa) duran de 200 a 300 ms y se desactivan con `prefers-reduced-motion`.

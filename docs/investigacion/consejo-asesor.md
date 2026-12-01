@@ -1,6 +1,6 @@
 # Consejo asesor de AutiPal
 
-Estado: propuesta. Idea 8 del análisis de novedad. El panel consultivo ya está previsto en el Marco metodológico y en Gestión e impacto (6.2); falta incluirlo en el Protocolo (ver `claude/Correcciones_de_documentos.md`). Este documento no contiene datos personales de nadie.
+Estado: propuesta. Idea 8 del análisis de novedad. El panel consultivo ya está previsto en el Marco metodológico y en Gestión e impacto (6.2); falta incluirlo en el Protocolo (es una de las correcciones de documento pendientes del proyecto). Este documento no contiene datos personales de nadie.
 
 ## Papel
 
