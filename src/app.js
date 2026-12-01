@@ -26,7 +26,7 @@ import { crearDemo, borrarDemo, hayDemo } from './demo.js';
 import { AVISO_VOZ_GRABADA } from './voz-grabada.js';
 import { PAUSA_SOLO_EXPERTO, pausaGuiadaPermitida } from './pausa-permiso.js';
 import { CLAVE_MODO_EXPERTO, fijarModoExperto, leerModoExperto, modoExpertoActivo } from './modo-experto.js';
-import { crearMenu, ordenRegistro, menuHTML, mantenerPulsado } from './menu-terapeuta.js';
+import { crearMenu, ordenRegistro, menuHTML, mantenerPulsado, bloqueoDe } from './menu-terapeuta.js';
 import { AVISO_SIN_REVISION, revisadaClinicamente } from './revision-estado.js';
 import { NINO_KEY, NINO_COLUMNS, DEMO, NINO_DEMO, conHistoria, participante, esNinoDemo } from './ninos.js';
 import { renderNinos, confirmarNino } from './ninos-pantalla.js';
@@ -1451,6 +1451,7 @@ function abrirMenu(wrap, { s, ficha = null, enReferencia = false, enRutina = fal
             banda: menu.estado.banda,
             adaptacion: menu.estado.adaptacion,
             hayCambios: menu.estado.cambios.length > 0,
+            bandaFija: Boolean(bloqueoDe('fijar_banda', s.modo ?? null, cfg)),
             uso: usoMs !== null ? minutos(usoMs) : '',
             aviso: [aviso, limite ? LIMITE_MSG : ''].filter(Boolean).join(' '),
           })}
