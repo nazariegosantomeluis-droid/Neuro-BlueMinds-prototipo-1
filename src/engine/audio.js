@@ -98,6 +98,7 @@ export function createAudio({ base = 'assets/audio/' } = {}) {
       return {
         tInicio: tNow + (when - cNow) * 1000,
         fuente: 'archivo',
+        inicioConfirmado: ctx.state === 'running', // con el contexto suspendido no suena nada (TIE-02)
         latenciaMs: Number.isFinite(ctx.outputLatency) ? ctx.outputLatency * 1000 : null,
         fin: new Promise((resolve) => (src.onended = () => resolve(performance.now()))),
         stop: () => {
@@ -117,7 +118,11 @@ export function createAudio({ base = 'assets/audio/' } = {}) {
     u.volume = volume;
     let markStart;
     const started = new Promise((resolve) => (markStart = resolve));
-    u.onstart = () => markStart(performance.now());
+    let confirmado = false;
+    u.onstart = () => {
+      confirmado = true;
+      markStart(performance.now());
+    };
     const fin = new Promise((resolve, reject) => {
       u.onend = () => resolve(performance.now());
       u.onerror = (e) => reject(new Error(e.error));
@@ -128,7 +133,8 @@ export function createAudio({ base = 'assets/audio/' } = {}) {
     synth.speak(u);
     // Si el navegador no avisa el inicio, se toma el momento de la llamada.
     const tInicio = await Promise.race([started, sleep(1000).then(() => tCall)]);
-    return { tInicio, fuente: 'sintesis', latenciaMs: null, fin, stop: () => synth.cancel() };
+    // inicioConfirmado: el navegador avisó que empezó a hablar (TIE-02).
+    return { tInicio, fuente: 'sintesis', inicioConfirmado: confirmado, latenciaMs: null, fin, stop: () => synth.cancel() };
   }
 
   return {

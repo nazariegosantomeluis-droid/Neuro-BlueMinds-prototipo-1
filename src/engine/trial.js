@@ -110,7 +110,11 @@ export function createTrial({ ficha, modalidad, consigna, opciones, posCorrecta,
     const fin = await guard(Promise.race([a.fin.catch(() => FAIL), env.sleep(AUDIO_CAP_MS).then(() => CAP)]));
     if (fin === STOP) return STOP;
     // Sin evento de fin no se inventa la hora: t_audio_fin queda vacío.
-    if (fin === CAP) r.audio_fin_por_tope = true;
+    if (fin === CAP) {
+      r.audio_fin_por_tope = true;
+      // Sin inicio confirmado y sin fin, no se sabe si la consigna sonó: fallo técnico (TIE-02).
+      if (a.inicioConfirmado === false) r.fallo_tecnico = true;
+    }
     else if (fin === FAIL) r.fallo_tecnico = true;
     else r.t_audio_fin = fin;
   }
@@ -293,7 +297,7 @@ export function startBlock({ ficha, modalidad, trials, base, env, view, log, ran
           pos_correcta: posCorrecta,
           pos_distractores: opciones.flatMap((o, k) => (o.correcta ? [] : [{ id: o.id, pos: k + 1 }])),
           ...measured,
-          tr_corregido_ms: measured.tr_bruto_ms !== null && latencia !== null ? measured.tr_bruto_ms - latencia : null,
+          ...derive(measured, latencia),
           sonda: Boolean(t.sonda),
           reaparicion: t.reaparicion ?? null,
         }),

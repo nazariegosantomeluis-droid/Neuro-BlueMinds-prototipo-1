@@ -5,7 +5,7 @@
 // (trial.js) y los de la referencia motora (referencia.js: apariciones, esperas, permanencia de
 // 5 s —valor de planeación, por confirmar con los clínicos— y mínimo de toques válidos).
 // Cambia cuando cambia alguno de ellos o la regla de fuera de tarea.
-export const VERSION_PARAMETROS = '0.3.0';
+export const VERSION_PARAMETROS = '0.4.0';
 
 // Un tiempo de respuesta menor a este valor se considera anticipatorio.
 export const ANTICIPATORIA_MS = 150;
@@ -20,14 +20,19 @@ export const FUERA_MIN = 10;
 // Un periodo de cuadro mayor a este valor (menos de 50 Hz) se avisa al adulto.
 export const PERIODO_MAX_MS = 20;
 
-export function derive(r) {
+// latencia: la del dispositivo (latencia_dispositivo_ms), cuando se haya medido la tableta (H8.2).
+// Con ella, la anticipatoria se decide con el tiempo corregido (Modelo 3.3; Arquitectura 5.2;
+// revisión integral, TIE-01). Sin ella, con el bruto.
+export function derive(r, latencia = null) {
   const tr = r.t_toque != null && r.t_opciones != null ? r.t_toque - r.t_opciones : null;
-  const anticipatoria = tr !== null && tr < ANTICIPATORIA_MS;
+  const trCorregido = tr !== null && latencia !== null ? tr - latencia : null;
+  const rtDecision = trCorregido ?? tr;
+  const anticipatoria = rtDecision !== null && rtDecision < ANTICIPATORIA_MS;
   const foco = r.perdida_foco ? 0 : 1;
   const aTiempo = r.cuadros_total > 0 ? (r.cuadros_total - r.cuadros_perdidos) / r.cuadros_total : 1;
   const plausibilidad = anticipatoria ? 0 : 1;
   const tecnico = r.fallo_tecnico ? 0 : 1; // el audio de la consigna AV no arrancó o falló
-  return { tr_bruto_ms: tr, anticipatoria, peso_calidad: foco * aTiempo * plausibilidad * tecnico };
+  return { tr_bruto_ms: tr, tr_corregido_ms: trCorregido, anticipatoria, peso_calidad: foco * aTiempo * plausibilidad * tecnico };
 }
 
 // RT del ensayo: tr_corregido_ms si hay latencia del dispositivo; si no, tr_bruto_ms.
