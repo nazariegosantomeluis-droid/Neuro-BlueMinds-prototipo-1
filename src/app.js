@@ -4,6 +4,7 @@ import { createLog, toCSV, toJSON, comoSeExporta, download, VERSION_APP, SESION_
 import { pickItems, pickComposed, rng, seedOf, shuffle, disponibleEnSesion } from './engine/selector.js';
 import { sesionesPreviasConActividad, ordenAlterno, parejaAlterna } from './alternancia.js';
 import { parsearCSV, estadosDeArchivos, bloqueosDeEstudio } from './compuerta.js';
+import { describirDispositivo, modeloDelDispositivo } from './dispositivo.js';
 import { startBlock, NO_AUDIO_MSG } from './engine/trial.js';
 import { browserEnv, eventTime } from './engine/clock.js';
 import { createAudio } from './engine/audio.js';
@@ -176,7 +177,7 @@ const newSession = (p, valor) => ({
   usados: {},
   orden: {},
 });
-const dispositivo = () => `${navigator.userAgent} | ${screen.width}x${screen.height} @${devicePixelRatio}x`;
+const dispositivo = () => describirDispositivo({ modelo: state.modelo, ua: navigator.userAgent, ancho: screen.width, alto: screen.height, escala: devicePixelRatio });
 const volumen = () => Number(prefs.get('nbm.volumen', '80'));
 // Actividades de respuesta «secuencia» (ACT-10 y ACT-16): sus tiempos entre toques no entran en
 // «fuera de tarea» (Arquitectura 4.5).
@@ -243,6 +244,8 @@ async function init() {
     state.llaves = null;
     state.problemas.llaves = ['No se pudieron cargar las llaves públicas del investigador (config/investigador.json): no se puede exportar.'];
   }
+  // Modelo de la tableta para el registro (TIE-04).
+  state.modelo = await modeloDelDispositivo(navigator);
   // Estado de cada archivo del banco (items/licencias.csv): en modo de estudio, una actividad con
   // imágenes provisionales o marcadores no arranca con un niño real (src/compuerta.js). Sin el
   // archivo, nada con imágenes del banco se considera apto.
