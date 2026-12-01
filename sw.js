@@ -3,7 +3,9 @@
 // Después, cada pedido va primero a la red (para tener siempre la versión publicada) y, si no hay
 // red o tarda más de 3 s, se sirve lo guardado. Nunca guarda datos de niños: esos viven cifrados
 // en IndexedDB (src/almacen.js); aquí solo están los archivos de la aplicación.
-const CACHE = 'autipal-archivos';
+// Huella de los archivos de la aplicación; la escribe tools/generar-sw.mjs (revisión integral, COD-02).
+const VERSION = '4d6498093b1f1c67';
+const CACHE = `autipal-archivos-${VERSION}`;
 const ESPERA_MS = 3000;
 
 self.addEventListener('install', (e) => {
@@ -17,7 +19,15 @@ self.addEventListener('install', (e) => {
   );
 });
 
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+// Al activarse, borra las cachés de versiones anteriores.
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    (async () => {
+      for (const k of await caches.keys()) if (k.startsWith('autipal-archivos') && k !== CACHE) await caches.delete(k);
+      await self.clients.claim();
+    })(),
+  ),
+);
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
