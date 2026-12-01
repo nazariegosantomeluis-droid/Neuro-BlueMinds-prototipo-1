@@ -5,6 +5,7 @@ import { pickItems, pickComposed, rng, seedOf, shuffle, disponibleEnSesion } fro
 import { sesionesPreviasConActividad, ordenAlterno, parejaAlterna } from './alternancia.js';
 import { parsearCSV, estadosDeArchivos, bloqueosDeEstudio } from './compuerta.js';
 import { describirDispositivo, modeloDelDispositivo } from './dispositivo.js';
+import { fichaDeCalidad, fichaHTML } from './clinico/ficha-calidad.js';
 import { startBlock, NO_AUDIO_MSG, NO_AUDIO_SESION_MSG } from './engine/trial.js';
 import { browserEnv, eventTime } from './engine/clock.js';
 import { createAudio } from './engine/audio.js';
@@ -216,6 +217,12 @@ async function init() {
     state.sesion = await (await fetch('fichas/sesion.json')).json();
   } catch {
     state.problemas.sesion = ['No se pudo cargar la estructura de la sesión (fichas/sesion.json).'];
+  }
+  // Plantillas de las funciones del modo clínico (tanda 11): sin ellas, no se muestran.
+  try {
+    state.plantillasClinico = await (await fetch('src/clinico/plantillas.json')).json();
+  } catch {
+    state.plantillasClinico = null;
   }
   // Plantillas del panel del terapeuta (H5.3): sin ellas, el panel no muestra nada.
   try {
@@ -1626,6 +1633,9 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
   const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
   // Decisión R16 (Protocolo 3.1): fuera de la fase 3 el terapeuta no ve aciertos, omisiones ni tiempos.
   const conIndicadores = muestraIndicadores(modo, state.sesion);
+  // Ficha de calidad del dato (tanda 11, idea 1): modo clínico, fuera de las sesiones de estudio.
+  const previas = f.codigo_nino ? [...new Set(ensayosHistoricos().filter((r) => r.codigo_nino === f.codigo_nino && r.sesion_id !== id).map((r) => r.sesion_id))].map((sid) => ensayosHistoricos().filter((r) => r.sesion_id === sid)) : [];
+  const ficha = resultados && !enEstudio() && state.plantillasClinico ? fichaHTML(fichaDeCalidad(exportados().filter((r) => r.sesion_id === id), previas, { desempeno: conIndicadores }), state.plantillasClinico, esc) : '';
   app.innerHTML = `
     <div class="adulto">
       ${marcaHTML()}
@@ -1645,6 +1655,7 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
         .join('') || '<div class="panel"><p>La sesión terminó antes del primer bloque.</p></div>'}
       ${resultados && conIndicadores ? '<p class="ayuda">El resumen describe lo registrado. No es un puntaje ni una interpretación clínica.</p>' : ''}
       ${resultados && !conIndicadores ? `<p class="ayuda" data-sin-indicadores>En este modo de fase no se muestran aciertos, omisiones ni tiempos de respuesta (Protocolo 3.1: el terapeuta ve los indicadores solo en la fase 3). Quedan en el registro.</p>` : ''}
+      ${ficha}
       <h2 class="registros-titulo">Registros del terapeuta</h2>
       ${registrosHTML({ marcados, fase3, actividades, bandas, previo: f.registros_hora ? f : {}, bandaInicial, avisoInclusion: Boolean(f.aviso_inclusion) })}
     </div>`;
