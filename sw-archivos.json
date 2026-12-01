@@ -359,6 +359,7 @@
   "src/catalogo.js",
   "src/compuerta.js",
   "src/demo.js",
+  "src/dispositivo.js",
   "src/engine/audio.js",
   "src/engine/clock.js",
   "src/engine/ficha.js",
