@@ -161,6 +161,7 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
       }
       <div class="acciones">
         ${!abierta && registrosPendientes(sesion) ? `<button type="button" class="primario" data-completar="${esc(sesion.sesion_id)}">Completar los registros</button>` : ''}
+        ${!abierta && sesion.registros_completos === true ? `<button type="button" data-completar="${esc(sesion.sesion_id)}">Agregar un evento adverso posterior</button>` : ''}
         <button type="button" data-descargar-sesion="${esc(sesion.sesion_id)}" ${descargable ? '' : 'disabled'}>Descargar esta sesión (CSV)</button>
       </div>
     </article>`;
