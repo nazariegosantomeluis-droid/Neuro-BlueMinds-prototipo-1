@@ -134,3 +134,15 @@ test('decisiones R4 y R5: su origen está en la ficha y ya no son pendientes cl�
   assert.match(act02.sondas.origen, /Decisiones R4 y R5, 23 nov 2026/);
   assert.equal(act02.pendientesClinicos, undefined);
 });
+
+// Revisión integral: con los dibujos de los ejemplares 1 y 2 en .jpg y el ejemplar 3 todavía como
+// marcador .svg, la sonda debe usar la ruta real del ejemplar 3 (la escribe tools/build-items.mjs).
+test('la sonda usa la ruta real del ejemplar reservado aunque tenga otra extensión', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const items = JSON.parse(readFileSync(new URL('../items/items.json', import.meta.url), 'utf8')).items.filter((i) => i.actividad === 'ACT-02');
+  const t = { codigo: items[0].codigo, opciones: items[0].opciones };
+  const s = ensayoDeSonda(t, 3);
+  const correcta = s.opciones.find((o) => o.correcta);
+  assert.ok(existsSync(new URL(`../${correcta.src}`, import.meta.url)), `existe ${correcta.src}`);
+  for (const it of items) for (const o of it.opciones) assert.ok(existsSync(new URL(`../${o.srcEjemplares['3']}`, import.meta.url)), o.srcEjemplares['3']);
+});

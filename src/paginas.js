@@ -2,6 +2,7 @@
 import { figuraSVG, simboloSVG, nombreFigura } from './activities/cambia-regla.js';
 import { PANTALLAS, esPiloto, INVESTIGACION } from './catalogo.js';
 import { esc } from './html.js';
+import { avisoImagenesHTML } from './compuerta.js';
 import { actividadesVisibles, interruptorHTML } from './modo-experto.js';
 import { ETIQUETAS_REVISION, revisadaClinicamente, filtrarPorEstado, notasDe, textoFiguras } from './revision-estado.js';
 
@@ -97,6 +98,7 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
     <div class="adulto ancho">
       ${navHTML('galeria')}
       ${tituloHTML('Galería de ítems', 'Cada ítem con su código, la consigna, las opciones y la respuesta correcta marcada.')}
+      ${avisoImagenesHTML()}
       <div id="enlace-f3"></div>
       <form class="panel filtros" id="filtros">
         <fieldset class="chips">
@@ -477,7 +479,7 @@ export function renderCreditos(app, { conceptos }) {
       </section>
       <section class="panel">
         <h2>Imágenes y audio</h2>
-        <p>Las imágenes de los ejemplares son marcadores provisionales. Se reemplazarán por imágenes con licencia y revisión clínica. Mientras no haya archivos de audio, las consignas usan la voz del navegador. El origen y la licencia de cada archivo están en <a href="items/licencias.csv">items/licencias.csv</a>.</p>
+        <p>Las imágenes de los ejemplares 1 y 2 son dibujos provisionales hechos con IA (estado «propuesta») y las del ejemplar 3 son marcadores; se reemplazarán por fotografías con licencia y revisión clínica, y en modo de estudio no se usan con niños. Mientras no haya archivos de audio, las consignas usan la voz del navegador. El origen y la licencia de cada archivo están en <a href="items/licencias.csv">items/licencias.csv</a>.</p>
         <p>Las escenas de «Oración e imagen» se dibujan con código, con recortes que están en <code>assets/escenas</code>. Los sonidos de «Sonido e imagen» son grabaciones de <a href="https://freesound.org">Freesound</a> incluidas en el conjunto ESC-50 (Karol J. Piczak, 2015), recortadas y con volumen normalizado; autor, enlace y licencia de cada una están en <a href="items/licencias.csv">items/licencias.csv</a>.</p>
       </section>
       <section class="panel">

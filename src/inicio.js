@@ -1,6 +1,7 @@
 // Pantalla de inicio: el adulto prepara el bloque en tres pasos (actividad, ajustes y sesión),
 // ve un ejemplo de lo que verá el niño y empieza. El botón «Empezar» siempre queda a la vista.
 import { esc, navHTML, tituloHTML, chipHTML } from './paginas.js';
+import { avisoImagenesHTML } from './compuerta.js';
 import { EN_UNA_LINEA, ESQUEMAS, PANTALLAS, grupos, requiereModoExperto } from './catalogo.js';
 import { itemDeEjemplo, previaHTML } from './previa.js';
 import { comprobarPantalla, avisoPantalla } from './ajuste-pantalla.js';
@@ -286,6 +287,7 @@ export function renderInicio(app, ctx, msg = '') {
     <div class="adulto medio">
       ${navHTML('inicio')}
       ${tituloHTML('Preparar el bloque', 'Elige la actividad y sus ajustes.')}
+      ${avisoImagenesHTML()}
       <div class="inicio-columnas${lista ? '' : ' una-columna'}">
       <form class="panel" id="inicio" novalidate>
         <div class="grupo paso" role="group" aria-labelledby="grupo-actividad">

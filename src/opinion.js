@@ -3,6 +3,7 @@
 // escribe se guarda en su dispositivo mientras lo llena y se descarga en un CSV con la versión y el
 // commit en cada fila; tools/unir-opinion.mjs une los archivos.
 import { esc, navHTML } from './paginas.js';
+import { avisoImagenesHTML } from './compuerta.js';
 import { download, VERSION_APP } from './engine/logger.js';
 import { versionActual } from './version.js';
 import { AREAS, FUNCIONA, GRAVEDAD, ABIERTAS, PROFESIONES, nuevaOpinion, faltantes, opinionCSV, nombreArchivoOpinion, necesitaGravedad } from './opinion-datos.js';
@@ -57,6 +58,7 @@ export function renderOpinion(app) {
       <div class="adulto f3 opinion">
         ${navHTML('opinion')}
         <h1>Opinión de expertos sobre la plataforma</h1>
+        ${avisoImagenesHTML()}
         <section class="panel">
           <p>Este formulario pregunta si la plataforma funciona como usted esperaría en su práctica. Es distinto del <a href="#formulario">formulario F3</a>, que califica la validez de contenido de las actividades.</p>
           <p>Recorra cada área en la aplicación (en <a href="#inicio">Inicio</a> puede crear un <strong>niño de demostración</strong> con varias sesiones para ver el panel con indicadores) y responda aquí. Toma unos 30 minutos.</p>

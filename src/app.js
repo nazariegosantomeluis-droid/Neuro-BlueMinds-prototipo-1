@@ -2,6 +2,8 @@
 // El motor (src/engine) ejecuta la ficha; aquí solo se arma la sesión y se dibuja.
 import { createLog, toCSV, toJSON, comoSeExporta, download, VERSION_APP, SESION_COLUMNS, SESION_KEY, REGISTRO_KEY } from './engine/logger.js';
 import { pickItems, pickComposed, rng, seedOf, shuffle, disponibleEnSesion } from './engine/selector.js';
+import { sesionesPreviasConActividad, ordenAlterno, parejaAlterna } from './alternancia.js';
+import { parsearCSV, estadosDeArchivos, bloqueosDeEstudio } from './compuerta.js';
 import { startBlock, NO_AUDIO_MSG } from './engine/trial.js';
 import { browserEnv, eventTime } from './engine/clock.js';
 import { createAudio } from './engine/audio.js';
@@ -25,7 +27,7 @@ import { PAUSA_SOLO_EXPERTO, pausaGuiadaPermitida } from './pausa-permiso.js';
 import { CLAVE_MODO_EXPERTO, fijarModoExperto, leerModoExperto, modoExpertoActivo } from './modo-experto.js';
 import { crearMenu, ordenRegistro, menuHTML, mantenerPulsado } from './menu-terapeuta.js';
 import { AVISO_SIN_REVISION, revisadaClinicamente } from './revision-estado.js';
-import { NINO_KEY, NINO_COLUMNS, DEMO, NINO_DEMO, conHistoria, participante } from './ninos.js';
+import { NINO_KEY, NINO_COLUMNS, DEMO, NINO_DEMO, conHistoria, participante, esNinoDemo } from './ninos.js';
 import { renderNinos, confirmarNino } from './ninos-pantalla.js';
 import { renderPanel } from './panel/panel-pantalla.js';
 import { crearAlmacen, abrirIDB, memoriaIDB } from './almacen.js';
@@ -240,6 +242,14 @@ async function init() {
   } catch {
     state.llaves = null;
     state.problemas.llaves = ['No se pudieron cargar las llaves públicas del investigador (config/investigador.json): no se puede exportar.'];
+  }
+  // Estado de cada archivo del banco (items/licencias.csv): en modo de estudio, una actividad con
+  // imágenes provisionales o marcadores no arranca con un niño real (src/compuerta.js). Sin el
+  // archivo, nada con imágenes del banco se considera apto.
+  try {
+    state.estadosArchivos = estadosDeArchivos(parsearCSV(await (await fetch('items/licencias.csv')).text()));
+  } catch {
+    state.estadosArchivos = null;
   }
   // Temas de imágenes (Arquitectura 4.8): sin el archivo, todas las sesiones usan «general».
   try {
@@ -789,6 +799,9 @@ async function empezarSesion(form) {
   } catch (e) {
     return renderInicio(e.message);
   }
+  // Compuerta del modo de estudio (revisión integral, CLI-04 y CLI-05).
+  const bloqueos = enEstudio() && !esNinoDemo(p.nino) ? bloqueosDeEstudio({ plan, fichas: state.fichas, items: state.items, estados: state.estadosArchivos }) : [];
+  if (bloqueos.length) return renderInicio(`En modo de estudio esta sesión no puede empezar: ${bloqueos.map((b) => `${b.actividad}, ${b.motivo}`).join('; ')}.`);
   const bloques = [];
   // Escalera de la familiarización (decisión R6): un bloque de 10 ensayos por banda, preparados desde
   // el principio (para comprobar el audio); se ejecutan mientras el niño apruebe.
@@ -1064,6 +1077,9 @@ async function prepararBloque({ ficha, banda, modalidad, n, s, mitad = null, mit
   if (banda.juegos) bandItems = bandItems.filter((i) => i.juego === juegoDeSesion(banda, s.numero));
   // Algunos ítems son de una sola modalidad (ACT-10: historias en V, instrucciones habladas en AV).
   if (modalidad !== 'mixta') bandItems = bandItems.filter((i) => !i.modalidad || i.modalidad === modalidad);
+  // Con un niño, la regla de B1 y la pareja de cajas de ACT-07 alternan entre sus sesiones con la
+  // actividad (Catálogo 5.3 y 5.4); sin niño, como antes (sorteo y contador de la tableta).
+  const previasConActividad = s.codigo ? sesionesPreviasConActividad(sesiones.rows(), s.codigo, ficha.id, s.id) : null;
   const elegir = (deItems, cuantos) => {
     try {
       if (pantalla.elegir) {
@@ -1075,7 +1091,7 @@ async function prepararBloque({ ficha, banda, modalidad, n, s, mitad = null, mit
       }
       if (composicion ?? banda.composicion) {
         // El orden de las dimensiones se sortea una vez por sesión: en B1 la regla es la misma toda la sesión.
-        s.orden[ficha.id] ??= shuffle(ficha.dimensiones, rand);
+        s.orden[ficha.id] ??= previasConActividad === null ? shuffle(ficha.dimensiones, rand) : ordenAlterno(ficha.dimensiones, previasConActividad, s.codigo);
         return pickComposed(deItems, composicion ?? banda.composicion, s.orden[ficha.id], rand);
       }
       if (ficha.estratificarPor === 'emocion') return elegirPorEmocion(deItems, cuantos, rand);
@@ -1084,7 +1100,7 @@ async function prepararBloque({ ficha, banda, modalidad, n, s, mitad = null, mit
       throw new Error(`${e.message} Elige menos ensayos o termina la sesión para empezar una nueva.`);
     }
   };
-  const pareja = ficha.parejas?.[s.numero % ficha.parejas.length];
+  const pareja = parejaAlterna(ficha.parejas, previasConActividad ?? s.numero);
   let trials;
   if (mitades) {
     // Fase 2, versión del Catálogo 5.2: cada modalidad con su mitad de conceptos, mezcladas al azar.

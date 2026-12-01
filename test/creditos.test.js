@@ -49,9 +49,10 @@ test('la marca y las tipografías tienen su fila de licencia y el texto de la OF
   }
 });
 
-test('los créditos describen las imágenes como marcadores provisionales mientras no lleguen las del banco', () => {
+test('los créditos describen las imágenes como provisionales mientras no lleguen las fotografías', () => {
   const paginas = leer('src/paginas.js');
-  assert.match(paginas, /Las imágenes de los ejemplares son marcadores provisionales\./);
+  // Tanda 11: dibujos provisionales hechos con IA en los ejemplares 1 y 2, marcadores en el 3.
+  assert.match(paginas, /Las imágenes de los ejemplares 1 y 2 son dibujos provisionales hechos con IA \(estado «propuesta»\) y las del ejemplar 3 son marcadores/);
   assert.doesNotMatch(paginas, /Canva|inteligencia artificial/);
   // Los sonidos de ACT-05 sí se acreditan a Freesound y ESC-50.
   assert.match(paginas, /Freesound/);
