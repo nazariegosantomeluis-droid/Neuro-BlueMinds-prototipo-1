@@ -2,6 +2,7 @@
 // sin cuenta: las respuestas se guardan en su dispositivo y se descargan en un CSV que envía al
 // coordinador. tools/unir-f3.mjs une los archivos y calcula los índices.
 import { esc, navHTML } from './paginas.js';
+import { avisoImagenesHTML } from './compuerta.js';
 import { download, VERSION_APP } from './engine/logger.js';
 import { versionActual } from './version.js';
 import {
@@ -87,6 +88,7 @@ export function renderF3(app, { fichas, items }) {
       <div class="adulto f3">
         ${navHTML('formulario')}
         <h1>Formulario F3 · Validez de contenido</h1>
+        ${avisoImagenesHTML()}
         <section class="panel">
           <p>Gracias por revisar las tres actividades que usará el estudio piloto. Para cada una, lea su descripción, recórrala en el prototipo o en la galería y califíquela aquí. Toma de 45 a 60 minutos.</p>
           <p>Sus respuestas se guardan en este dispositivo mientras las llena; puede cerrar la página y volver. <strong>Al terminar, descargue el archivo y envíelo por correo a <span class="f3-correo">${CORREO}</span>.</strong> Nada se envía a ningún servidor.</p>

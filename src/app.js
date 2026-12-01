@@ -3,6 +3,7 @@
 import { createLog, toCSV, toJSON, comoSeExporta, download, VERSION_APP, SESION_COLUMNS, SESION_KEY, REGISTRO_KEY } from './engine/logger.js';
 import { pickItems, pickComposed, rng, seedOf, shuffle, disponibleEnSesion } from './engine/selector.js';
 import { sesionesPreviasConActividad, ordenAlterno, parejaAlterna } from './alternancia.js';
+import { parsearCSV, estadosDeArchivos, bloqueosDeEstudio } from './compuerta.js';
 import { startBlock, NO_AUDIO_MSG } from './engine/trial.js';
 import { browserEnv, eventTime } from './engine/clock.js';
 import { createAudio } from './engine/audio.js';
@@ -26,7 +27,7 @@ import { PAUSA_SOLO_EXPERTO, pausaGuiadaPermitida } from './pausa-permiso.js';
 import { CLAVE_MODO_EXPERTO, fijarModoExperto, leerModoExperto, modoExpertoActivo } from './modo-experto.js';
 import { crearMenu, ordenRegistro, menuHTML, mantenerPulsado } from './menu-terapeuta.js';
 import { AVISO_SIN_REVISION, revisadaClinicamente } from './revision-estado.js';
-import { NINO_KEY, NINO_COLUMNS, DEMO, NINO_DEMO, conHistoria, participante } from './ninos.js';
+import { NINO_KEY, NINO_COLUMNS, DEMO, NINO_DEMO, conHistoria, participante, esNinoDemo } from './ninos.js';
 import { renderNinos, confirmarNino } from './ninos-pantalla.js';
 import { renderPanel } from './panel/panel-pantalla.js';
 import { crearAlmacen, abrirIDB, memoriaIDB } from './almacen.js';
@@ -241,6 +242,14 @@ async function init() {
   } catch {
     state.llaves = null;
     state.problemas.llaves = ['No se pudieron cargar las llaves públicas del investigador (config/investigador.json): no se puede exportar.'];
+  }
+  // Estado de cada archivo del banco (items/licencias.csv): en modo de estudio, una actividad con
+  // imágenes provisionales o marcadores no arranca con un niño real (src/compuerta.js). Sin el
+  // archivo, nada con imágenes del banco se considera apto.
+  try {
+    state.estadosArchivos = estadosDeArchivos(parsearCSV(await (await fetch('items/licencias.csv')).text()));
+  } catch {
+    state.estadosArchivos = null;
   }
   // Temas de imágenes (Arquitectura 4.8): sin el archivo, todas las sesiones usan «general».
   try {
@@ -790,6 +799,9 @@ async function empezarSesion(form) {
   } catch (e) {
     return renderInicio(e.message);
   }
+  // Compuerta del modo de estudio (revisión integral, CLI-04 y CLI-05).
+  const bloqueos = enEstudio() && !esNinoDemo(p.nino) ? bloqueosDeEstudio({ plan, fichas: state.fichas, items: state.items, estados: state.estadosArchivos }) : [];
+  if (bloqueos.length) return renderInicio(`En modo de estudio esta sesión no puede empezar: ${bloqueos.map((b) => `${b.actividad}, ${b.motivo}`).join('; ')}.`);
   const bloques = [];
   // Escalera de la familiarización (decisión R6): un bloque de 10 ensayos por banda, preparados desde
   // el principio (para comprobar el audio); se ejecutan mientras el niño apruebe.
