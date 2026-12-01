@@ -36,4 +36,11 @@ Decisiones ya dadas por Luis:
 
 ## Fase C. Innovación del horizonte 1
 
-Pendiente.
+Rama `tanda11-c-innovacion` (apilada sobre `tanda11-b6-decisiones`). Lo nuevo queda en modo clínico; en modo de estudio no cambia nada de lo que se mide.
+
+- [x] Idea 5, formato abierto: `docs/datos/diccionario.md`, `docs/datos/esquemas/`, `test/formato-abierto.test.js`, `CITATION.cff` y `docs/datos/licencia-propuesta.md` (licencia y DOI: propuesta).
+- [x] Idea 6: `docs/investigacion/prerregistro-alerta-temprana.md`.
+- [x] Idea 8: `docs/investigacion/consejo-asesor.md`.
+- [ ] Idea 1, ficha de calidad del dato al cerrar cada sesión.
+- [ ] Idea 2, comparaciones n-de-1 en modo clínico.
+- [ ] Idea 3, apoyo por ensayo.
