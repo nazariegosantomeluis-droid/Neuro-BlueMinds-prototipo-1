@@ -2,17 +2,69 @@
   "version": "0.1.0",
   "descripcion": "Plantillas fijas de las funciones del modo clínico (tanda 11, horizonte 1 del análisis de novedad). Fuera de las sesiones de estudio hasta que el Protocolo las incluya. Nunca texto generado.",
   "plantillas": {
-    "CAL-01": { "texto": "Calidad del dato de esta sesión", "fuente": "Idea 1" },
-    "CAL-02": { "texto": "Ensayos válidos: {n} de {total}", "fuente": "Idea 1; Modelo 3.3" },
-    "CAL-03": { "texto": "Cuadros perdidos: {n} de {total} ({p} %)", "fuente": "Idea 1; RNF-03" },
-    "CAL-04": { "texto": "Latencia del dispositivo: {ms} ms", "fuente": "Idea 1; RNF-02" },
-    "CAL-05": { "texto": "Latencia del dispositivo: todavía no medida en esta tableta", "fuente": "Idea 1; H8.2" },
-    "CAL-06": { "texto": "Ensayos fuera de tarea: {n}", "fuente": "Idea 1; Modelo 3.3" },
-    "CAL-07": { "texto": "Acierto: {p} (intervalo de 95 %: {a} a {b}; n = {n})", "fuente": "Idea 1; Modelo 7.1 (Wilson)" },
-    "CAL-08": { "texto": "Mediana del tiempo de respuesta: {m} ms (intervalo de 95 %: {a} a {b} ms; n = {n})", "fuente": "Idea 1; Modelo 7.1 (estadísticos de orden)" },
-    "CAL-09": { "texto": "supera la variación habitual", "fuente": "Idea 1; Modelo 6.3" },
-    "CAL-10": { "texto": "dentro de la variación habitual", "fuente": "Idea 1; Modelo 6.3; R17" },
-    "CAL-11": { "texto": "faltan datos", "fuente": "Idea 1" },
-    "CAL-12": { "texto": "Comparado con las sesiones anteriores del niño (al menos 5). Describe la calidad del registro; no califica al niño.", "fuente": "Idea 1; Documento rector 3.1" }
+    "CAL-01": {
+      "texto": "Calidad del dato de esta sesión",
+      "fuente": "Idea 1"
+    },
+    "CAL-02": {
+      "texto": "Ensayos válidos: {n} de {total}",
+      "fuente": "Idea 1; Modelo 3.3"
+    },
+    "CAL-03": {
+      "texto": "Cuadros perdidos: {n} de {total} ({p} %)",
+      "fuente": "Idea 1; RNF-03"
+    },
+    "CAL-04": {
+      "texto": "Latencia del dispositivo: {ms} ms",
+      "fuente": "Idea 1; RNF-02"
+    },
+    "CAL-05": {
+      "texto": "Latencia del dispositivo: todavía no medida en esta tableta",
+      "fuente": "Idea 1; H8.2"
+    },
+    "CAL-06": {
+      "texto": "Ensayos fuera de tarea: {n}",
+      "fuente": "Idea 1; Modelo 3.3"
+    },
+    "CAL-07": {
+      "texto": "Acierto: {p} (intervalo de 95 %: {a} a {b}; n = {n})",
+      "fuente": "Idea 1; Modelo 7.1 (Wilson)"
+    },
+    "CAL-08": {
+      "texto": "Mediana del tiempo de respuesta: {m} ms (intervalo de 95 %: {a} a {b} ms; n = {n})",
+      "fuente": "Idea 1; Modelo 7.1 (estadísticos de orden)"
+    },
+    "CAL-09": {
+      "texto": "supera la variación habitual",
+      "fuente": "Idea 1; Modelo 6.3"
+    },
+    "CAL-10": {
+      "texto": "dentro de la variación habitual",
+      "fuente": "Idea 1; Modelo 6.3; R17"
+    },
+    "CAL-11": {
+      "texto": "faltan datos",
+      "fuente": "Idea 1"
+    },
+    "CAL-12": {
+      "texto": "Comparado con las sesiones anteriores del niño (al menos 5). Describe la calidad del registro; no califica al niño.",
+      "fuente": "Idea 1; Documento rector 3.1"
+    },
+    "NDE-01": {
+      "texto": "Comparación de condiciones de la tarea, no prueba de un tratamiento",
+      "fuente": "Idea 2"
+    },
+    "NDE-02": {
+      "texto": "Diferencia entre condiciones ({b} menos {a}): {d} (intervalo de 95 %: {i} a {s}; {n} bloques)",
+      "fuente": "Idea 2; D2 (bootstrap con semilla fija)"
+    },
+    "NDE-03": {
+      "texto": "Prueba de aleatorización exacta: p = {p} ({k} asignaciones posibles)",
+      "fuente": "Idea 2; diseño de tratamientos alternantes"
+    },
+    "NDE-04": {
+      "texto": "Faltan bloques: hacen falta al menos 2 de cada condición",
+      "fuente": "Idea 2"
+    }
   }
 }
