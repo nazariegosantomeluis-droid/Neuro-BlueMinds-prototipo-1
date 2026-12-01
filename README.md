@@ -147,7 +147,9 @@ En iPad, el sonido se activa con el toque en «Empezar»; antes de eso, Safari n
 - **Desactivar o reactivar la adaptación** (1 toque). Desactivada, la envolvente bloquea todo cambio automático de banda (INV-5); las pausas se siguen ofreciendo.
 - **Anular el último cambio de banda** (1 toque): revierte el último cambio, sea de la regla de adaptación o del terapeuta; la adaptación sigue como estaba. Decisión R14: anular una subida cuenta como bajada para INV-4 (no se vuelve a subir antes de 30 ensayos) y la subida anulada sigue contando entre las 4 de INV-3.
 - **Marcar un episodio de desregulación** (1 toque): registra la hora (Protocolo 8.4). Al cerrar la sesión, el terapeuta los confirma (H2.6).
-- En la familiarización, la fase 3 y los bloques sueltos se puede fijar la banda. En las fases 1 y 2 y en el cierre la dificultad es fija: la orden de cambiar la banda o la adaptación no se ejecuta y queda registrada como bloqueada por INV-7 (Arquitectura 7.4).
+- En la fase 3 y en los bloques sueltos se puede fijar la banda. En la familiarización (la mueve la escalera, decisión R6), en las fases 1 y 2 y en el cierre la dificultad es fija (INV-7; Arquitectura 7.4): el menú no muestra los controles de banda, adaptación ni anular, y dice «En este modo de fase la banda es fija». Si llegara una orden así, no se ejecuta y queda registrada como bloqueada por INV-7.
+- Para salir de la pantalla del niño al final, cuando aparece la pantalla de cierre, se toca dos veces el mismo botón de la esquina; el inicio lo explica junto a la pulsación prolongada (la pantalla del niño no lleva texto).
+- Un aviso que devuelve al inicio (por ejemplo, sin audio) aparece arriba, debajo del título, y recibe el foco. Sin audio, la sesión completa pide subir el volumen y quitar el modo silencio (no deja elegir la modalidad, decisión R2).
 - El menú también tiene el volumen de la voz, una nota opcional y, solo en modo experto fuera del piloto, la pausa guiada.
 - Cada orden, incluida la de pausar al abrir el menú, queda en `ordenes_terapeuta` con su hora y el estado de la sesión.
 
