@@ -114,7 +114,8 @@ export function eventoHTML(i, { actividades = [], bandas = [], e = {} } = {}) {
       <label>Actividad en curso <select name="ev-actividad-${i}">${opcion('', '—', e.actividad ?? '')}${actividades.map((a) => opcion(a, a, e.actividad)).join('')}${opcion('fuera', 'Fuera de la plataforma (en las 24 horas siguientes)', e.actividad)}</select></label>
       <label>Banda <select name="ev-banda-${i}">${opcion('', '—', e.banda ?? '')}${bandas.map((b) => opcion(b, b, e.banda)).join('')}</select></label>
       <label>Duración (minutos) <input type="number" name="ev-duracion-${i}" min="0" step="1" inputmode="numeric" value="${esc(e.duracion_min ?? '')}"></label>
-      <label>Medidas tomadas <input name="ev-medidas-${i}" maxlength="${TEXTO_MAX}" autocomplete="off" value="${esc(e.medidas ?? '')}"></label>
+      <label>Medidas tomadas <input name="ev-medidas-${i}" maxlength="${TEXTO_MAX}" autocomplete="off" value="${esc(e.medidas ?? '')}">
+        <span class="ayuda">Sin nombres ni datos personales.</span></label>
       <label>Gravedad <select name="ev-gravedad-${i}">${opcion('', '—', e.gravedad ?? '')}${Object.entries(GRAVEDADES).map(([k, v]) => opcion(k, v, e.gravedad)).join('')}</select></label>
       <label>Relación con la plataforma <select name="ev-relacion-${i}">${opcion('', '—', e.relacion ?? '')}${Object.entries(RELACIONES).map(([k, v]) => opcion(k, v, e.relacion)).join('')}</select></label>
     </fieldset>`;
@@ -133,7 +134,8 @@ function bandaInicialHTML({ id, nombre, bandas: bs, actual, propuesta, motivo = 
     <div class="banda-inicial-actividad" data-banda-inicial="${esc(id)}">
       <p><strong>${esc(id)} ${esc(nombre ?? '')}</strong> · ${pasos}. Propuesta: <strong>${esc(propuesta ?? '—')}</strong>.</p>
       <label>Banda inicial <select name="banda-inicial-${esc(id)}">${bs.map((b) => opcion(b, b === propuesta ? `${b} (propuesta)` : b, actual)).join('')}</select></label>
-      <label>Motivo del cambio (solo si eliges otra) <input name="motivo-banda-${esc(id)}" maxlength="${TEXTO_MAX}" autocomplete="off" value="${esc(motivo)}"></label>
+      <label>Motivo del cambio (solo si eliges otra) <input name="motivo-banda-${esc(id)}" maxlength="${TEXTO_MAX}" autocomplete="off" value="${esc(motivo)}">
+        <span class="ayuda">Sin nombres ni datos personales.</span></label>
     </div>`;
 }
 

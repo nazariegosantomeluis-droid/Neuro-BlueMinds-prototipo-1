@@ -68,7 +68,7 @@ test('con un botón: el panel del niño de demostración tiene indicadores y com
   assert.ok(conHistoria('DN-abc'));
 });
 
-test('nunca sale en un lote; en modo de estudio se descarga como dato ficticio; la configuración no lo quita', async () => {
+test('nunca sale en un lote; en modo de estudio se descarga como dato ficticio; la configuración lo quita', async () => {
   const t = tableta();
   crearDemo(t, historia);
   assert.deepEqual(t.salida.porExportar(), { ensayos: 0, sesiones: 0 });
@@ -76,8 +76,9 @@ test('nunca sale en un lote; en modo de estudio se descarga como dato ficticio; 
   assert.equal(filtrarDescarga(t.log.rows(), true).length, 720);
   const { configuracion } = await prepararConfiguracion({ numero: 1, ninos: [{ edad_meses: 70, consentimiento: 'vigente', modo_fase: 'fase1' }] }, privadas);
   await t.salida.aplicarConfiguracion(configuracion);
-  assert.ok(hayDemo(t.ninos));
-  assert.equal(t.ninos.rows().length, 2);
+  // Revisión integral, SEG-03: en modo de estudio el niño de demostración no convive con los reales.
+  assert.equal(hayDemo(t.ninos), false);
+  assert.equal(t.ninos.rows().length, 1);
 });
 
 test('se borra con un botón: el niño, sus sesiones y sus ensayos', () => {

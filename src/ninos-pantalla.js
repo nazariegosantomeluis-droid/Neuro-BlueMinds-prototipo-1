@@ -53,7 +53,7 @@ function faseHTML(n, fichas, estudio = null) {
     .map((id) => {
       const actual = n.bandas?.[id] ?? fichas[id].bandas[0].id;
       return `<label>${esc(id)}
-        <select data-banda="${esc(id)}" data-codigo="${esc(n.codigo)}">${fichas[id].bandas.map((b) => `<option ${b.id === actual ? 'selected' : ''}>${esc(b.id)}</option>`).join('')}</select></label>`;
+        <select data-banda="${esc(id)}" data-codigo="${esc(n.codigo)}" ${estudio ? 'disabled' : ''}>${fichas[id].bandas.map((b) => `<option ${b.id === actual ? 'selected' : ''}>${esc(b.id)}</option>`).join('')}</select></label>`;
     })
     .join('');
   return `
@@ -149,6 +149,7 @@ export function renderNinos(app, { ninos, fichas = {}, estudio = null }) {
       };
     }
     for (const s of app.querySelectorAll('[data-banda]')) {
+      if (estudio) continue; // la banda fija viene de la configuración firmada (INV-7; revisión integral, PRO-01)
       s.onchange = () => {
         editar(s.dataset.codigo, (r) => (r.bandas = fijarBanda(r.bandas, fichas[s.dataset.banda], s.value)));
         msg = `Banda fija de ${s.dataset.banda}: ${s.value}.`;

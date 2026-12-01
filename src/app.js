@@ -13,7 +13,7 @@ import { juegoDeSesion } from './activities/categorias.js';
 import { elegirPorEmocion } from './activities/emociones.js';
 import { esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
 import { renderInicio as dibujarInicio, maxEnsayos, avisoDeAjuste } from './inicio.js';
-import { muestraIndicadores, renderSesiones } from './sesiones.js';
+import { muestraIndicadores, filasConIndicadoresVisibles, renderSesiones } from './sesiones.js';
 import { pausaGuiada } from './pausa-guiada.js';
 import { renderRevision } from './revision.js';
 import { agregarEnlaceF3 } from './enlaces.js';
@@ -49,7 +49,7 @@ import { registrosHTML, eventoHTML, episodiosMarcados, leerRegistros, faltantes,
 import { planDeSesion, primeraModalidadFase2, historialFase2, bloqueFase2, itemsDeMitad, limiteAlcanzado, decidirPaso, bandaAprobada, bandaPropuesta, siguePorEscalera, ensayosParaInclusion, avisoDeInclusion } from './fases.js';
 import { planReferencia, iniciarReferencia } from './engine/referencia.js';
 import * as referencia from './activities/referencia.js';
-import { crearSalida, esDeNino, filtrarDescarga, SALIDA_KEY, HISTORIAL_KEY } from './transporte/salida.js';
+import { crearSalida, esDeNino, filtrarDescarga, modoEstudio, SALIDA_KEY, HISTORIAL_KEY } from './transporte/salida.js';
 import { crearTransporte, TRANSPORTE_DEL_PILOTO } from './transporte/index.js';
 import { COLUMNAS_HISTORIAL } from './transporte/formato.js';
 
@@ -108,7 +108,7 @@ const ensayosHistoricos = () => [...historial.rows(), ...exportados()];
 // configuración firmados. El transporte del piloto es «archivo» (src/transporte/index.js).
 const transporte = crearTransporte(TRANSPORTE_DEL_PILOTO.tipo, { ...TRANSPORTE_DEL_PILOTO, descargar: download });
 let salida = null; // se crea al cargar las llaves públicas (config/investigador.json)
-const enEstudio = () => Boolean(salida?.estudio);
+const enEstudio = () => modoEstudio(salida); // sin llaves cargadas, como en modo de estudio (SEG-02)
 // En modo de estudio, lo que se descarga sin cifrar es solo lo ficticio (demostración y modo
 // experto): los datos de los niños solo salen en lotes cifrados (Arquitectura 9.2).
 const descargables = (rows) => filtrarDescarga(rows, enEstudio());
@@ -231,7 +231,7 @@ async function init() {
       sesiones,
       auditoria,
       ninos,
-      llaves: { cifrado: state.llaves.cifrado, firma: state.llaves.firma },
+      llaves: { cifrado: state.llaves.cifrado, firma: state.llaves.firma, prueba: Boolean(state.llaves.prueba) },
       transporte,
       exportables: exportados,
       enCurso: () => state.session?.id ?? null,
@@ -499,7 +499,7 @@ function expertosHTML() {
       <h3>Niño de demostración</h3>
       <p class="ayuda">Un niño ficticio con 12 sesiones ya hechas (familiarización, fases 1, 2 y 3), para ver el panel con indicadores. Nunca se exporta con los datos reales.</p>
       <div class="acciones">
-        ${demo ? `<a class="boton" href="#panel?nino=${encodeURIComponent(NINO_DEMO)}" data-panel-demo>Ver su panel</a><button type="button" class="peligro" data-borrar-demo>Borrar el niño de demostración</button>` : '<button type="button" data-crear-demo>Crear niño de demostración</button>'}
+        ${demo ? `<a class="boton" href="#panel?nino=${encodeURIComponent(NINO_DEMO)}" data-panel-demo>Ver su panel</a><button type="button" class="peligro" data-borrar-demo>Borrar el niño de demostración</button>` : enEstudio() ? '<p class="meta">En modo de estudio no se crea el niño de demostración: no convive con los niños del estudio.</p>' : '<button type="button" data-crear-demo>Crear niño de demostración</button>'}
       </div>
       <p class="meta" role="status" data-demo-estado></p>
     </section>`;
@@ -513,7 +513,7 @@ function bindExpertos(root, rerender) {
       crear.disabled = true;
       try {
         const historia = await (await fetch('config/demo-historia.json')).json();
-        const r = crearDemo({ ninos, log, sesiones }, historia);
+        const r = crearDemo({ ninos, log, sesiones }, historia, { estudio: enEstudio() });
         await almacen.listo();
         rerender();
         estado().textContent = `Niño de demostración creado: ${r.sesiones} sesiones con ${r.ensayos} ensayos.`;
@@ -547,7 +547,7 @@ function salidaHTML() {
     <section class="panel salida" aria-labelledby="salida-titulo">
       <h2 id="salida-titulo">Salida de datos</h2>
       <p class="meta" data-modo-tableta>${c ? `<strong>Modo de estudio</strong>: configuración ${esc(c.numero)} del investigador responsable.` : '<strong>Prototipo</strong>: sin configuración del investigador responsable.'}</p>
-      ${state.llaves?.prueba ? '<p class="aviso" data-llaves-prueba>Llaves de prueba del investigador: no exportes datos reales con esta versión.</p>' : ''}
+      ${state.llaves?.prueba ? '<p class="aviso" data-llaves-prueba>Llaves de prueba del investigador: esta versión no entra al modo de estudio ni debe usarse con datos de niños reales.</p>' : ''}
       ${aviso ? `<p class="aviso" role="alert" data-aviso-exportar>Pasaron ${aviso.dias} días sin exportar y hay datos de niños sin recibo del investigador. Exporta un lote y entrégalo; si el navegador borrara los datos del sitio, se perderían.</p>` : ''}
       <p class="meta" data-persistencia>${esc(textoPersistencia())}</p>
       <p class="meta">Por exportar: ${p.ensayos} ensayos de ${p.sesiones} sesiones de niños. Lotes sin recibo: ${e.pendientes.length}. Última exportación: ${esc(fechaCorta(e.ultima_exportacion))}.</p>
@@ -574,9 +574,11 @@ function bindRegistro(root, rerender) {
       else if (tipo === 'csv') download((nombre = `${pre}-neuro-blueminds-${fecha}.csv`), toCSV(paraExportar(filas, { sinTiempos: sinTiempos() })), 'text/csv;charset=utf-8');
       else if (tipo === 'indicadores') {
         // Se calculan al descargar, desde el registro (con fuera_de_tarea provisional en una sesión abierta).
-        const entrada = paraExportar(filas, { sinTiempos: sinTiempos() });
-        const indicadores = calcularIndicadores(entrada, deSesiones, { fichas: state.fichas, items: state.items });
-        auditar('indicadores', { sesion_id: null, version_indicadores: VERSION_INDICADORES, huella_entrada: huellaDe({ ensayos: entrada, sesiones: deSesiones.map((x) => x.sesion_id) }), filas: indicadores.length, huella_resultado: huellaDe(indicadores) });
+        // R16: solo las sesiones en las que el panel muestra indicadores (revisión integral, PRO-06).
+        const visibles = filasConIndicadoresVisibles(filas, deSesiones, state.sesion);
+        const entrada = paraExportar(visibles.filas, { sinTiempos: sinTiempos() });
+        const indicadores = calcularIndicadores(entrada, visibles.sesiones, { fichas: state.fichas, items: state.items });
+        auditar('indicadores', { sesion_id: null, version_indicadores: VERSION_INDICADORES, huella_entrada: huellaDe({ ensayos: entrada, sesiones: visibles.sesiones.map((x) => x.sesion_id) }), filas: indicadores.length, huella_resultado: huellaDe(indicadores) });
         download((nombre = `indicadores-neuro-blueminds-${fecha}.csv`), indicadoresCSV(indicadores), 'text/csv;charset=utf-8');
       } else if (tipo === 'sesiones-json') {
         // Para tools/reproducir.mjs (Arquitectura 10.2): las sesiones con sus tipos, sin pasar por CSV.
@@ -1256,11 +1258,14 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
   // Regla de adaptación y envolvente (H4.1 a H4.3; Arquitectura 7.1): en los modos adaptativos, al
   // cerrar cada ventana de 10 ensayos válidos la regla propone y la envolvente decide. Si ejecuta un
   // cambio de banda, el bloque termina ahí y lo que falta sigue en la banda nueva.
+  // En los modos con dificultad fija la regla solo ofrece la pausa ante la señal de regulación
+  // (Arquitectura 14; INV-7; Protocolo 8.5; revisión integral, PRO-02).
   const adaptativo = Boolean(state.sesion?.modos?.[s.modo]?.adaptacion && s.envolvente);
+  const conRegla = Boolean(state.sesion?.modos?.[s.modo] && s.envolvente);
   let cortado = false;
   const ordenesDelBloque = () => (sesiones.rows().find((r) => r.sesion_id === s.id)?.ordenes_terapeuta ?? []).filter((o) => o.bloque === s.bloque);
   let adaptacion = null;
-  if (adaptativo) {
+  if (conRegla) {
     const historialPrevio = ensayosHistoricos().filter((r) => r.codigo_nino === s.codigo && r.actividad === ficha.id && r.sesion_id !== s.id);
     s.estadoAdaptacion ??= { sinSubir: false };
     adaptacion = crearAdaptacionDeBloque({
@@ -1270,6 +1275,7 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
       estado: s.estadoAdaptacion,
       base: lineaBaseRegulacion(historialPrevio),
       ordenesDelBloque,
+      soloPausa: !adaptativo,
       ensayosValidos: () => log.rows().filter((r) => r.sesion_id === s.id && r.actividad === ficha.id && utilizable(r)).length,
       usoMs: () => performance.now() - s.inicioMs,
       registrar: (registro, res) => {
@@ -1669,7 +1675,7 @@ function renderResumen() {
   const nivel = sesiones.rows().find((r) => r.sesion_id === s.id)?.nivel_apoyo.find((n) => n.bloque === s.bloque)?.nivel;
   const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
   // Decisión R16 (Protocolo 3.1): fuera de la fase 3 el terapeuta no ve aciertos, omisiones ni tiempos.
-  const conIndicadores = muestraIndicadores(modo, state.sesion);
+  const conIndicadores = muestraIndicadores(s.modo, state.sesion);
   app.innerHTML = `
     <div class="adulto">
       ${marcaHTML()}

@@ -219,3 +219,25 @@ test('app.js ya no pide un código libre y comprueba el consentimiento y la conf
 test('index.html carga los estilos de ninos.css', () => {
   assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /src\/ninos\.css/);
 });
+
+// Revisión integral, PRO-01: en modo de estudio la banda fija tampoco se cambia en la tableta.
+test('modo de estudio: el selector de banda fija queda desactivado y sin acción', () => {
+  const padron = createLog(memoryStorage(), { key: NINO_KEY, columns: NINO_COLUMNS });
+  padron.add({ ...crearNino({ edad_meses: 72, video: false }, []), modo_fase: 'fase2', bandas: { 'ACT-02': 'B3' } });
+  const selects = [];
+  const app = {
+    innerHTML: '',
+    querySelector: () => ({}),
+    querySelectorAll: (sel) => {
+      if (sel !== '[data-banda]') return [];
+      const s = { dataset: { codigo: padron.rows()[0].codigo, banda: 'ACT-02' }, value: 'B1', onchange: null };
+      selects.push(s);
+      return [s];
+    },
+  };
+  const fichas = { 'ACT-02': { id: 'ACT-02', bandas: [{ id: 'B1' }, { id: 'B2' }, { id: 'B3' }] } };
+  renderNinos(app, { ninos: padron, fichas, estudio: { numero: 5 } });
+  assert.match(app.innerHTML, /<select data-banda="ACT-02"[^>]*disabled/);
+  assert.ok(selects.every((s) => s.onchange === null), 'sin manejador de cambio en modo de estudio');
+  assert.equal(padron.rows()[0].bandas['ACT-02'], 'B3');
+});
