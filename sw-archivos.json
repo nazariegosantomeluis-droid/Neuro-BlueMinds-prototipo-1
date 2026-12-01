@@ -358,6 +358,7 @@
   "src/bloqueo.js",
   "src/catalogo.js",
   "src/compuerta.js",
+  "src/contacto.js",
   "src/demo.js",
   "src/dispositivo.js",
   "src/engine/audio.js",
