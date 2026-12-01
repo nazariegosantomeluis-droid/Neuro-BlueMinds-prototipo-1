@@ -555,6 +555,7 @@ function salidaHTML() {
   const e = salida.estado();
   const p = salida.porExportar();
   const aviso = salida.aviso();
+  const diario = salida.avisoDiario();
   const c = e.configuracion;
   return `
     <section class="panel salida" aria-labelledby="salida-titulo">
@@ -562,6 +563,7 @@ function salidaHTML() {
       <p class="meta" data-modo-tableta>${c ? `<strong>Modo de estudio</strong>: configuración ${esc(c.numero)} del investigador responsable.` : '<strong>Prototipo</strong>: sin configuración del investigador responsable.'}</p>
       ${state.llaves?.prueba ? '<p class="aviso" data-llaves-prueba>Llaves de prueba del investigador: esta versión no entra al modo de estudio ni debe usarse con datos de niños reales.</p>' : ''}
       ${aviso ? `<p class="aviso" role="alert" data-aviso-exportar>Pasaron ${aviso.dias} días sin exportar y hay datos de niños sin recibo del investigador. Exporta un lote y entrégalo; si el navegador borrara los datos del sitio, se perderían.</p>` : ''}
+      ${diario ? `<p class="aviso" data-aviso-diario>${diario.anteriores ? `Hay sesiones de días anteriores sin exportar (${diario.anteriores}).` : `Hoy hubo ${diario.hoy === 1 ? 'una sesión' : `${diario.hoy} sesiones`}.`} Antes de guardar la tableta, exporta el lote del día y entrégalo: así queda copia diaria de los datos y de la auditoría.</p>` : ''}
       <p class="meta" data-persistencia>${esc(textoPersistencia())}</p>
       <p class="meta">Por exportar: ${p.ensayos} ensayos de ${p.sesiones} sesiones de niños. Lotes sin recibo: ${e.pendientes.length}. Última exportación: ${esc(fechaCorta(e.ultima_exportacion))}.</p>
       <div class="acciones">
