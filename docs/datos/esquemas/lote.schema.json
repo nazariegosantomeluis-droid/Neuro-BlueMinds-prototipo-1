@@ -1,0 +1,100 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/nazariegosantomeluis-droid/Neuro-BlueMinds-prototipo-1/docs/datos/esquemas/lote.schema.json",
+ "title": "Lote de la tableta, antes de cifrar",
+ "type": "object",
+ "required": [
+  "formato",
+  "version",
+  "lote_id",
+  "dispositivo",
+  "numero",
+  "creado",
+  "version_app",
+  "commit",
+  "huella_auditoria",
+  "registros",
+  "suma"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "formato": {
+   "type": "string",
+   "description": "Siempre «nbm-lote».",
+   "const": "nbm-lote"
+  },
+  "version": {
+   "type": "string",
+   "description": "Versión del formato del lote (1.0.0)."
+  },
+  "lote_id": {
+   "type": "string",
+   "description": "Identificador del lote: el de la tableta, un guion y el número."
+  },
+  "dispositivo": {
+   "type": "string",
+   "description": "Identificador aleatorio de la tableta (32 caracteres hexadecimales); no es el modelo."
+  },
+  "numero": {
+   "type": "number",
+   "description": "Número del lote en la tableta; crece de uno en uno."
+  },
+  "creado": {
+   "type": "string",
+   "description": "Fecha y hora de creación (ISO 8601, UTC)."
+  },
+  "version_app": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Versión de la aplicación."
+  },
+  "commit": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Commit publicado, si se conoce."
+  },
+  "huella_auditoria": {
+   "type": "string",
+   "description": "SHA-256 del último eslabón de la cadena de auditoría (copia de la huella, Arquitectura 10.1)."
+  },
+  "registros": {
+   "type": "array",
+   "description": "Registros: cada uno con `id` (`E:<sesion_id>:<n>`, `S:<sesion_id>` o `A:<n>:<huella>`), `tipo` (ensayo, sesión o auditoría), `version` del registro, `suma` SHA-256 y `datos` (la fila, con las columnas de este diccionario).",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "tipo",
+     "version",
+     "suma",
+     "datos"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "tipo": {
+      "type": "string"
+     },
+     "version": {
+      "type": "string"
+     },
+     "suma": {
+      "type": "string"
+     },
+     "datos": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "suma": {
+   "type": "string",
+   "description": "SHA-256 del lote sin este campo."
+  }
+ }
+}

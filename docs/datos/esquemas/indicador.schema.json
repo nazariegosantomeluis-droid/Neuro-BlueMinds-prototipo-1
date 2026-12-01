@@ -1,0 +1,147 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/nazariegosantomeluis-droid/Neuro-BlueMinds-prototipo-1/docs/datos/esquemas/indicador.schema.json",
+ "title": "Indicadores (indicadores-*.csv)",
+ "type": "object",
+ "required": [
+  "sesion_id",
+  "codigo_nino",
+  "modo_fase",
+  "actividad",
+  "indicador",
+  "nombre",
+  "valor",
+  "ic_inferior",
+  "ic_superior",
+  "n",
+  "disponible",
+  "motivo",
+  "calidad_sesion",
+  "version_definicion",
+  "version_indicadores",
+  "detalle",
+  "ambito"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "sesion_id": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "La sesión."
+  },
+  "codigo_nino": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "La sesión."
+  },
+  "modo_fase": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "La sesión."
+  },
+  "actividad": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "La actividad; vacía en A11 y A12, que son de la sesión."
+  },
+  "indicador": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "`A1` a `A12` y su nombre."
+  },
+  "nombre": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "`A1` a `A12` y su nombre."
+  },
+  "valor": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Valor, intervalo de 95 % y número de datos con que se calculó (ensayos, válidos, errores, oportunidades, actividades o sesiones, según el indicador). Valor e intervalo vacíos si no está disponible. A9 no tiene intervalo."
+  },
+  "ic_inferior": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Valor, intervalo de 95 % y número de datos con que se calculó (ensayos, válidos, errores, oportunidades, actividades o sesiones, según el indicador). Valor e intervalo vacíos si no está disponible. A9 no tiene intervalo."
+  },
+  "ic_superior": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Valor, intervalo de 95 % y número de datos con que se calculó (ensayos, válidos, errores, oportunidades, actividades o sesiones, según el indicador). Valor e intervalo vacíos si no está disponible. A9 no tiene intervalo."
+  },
+  "n": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Valor, intervalo de 95 % y número de datos con que se calculó (ensayos, válidos, errores, oportunidades, actividades o sesiones, según el indicador). Valor e intervalo vacíos si no está disponible. A9 no tiene intervalo."
+  },
+  "disponible": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "Si cumple el mínimo de datos y la calidad de 0.80; si no, por qué."
+  },
+  "motivo": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Si cumple el mínimo de datos y la calidad de 0.80; si no, por qué."
+  },
+  "calidad_sesion": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Media de `peso_calidad` de la sesión, sin los ensayos pausados."
+  },
+  "version_definicion": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Versión de la definición del indicador y del conjunto (Arquitectura 6.2)."
+  },
+  "version_indicadores": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Versión de la definición del indicador y del conjunto (Arquitectura 6.2)."
+  },
+  "detalle": {
+   "type": [
+    "null",
+    "object"
+   ],
+   "description": "JSON con datos de apoyo: aciertos y azar (A1), minutos (A6), aciertos tras error y tras acierto (A7), unidades dominadas en la sesión y en total, θ* y confianza (A9), etc."
+  },
+  "ambito": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "`sesion` para A1 a A10; `fase` para A11 y A12, que son un resumen de la fase y no entran en la detección de cambios por sesión (decisión R8)."
+  }
+ }
+}

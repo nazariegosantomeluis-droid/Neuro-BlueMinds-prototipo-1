@@ -1,0 +1,446 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/nazariegosantomeluis-droid/Neuro-BlueMinds-prototipo-1/docs/datos/esquemas/ensayo.schema.json",
+ "title": "Registro por ensayo (registro-*.csv o .json; ensayos de los lotes)",
+ "type": "object",
+ "required": [
+  "sesion_id",
+  "bloque",
+  "ensayo",
+  "codigo_nino",
+  "dispositivo",
+  "version_app",
+  "actividad",
+  "version_ficha",
+  "version_parametros",
+  "item",
+  "banda",
+  "modalidad",
+  "modo_fase",
+  "tema_imagenes",
+  "n_opciones",
+  "disposicion",
+  "pos_correcta",
+  "pos_distractores",
+  "t_consigna_inicio",
+  "t_consigna_fin",
+  "t_audio_inicio",
+  "t_audio_fin",
+  "audio_fuente",
+  "audio_latencia_ms",
+  "audio_fin_por_tope",
+  "t_opciones_insercion",
+  "t_opciones",
+  "decodificacion_ok",
+  "t_toque",
+  "t_retro_inicio",
+  "t_retro_fin",
+  "opcion_elegida",
+  "opcion_elegida_id",
+  "acierto",
+  "omision",
+  "toques_fuera",
+  "toques_repetidos",
+  "perdida_foco",
+  "cuadros_perdidos",
+  "cuadros_total",
+  "periodo_cuadro_ms",
+  "interrumpido",
+  "fallo_tecnico",
+  "tr_bruto_ms",
+  "latencia_dispositivo_ms",
+  "tr_corregido_ms",
+  "anticipatoria",
+  "fuera_de_tarea",
+  "fuera_de_tarea_provisional",
+  "peso_calidad",
+  "t_muestra_fin",
+  "mitad_fase2",
+  "sonda",
+  "reaparicion"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "sesion_id": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Identificador aleatorio de la sesión. Empieza con `S-` (niño inscrito), `DEMO-` (demostración) o `EXP-` (modo experto)."
+  },
+  "bloque": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Número de bloque en la sesión y de ensayo en el bloque."
+  },
+  "ensayo": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Número de bloque en la sesión y de ensayo en el bloque."
+  },
+  "codigo_nino": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Código seudónimo aleatorio de 128 bits (32 caracteres hexadecimales) del niño inscrito; `DEMO` en demostración y en modo experto."
+  },
+  "dispositivo": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Modelo de la tableta (de `navigator.userAgentData`, porque Chrome para Android ya no lo trae en el userAgent; «desconocido» si el navegador no lo da), userAgent y tamaño de pantalla (`src/dispositivo.js`)."
+  },
+  "version_app": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Versiones y actividad."
+  },
+  "actividad": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Versiones y actividad."
+  },
+  "version_ficha": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Versiones y actividad."
+  },
+  "version_parametros": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Versión de los umbrales del motor: anticipatoria (150 ms), toque repetido (100 ms), tope del audio (5 s), tope de la decodificación (1 s), periodo de cuadro máximo (20 ms) la regla de fuera de tarea (3 MAD escaladas, mínimo 10 ensayos) y los de la referencia motora (6 a 8 apariciones, esperas de 800 a 1,500 ms, permanencia de 5 s —valor de planeación, por confirmar con los clínicos—, anticipatoria de 150 ms y mínimo de 5 toques válidos). Vale `0.4.0` desde la tanda 11 (la anticipatoria se decide con el tiempo corregido cuando hay latencia del dispositivo; una consigna sin inicio ni fin es fallo técnico; los cuadros perdidos se cuentan uno por uno)."
+  },
+  "item": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Código del ítem, por ejemplo `ACT01-B2-05`. En ACT-07 incluye la secuencia y el ensayo: `ACT07-B2-04-07`."
+  },
+  "banda": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Banda y modalidad (`V` o `AV`)."
+  },
+  "modalidad": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Banda y modalidad (`V` o `AV`)."
+  },
+  "modo_fase": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "En la sesión con un niño, su modo de fase: `familiarizacion`, `fase1`, `fase2`, `fase3` o `cierre` (Arquitectura 14). En los bloques sueltos de la demostración y del modo experto, `prototipo`."
+  },
+  "tema_imagenes": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Tema de imágenes de la sesión (H2.7; `fichas/temas.json`). Por ahora solo existe `general`, el banco sin cambios; también en los bloques sueltos."
+  },
+  "n_opciones": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Número de opciones."
+  },
+  "disposicion": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Filas x columnas de las opciones: `1x2`, `1x3`, `1x4` o `2x2`."
+  },
+  "pos_correcta": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Posición de la opción correcta."
+  },
+  "pos_distractores": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "description": "Lista JSON de `{id, pos}`: qué distractor quedó en qué posición."
+  },
+  "t_consigna_inicio": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "Cuadro en que aparece la consigna y fin de ese estado."
+  },
+  "t_consigna_fin": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "Cuadro en que aparece la consigna y fin de ese estado."
+  },
+  "t_audio_inicio": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "Inicio programado del audio y su evento de fin. Las columnas de audio (de `t_audio_inicio` a `audio_fin_por_tope`) quedan vacías en modalidad V."
+  },
+  "t_audio_fin": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "Inicio programado del audio y su evento de fin. Las columnas de audio (de `t_audio_inicio` a `audio_fin_por_tope`) quedan vacías en modalidad V."
+  },
+  "audio_fuente": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "`archivo`, `sintesis` (voz del navegador, de inicio impreciso) o `ninguna`."
+  },
+  "audio_latencia_ms": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "Latencia de salida de audio del dispositivo, si el navegador la informa."
+  },
+  "audio_fin_por_tope": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "`true` si el evento de fin del audio no llegó en 5 s. En ese caso `t_audio_fin` queda vacío. Vacío en V y si el audio no arrancó."
+  },
+  "t_opciones_insercion": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "Inserción de las opciones y cuadro en que aparecen en pantalla."
+  },
+  "t_opciones": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "Inserción de las opciones y cuadro en que aparecen en pantalla."
+  },
+  "decodificacion_ok": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "`true` si las imágenes de las opciones se decodificaron durante la consigna; `false` si fallaron o no terminaron en 1 s después de la consigna (las opciones aparecen de todos modos). Vacío en ACT-07, que no usa imágenes."
+  },
+  "t_toque": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "`event.timeStamp` del primer `pointerdown` sobre una opción."
+  },
+  "t_retro_inicio": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "Retroalimentación."
+  },
+  "t_retro_fin": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "Retroalimentación."
+  },
+  "opcion_elegida": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Posición tocada; si fue la correcta; si no hubo respuesta en 10 s."
+  },
+  "opcion_elegida_id": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Identificador de la opción tocada, por ejemplo `gato-1` o, en ACT-07, `barco-amarillo`."
+  },
+  "acierto": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "Posición tocada; si fue la correcta; si no hubo respuesta en 10 s."
+  },
+  "omision": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "Posición tocada; si fue la correcta; si no hubo respuesta en 10 s."
+  },
+  "toques_fuera": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "description": "Lista JSON de `{t, x, y}` de los toques fuera de las opciones."
+  },
+  "toques_repetidos": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Toques sobre una opción ignorados por llegar a menos de 100 ms de la respuesta, incluido el segundo dedo en un toque multitáctil."
+  },
+  "perdida_foco": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "`true` si la página se ocultó o perdió el foco durante el ensayo."
+  },
+  "cuadros_perdidos": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Cuadros que debieron dibujarse y no se dibujaron (un intervalo de k periodos cuenta k − 1, cuando pasa de 1.5 periodos), y total de cuadros esperados en el ensayo. Desde la tanda 11; antes, cada pausa contaba como un solo cuadro perdido."
+  },
+  "cuadros_total": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Cuadros que debieron dibujarse y no se dibujaron (un intervalo de k periodos cuenta k − 1, cuando pasa de 1.5 periodos), y total de cuadros esperados en el ensayo. Desde la tanda 11; antes, cada pausa contaba como un solo cuadro perdido."
+  },
+  "periodo_cuadro_ms": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "Mediana de los intervalos entre cuadros (`requestAnimationFrame`) durante el ensayo: unos 16.7 ms a 60 Hz y 33.3 ms a 30 Hz."
+  },
+  "interrumpido": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "`true` si el terapeuta pausó durante el ensayo. Ese ensayo no se repite."
+  },
+  "fallo_tecnico": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "`true` si el audio de la consigna AV no arrancó o falló, o si el navegador nunca confirmó que empezó a sonar y tampoco avisó el fin (llegó al tope de 5 s: no se sabe si el niño oyó la consigna). En las actividades que requieren la voz grabada (ACT-15), también si la consigna sonó con la voz del navegador (`audio_fuente = sintesis`): ese ensayo nunca queda como válido."
+  },
+  "tr_bruto_ms": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "x-unidad": "ms",
+   "description": "`t_toque − t_opciones`."
+  },
+  "latencia_dispositivo_ms": {
+   "type": "null",
+   "x-unidad": "ms",
+   "description": "Latencia táctil y de pantalla de la tableta. Vacía hasta medir cada tableta."
+  },
+  "tr_corregido_ms": {
+   "type": "null",
+   "x-unidad": "ms",
+   "description": "`tr_bruto_ms − latencia_dispositivo_ms`. Vacío si no hay latencia."
+  },
+  "anticipatoria": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "`true` si el tiempo de respuesta es menor de 150 ms: `tr_corregido_ms` si hay latencia del dispositivo y, si no, `tr_bruto_ms` (Modelo 3.3; Arquitectura 5.2)."
+  },
+  "fuera_de_tarea": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "`true` si ln(RT) está a más de 3 MAD de la mediana, según el Modelo matemático (3.2 y 3.3). Detalles abajo."
+  },
+  "fuera_de_tarea_provisional": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "`false` si `fuera_de_tarea` se calculó al cerrar la sesión; `true` si la sesión seguía abierta al exportar."
+  },
+  "peso_calidad": {
+   "type": [
+    "null",
+    "number"
+   ],
+   "description": "Foco (0 o 1) × proporción de cuadros a tiempo × plausibilidad (0 si es anticipatoria) × técnico (0 si hubo fallo técnico)."
+  },
+  "t_muestra_fin": {
+   "type": "null",
+   "x-unidad": "ms",
+   "description": "Solo ACT-09: cuadro en que la muestra ya no se ve. La quita el motor, no la pantalla: en cada cuadro (`requestAnimationFrame`) mira si el siguiente llega a `t_consigna_inicio` + 2 s, con medio cuadro de margen; en ese cuadro la quita y guarda el timestamp del cuadro siguiente, como `t_opciones`. La pausa en blanco real es `t_opciones − t_muestra_fin`. Vacía en las demás actividades y si se pausó mientras se veía la muestra. Va al final para que las columnas anteriores no cambien de lugar."
+  },
+  "mitad_fase2": {
+   "type": [
+    "null",
+    "string"
+   ],
+   "description": "Solo en la fase 2, en ACT-02: la mitad de conceptos del ítem (`A` o `B`). En las sesiones 1 a 6 la mitad A va en V y la B en AV; en las 7 a 12, al revés. Vacía en lo demás."
+  },
+  "sonda": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "`true` si el ensayo es una sonda de generalización (Catálogo 7.3): la opción correcta es el ejemplar reservado de un concepto dominado y la retroalimentación no señala ninguna opción. Su `item` es el del ítem de práctica con `-S3` al final."
+  },
+  "reaparicion": {
+   "type": "null",
+   "description": "1, 3 o 7 si el ensayo es una reaparición de la presentación distribuida (Catálogo 7.2): ese concepto alcanzó el dominio hace ese número de sesiones. Vacía en lo demás."
+  }
+ }
+}

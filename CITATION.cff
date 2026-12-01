@@ -1,0 +1,24 @@
+# PROPUESTA: la licencia del código y el DOI de Zenodo los decide Luis Nazariego Santome antes de
+# publicar una versión. Mientras tanto, el repositorio sigue con todos los derechos reservados
+# (README, «Autoría y licencia»).
+cff-version: 1.2.0
+message: "Si usa este software o su formato de datos, cítelo como se indica abajo."
+title: "AutiPal (Neuro-BlueMinds): herramienta de apoyo y medición para el terapeuta"
+type: software
+authors:
+  - family-names: Nazariego Santome
+    given-names: Luis
+repository-code: "https://github.com/nazariegosantomeluis-droid/Neuro-BlueMinds-prototipo-1"
+abstract: >-
+  Prototipo web en tableta para que el terapeuta aplique actividades breves a niños autistas de
+  4 a 10 años y registre cada ensayo con su calidad, para describir el desempeño y su cambio. No
+  diagnostica ni es una intervención. Incluye el diccionario de datos y los esquemas JSON de los
+  archivos que exporta (docs/datos/).
+keywords:
+  - autismo
+  - medición
+  - ensayos discretos
+  - formato abierto
+version: "0.1.0"
+# license: (PROPUESTA, por decidir; ver docs/datos/licencia-propuesta.md)
+# doi: (PROPUESTA, por decidir: DOI de Zenodo al publicar la versión)
