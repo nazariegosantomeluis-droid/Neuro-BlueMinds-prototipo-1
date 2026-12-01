@@ -761,7 +761,7 @@ Las sesiones de demostración y del modo experto no tienen historia de un niño:
   - B1 usa tres secuencias de una sola regla; la regla se sortea una vez por sesión.
   - B2 usa una secuencia de la primera regla, una que cambia a la mitad y una de la segunda regla. Así cambia en el ensayo 16, que va precedido por una pantalla breve con el nuevo símbolo.
   - B3 y B4 usan tres secuencias mezcladas: la regla cambia en cerca del 30 % y del 50 % de los ensayos.
-- Las dos parejas de cajas de ACT-07 alternan entre sesiones del mismo dispositivo. Las cajas no cambian de lugar dentro del bloque, y `pos_distractores` registra cuál era la caja (por ejemplo, `barco-amarillo`).
+- Con un niño, las dos parejas de cajas de ACT-07 y la regla de B1 (color o forma) alternan entre las sesiones del propio niño con la actividad (Catálogo 5.3 y 5.4; `src/alternancia.js`); la primera regla sale de la semilla del código del niño. Sin niño (demostración y modo experto), la pareja alterna con el contador de la tableta y la regla se sortea. Las cajas no cambian de lugar dentro del bloque, y `pos_distractores` registra cuál era la caja (por ejemplo, `barco-amarillo`).
 - `muestraExpertos`: en ACT-02, 10 ítems por banda, cerca de 2 por categoría y con las dos mitades representadas. Es la muestra que revisa el panel.
 - `revisionPendiente` y `motivosRevision` marcan lo que un clínico debe confirmar:
   - los distractores «de aspecto parecido» de B4;
@@ -817,10 +817,12 @@ Las sesiones de demostración y del modo experto no tienen historia de un niño:
 
 ## Imágenes, pictogramas y audio
 
-**Fotografías.** Por ahora cada ejemplar es un marcador provisional en `assets/img/<concepto>/<n>.svg` (fondo gris con el nombre del concepto y «EJEMPLAR n PENDIENTE»). Para reemplazar uno por una fotografía real con licencia libre:
+**Imágenes provisionales (tanda 11).** Los ejemplares 1 y 2 de cada concepto son dibujos provisionales hechos con IA (`assets/img/<concepto>/1.jpg` y `2.jpg`, de José Miguel Fausto Tapia), con estado «propuesta» y su procedencia en `items/licencias.csv`. El ejemplar 3, reservado para las sondas, sigue como marcador `.svg` (fondo gris con el nombre del concepto): los dibujos recoloreados no sirven para sondas. Donde se ven (galería, F3, formulario de opinión y preparación de bloques de demostración) un aviso dice «Imágenes provisionales hechas con IA; se reemplazarán por fotografías». En modo de estudio, una actividad no arranca con un niño real si su ficha no tiene revisión clínica o si alguna de sus imágenes, incluidas las de las sondas, está en «propuesta» o es un marcador (`src/compuerta.js`; Arquitectura 4.4). La decisión R11 (fotografías a color para ACT-02, ejemplar 3 de un objeto distinto) sigue vigente. Como un concepto puede tener ejemplares con extensiones distintas, `tools/build-items.mjs` escribe en cada opción de ACT-02 la ruta real del ejemplar de las sondas (`srcEjemplares`).
+
+**Fotografías.** Para reemplazar un ejemplar por una fotografía real con licencia libre:
 
 1. Guarda la fotografía como `assets/img/<concepto>/<n>.jpg` (también sirven `.png` o `.webp`). El identificador del concepto está en `conceptos.json`; por ejemplo, `cepillo-de-dientes`.
-2. Borra el marcador `.svg` y su fila en `items/licencias.csv`.
+2. Borra el dibujo o el marcador anterior y su fila en `items/licencias.csv`.
 3. Agrega la fila de la fotografía en `items/licencias.csv`: origen, autor, licencia y dirección de origen.
 4. Corre `npm run build-items` (el banco pasa a usar la fotografía) y `npm run check-items`.
 
