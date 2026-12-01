@@ -62,6 +62,7 @@ Convenciones: los tiempos van en milisegundos desde el inicio de la página (`pe
 | `mitad_fase2` | string |  | Solo en la fase 2, en ACT-02: la mitad de conceptos del ítem (`A` o `B`). En las sesiones 1 a 6 la mitad A va en V y la B en AV; en las 7 a 12, al revés. Vacía en lo demás. |
 | `sonda` | boolean |  | `true` si el ensayo es una sonda de generalización (Catálogo 7.3): la opción correcta es el ejemplar reservado de un concepto dominado y la retroalimentación no señala ninguna opción. Su `item` es el del ítem de práctica con `-S3` al final. |
 | `reaparicion` | vacío en la muestra |  | 1, 3 o 7 si el ensayo es una reaparición de la presentación distribuida (Catálogo 7.2): ese concepto alcanzó el dominio hace ese número de sesiones. Vacía en lo demás. |
+| `apoyo` | vacío en la muestra |  | Nivel de apoyo del ensayo (`ninguno`, `gestual`, `verbal` o `fisico`) si el terapeuta lo marcó con el apoyo por ensayo (modo clínico, tanda 11); vacía si no se marcó y siempre vacía en modo de estudio. |
 
 ## Sesiones (sesiones-*.csv o .json; sesiones de los lotes)
 

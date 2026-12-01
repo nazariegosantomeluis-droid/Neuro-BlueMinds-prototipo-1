@@ -302,6 +302,7 @@ export function startBlock({ ficha, modalidad, trials, base, env, view, log, ran
           ...derive(measured, latencia),
           sonda: Boolean(t.sonda),
           reaparicion: t.reaparicion ?? null,
+          apoyo: null, // lo marca el terapeuta después, si usa el apoyo por ensayo (modo clínico)
         }),
       );
       // El ensayo pausado no se repite: al continuar sigue el siguiente.

@@ -57,7 +57,8 @@
   "t_muestra_fin",
   "mitad_fase2",
   "sonda",
-  "reaparicion"
+  "reaparicion",
+  "apoyo"
  ],
  "additionalProperties": false,
  "properties": {
@@ -441,6 +442,10 @@
   "reaparicion": {
    "type": "null",
    "description": "1, 3 o 7 si el ensayo es una reaparición de la presentación distribuida (Catálogo 7.2): ese concepto alcanzó el dominio hace ese número de sesiones. Vacía en lo demás."
+  },
+  "apoyo": {
+   "type": "null",
+   "description": "Nivel de apoyo del ensayo (`ninguno`, `gestual`, `verbal` o `fisico`) si el terapeuta lo marcó con el apoyo por ensayo (modo clínico, tanda 11); vacía si no se marcó y siempre vacía en modo de estudio."
   }
  }
 }

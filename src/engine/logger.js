@@ -25,6 +25,8 @@ export const COLUMNS = [
   // Tanda 4: sonda de generalización (Catálogo 7.3) y reaparición de la presentación distribuida
   // (1, 3 o 7 sesiones después del dominio; Catálogo 7.2).
   'sonda', 'reaparicion',
+  // Tanda 11, idea 3: nivel de apoyo del ensayo, si el terapeuta lo marcó (modo clínico; vacío por defecto).
+  'apoyo',
 ];
 
 // Una fila por sesión (sesiones.csv).
