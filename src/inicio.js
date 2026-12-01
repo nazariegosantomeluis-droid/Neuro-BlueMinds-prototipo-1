@@ -287,6 +287,7 @@ export function renderInicio(app, ctx, msg = '') {
     <div class="adulto medio">
       ${navHTML('inicio')}
       ${tituloHTML('Preparar el bloque', 'Elige la actividad y sus ajustes.')}
+      ${msg ? `<p class="mensaje aviso-inicio" role="alert" tabindex="-1" data-aviso-inicio>${esc(msg)}</p>` : ''}
       ${avisoImagenesHTML()}
       <div class="inicio-columnas${lista ? '' : ' una-columna'}">
       <form class="panel" id="inicio" novalidate>
@@ -305,8 +306,8 @@ export function renderInicio(app, ctx, msg = '') {
                ${sesionHTML(state, f, forzado, padron, ficha.estado)}`
             : ''
         }
-        <p class="mensaje" role="alert">${esc(msg)}</p>
-        ${lista ? '<p class="ayuda">Durante la sesión, para pausar o terminar, mantén pulsado casi un segundo el botón de la esquina superior derecha: se abre el menú del terapeuta.</p>' : ''}
+        <p class="mensaje" role="alert"></p>
+        ${lista ? '<p class="ayuda">Durante la sesión, para pausar o terminar, mantén pulsado casi un segundo el botón de la esquina superior derecha: se abre el menú del terapeuta. Al final, cuando aparece la pantalla de cierre, toca dos veces ese mismo botón para ver el resumen y llenar los registros.</p>' : ''}
         <div class="barra-empezar">
           <p class="barra-resumen">
             <strong>${lista ? `${esc(ficha.id)} · ${esc(ficha.nombre)}` : 'Elige una actividad'}</strong>
@@ -449,4 +450,6 @@ export function renderInicio(app, ctx, msg = '') {
   ctx.bindVolumen(app);
   ctx.bindRegistro(app, () => renderInicio(app, ctx));
   ctx.bindExpertos?.(app, () => renderInicio(app, ctx));
+  // El aviso que trajo de vuelta al inicio se lee primero (revisión integral, USA-02).
+  if (msg) app.querySelector('[data-aviso-inicio]')?.focus();
 }

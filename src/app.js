@@ -5,7 +5,7 @@ import { pickItems, pickComposed, rng, seedOf, shuffle, disponibleEnSesion } fro
 import { sesionesPreviasConActividad, ordenAlterno, parejaAlterna } from './alternancia.js';
 import { parsearCSV, estadosDeArchivos, bloqueosDeEstudio } from './compuerta.js';
 import { describirDispositivo, modeloDelDispositivo } from './dispositivo.js';
-import { startBlock, NO_AUDIO_MSG } from './engine/trial.js';
+import { startBlock, NO_AUDIO_MSG, NO_AUDIO_SESION_MSG } from './engine/trial.js';
 import { browserEnv, eventTime } from './engine/clock.js';
 import { createAudio } from './engine/audio.js';
 import { marcarFueraDeTarea, paraExportar, frecuenciaSesion } from './engine/quality.js';
@@ -837,7 +837,7 @@ async function empezarSesion(form) {
   }
   const todos = [...bloques, ...[...escaleras.values()].flat()];
   const conAudio = todos.flatMap((b) => b.trials.filter((t) => (t.modalidad ?? b.paso.modalidad) === 'AV').map((t) => t.consigna.audio));
-  if (conAudio.length && !(await audio.available(conAudio))) return renderInicio(NO_AUDIO_MSG);
+  if (conAudio.length && !(await audio.available(conAudio))) return renderInicio(NO_AUDIO_SESION_MSG);
   for (const b of todos) {
     const ajuste = avisoDeAjuste(b.ficha, b.banda);
     if (ajuste && !(await confirmarPantalla(ajuste))) return renderInicio();

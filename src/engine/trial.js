@@ -16,6 +16,8 @@ export const AUDIO_CAP_MS = 5000;
 export const DECODE_CAP_MS = 1000;
 
 export const NO_AUDIO_MSG = 'No hay audio disponible en este dispositivo. Use la modalidad visual o revise el volumen.';
+// La sesión completa no deja elegir la modalidad (decisión R2): solo se puede arreglar el audio.
+export const NO_AUDIO_SESION_MSG = 'No hay audio disponible en este dispositivo. Suba el volumen, quite el modo silencio y vuelva a empezar la sesión: la sesión completa usa la voz.';
 
 const STOP = Symbol('interrumpido');
 const CAP = Symbol('tope');
