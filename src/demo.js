@@ -10,7 +10,9 @@ const deDemo = (r) => r.codigo_nino === NINO_DEMO;
 export const hayDemo = (ninos) => ninos.rows().some(esNinoDemo);
 
 // historia: el contenido de config/demo-historia.json. Devuelve cuántas sesiones y ensayos sembró.
-export function crearDemo({ ninos, log, sesiones }, historia) {
+// En modo de estudio no se crea (revisión integral, SEG-03).
+export function crearDemo({ ninos, log, sesiones }, historia, { estudio = false } = {}) {
+  if (estudio) return { sesiones: 0, ensayos: 0, bloqueado: true };
   if (hayDemo(ninos)) return { sesiones: 0, ensayos: 0 };
   borrarRestos({ log, sesiones });
   ninos.add({ ...historia.nino, codigo: NINO_DEMO });

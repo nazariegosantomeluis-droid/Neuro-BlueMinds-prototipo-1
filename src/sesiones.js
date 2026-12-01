@@ -100,6 +100,14 @@ export function lineasDeBloque(filas, ficha, indice, { previas = [] } = {}) {
 // cada bloque solo cuenta los ensayos; aciertos, omisiones y tiempos de respuesta no se muestran.
 // Las sesiones sin modo de fase (demostración y modo experto) muestran el resumen completo.
 export const muestraIndicadores = (modo, config) => !modo || config?.modos?.[modo]?.panel === 'completo';
+// Decisión R16 también en la descarga de indicadores (revisión integral, PRO-06): solo las sesiones
+// cuyo modo de fase muestra indicadores en el panel (la fase 3) y las de demostración o modo experto.
+// Un ensayo sin su sesión en el registro no sale.
+export function filasConIndicadoresVisibles(filas, sesiones, config) {
+  const visibles = sesiones.filter((s) => muestraIndicadores(s.modo_fase, config));
+  const ids = new Set(visibles.map((s) => s.sesion_id));
+  return { filas: filas.filter((r) => ids.has(r.sesion_id)), sesiones: visibles };
+}
 
 function bloqueHTML({ bloque, filas }, sesion, fichas, indice, previas = [], config = null) {
   const [r] = filas;

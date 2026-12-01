@@ -16,7 +16,12 @@
 //   auditoría.
 import { registrosDe, armarLote, conIds, sumaDeIds, verificarConfiguracion, aHistorial, sumaDe, FORMATO_RECIBO, FORMATO_CONFIGURACION } from './formato.js';
 import { cifrarLote, verificarFirma } from './cripto.js';
-import { esNinoDemo } from '../ninos.js';
+import { borrarDemo } from '../demo.js';
+
+// Modo de estudio (revisión integral, SEG-02): si no se pudo crear la salida (no cargaron las llaves
+// del investigador), la tableta no sabe si tiene una configuración, así que se comporta como en modo
+// de estudio: nada de los niños sale sin cifrar y el borrado pide recibo.
+export const modoEstudio = (salida) => (salida ? Boolean(salida.estudio) : true);
 
 export const SALIDA_KEY = 'neuro-blueminds.salida';
 export const HISTORIAL_KEY = 'neuro-blueminds.historial';
@@ -116,6 +121,9 @@ export function crearSalida({ storage, log, historial, sesiones, auditoria, nino
       auditar('configuracion_rechazada', { numero: c?.numero ?? null, motivo });
       throw new Error(`Configuración rechazada: ${motivo}. No se cambió nada.`);
     };
+    // Con las llaves de prueba del repositorio (su parte privada es pública) la tableta no entra al
+    // modo de estudio (revisión integral, SEG-01).
+    if (llaves.prueba) rechazar('la tableta tiene las llaves de prueba del investigador');
     if (!(await verificarFirma(c, llaves.firma))) rechazar('la firma no es válida');
     const v = verificarConfiguracion(c);
     if (!v.ok) rechazar(v.motivo);
@@ -126,8 +134,10 @@ export function crearSalida({ storage, log, historial, sesiones, auditoria, nino
     // El padrón pasa a ser el de la configuración; la banda que el terapeuta fijó en la
     // familiarización se conserva si la configuración no trae otra.
     const antes = new Map(ninos.rows().map((n) => [n.codigo, n]));
-    // El niño de demostración (ficticio) se queda.
-    const padron = [...c.ninos.map((n) => ({ ...n, video: Boolean(n.video), bandas: n.bandas ?? antes.get(n.codigo)?.bandas ?? {} })), ...ninos.rows().filter(esNinoDemo)];
+    // El niño de demostración (ficticio) sale del padrón con su historia: en modo de estudio no
+    // convive con los niños reales (revisión integral, SEG-03).
+    borrarDemo({ ninos, log, sesiones, historial });
+    const padron = c.ninos.map((n) => ({ ...n, video: Boolean(n.video), bandas: n.bandas ?? antes.get(n.codigo)?.bandas ?? {} }));
     ninos.edit((all) => {
       all.length = 0;
       all.push(...padron);
