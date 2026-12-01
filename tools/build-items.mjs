@@ -66,6 +66,9 @@ export function buildItems({ conceptos, categorias, fichas, revision, image = im
   }
 
   const option = (c, ejemplar, correcta) => ({ id: `${c.id}-${ejemplar}`, concepto: c.id, ejemplar, src: image(c.id, ejemplar), correcta });
+  // ACT-02: ruta real del ejemplar reservado para las sondas (puede tener otra extensión que la de
+  // práctica, p. ej. dibujo .jpg en 1 y 2 y marcador .svg en 3).
+  const conSonda = (o) => ({ ...o, srcEjemplares: { [fichas['ACT-02'].sondas.ejemplar]: image(o.concepto, fichas['ACT-02'].sondas.ejemplar) } });
   const items = [];
 
   // ACT-01: 10 muestras por banda, cerca de 2 por categoría y sin repetir concepto entre bandas.
@@ -125,7 +128,7 @@ export function buildItems({ conceptos, categorias, fichas, revision, image = im
         concepto: c.id,
         mitad: c.mitad,
         consigna: { tipo: 'pictograma', src: `assets/picto/${c.id}.png`, texto, audio: slug(texto) },
-        opciones: [option(c, pick(ej, r2), true), ...ds.map((d) => option(d, pick(ej, r2), false))],
+        opciones: [option(c, pick(ej, r2), true), ...ds.map((d) => option(d, pick(ej, r2), false))].map(conSonda),
         muestraExpertos: sample.has(c.id),
         revisionPendiente: motivos.length > 0,
         motivosRevision: motivos,

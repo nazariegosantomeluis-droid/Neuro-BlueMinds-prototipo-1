@@ -24,7 +24,7 @@ export function ensayoDeSonda(trial, ejemplar) {
     ...trial,
     codigo: codigoDeSonda(trial.codigo, ejemplar),
     sonda: true,
-    opciones: trial.opciones.map((o) => (o.correcta ? { ...o, id: `${o.concepto}-${ejemplar}`, ejemplar, src: srcDeEjemplar(o.src, ejemplar) } : o)),
+    opciones: trial.opciones.map((o) => (o.correcta ? { ...o, id: `${o.concepto}-${ejemplar}`, ejemplar, src: o.srcEjemplares?.[ejemplar] ?? srcDeEjemplar(o.src, ejemplar) } : o)),
   };
 }
 
