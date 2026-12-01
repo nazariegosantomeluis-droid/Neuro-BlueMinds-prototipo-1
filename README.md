@@ -335,6 +335,7 @@ npm test
 (equivale a `node --test`). Las pruebas cubren:
 
 - la máquina de estados: los seis estados, la omisión, los toques, la pausa, el audio y el fallo técnico;
+- partes de `src/app.js`, que monta la aplicación al importarse: `test/ayudas/extraer-funcion.mjs` extrae una función y la ejecuta con dobles mínimos (`test/app-ejecucion.test.js`, `test/resumen-bloque.test.js`);
 - el registro, el selector, la validación de fichas y el resumen;
 - las reglas de las bandas y de los conceptos;
 - las secuencias de ACT-07 y `check-items`;
