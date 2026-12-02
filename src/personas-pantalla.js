@@ -1,0 +1,135 @@
+// Pantalla «Personas y tableta» (#ajustes; tanda 13). Cada persona que usa la tableta abre con su
+// propio PIN (src/almacen.js). El administrador da de alta y de baja; cada quien cambia su PIN. Abajo,
+// el resultado de la autoprueba de la tableta (src/autoprueba.js) y el botón para repetirla.
+import { esc, navHTML, tituloHTML } from './paginas.js';
+import { PIN_MINIMO, NOMBRE_MAXIMO, ROLES } from './almacen.js';
+
+const NOMBRE_ROL = { administrador: 'Administrador', terapeuta: 'Terapeuta' };
+const fecha = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+};
+const campoPin = (name, label) => `<label>${label} <input name="${name}" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${PIN_MINIMO}" required autocomplete="off"></label>`;
+
+// HTML del resultado de la autoprueba (o de que todavía no se hizo).
+export function autopruebaHTML(registro) {
+  if (!registro) return '<p class="meta" data-autoprueba="ninguna">Esta tableta todavía no hace la autoprueba: se hace sola al iniciar la primera sesión.</p>';
+  const r = registro.resultado;
+  const datos = [
+    r.periodo_ms ? `pantalla a ${Math.round(1000 / r.periodo_ms)} Hz` : null,
+    r.proporcion_perdidos !== null && r.proporcion_perdidos !== undefined ? `${(100 * r.proporcion_perdidos).toFixed(1)} % de cuadros perdidos` : null,
+    r.resolucion_ms !== null && r.resolucion_ms !== undefined ? `reloj de ${r.resolucion_ms} ms` : null,
+    r.audio_ms !== null && r.audio_ms !== undefined ? `retraso del audio que reporta el navegador: ${r.audio_ms} ms` : 'el navegador no reporta el retraso del audio',
+  ].filter(Boolean);
+  return `<p class="${r.apta ? 'meta' : 'aviso'}" data-autoprueba="${r.apta ? 'apta' : 'no-apta'}">${r.apta ? 'Pasó la autoprueba' : `No pasó la autoprueba: ${esc(r.motivos.join('; '))}. Sus sesiones no tendrán indicadores de tiempo`} (${esc(fecha(registro.fecha))}).</p>
+    <p class="meta">${esc(datos.join(' · '))}.</p>`;
+}
+
+// ctx: { almacen, autoprueba() (registro guardado o null), repetirAutoprueba(), auditar }.
+export async function renderPersonas(app, ctx, mensaje = '') {
+  const { almacen } = ctx;
+  const yo = almacen.persona;
+  const personas = await almacen.personas();
+  const admin = yo?.rol === 'administrador';
+  app.innerHTML = `
+    <div class="adulto medio personas" id="contenido">
+      ${navHTML('')}
+      ${tituloHTML('Personas y tableta', 'Cada persona abre la tableta con su propio PIN. El administrador da de alta y de baja; nadie puede ver el PIN de otra persona ni recuperarlo.')}
+      <p class="mensaje" role="status" data-personas-mensaje>${esc(mensaje)}</p>
+      <section class="panel" aria-labelledby="personas-titulo">
+        <h2 id="personas-titulo">Personas registradas</h2>
+        <p class="meta">Abriste la tableta como <strong>${esc(yo?.nombre ?? '—')}</strong> (${esc(NOMBRE_ROL[yo?.rol] ?? '—')}). La auditoría registra quién hace cada cosa.</p>
+        <ul class="resumen" data-lista-personas>
+          ${personas
+            .map(
+              (p) => `<li>${esc(p.nombre)} · ${esc(NOMBRE_ROL[p.rol])}${p.id === yo?.id ? ' (tú)' : ''}${
+                admin && p.id !== yo?.id ? ` <button type="button" class="peligro" data-quitar="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Dar de baja</button>` : ''
+              }</li>`,
+            )
+            .join('')}
+        </ul>
+        ${
+          admin
+            ? `<form data-alta autocomplete="off">
+                 <h3>Dar de alta a una persona</h3>
+                 <p class="ayuda">La persona escribe su PIN aquí mismo (${PIN_MINIMO} dígitos o más). Para confirmarlo, escribe también el tuyo.</p>
+                 <label>Nombre o iniciales <input name="nombre" maxlength="${NOMBRE_MAXIMO}" required autocomplete="off"></label>
+                 <label>Rol <select name="rol">${ROLES.map((r) => `<option value="${r}" ${r === 'terapeuta' ? 'selected' : ''}>${NOMBRE_ROL[r]}</option>`).join('')}</select></label>
+                 ${campoPin('pin', 'PIN de la persona')}
+                 ${campoPin('pin2', 'Repite su PIN')}
+                 ${campoPin('admin', 'Tu PIN (administrador)')}
+                 <div class="acciones"><button type="submit" class="primario">Dar de alta</button></div>
+               </form>`
+            : '<p class="meta">Solo un administrador da de alta o de baja a las personas.</p>'
+        }
+      </section>
+      <section class="panel" aria-labelledby="mi-pin-titulo">
+        <h2 id="mi-pin-titulo">Cambiar mi PIN</h2>
+        <form data-cambiar-pin autocomplete="off">
+          ${campoPin('actual', 'PIN actual')}
+          ${campoPin('nuevo', 'PIN nuevo')}
+          ${campoPin('nuevo2', 'Repite el PIN nuevo')}
+          <div class="acciones"><button type="submit">Cambiar mi PIN</button></div>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="tableta-titulo">
+        <h2 id="tableta-titulo">Autoprueba de la tableta</h2>
+        <p class="ayuda">Mide cómo dibuja la pantalla (menos de 2 % de cuadros perdidos, 50 Hz o más) y la precisión del reloj. Se repite sola si cambia la versión de la aplicación o del navegador. El retraso del dedo a la pantalla se mide una vez por modelo de tableta, no aquí.</p>
+        ${autopruebaHTML(ctx.autoprueba())}
+        <div class="acciones"><button type="button" data-repetir-autoprueba>Repetir la autoprueba</button></div>
+      </section>
+    </div>`;
+  const decir = (m) => (app.querySelector('[data-personas-mensaje]').textContent = m);
+  const ocupado = (form, si) => form.querySelectorAll('button').forEach((b) => (b.disabled = si));
+  const alta = app.querySelector('[data-alta]');
+  if (alta) {
+    alta.onsubmit = async (e) => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(alta));
+      if (f.pin !== f.pin2) return decir('Los dos PIN de la persona no coinciden.');
+      ocupado(alta, true);
+      decir('Un momento…');
+      try {
+        const p = await almacen.agregarPersona({ nombre: f.nombre, rol: f.rol, pin: f.pin }, { pinAdministrador: f.admin });
+        ctx.auditar('persona', { accion: 'alta', id: p.id, nombre: p.nombre, rol: p.rol });
+        await renderPersonas(app, ctx, `${p.nombre} quedó dada de alta. Ya puede abrir la tableta con su PIN.`);
+      } catch (err) {
+        ocupado(alta, false);
+        decir(err.message);
+      }
+    };
+  }
+  for (const b of app.querySelectorAll('[data-quitar]')) {
+    b.onclick = async () => {
+      const pin = globalThis.prompt?.(`Para dar de baja a ${b.dataset.nombre}, escribe tu PIN de administrador.`);
+      if (!pin) return;
+      try {
+        await almacen.quitarPersona(b.dataset.quitar, { pinAdministrador: pin });
+        ctx.auditar('persona', { accion: 'baja', id: b.dataset.quitar });
+        await renderPersonas(app, ctx, `${b.dataset.nombre} quedó dada de baja: su PIN ya no abre la tableta.`);
+      } catch (err) {
+        decir(err.message);
+      }
+    };
+  }
+  const cambio = app.querySelector('[data-cambiar-pin]');
+  cambio.onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(cambio));
+    if (f.nuevo !== f.nuevo2) return decir('Los dos PIN nuevos no coinciden.');
+    ocupado(cambio, true);
+    decir('Un momento…');
+    try {
+      await almacen.cambiarPin(f.actual, f.nuevo);
+      ctx.auditar('persona', { accion: 'cambio_pin', id: yo.id });
+      await renderPersonas(app, ctx, 'Tu PIN cambió. Desde ahora abres la tableta con el nuevo.');
+    } catch (err) {
+      ocupado(cambio, false);
+      decir(err.message);
+    }
+  };
+  app.querySelector('[data-repetir-autoprueba]').onclick = async () => {
+    await ctx.repetirAutoprueba();
+    await renderPersonas(app, ctx, 'Autoprueba repetida.');
+  };
+}
