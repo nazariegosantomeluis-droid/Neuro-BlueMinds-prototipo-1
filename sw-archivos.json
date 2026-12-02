@@ -358,6 +358,7 @@
   "src/bloqueo.js",
   "src/catalogo.js",
   "src/clinico/apoyo.js",
+  "src/clinico/clinico-pantalla.js",
   "src/clinico/ficha-calidad.js",
   "src/clinico/n-de-1.js",
   "src/clinico/plantillas.json",

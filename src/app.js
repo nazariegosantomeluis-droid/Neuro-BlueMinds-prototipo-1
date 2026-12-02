@@ -6,13 +6,16 @@ import { sesionesPreviasConActividad, ordenAlterno, parejaAlterna } from './alte
 import { parsearCSV, estadosDeArchivos, bloqueosDeEstudio } from './compuerta.js';
 import { describirDispositivo, modeloDelDispositivo } from './dispositivo.js';
 import { fichaDeCalidad, fichaHTML } from './clinico/ficha-calidad.js';
+import { activoEn } from './clinico/apoyo.js';
+import { renderClinico, APOYO_PREF } from './clinico/clinico-pantalla.js';
+import { PLANES_KEY } from './clinico/n-de-1.js';
 import { startBlock, NO_AUDIO_MSG, NO_AUDIO_SESION_MSG } from './engine/trial.js';
 import { browserEnv, eventTime } from './engine/clock.js';
 import { createAudio } from './engine/audio.js';
 import { marcarFueraDeTarea, paraExportar, frecuenciaSesion } from './engine/quality.js';
 import { lineasDelBloque } from './resumen.js';
 import { comprobarFrecuencia } from './frecuencia.js';
-import { PANTALLAS, cargarCatalogo, requiereModoExperto } from './catalogo.js';
+import { PANTALLAS, cargarCatalogo, requiereModoExperto, esPiloto } from './catalogo.js';
 import { juegoDeSesion } from './activities/categorias.js';
 import { elegirPorEmocion } from './activities/emociones.js';
 import { esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
@@ -83,7 +86,7 @@ const almacen = crearAlmacen({
       return memoriaIDB();
     }
   })(),
-  claves: [REGISTRO_KEY, SESION_KEY, NINO_KEY, AUDITORIA_KEY, HISTORIAL_KEY, RESUMEN_KEY, SALIDA_KEY],
+  claves: [REGISTRO_KEY, SESION_KEY, NINO_KEY, AUDITORIA_KEY, HISTORIAL_KEY, RESUMEN_KEY, SALIDA_KEY, PLANES_KEY],
 });
 const log = createLog(almacen.storage);
 // Una fila por sesión: inicio, fin, pausas, terminación anticipada y nivel de apoyo por bloque.
@@ -416,7 +419,25 @@ function route() {
   else if (ruta === 'formulario' && !state.problemas.items) renderF3(app, state);
   else if (ruta === 'opinion') renderOpinion(app);
   else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null });
-  else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
+  else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
+  else if (ruta === 'clinico')
+    renderClinico(app, {
+      estudio: enEstudio(),
+      ninos: ninos.rows(),
+      fichas: Object.fromEntries(Object.entries(state.fichas).filter(([id]) => esPiloto(id))),
+      sesiones,
+      ensayos: exportados,
+      storage: almacen.storage,
+      prefs,
+      editSesion,
+      plantillas: state.plantillasClinico,
+      params: new URLSearchParams(query),
+      ahora: () => Date.now(),
+      preparar: (campos) => {
+        state.form = { ...state.form, ...campos, experto: '' };
+        location.hash = '#inicio';
+      },
+    });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'calibracion') {
     renderCalibracion(app, {
@@ -1212,12 +1233,14 @@ function confirmarVozGrabada() {
 }
 
 // Pantalla del niño: escenario y botón de pausa del terapeuta. En modo experto: el código del ítem en
-// una esquina y un botón para pasar al siguiente ítem.
-function montarNino({ experto = false, claseStage = '' } = {}) {
+// una esquina y un botón para pasar al siguiente ítem. apoyo: el botón discreto del apoyo por ensayo
+// (modo clínico, tanda 12).
+function montarNino({ experto = false, claseStage = '', apoyo = false } = {}) {
   app.innerHTML = `
     <div class="nino">
       <div class="stage ${claseStage}" id="stage"></div>
       <button type="button" class="esquina" id="pausa" aria-label="Menú del terapeuta: mantener pulsado">${ICONO_PAUSA}</button>
+      ${apoyo ? '<button type="button" class="apoyo-ensayo" id="apoyo-ensayo" aria-label="Marcar apoyo en este ensayo"></button>' : ''}
       ${experto ? '<p class="codigo-item" id="codigo-item"></p><button type="button" class="siguiente" id="siguiente">Siguiente</button>' : ''}
     </div>`;
   const wrap = app.firstElementChild;
@@ -1273,7 +1296,10 @@ async function runBlock(opciones) {
 // de la sesión con niño (por ejemplo, la mitad de conceptos de la fase 2).
 async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s, usados, pantalla, periodo }) {
   const banda = bandaDeFicha.id;
-  const { wrap, stage } = montarNino({ experto: s.experto });
+  // Apoyo por ensayo (modo clínico, src/clinico/apoyo.js): nunca en modo de estudio.
+  const nivelApoyo = activoEn({ estudio: enEstudio(), pedido: Boolean(prefs.get(APOYO_PREF, '')) }) ? prefs.get(APOYO_PREF, '') : null;
+  const { wrap, stage } = montarNino({ experto: s.experto, apoyo: Boolean(nivelApoyo) });
+  const tocados = new Map(); // ensayo → nivel de apoyo marcado por el terapeuta
   state.running = true;
   const wake = navigator.wakeLock ? await navigator.wakeLock.request('screen').catch(() => null) : null;
   const env = browserEnv({ framePeriod: periodo, audio });
@@ -1361,6 +1387,15 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
     block.pointer({ t: eventTime(e), x: Math.round(e.clientX), y: Math.round(e.clientY), pos: opcion ? Number(opcion.dataset.pos) : null });
   });
   mantenerPulsado(wrap.querySelector('#pausa'), () => block.pause());
+  const botonApoyo = wrap.querySelector('#apoyo-ensayo');
+  botonApoyo?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation(); // no llega al motor: no es una respuesta del niño
+    if (!ensayo) return;
+    tocados.set(ensayo, nivelApoyo);
+    botonApoyo.classList.add('marcado');
+    setTimeout(() => botonApoyo.classList.remove('marcado'), 400);
+  });
 
   let rows;
   try {
@@ -1384,6 +1419,11 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
   }
   const deLaSesion = log.rows().filter((r) => r.sesion_id === s.id);
   editSesion(s.id, (r) => Object.assign(r, { fin: new Date().toISOString(), ensayos: deLaSesion.length, ...frecuenciaSesion(deLaSesion) }));
+  // Apoyo por ensayo: la columna `apoyo` del registro (el terapeuta, durante el bloque).
+  if (nivelApoyo) {
+    const delBloque = new Set(rows);
+    log.edit((all) => all.filter((r) => delBloque.has(r)).forEach((r) => (r.apoyo = tocados.get(r.ensayo) ?? 'ninguno')));
+  }
   // Una orden de malestar después de la última ventana (por ejemplo, al terminar el bloque) también es
   // señal: la envolvente decide la bajada, que vale para el bloque siguiente.
   adaptacion?.alTerminarBloque(rows);
