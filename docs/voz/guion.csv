@@ -1,0 +1,346 @@
+numero,archivo,texto,actividades,piloto,existe
+1,assets/audio/cual-es-igual.mp3,¿Cuál es igual?,ACT-01,si,no
+2,assets/audio/donde-esta-el-avion.mp3,¿Dónde está el avión?,ACT-02,si,no
+3,assets/audio/donde-esta-el-barco.mp3,¿Dónde está el barco?,ACT-02,si,no
+4,assets/audio/donde-esta-el-caballo.mp3,¿Dónde está el caballo?,ACT-02,si,no
+5,assets/audio/donde-esta-el-calcetin.mp3,¿Dónde está el calcetín?,ACT-02,si,no
+6,assets/audio/donde-esta-el-camion.mp3,¿Dónde está el camión?,ACT-02,si,no
+7,assets/audio/donde-esta-el-camion-de-bomberos.mp3,¿Dónde está el camión de bomberos?,ACT-02,si,no
+8,assets/audio/donde-esta-el-carro.mp3,¿Dónde está el carro?,ACT-02,si,no
+9,assets/audio/donde-esta-el-cepillo-de-dientes.mp3,¿Dónde está el cepillo de dientes?,ACT-02,si,no
+10,assets/audio/donde-esta-el-conejo.mp3,¿Dónde está el conejo?,ACT-02,si,no
+11,assets/audio/donde-esta-el-gato.mp3,¿Dónde está el gato?,ACT-02,si,no
+12,assets/audio/donde-esta-el-helicoptero.mp3,¿Dónde está el helicóptero?,ACT-02,si,no
+13,assets/audio/donde-esta-el-huevo.mp3,¿Dónde está el huevo?,ACT-02,si,no
+14,assets/audio/donde-esta-el-jabon.mp3,¿Dónde está el jabón?,ACT-02,si,no
+15,assets/audio/donde-esta-el-ojo.mp3,¿Dónde está el ojo?,ACT-02,si,no
+16,assets/audio/donde-esta-el-pajaro.mp3,¿Dónde está el pájaro?,ACT-02,si,no
+17,assets/audio/donde-esta-el-pan.mp3,¿Dónde está el pan?,ACT-02,si,no
+18,assets/audio/donde-esta-el-pantalon.mp3,¿Dónde está el pantalón?,ACT-02,si,no
+19,assets/audio/donde-esta-el-pastel.mp3,¿Dónde está el pastel?,ACT-02,si,no
+20,assets/audio/donde-esta-el-pato.mp3,¿Dónde está el pato?,ACT-02,si,no
+21,assets/audio/donde-esta-el-peine.mp3,¿Dónde está el peine?,ACT-02,si,no
+22,assets/audio/donde-esta-el-pelo.mp3,¿Dónde está el pelo?,ACT-02,si,no
+23,assets/audio/donde-esta-el-perro.mp3,¿Dónde está el perro?,ACT-02,si,no
+24,assets/audio/donde-esta-el-pie.mp3,¿Dónde está el pie?,ACT-02,si,no
+25,assets/audio/donde-esta-el-platano.mp3,¿Dónde está el plátano?,ACT-02,si,no
+26,assets/audio/donde-esta-el-plato.mp3,¿Dónde está el plato?,ACT-02,si,no
+27,assets/audio/donde-esta-el-pollito.mp3,¿Dónde está el pollito?,ACT-02,si,no
+28,assets/audio/donde-esta-el-short.mp3,¿Dónde está el short?,ACT-02,si,no
+29,assets/audio/donde-esta-el-sombrero.mp3,¿Dónde está el sombrero?,ACT-02,si,no
+30,assets/audio/donde-esta-el-sueter.mp3,¿Dónde está el suéter?,ACT-02,si,no
+31,assets/audio/donde-esta-el-telefono.mp3,¿Dónde está el teléfono?,ACT-02,si,no
+32,assets/audio/donde-esta-el-tren.mp3,¿Dónde está el tren?,ACT-02,si,no
+33,assets/audio/donde-esta-el-vaso.mp3,¿Dónde está el vaso?,ACT-02,si,no
+34,assets/audio/donde-esta-el-vestido.mp3,¿Dónde está el vestido?,ACT-02,si,no
+35,assets/audio/donde-esta-el-zapato.mp3,¿Dónde está el zapato?,ACT-02,si,no
+36,assets/audio/donde-esta-la-almohada.mp3,¿Dónde está la almohada?,ACT-02,si,no
+37,assets/audio/donde-esta-la-arana.mp3,¿Dónde está la araña?,ACT-02,si,no
+38,assets/audio/donde-esta-la-bicicleta.mp3,¿Dónde está la bicicleta?,ACT-02,si,no
+39,assets/audio/donde-esta-la-boca.mp3,¿Dónde está la boca?,ACT-02,si,no
+40,assets/audio/donde-esta-la-cabeza.mp3,¿Dónde está la cabeza?,ACT-02,si,no
+41,assets/audio/donde-esta-la-carreola.mp3,¿Dónde está la carreola?,ACT-02,si,no
+42,assets/audio/donde-esta-la-cuchara.mp3,¿Dónde está la cuchara?,ACT-02,si,no
+43,assets/audio/donde-esta-la-escoba.mp3,¿Dónde está la escoba?,ACT-02,si,no
+44,assets/audio/donde-esta-la-falda.mp3,¿Dónde está la falda?,ACT-02,si,no
+45,assets/audio/donde-esta-la-galleta.mp3,¿Dónde está la galleta?,ACT-02,si,no
+46,assets/audio/donde-esta-la-leche.mp3,¿Dónde está la leche?,ACT-02,si,no
+47,assets/audio/donde-esta-la-mano.mp3,¿Dónde está la mano?,ACT-02,si,no
+48,assets/audio/donde-esta-la-manzana.mp3,¿Dónde está la manzana?,ACT-02,si,no
+49,assets/audio/donde-esta-la-mariposa.mp3,¿Dónde está la mariposa?,ACT-02,si,no
+50,assets/audio/donde-esta-la-moto.mp3,¿Dónde está la moto?,ACT-02,si,no
+51,assets/audio/donde-esta-la-naranja.mp3,¿Dónde está la naranja?,ACT-02,si,no
+52,assets/audio/donde-esta-la-nariz.mp3,¿Dónde está la nariz?,ACT-02,si,no
+53,assets/audio/donde-esta-la-oreja.mp3,¿Dónde está la oreja?,ACT-02,si,no
+54,assets/audio/donde-esta-la-paleta.mp3,¿Dónde está la paleta?,ACT-02,si,no
+55,assets/audio/donde-esta-la-panza.mp3,¿Dónde está la panza?,ACT-02,si,no
+56,assets/audio/donde-esta-la-playera.mp3,¿Dónde está la playera?,ACT-02,si,no
+57,assets/audio/donde-esta-la-tortilla.mp3,¿Dónde está la tortilla?,ACT-02,si,no
+58,assets/audio/donde-esta-la-vaca.mp3,¿Dónde está la vaca?,ACT-02,si,no
+59,assets/audio/donde-estan-las-llaves.mp3,¿Dónde están las llaves?,ACT-02,si,no
+60,assets/audio/donde-estan-los-dientes.mp3,¿Dónde están los dientes?,ACT-02,si,no
+61,assets/audio/donde-estan-los-lentes.mp3,¿Dónde están los lentes?,ACT-02,si,no
+62,assets/audio/por-color.mp3,Por color,ACT-07,si,no
+63,assets/audio/por-forma.mp3,Por forma,ACT-07,si,no
+64,assets/audio/el-conejo-esta-abajo-de-la-mesa.mp3,El conejo está abajo de la mesa.,ACT-04,no,no
+65,assets/audio/el-conejo-esta-al-lado-de-la-caja.mp3,El conejo está al lado de la caja.,ACT-04,no,no
+66,assets/audio/el-gato-esta-abajo-de-la-mesa.mp3,El gato está abajo de la mesa.,ACT-04,no,no
+67,assets/audio/el-gato-esta-al-lado-de-la-caja.mp3,El gato está al lado de la caja.,ACT-04,no,no
+68,assets/audio/el-gato-esta-al-lado-de-la-mesa.mp3,El gato está al lado de la mesa.,ACT-04,no,no
+69,assets/audio/el-nino-abraza-al-conejo.mp3,El niño abraza al conejo.,ACT-04,no,no
+70,assets/audio/el-nino-abraza-al-gato.mp3,El niño abraza al gato.,ACT-04,no,no
+71,assets/audio/el-nino-abraza-al-pato.mp3,El niño abraza al pato.,ACT-04,no,no
+72,assets/audio/el-nino-abraza-al-perro.mp3,El niño abraza al perro.,ACT-04,no,no
+73,assets/audio/el-nino-abraza-al-pollito.mp3,El niño abraza al pollito.,ACT-04,no,no
+74,assets/audio/el-nino-barre.mp3,El niño barre.,ACT-04,no,no
+75,assets/audio/el-nino-bebe.mp3,El niño bebe.,ACT-04,no,no
+76,assets/audio/el-nino-come.mp3,El niño come.,ACT-04,no,no
+77,assets/audio/el-nino-come-un-platano.mp3,El niño come un plátano.,ACT-04,no,no
+78,assets/audio/el-nino-come-una-galleta.mp3,El niño come una galleta.,ACT-04,no,no
+79,assets/audio/el-nino-come-una-manzana.mp3,El niño come una manzana.,ACT-04,no,no
+80,assets/audio/el-nino-come-una-naranja.mp3,El niño come una naranja.,ACT-04,no,no
+81,assets/audio/el-nino-come-una-paleta.mp3,El niño come una paleta.,ACT-04,no,no
+82,assets/audio/el-nino-corre.mp3,El niño corre.,ACT-04,no,no
+83,assets/audio/el-nino-duerme.mp3,El niño duerme.,ACT-04,no,no
+84,assets/audio/el-nino-habla-por-telefono.mp3,El niño habla por teléfono.,ACT-04,no,no
+85,assets/audio/el-nino-no-barre.mp3,El niño no barre.,ACT-04,no,no
+86,assets/audio/el-nino-no-bebe.mp3,El niño no bebe.,ACT-04,no,no
+87,assets/audio/el-nino-no-come.mp3,El niño no come.,ACT-04,no,no
+88,assets/audio/el-nino-no-corre.mp3,El niño no corre.,ACT-04,no,no
+89,assets/audio/el-nino-no-duerme.mp3,El niño no duerme.,ACT-04,no,no
+90,assets/audio/el-nino-no-habla-por-telefono.mp3,El niño no habla por teléfono.,ACT-04,no,no
+91,assets/audio/el-nino-no-salta.mp3,El niño no salta.,ACT-04,no,no
+92,assets/audio/el-nino-no-se-peina.mp3,El niño no se peina.,ACT-04,no,no
+93,assets/audio/el-nino-salta.mp3,El niño salta.,ACT-04,no,no
+94,assets/audio/el-nino-se-peina.mp3,El niño se peina.,ACT-04,no,no
+95,assets/audio/el-pato-esta-al-lado-de-la-caja.mp3,El pato está al lado de la caja.,ACT-04,no,no
+96,assets/audio/el-pato-esta-al-lado-de-la-mesa.mp3,El pato está al lado de la mesa.,ACT-04,no,no
+97,assets/audio/el-perro-esta-al-lado-de-la-caja.mp3,El perro está al lado de la caja.,ACT-04,no,no
+98,assets/audio/el-perro-esta-arriba-de-la-caja.mp3,El perro está arriba de la caja.,ACT-04,no,no
+99,assets/audio/el-perro-esta-arriba-de-la-mesa.mp3,El perro está arriba de la mesa.,ACT-04,no,no
+100,assets/audio/el-pollito-esta-abajo-de-la-mesa.mp3,El pollito está abajo de la mesa.,ACT-04,no,no
+101,assets/audio/el-pollito-esta-arriba-de-la-caja.mp3,El pollito está arriba de la caja.,ACT-04,no,no
+102,assets/audio/el-pollito-esta-arriba-de-la-mesa.mp3,El pollito está arriba de la mesa.,ACT-04,no,no
+103,assets/audio/el-zapato-esta-abajo-de-la-mesa.mp3,El zapato está abajo de la mesa.,ACT-04,no,no
+104,assets/audio/el-zapato-esta-al-lado-de-la-caja.mp3,El zapato está al lado de la caja.,ACT-04,no,no
+105,assets/audio/el-zapato-esta-dentro-de-la-caja.mp3,El zapato está dentro de la caja.,ACT-04,no,no
+106,assets/audio/la-nina-abraza-al-conejo.mp3,La niña abraza al conejo.,ACT-04,no,no
+107,assets/audio/la-nina-abraza-al-gato.mp3,La niña abraza al gato.,ACT-04,no,no
+108,assets/audio/la-nina-abraza-al-pato.mp3,La niña abraza al pato.,ACT-04,no,no
+109,assets/audio/la-nina-abraza-al-perro.mp3,La niña abraza al perro.,ACT-04,no,no
+110,assets/audio/la-nina-abraza-al-pollito.mp3,La niña abraza al pollito.,ACT-04,no,no
+111,assets/audio/la-nina-barre.mp3,La niña barre.,ACT-04,no,no
+112,assets/audio/la-nina-bebe.mp3,La niña bebe.,ACT-04,no,no
+113,assets/audio/la-nina-come.mp3,La niña come.,ACT-04,no,no
+114,assets/audio/la-nina-come-un-platano.mp3,La niña come un plátano.,ACT-04,no,no
+115,assets/audio/la-nina-come-una-galleta.mp3,La niña come una galleta.,ACT-04,no,no
+116,assets/audio/la-nina-come-una-manzana.mp3,La niña come una manzana.,ACT-04,no,no
+117,assets/audio/la-nina-come-una-naranja.mp3,La niña come una naranja.,ACT-04,no,no
+118,assets/audio/la-nina-come-una-paleta.mp3,La niña come una paleta.,ACT-04,no,no
+119,assets/audio/la-nina-corre.mp3,La niña corre.,ACT-04,no,no
+120,assets/audio/la-nina-duerme.mp3,La niña duerme.,ACT-04,no,no
+121,assets/audio/la-nina-habla-por-telefono.mp3,La niña habla por teléfono.,ACT-04,no,no
+122,assets/audio/la-nina-no-barre.mp3,La niña no barre.,ACT-04,no,no
+123,assets/audio/la-nina-no-bebe.mp3,La niña no bebe.,ACT-04,no,no
+124,assets/audio/la-nina-no-come.mp3,La niña no come.,ACT-04,no,no
+125,assets/audio/la-nina-no-corre.mp3,La niña no corre.,ACT-04,no,no
+126,assets/audio/la-nina-no-duerme.mp3,La niña no duerme.,ACT-04,no,no
+127,assets/audio/la-nina-no-habla-por-telefono.mp3,La niña no habla por teléfono.,ACT-04,no,no
+128,assets/audio/la-nina-no-salta.mp3,La niña no salta.,ACT-04,no,no
+129,assets/audio/la-nina-no-se-peina.mp3,La niña no se peina.,ACT-04,no,no
+130,assets/audio/la-nina-salta.mp3,La niña salta.,ACT-04,no,no
+131,assets/audio/la-nina-se-peina.mp3,La niña se peina.,ACT-04,no,no
+132,assets/audio/sonido-avion-1.mp3,Escucha.,ACT-05,no,si
+133,assets/audio/sonido-avion-2.mp3,Escucha.,ACT-05,no,si
+134,assets/audio/sonido-camion-de-bomberos-1.mp3,Escucha.,ACT-05,no,si
+135,assets/audio/sonido-camion-de-bomberos-2.mp3,Escucha.,ACT-05,no,si
+136,assets/audio/sonido-carro-1.mp3,Escucha.,ACT-05,no,si
+137,assets/audio/sonido-carro-2.mp3,Escucha.,ACT-05,no,si
+138,assets/audio/sonido-cepillo-de-dientes-1.mp3,Escucha.,ACT-05,no,si
+139,assets/audio/sonido-cepillo-de-dientes-2.mp3,Escucha.,ACT-05,no,si
+140,assets/audio/sonido-gato-1.mp3,Escucha.,ACT-05,no,si
+141,assets/audio/sonido-gato-2.mp3,Escucha.,ACT-05,no,si
+142,assets/audio/sonido-helicoptero-1.mp3,Escucha.,ACT-05,no,si
+143,assets/audio/sonido-helicoptero-2.mp3,Escucha.,ACT-05,no,si
+144,assets/audio/sonido-mano-1.mp3,Escucha.,ACT-05,no,si
+145,assets/audio/sonido-mano-2.mp3,Escucha.,ACT-05,no,si
+146,assets/audio/sonido-pajaro-1.mp3,Escucha.,ACT-05,no,si
+147,assets/audio/sonido-pajaro-2.mp3,Escucha.,ACT-05,no,si
+148,assets/audio/sonido-perro-1.mp3,Escucha.,ACT-05,no,si
+149,assets/audio/sonido-perro-2.mp3,Escucha.,ACT-05,no,si
+150,assets/audio/sonido-tren-1.mp3,Escucha.,ACT-05,no,si
+151,assets/audio/sonido-tren-2.mp3,Escucha.,ACT-05,no,si
+152,assets/audio/sonido-vaca-1.mp3,Escucha.,ACT-05,no,si
+153,assets/audio/sonido-vaca-2.mp3,Escucha.,ACT-05,no,si
+154,assets/audio/sonido-vaso-1.mp3,Escucha.,ACT-05,no,si
+155,assets/audio/sonido-vaso-2.mp3,Escucha.,ACT-05,no,si
+156,assets/audio/donde-va.mp3,¿Dónde va?,ACT-06,no,no
+157,assets/audio/busca-el-avion.mp3,Busca el avión,ACT-08,no,no
+158,assets/audio/busca-el-camion.mp3,Busca el camión,ACT-08,no,no
+159,assets/audio/busca-el-carro.mp3,Busca el carro,ACT-08,no,no
+160,assets/audio/busca-el-gato.mp3,Busca el gato,ACT-08,no,no
+161,assets/audio/busca-el-helicoptero.mp3,Busca el helicóptero,ACT-08,no,no
+162,assets/audio/busca-el-huevo.mp3,Busca el huevo,ACT-08,no,no
+163,assets/audio/busca-el-pajaro.mp3,Busca el pájaro,ACT-08,no,no
+164,assets/audio/busca-el-pan.mp3,Busca el pan,ACT-08,no,no
+165,assets/audio/busca-el-pantalon.mp3,Busca el pantalón,ACT-08,no,no
+166,assets/audio/busca-el-pastel.mp3,Busca el pastel,ACT-08,no,no
+167,assets/audio/busca-el-pato.mp3,Busca el pato,ACT-08,no,no
+168,assets/audio/busca-el-peine.mp3,Busca el peine,ACT-08,no,no
+169,assets/audio/busca-el-pelo.mp3,Busca el pelo,ACT-08,no,no
+170,assets/audio/busca-el-perro.mp3,Busca el perro,ACT-08,no,no
+171,assets/audio/busca-el-pie.mp3,Busca el pie,ACT-08,no,no
+172,assets/audio/busca-el-platano.mp3,Busca el plátano,ACT-08,no,no
+173,assets/audio/busca-el-pollito.mp3,Busca el pollito,ACT-08,no,no
+174,assets/audio/busca-el-sombrero.mp3,Busca el sombrero,ACT-08,no,no
+175,assets/audio/busca-el-sueter.mp3,Busca el suéter,ACT-08,no,no
+176,assets/audio/busca-el-telefono.mp3,Busca el teléfono,ACT-08,no,no
+177,assets/audio/busca-el-vaso.mp3,Busca el vaso,ACT-08,no,no
+178,assets/audio/busca-el-vestido.mp3,Busca el vestido,ACT-08,no,no
+179,assets/audio/busca-el-zapato.mp3,Busca el zapato,ACT-08,no,no
+180,assets/audio/busca-la-arana.mp3,Busca la araña,ACT-08,no,no
+181,assets/audio/busca-la-boca.mp3,Busca la boca,ACT-08,no,no
+182,assets/audio/busca-la-cabeza.mp3,Busca la cabeza,ACT-08,no,no
+183,assets/audio/busca-la-carreola.mp3,Busca la carreola,ACT-08,no,no
+184,assets/audio/busca-la-escoba.mp3,Busca la escoba,ACT-08,no,no
+185,assets/audio/busca-la-leche.mp3,Busca la leche,ACT-08,no,no
+186,assets/audio/busca-la-manzana.mp3,Busca la manzana,ACT-08,no,no
+187,assets/audio/busca-la-mariposa.mp3,Busca la mariposa,ACT-08,no,no
+188,assets/audio/busca-la-moto.mp3,Busca la moto,ACT-08,no,no
+189,assets/audio/busca-la-naranja.mp3,Busca la naranja,ACT-08,no,no
+190,assets/audio/busca-la-nariz.mp3,Busca la nariz,ACT-08,no,no
+191,assets/audio/busca-la-panza.mp3,Busca la panza,ACT-08,no,no
+192,assets/audio/busca-la-playera.mp3,Busca la playera,ACT-08,no,no
+193,assets/audio/busca-la-tortilla.mp3,Busca la tortilla,ACT-08,no,no
+194,assets/audio/busca-la-vaca.mp3,Busca la vaca,ACT-08,no,no
+195,assets/audio/busca-las-llaves.mp3,Busca las llaves,ACT-08,no,no
+196,assets/audio/busca-los-lentes.mp3,Busca los lentes,ACT-08,no,no
+197,assets/audio/toca-el-avion-la-mano-y-al-final-la-almohada.mp3,"Toca el avión, la mano y al final la almohada.",ACT-10,no,no
+198,assets/audio/toca-el-caballo-el-peine-el-helicoptero-el-sombrero-y-al-final-la-manzana.mp3,"Toca el caballo, el peine, el helicóptero, el sombrero y al final la manzana.",ACT-10,no,no
+199,assets/audio/toca-el-cepillo-de-dientes-y-despues-el-huevo.mp3,Toca el cepillo de dientes y después el huevo.,ACT-10,no,no
+200,assets/audio/toca-el-conejo-el-vaso-la-carreola-y-al-final-el-pan.mp3,"Toca el conejo, el vaso, la carreola y al final el pan.",ACT-10,no,no
+201,assets/audio/toca-el-gato-el-telefono-la-manzana-y-al-final-el-camion-de-bomberos.mp3,"Toca el gato, el teléfono, la manzana y al final el camión de bomberos.",ACT-10,no,no
+202,assets/audio/toca-el-helicoptero-el-pantalon-las-llaves-y-al-final-la-mano.mp3,"Toca el helicóptero, el pantalón, las llaves y al final la mano.",ACT-10,no,no
+203,assets/audio/toca-el-jabon-el-ojo-el-platano-y-al-final-el-avion.mp3,"Toca el jabón, el ojo, el plátano y al final el avión.",ACT-10,no,no
+204,assets/audio/toca-el-ojo-el-pan-las-llaves-y-al-final-el-sueter.mp3,"Toca el ojo, el pan, las llaves y al final el suéter.",ACT-10,no,no
+205,assets/audio/toca-el-ojo-la-arana-el-vaso-el-platano-y-al-final-el-avion.mp3,"Toca el ojo, la araña, el vaso, el plátano y al final el avión.",ACT-10,no,no
+206,assets/audio/toca-el-ojo-y-despues-la-escoba.mp3,Toca el ojo y después la escoba.,ACT-10,no,no
+207,assets/audio/toca-el-pan-la-carreola-el-pajaro-el-cepillo-de-dientes-y-al-final-los-lentes.mp3,"Toca el pan, la carreola, el pájaro, el cepillo de dientes y al final los lentes.",ACT-10,no,no
+208,assets/audio/toca-el-pato-las-llaves-el-calcetin-y-al-final-el-huevo.mp3,"Toca el pato, las llaves, el calcetín y al final el huevo.",ACT-10,no,no
+209,assets/audio/toca-el-peine-la-moto-y-al-final-el-platano.mp3,"Toca el peine, la moto y al final el plátano.",ACT-10,no,no
+210,assets/audio/toca-el-peine-la-oreja-el-huevo-y-al-final-el-avion.mp3,"Toca el peine, la oreja, el huevo y al final el avión.",ACT-10,no,no
+211,assets/audio/toca-el-peine-y-despues-la-paleta.mp3,Toca el peine y después la paleta.,ACT-10,no,no
+212,assets/audio/toca-el-pollito-la-falda-el-cepillo-de-dientes-el-pelo-y-al-final-el-camion-de-bomberos.mp3,"Toca el pollito, la falda, el cepillo de dientes, el pelo y al final el camión de bomberos.",ACT-10,no,no
+213,assets/audio/toca-el-sueter-y-despues-los-dientes.mp3,Toca el suéter y después los dientes.,ACT-10,no,no
+214,assets/audio/toca-el-telefono-el-avion-y-al-final-el-pie.mp3,"Toca el teléfono, el avión y al final el pie.",ACT-10,no,no
+215,assets/audio/toca-el-tren-el-vaso-y-al-final-la-arana.mp3,"Toca el tren, el vaso y al final la araña.",ACT-10,no,no
+216,assets/audio/toca-el-vaso-la-cabeza-y-al-final-el-pato.mp3,"Toca el vaso, la cabeza y al final el pato.",ACT-10,no,no
+217,assets/audio/toca-el-vaso-y-despues-la-moto.mp3,Toca el vaso y después la moto.,ACT-10,no,no
+218,assets/audio/toca-la-almohada-la-manzana-la-oreja-el-vestido-y-al-final-el-avion.mp3,"Toca la almohada, la manzana, la oreja, el vestido y al final el avión.",ACT-10,no,no
+219,assets/audio/toca-la-arana-la-oreja-el-vestido-y-al-final-la-carreola.mp3,"Toca la araña, la oreja, el vestido y al final la carreola.",ACT-10,no,no
+220,assets/audio/toca-la-arana-y-despues-el-calcetin.mp3,Toca la araña y después el calcetín.,ACT-10,no,no
+221,assets/audio/toca-la-bicicleta-el-huevo-y-al-final-la-almohada.mp3,"Toca la bicicleta, el huevo y al final la almohada.",ACT-10,no,no
+222,assets/audio/toca-la-boca-el-tren-el-pantalon-y-al-final-el-gato.mp3,"Toca la boca, el tren, el pantalón y al final el gato.",ACT-10,no,no
+223,assets/audio/toca-la-cabeza-el-perro-el-pantalon-la-manzana-y-al-final-el-peine.mp3,"Toca la cabeza, el perro, el pantalón, la manzana y al final el peine.",ACT-10,no,no
+224,assets/audio/toca-la-cabeza-la-mariposa-y-al-final-la-leche.mp3,"Toca la cabeza, la mariposa y al final la leche.",ACT-10,no,no
+225,assets/audio/toca-la-galleta-el-jabon-el-avion-la-falda-y-al-final-el-pajaro.mp3,"Toca la galleta, el jabón, el avión, la falda y al final el pájaro.",ACT-10,no,no
+226,assets/audio/toca-la-leche-el-cepillo-de-dientes-y-al-final-el-pajaro.mp3,"Toca la leche, el cepillo de dientes y al final el pájaro.",ACT-10,no,no
+227,assets/audio/toca-la-leche-la-cabeza-y-al-final-la-mariposa.mp3,"Toca la leche, la cabeza y al final la mariposa.",ACT-10,no,no
+228,assets/audio/toca-la-leche-y-despues-la-bicicleta.mp3,Toca la leche y después la bicicleta.,ACT-10,no,no
+229,assets/audio/toca-la-mano-el-cepillo-de-dientes-y-al-final-el-huevo.mp3,"Toca la mano, el cepillo de dientes y al final el huevo.",ACT-10,no,no
+230,assets/audio/toca-la-moto-y-despues-la-oreja.mp3,Toca la moto y después la oreja.,ACT-10,no,no
+231,assets/audio/toca-la-paleta-los-lentes-el-peine-el-helicoptero-y-al-final-el-pie.mp3,"Toca la paleta, los lentes, el peine, el helicóptero y al final el pie.",ACT-10,no,no
+232,assets/audio/toca-la-panza-el-perro-el-barco-y-al-final-el-sueter.mp3,"Toca la panza, el perro, el barco y al final el suéter.",ACT-10,no,no
+233,assets/audio/toca-la-panza-y-despues-la-galleta.mp3,Toca la panza y después la galleta.,ACT-10,no,no
+234,assets/audio/toca-la-playera-y-despues-el-gato.mp3,Toca la playera y después el gato.,ACT-10,no,no
+235,assets/audio/toca-la-vaca-la-mano-las-llaves-la-leche-y-al-final-el-pantalon.mp3,"Toca la vaca, la mano, las llaves, la leche y al final el pantalón.",ACT-10,no,no
+236,assets/audio/toca-los-dientes-la-naranja-el-perro-el-calcetin-y-al-final-la-escoba.mp3,"Toca los dientes, la naranja, el perro, el calcetín y al final la escoba.",ACT-10,no,no
+237,assets/audio/cual-sigue.mp3,¿Cuál sigue?,ACT-11,no,no
+238,assets/audio/como-se-siente.mp3,¿Cómo se siente?,ACT-14,no,no
+239,assets/audio/cual-empieza-como-arana.mp3,¿Cuál empieza como araña?,ACT-15,no,no
+240,assets/audio/cual-empieza-como-avion.mp3,¿Cuál empieza como avión?,ACT-15,no,no
+241,assets/audio/cual-empieza-como-caballo.mp3,¿Cuál empieza como caballo?,ACT-15,no,no
+242,assets/audio/cual-empieza-como-cabeza.mp3,¿Cuál empieza como cabeza?,ACT-15,no,no
+243,assets/audio/cual-empieza-como-carreola.mp3,¿Cuál empieza como carreola?,ACT-15,no,no
+244,assets/audio/cual-empieza-como-carro.mp3,¿Cuál empieza como carro?,ACT-15,no,no
+245,assets/audio/cual-empieza-como-galleta.mp3,¿Cuál empieza como galleta?,ACT-15,no,no
+246,assets/audio/cual-empieza-como-gato.mp3,¿Cuál empieza como gato?,ACT-15,no,no
+247,assets/audio/cual-empieza-como-mano.mp3,¿Cuál empieza como mano?,ACT-15,no,no
+248,assets/audio/cual-empieza-como-mariposa.mp3,¿Cuál empieza como mariposa?,ACT-15,no,no
+249,assets/audio/cual-empieza-como-naranja.mp3,¿Cuál empieza como naranja?,ACT-15,no,no
+250,assets/audio/cual-empieza-como-nariz.mp3,¿Cuál empieza como nariz?,ACT-15,no,no
+251,assets/audio/cual-empieza-como-ojo.mp3,¿Cuál empieza como ojo?,ACT-15,no,no
+252,assets/audio/cual-empieza-como-oreja.mp3,¿Cuál empieza como oreja?,ACT-15,no,no
+253,assets/audio/cual-empieza-como-pajaro.mp3,¿Cuál empieza como pájaro?,ACT-15,no,no
+254,assets/audio/cual-empieza-como-paleta.mp3,¿Cuál empieza como paleta?,ACT-15,no,no
+255,assets/audio/cual-empieza-como-pan.mp3,¿Cuál empieza como pan?,ACT-15,no,no
+256,assets/audio/cual-empieza-como-pantalon.mp3,¿Cuál empieza como pantalón?,ACT-15,no,no
+257,assets/audio/cual-empieza-como-panza.mp3,¿Cuál empieza como panza?,ACT-15,no,no
+258,assets/audio/cual-empieza-como-pato.mp3,¿Cuál empieza como pato?,ACT-15,no,no
+259,assets/audio/cual-empieza-como-pelo.mp3,¿Cuál empieza como pelo?,ACT-15,no,no
+260,assets/audio/cual-empieza-como-perro.mp3,¿Cuál empieza como perro?,ACT-15,no,no
+261,assets/audio/cual-empieza-como-platano.mp3,¿Cuál empieza como plátano?,ACT-15,no,no
+262,assets/audio/cual-empieza-como-plato.mp3,¿Cuál empieza como plato?,ACT-15,no,no
+263,assets/audio/cual-empieza-como-playera.mp3,¿Cuál empieza como playera?,ACT-15,no,no
+264,assets/audio/cual-empieza-como-vaca.mp3,¿Cuál empieza como vaca?,ACT-15,no,no
+265,assets/audio/cual-empieza-como-vaso.mp3,¿Cuál empieza como vaso?,ACT-15,no,no
+266,assets/audio/cual-rima-con-avion.mp3,¿Cuál rima con avión?,ACT-15,no,no
+267,assets/audio/cual-rima-con-bicicleta.mp3,¿Cuál rima con bicicleta?,ACT-15,no,no
+268,assets/audio/cual-rima-con-dientes.mp3,¿Cuál rima con dientes?,ACT-15,no,no
+269,assets/audio/cual-rima-con-galleta.mp3,¿Cuál rima con galleta?,ACT-15,no,no
+270,assets/audio/cual-rima-con-gato.mp3,¿Cuál rima con gato?,ACT-15,no,no
+271,assets/audio/cual-rima-con-jabon.mp3,¿Cuál rima con jabón?,ACT-15,no,no
+272,assets/audio/cual-rima-con-lentes.mp3,¿Cuál rima con lentes?,ACT-15,no,no
+273,assets/audio/cual-rima-con-paleta.mp3,¿Cuál rima con paleta?,ACT-15,no,no
+274,assets/audio/cual-rima-con-pantalon.mp3,¿Cuál rima con pantalón?,ACT-15,no,no
+275,assets/audio/cual-rima-con-pato.mp3,¿Cuál rima con pato?,ACT-15,no,no
+276,assets/audio/cual-rima-con-plato.mp3,¿Cuál rima con plato?,ACT-15,no,no
+277,assets/audio/cual-rima-con-zapato.mp3,¿Cuál rima con zapato?,ACT-15,no,no
+278,assets/audio/suenan-igual-boca-boca.mp3,¿Suenan igual? Boca. Boca.,ACT-15,no,no
+279,assets/audio/suenan-igual-boca-foca.mp3,¿Suenan igual? Boca. Foca.,ACT-15,no,no
+280,assets/audio/suenan-igual-casa-casa.mp3,¿Suenan igual? Casa. Casa.,ACT-15,no,no
+281,assets/audio/suenan-igual-casa-taza.mp3,¿Suenan igual? Casa. Taza.,ACT-15,no,no
+282,assets/audio/suenan-igual-coma-coma.mp3,¿Suenan igual? Coma. Coma.,ACT-15,no,no
+283,assets/audio/suenan-igual-coma-goma.mp3,¿Suenan igual? Coma. Goma.,ACT-15,no,no
+284,assets/audio/suenan-igual-dedo-dado.mp3,¿Suenan igual? Dedo. Dado.,ACT-15,no,no
+285,assets/audio/suenan-igual-dedo-dedo.mp3,¿Suenan igual? Dedo. Dedo.,ACT-15,no,no
+286,assets/audio/suenan-igual-gato-gato.mp3,¿Suenan igual? Gato. Gato.,ACT-15,no,no
+287,assets/audio/suenan-igual-gato-pato.mp3,¿Suenan igual? Gato. Pato.,ACT-15,no,no
+288,assets/audio/suenan-igual-luna-cuna.mp3,¿Suenan igual? Luna. Cuna.,ACT-15,no,no
+289,assets/audio/suenan-igual-luna-luna.mp3,¿Suenan igual? Luna. Luna.,ACT-15,no,no
+290,assets/audio/suenan-igual-mapa-mapa.mp3,¿Suenan igual? Mapa. Mapa.,ACT-15,no,no
+291,assets/audio/suenan-igual-mapa-papa.mp3,¿Suenan igual? Mapa. Papa.,ACT-15,no,no
+292,assets/audio/suenan-igual-mesa-mesa.mp3,¿Suenan igual? Mesa. Mesa.,ACT-15,no,no
+293,assets/audio/suenan-igual-mesa-pesa.mp3,¿Suenan igual? Mesa. Pesa.,ACT-15,no,no
+294,assets/audio/suenan-igual-pelo-palo.mp3,¿Suenan igual? Pelo. Palo.,ACT-15,no,no
+295,assets/audio/suenan-igual-pelo-pelo.mp3,¿Suenan igual? Pelo. Pelo.,ACT-15,no,no
+296,assets/audio/suenan-igual-rana-lana.mp3,¿Suenan igual? Rana. Lana.,ACT-15,no,no
+297,assets/audio/suenan-igual-rana-rana.mp3,¿Suenan igual? Rana. Rana.,ACT-15,no,no
+298,assets/audio/suenan-igual-sol-col.mp3,¿Suenan igual? Sol. Col.,ACT-15,no,no
+299,assets/audio/suenan-igual-sol-sol.mp3,¿Suenan igual? Sol. Sol.,ACT-15,no,no
+300,assets/audio/suenan-igual-toro-loro.mp3,¿Suenan igual? Toro. Loro.,ACT-15,no,no
+301,assets/audio/suenan-igual-toro-toro.mp3,¿Suenan igual? Toro. Toro.,ACT-15,no,no
+302,assets/audio/barco.mp3,barco,ACT-16,no,no
+303,assets/audio/boca.mp3,boca,ACT-16,no,no
+304,assets/audio/caballo.mp3,caballo,ACT-16,no,no
+305,assets/audio/cabeza.mp3,cabeza,ACT-16,no,no
+306,assets/audio/carro.mp3,carro,ACT-16,no,no
+307,assets/audio/conejo.mp3,conejo,ACT-16,no,no
+308,assets/audio/cuchara.mp3,cuchara,ACT-16,no,no
+309,assets/audio/el-carro-rojo.mp3,el carro rojo,ACT-16,no,no
+310,assets/audio/el-conejo-cafe.mp3,el conejo café,ACT-16,no,no
+311,assets/audio/el-huevo-blanco.mp3,el huevo blanco,ACT-16,no,no
+312,assets/audio/el-peine-negro.mp3,el peine negro,ACT-16,no,no
+313,assets/audio/el-sueter-rojo.mp3,el suéter rojo,ACT-16,no,no
+314,assets/audio/escoba.mp3,escoba,ACT-16,no,no
+315,assets/audio/falda.mp3,falda,ACT-16,no,no
+316,assets/audio/galleta.mp3,galleta,ACT-16,no,no
+317,assets/audio/gato.mp3,gato,ACT-16,no,no
+318,assets/audio/huevo.mp3,huevo,ACT-16,no,no
+319,assets/audio/la-almohada-azul.mp3,la almohada azul,ACT-16,no,no
+320,assets/audio/la-carreola-roja.mp3,la carreola roja,ACT-16,no,no
+321,assets/audio/la-paleta-amarilla.mp3,la paleta amarilla,ACT-16,no,no
+322,assets/audio/leche.mp3,leche,ACT-16,no,no
+323,assets/audio/llaves.mp3,llaves,ACT-16,no,no
+324,assets/audio/los-lentes-negros.mp3,los lentes negros,ACT-16,no,no
+325,assets/audio/mano.mp3,mano,ACT-16,no,no
+326,assets/audio/manzana.mp3,manzana,ACT-16,no,no
+327,assets/audio/moto.mp3,moto,ACT-16,no,no
+328,assets/audio/naranja.mp3,naranja,ACT-16,no,no
+329,assets/audio/oreja.mp3,oreja,ACT-16,no,no
+330,assets/audio/paleta.mp3,paleta,ACT-16,no,no
+331,assets/audio/pan.mp3,pan,ACT-16,no,no
+332,assets/audio/pato.mp3,pato,ACT-16,no,no
+333,assets/audio/pelo.mp3,pelo,ACT-16,no,no
+334,assets/audio/perro.mp3,perro,ACT-16,no,no
+335,assets/audio/pie.mp3,pie,ACT-16,no,no
+336,assets/audio/platano.mp3,plátano,ACT-16,no,no
+337,assets/audio/plato.mp3,plato,ACT-16,no,no
+338,assets/audio/pollito.mp3,pollito,ACT-16,no,no
+339,assets/audio/sombrero.mp3,sombrero,ACT-16,no,no
+340,assets/audio/tortilla.mp3,tortilla,ACT-16,no,no
+341,assets/audio/tren.mp3,tren,ACT-16,no,no
+342,assets/audio/vaca.mp3,vaca,ACT-16,no,no
+343,assets/audio/vaso.mp3,vaso,ACT-16,no,no
+344,assets/audio/vestido.mp3,vestido,ACT-16,no,no
+345,assets/audio/zapato.mp3,zapato,ACT-16,no,no

@@ -38,7 +38,7 @@ const BAJO_EL_MAXIMO_DB = 20;
 const ANTES_DEL_INICIO_MS = 15;
 const ENTRADA_MS = 10;
 
-const ffmpeg = (args) => {
+export const ffmpeg = (args) => {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...args], { maxBuffer: 1 << 28 });
   if (r.error) throw new Error('Este script necesita ffmpeg.');
   return r;
@@ -63,13 +63,13 @@ export function inicioMs(muestras, frecuencia = 44100) {
   return niveles.findIndex((db) => db >= umbral) * VENTANA_MS;
 }
 
-function muestras(ruta) {
+export function muestras(ruta) {
   const r = ffmpeg(['-v', 'error', '-i', ruta, '-f', 'f32le', '-ac', '1', '-ar', '44100', '-']);
   const b = r.stdout;
   return new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4);
 }
 
-function sonoridad(ruta) {
+export function sonoridad(ruta) {
   const salida = ffmpeg(['-i', ruta, '-af', 'ebur128=peak=true', '-f', 'null', '-']).stderr.toString();
   const resumen = salida.slice(salida.lastIndexOf('Summary:'));
   return {
