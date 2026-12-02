@@ -7,7 +7,10 @@ import { parsearCSV, estadosDeArchivos, bloqueosDeEstudio } from './compuerta.js
 import { describirDispositivo, modeloDelDispositivo } from './dispositivo.js';
 import { fichaDeCalidad, fichaHTML } from './clinico/ficha-calidad.js';
 import { activoEn } from './clinico/apoyo.js';
+import { correrAutoprueba, firmaDeTableta, vigente, paraLaSesion, AUTOPRUEBA_KEY } from './autoprueba.js';
+import { tabletaDe } from './dispositivo.js';
 import { renderClinico, APOYO_PREF } from './clinico/clinico-pantalla.js';
+import { renderPersonas } from './personas-pantalla.js';
 import { PLANES_KEY } from './clinico/n-de-1.js';
 import { startBlock, NO_AUDIO_MSG, NO_AUDIO_SESION_MSG } from './engine/trial.js';
 import { browserEnv, eventTime } from './engine/clock.js';
@@ -86,7 +89,7 @@ const almacen = crearAlmacen({
       return memoriaIDB();
     }
   })(),
-  claves: [REGISTRO_KEY, SESION_KEY, NINO_KEY, AUDITORIA_KEY, HISTORIAL_KEY, RESUMEN_KEY, SALIDA_KEY, PLANES_KEY],
+  claves: [REGISTRO_KEY, SESION_KEY, NINO_KEY, AUDITORIA_KEY, HISTORIAL_KEY, RESUMEN_KEY, SALIDA_KEY, PLANES_KEY, AUTOPRUEBA_KEY],
 });
 const log = createLog(almacen.storage);
 // Una fila por sesión: inicio, fin, pausas, terminación anticipada y nivel de apoyo por bloque.
@@ -102,7 +105,8 @@ const ninos = createLog(almacen.storage, { key: NINO_KEY, columns: NINO_COLUMNS 
 // Registro de auditoría encadenado (H6.3; Arquitectura 10.1).
 const registroAuditoria = createLog(almacen.storage, { key: AUDITORIA_KEY, columns: AUDITORIA_COLUMNS });
 const auditoria = crearAuditoria(registroAuditoria);
-const auditar = (tipo, datos) => (almacen.desbloqueado ? auditoria.agregar(tipo, datos) : null);
+// Cada entrada lleva quién abrió la tableta (tanda 13: personas con PIN propio).
+const auditar = (tipo, datos) => (almacen.desbloqueado ? auditoria.agregar(tipo, almacen.persona ? { ...datos, persona: almacen.persona.id } : datos) : null);
 // Historial resumido de las sesiones que ya salieron en un lote con recibo (decisión D6; Arquitectura
 // 6.1 y 9.3; src/historia.js): resumen, indicadores, línea base y contadores de dominio, no los ensayos.
 const resumenes = createLog(almacen.storage, { key: RESUMEN_KEY, columns: COLUMNAS_RESUMEN });
@@ -305,8 +309,9 @@ async function pedirPin(mensaje = '') {
   const configurado = await almacen.configurado();
   renderBloqueo(app, {
     configurado,
+    personas: configurado ? await almacen.personas() : [],
     mensaje,
-    alCrear: async (pin) => {
+    alCrear: async (pin, nombre) => {
       try {
         let previo = null;
         try {
@@ -314,26 +319,28 @@ async function pedirPin(mensaje = '') {
         } catch {
           previo = null;
         }
-        await almacen.crearPin(pin, { previo });
+        await almacen.crearPin(pin, { previo, nombre });
       } catch (e) {
         return e.message;
       }
       recargarRegistros();
       pedirPersistencia();
+      auditar('persona', { accion: 'alta', id: almacen.persona.id, nombre: almacen.persona.nombre, rol: almacen.persona.rol });
       inactividad.tocar();
       route();
       return null;
     },
-    alDesbloquear: async (pin) => {
+    alDesbloquear: async (pin, personaId) => {
       const espera = await almacen.espera();
       if (espera > 0) return `Demasiados intentos. Espera ${Math.ceil(espera / 1000)} s antes de volver a intentarlo.`;
-      if (!(await almacen.desbloquear(pin))) {
+      if (!(await almacen.desbloquear(pin, { personaId }))) {
         const despues = await almacen.espera();
         return despues > 0 ? `PIN incorrecto. Demasiados intentos: espera ${Math.ceil(despues / 1000)} s.` : 'PIN incorrecto.';
       }
       recargarRegistros();
       pedirPersistencia();
       const cadena = auditoria.verificar();
+      auditar('acceso', {});
       inactividad.tocar();
       route();
       if (!cadena.ok) avisoAuditoria(cadena);
@@ -438,6 +445,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'calibracion') {
     renderCalibracion(app, {
@@ -524,6 +532,7 @@ function registroHTML({ enlaceSesiones = true } = {}) {
       </div>
       <p class="meta estado" role="status"></p>
       ${n && enlaceSesiones ? '<p class="meta"><a href="#sesiones">Ver sesión por sesión</a></p>' : ''}
+      <p class="meta" data-enlace-personas>${almacen.persona ? `Abriste como <strong>${esc(almacen.persona.nombre)}</strong>. ` : ''}<a href="#ajustes">Personas y tableta</a></p>
       <div class="acciones acciones-aparte">
         <button type="button" class="peligro" data-borrar ${off}>${estudio ? 'Borrar los datos de demostración' : 'Borrar registro'}</button>
       </div>
@@ -733,6 +742,61 @@ async function preloadImages(srcs) {
   );
 }
 
+// ---------- Autoprueba de la tableta y quién trabaja (tanda 13) ----------
+
+const firmaActual = () => firmaDeTableta({ userAgent: navigator.userAgent, modelo: state.modelo, version: VERSION_APP });
+const leerAutoprueba = () => {
+  try {
+    return JSON.parse(almacen.storage.getItem(AUTOPRUEBA_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+};
+
+// Corre la autoprueba si esta tableta no tiene una vigente. Devuelve false si el adulto decide no
+// seguir después de un resultado «no apta».
+async function asegurarAutoprueba({ forzar = false } = {}) {
+  const previa = leerAutoprueba();
+  if (!forzar && vigente(previa, firmaActual())) return true;
+  app.innerHTML = `<div class="adulto"><h1>Revisando la tableta</h1><div class="panel"><p class="mensaje" role="status" data-autoprueba-corriendo>Unos segundos: se mide cómo dibuja la pantalla y la precisión del reloj. No toques la pantalla.</p></div></div>`;
+  const resultado = await correrAutoprueba();
+  const registro = { firma: firmaActual(), fecha: new Date().toISOString(), dispositivo: dispositivo(), resultado };
+  almacen.storage.setItem(AUTOPRUEBA_KEY, JSON.stringify(registro));
+  auditar('autoprueba', { apta: resultado.apta, motivos: resultado.motivos, version: resultado.version });
+  if (resultado.apta || forzar) return true;
+  return confirmarAutoprueba(resultado);
+}
+
+function confirmarAutoprueba(resultado) {
+  app.innerHTML = `
+    <div class="adulto">
+      <h1>La tableta no pasó la autoprueba</h1>
+      <div class="panel">
+        <p class="mensaje" role="alert" data-autoprueba-no-apta>${esc(resultado.motivos.join('; '))}.</p>
+        <p>Puedes seguir para practicar, pero en esta tableta los tiempos de respuesta no se miden con precisión: sus sesiones no tendrán indicadores de tiempo. Prueba conectarla a la corriente, cerrar otras aplicaciones y quitar el ahorro de energía; la autoprueba se repite en «Personas y tableta».</p>
+        <div class="acciones">
+          <button type="button" class="primario" data-r="continuar">Continuar sin indicadores de tiempo</button>
+          <button type="button" data-r="volver">Volver al inicio</button>
+        </div>
+      </div>
+    </div>`;
+  return new Promise((resolve) => {
+    for (const b of app.querySelectorAll('[data-r]')) b.onclick = () => resolve(b.dataset.r === 'continuar');
+  });
+}
+
+// Lo que la fila de la sesión guarda de la tableta y de quién trabaja: el resultado de la autoprueba,
+// la persona que abrió la tableta y, con un niño, si su sesión anterior fue en otra tableta (los
+// tiempos no se comparan entre tabletas distintas).
+function datosDeTableta(codigo) {
+  const anterior = codigo ? [...sesiones.rows()].reverse().find((r) => r.codigo_nino === codigo) : null;
+  return {
+    autoprueba: paraLaSesion(leerAutoprueba()),
+    persona: almacen.persona?.id ?? null,
+    cambio_tableta: anterior ? tabletaDe(anterior.dispositivo) !== tabletaDe(dispositivo()) : false,
+  };
+}
+
 async function start(form) {
   const antes = state.form;
   const f = (state.form = Object.fromEntries(new FormData(form)));
@@ -780,6 +844,7 @@ async function start(form) {
   // Si las opciones no caben a su tamaño mínimo, el adulto decide si sigue.
   const ajuste = avisoDeAjuste(ficha, banda);
   if (ajuste && !(await confirmarPantalla(ajuste))) return renderInicio();
+  if (!state.session && !(await asegurarAutoprueba())) return renderInicio();
   const { periodo, advertencia } = await comprobarFrecuencia(app);
   history.replaceState(null, '', '#inicio'); // al terminar el bloque se vuelve al inicio
   if (!state.session) {
@@ -791,6 +856,7 @@ async function start(form) {
     sesiones.add({
       sesion_id: s.id, codigo_nino: s.codigo, dispositivo: dispositivo(), inicio: new Date().toISOString(),
       ensayos: 0, pausas: [], terminada_antes: false, nivel_apoyo: [], version_indicadores: VERSION_INDICADORES, advertencia_frecuencia: false,
+      ...datosDeTableta(s.codigo),
     });
   }
   if (advertencia) editSesion(s.id, (r) => (r.advertencia_frecuencia = true));
@@ -877,6 +943,7 @@ async function empezarSesion(form) {
     const ajuste = avisoDeAjuste(b.ficha, b.banda);
     if (ajuste && !(await confirmarPantalla(ajuste))) return renderInicio();
   }
+  if (!(await asegurarAutoprueba())) return renderInicio();
   const { periodo, advertencia } = await comprobarFrecuencia(app);
   history.replaceState(null, '', '#inicio');
   state.session = s;
@@ -896,6 +963,7 @@ async function empezarSesion(form) {
     sesion_id: s.id, codigo_nino: s.codigo, dispositivo: dispositivo(), inicio: new Date().toISOString(),
     ensayos: 0, pausas: [], terminada_antes: false, nivel_apoyo: [], version_indicadores: VERSION_INDICADORES, advertencia_frecuencia: Boolean(advertencia),
     modo_fase: modo,
+    ...datosDeTableta(s.codigo),
     huella_parametros: s.envolvente.huellaInicial,
     fase2_version: fase2?.version ?? null,
     fase2_sesion: fase2?.numero ?? null,

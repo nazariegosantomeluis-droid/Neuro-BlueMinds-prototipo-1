@@ -681,6 +681,10 @@ Una fila por sesión, en este orden:
 | `aviso_bloqueos` | `true` desde el tercer bloqueo: el panel avisa al terapeuta (Arquitectura 7.4). |
 | `alerta_temprana` | Solo observación (H4.4; decisión R13; INV-9): lista JSON por actividad con `residuos`, `ventana`, `ventanas`, `tau_rho`, `tau_v`, `c_rho`, `c_v`, `cuantil`, `senal`, `sensibilidad` (lo mismo con ventanas de 1/4 y 3/4), `tres_errores_seguidos` (`senal`, `ensayo`, `bloque`), `version` y `solo_observacion`. Nunca se muestra ni se usa. |
 | `marcas_observacion` | Marcas del panel (H5.5): lista JSON de `actividad`, `indicador`, `coincide` (`true` o `false`), `comentario` y `hora`. Solo datos: no cambian parámetros ni indicadores. |
+| `autoprueba` | Resultado de la autoprueba de la tableta vigente al iniciar la sesión (tanda 13): `apta`, `motivos`, `fecha` y `version`. Con `apta` = `false`, la sesión no tiene indicadores de tiempo (A2, A3, A6 y A7). Vacía en las sesiones anteriores a la tanda 13. |
+| `persona` | Identificador de la persona que abrió la tableta con su PIN (tanda 13). Su nombre y su rol están solo en la tableta; la auditoría registra el mismo identificador en cada entrada. |
+| `cambio_tableta` | `true` si la sesión anterior del mismo niño fue en otra tableta (otro modelo o pantalla). El panel no compara sus tiempos con una línea base medida en otra tableta. |
+| `apoyo_segundo_observador` | Modo clínico: nivel de apoyo que anotó un segundo observador, lista JSON de `bloque`, `ensayo` y `nivel`. El del terapeuta va en la columna `apoyo` del registro. |
 
 ## Indicadores del núcleo (H3)
 

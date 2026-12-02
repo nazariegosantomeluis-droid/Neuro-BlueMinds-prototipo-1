@@ -66,3 +66,15 @@ test('las columnas anteriores siguen en el mismo lugar; las nuevas van al final'
   assert.ok(cabecera.endsWith(',t_muestra_fin,mitad_fase2,sonda,reaparicion,apoyo'));
   assert.ok(fila.endsWith(',,,,'), 'en la referencia las columnas nuevas quedan vacías');
 });
+
+// Tanda 13: sesiones.csv gana columnas al final (autoprueba, persona, cambio_tableta y
+// apoyo_segundo_observador). Las de antes no cambian ni de nombre ni de lugar, y el registro por
+// ensayo no cambia.
+test('tanda 13: las columnas de sesiones.csv de antes siguen igual y en el mismo lugar', async () => {
+  const { SESION_COLUMNS: actuales, COLUMNS } = await import('../src/engine/logger.js');
+  const antes = ["sesion_id","codigo_nino","dispositivo","inicio","fin","ensayos","pausas","terminada_antes","motivo_terminacion","nota_terminacion","nivel_apoyo","frecuencia_hz","proporcion_periodo_lento","advertencia_frecuencia","referencia_motora_ms","referencia_motora_n","referencia_motora_anticipados","referencia_motora_toques","modo_fase","fase2_version","fase2_sesion","fase2_bloque","fase2_primera","plan_sesion","pasos_sesion","ordenes_terapeuta","limite_15_min","bloques_omitidos","duracion_uso_ms","participacion","episodios_confirmados","episodios_no_marcados","eventos_adversos","consulto_panel","decision_informada","tipo_decision","registros_completos","registros_hora","tema_imagenes","banda_inicial_fase1","version_indicadores","adaptacion_propuestas","escalera_familiarizacion","banda_inicial_propuesta","banda_inicial_cambios","ensayos_inclusion","aviso_inclusion","huella_parametros","envolvente_bloqueos","aviso_bloqueos","alerta_temprana","marcas_observacion"];
+  const ensayoAntes = ["sesion_id","bloque","ensayo","codigo_nino","dispositivo","version_app","actividad","version_ficha","version_parametros","item","banda","modalidad","modo_fase","tema_imagenes","n_opciones","disposicion","pos_correcta","pos_distractores","t_consigna_inicio","t_consigna_fin","t_audio_inicio","t_audio_fin","audio_fuente","audio_latencia_ms","audio_fin_por_tope","t_opciones_insercion","t_opciones","decodificacion_ok","t_toque","t_retro_inicio","t_retro_fin","opcion_elegida","opcion_elegida_id","acierto","omision","toques_fuera","toques_repetidos","perdida_foco","cuadros_perdidos","cuadros_total","periodo_cuadro_ms","interrumpido","fallo_tecnico","tr_bruto_ms","latencia_dispositivo_ms","tr_corregido_ms","anticipatoria","fuera_de_tarea","fuera_de_tarea_provisional","peso_calidad","t_muestra_fin","mitad_fase2","sonda","reaparicion","apoyo"];
+  assert.deepEqual(actuales.slice(0, antes.length), antes);
+  assert.deepEqual(actuales.slice(antes.length), ['autoprueba', 'persona', 'cambio_tableta', 'apoyo_segundo_observador']);
+  assert.deepEqual(COLUMNS, ensayoAntes);
+});

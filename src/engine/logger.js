@@ -64,6 +64,10 @@ export const SESION_COLUMNS = [
   // la envolvente y aviso a los 3 bloqueos (Arquitectura 7.4), señales de alerta temprana (solo
   // observación, INV-9) y marcas «coincide / no coincide con mi observación» del panel (Arquitectura 8.5).
   'huella_parametros', 'envolvente_bloqueos', 'aviso_bloqueos', 'alerta_temprana', 'marcas_observacion',
+  // Tanda 13 (al final: las columnas de antes no cambian de lugar): resultado de la autoprueba de la
+  // tableta, persona que abrió la tableta, si la sesión anterior del niño fue en otra tableta, y el
+  // apoyo anotado por un segundo observador (modo clínico).
+  'autoprueba', 'persona', 'cambio_tableta', 'apoyo_segundo_observador',
 ];
 
 export const REGISTRO_KEY = 'neuro-blueminds.registro';

@@ -11,6 +11,7 @@ import { VERSION_INDICADORES } from './parametros.js';
 import { indicadoresDeSesion, calidadDeSesion } from './nucleo.js';
 import { a9, criterioDe, unidadDe } from './dominio.js';
 import { a11, a12 } from './persistencia.js';
+import { sinTiemposSiNoApta } from '../autoprueba.js';
 
 export const INDICADORES_COLUMNS = [
   'sesion_id', 'codigo_nino', 'modo_fase', 'actividad', 'indicador', 'nombre',
@@ -93,7 +94,8 @@ export function calcularIndicadores(ensayos, sesiones, { fichas = {}, items = []
         ...indicadoresDeSesion(rows, { calidad, previas, ultimas: acumulado?.ultimas ?? [] }),
         a9(rows, { previas, inicial: acumulado?.dominio ?? [], unidad: unidadDe(ficha, porCodigo), criterio: criterioDe(ficha), calidad }),
       ];
-      for (const x of res.sort((a, b) => ORDEN.indexOf(a.id) - ORDEN.indexOf(b.id))) out.push(fila(s, actividad, calidad, x));
+      // Tanda 13: en una tableta que no pasó la autoprueba, sin indicadores de tiempo.
+      for (const x of res.sort((a, b) => ORDEN.indexOf(a.id) - ORDEN.indexOf(b.id))) out.push(fila(s, actividad, calidad, sinTiemposSiNoApta(x, s.autoprueba)));
     }
     if (conNino(s)) {
       const fase = sesionesDeLaFase(sesiones.slice(0, k + 1), s);
