@@ -25,11 +25,12 @@ test('PBKDF2-SHA-256 con 600,000 iteraciones o más y AES-GCM de 256 bits', asyn
   const t0 = performance.now();
   await a.crearPin('48291573');
   const meta = db.mapa.get('__meta__');
-  assert.equal(meta.iteraciones, 600000, 'la llave real usa las 600,000 iteraciones');
-  assert.equal(Buffer.from(meta.sal, 'base64').length, 16);
+  const [admin] = meta.personas;
+  assert.equal(admin.iteraciones, 600000, 'la llave real usa las 600,000 iteraciones');
+  assert.equal(Buffer.from(admin.sal, 'base64').length, 16);
   assert.ok(!JSON.stringify(meta).includes('48291573'), 'el PIN nunca se guarda');
   assert.ok(performance.now() - t0 > 20, 'derivar la llave cuesta tiempo (frena los intentos)');
-  const llave = await derivarLlave('48291573', Buffer.from(meta.sal, 'base64'), 1000);
+  const llave = await derivarLlave('48291573', Buffer.from(admin.sal, 'base64'), 1000);
   assert.equal(llave.algorithm.name, 'AES-GCM');
   assert.equal(llave.algorithm.length, 256);
   assert.equal(llave.extractable, false, 'la llave no se puede exportar');

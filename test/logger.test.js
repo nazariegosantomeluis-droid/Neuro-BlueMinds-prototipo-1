@@ -38,6 +38,8 @@ test('el registro tiene todas las columnas en el orden acordado', () => {
     'tema_imagenes', 'banda_inicial_fase1', 'version_indicadores', 'adaptacion_propuestas',
     'escalera_familiarizacion', 'banda_inicial_propuesta', 'banda_inicial_cambios', 'ensayos_inclusion', 'aviso_inclusion',
     'huella_parametros', 'envolvente_bloqueos', 'aviso_bloqueos', 'alerta_temprana', 'marcas_observacion',
+    // Tanda 13: al final.
+    'autoprueba', 'persona', 'cambio_tableta', 'apoyo_segundo_observador',
   ]);
 });
 

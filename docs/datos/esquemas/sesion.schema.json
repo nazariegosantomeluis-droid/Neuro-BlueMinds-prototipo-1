@@ -55,7 +55,11 @@
   "envolvente_bloqueos",
   "aviso_bloqueos",
   "alerta_temprana",
-  "marcas_observacion"
+  "marcas_observacion",
+  "autoprueba",
+  "persona",
+  "cambio_tableta",
+  "apoyo_segundo_observador"
  ],
  "additionalProperties": false,
  "properties": {
@@ -351,6 +355,22 @@
   "marcas_observacion": {
    "type": "null",
    "description": "Marcas del panel (H5.5): lista JSON de `actividad`, `indicador`, `coincide` (`true` o `false`), `comentario` y `hora`. Solo datos: no cambian parámetros ni indicadores."
+  },
+  "autoprueba": {
+   "type": "null",
+   "description": "Resultado de la autoprueba de la tableta vigente al iniciar la sesión (tanda 13): `apta`, `motivos`, `fecha` y `version`. Con `apta` = `false`, la sesión no tiene indicadores de tiempo (A2, A3, A6 y A7). Vacía en las sesiones anteriores a la tanda 13."
+  },
+  "persona": {
+   "type": "null",
+   "description": "Identificador de la persona que abrió la tableta con su PIN (tanda 13). Su nombre y su rol están solo en la tableta; la auditoría registra el mismo identificador en cada entrada."
+  },
+  "cambio_tableta": {
+   "type": "null",
+   "description": "`true` si la sesión anterior del mismo niño fue en otra tableta (otro modelo o pantalla). El panel no compara sus tiempos con una línea base medida en otra tableta."
+  },
+  "apoyo_segundo_observador": {
+   "type": "null",
+   "description": "Modo clínico: nivel de apoyo que anotó un segundo observador, lista JSON de `bloque`, `ensayo` y `nivel`. El del terapeuta va en la columna `apoyo` del registro."
   }
  }
 }

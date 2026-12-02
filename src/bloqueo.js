@@ -4,7 +4,7 @@
 // se abren sin él. El modo del terapeuta se bloquea tras 5 minutos sin uso, pero nunca durante la
 // pantalla del niño: la sesión no se interrumpe y el bloqueo llega al volver al adulto.
 import { esc, marcaHTML, tituloHTML } from './paginas.js';
-import { PIN_MINIMO, PIN_MINIMO_ANTERIOR, pinValido } from './almacen.js';
+import { PIN_MINIMO, PIN_MINIMO_ANTERIOR, pinValido, NOMBRE_MAXIMO, nombreValido } from './almacen.js';
 
 export const INACTIVIDAD_MS = 5 * 60 * 1000;
 // Pantallas sin datos de niños: se abren sin PIN. Todas las demás lo piden.
@@ -30,13 +30,24 @@ export function crearInactividad({ limiteMs = INACTIVIDAD_MS, ahora = () => Date
   };
 }
 
-// Pantalla del PIN: crear (primer uso) o escribirlo. al(pin) devuelve un mensaje de error o null.
-export function renderBloqueo(app, { configurado, alCrear, alDesbloquear, mensaje = '' }) {
+// Pantalla del PIN: crear (primer uso, con el nombre del administrador) o escribirlo. Con varias
+// personas registradas (tanda 13), primero se elige quién es. alCrear(pin, nombre) y
+// alDesbloquear(pin, personaId) devuelven un mensaje de error o null.
+export function renderBloqueo(app, { configurado, personas = [], alCrear, alDesbloquear, mensaje = '' }) {
+  const elegir = configurado && personas.length > 1;
   app.innerHTML = `
     <div class="adulto bloqueo">
       ${marcaHTML()}
-      ${tituloHTML(configurado ? 'Escribe el PIN' : 'Crea el PIN del terapeuta', configurado ? 'Los registros de este dispositivo están cifrados. Se bloquean tras 5 minutos sin uso.' : `Los registros de los niños se guardan cifrados con este PIN (${PIN_MINIMO} dígitos o más). Sin él no se pueden leer: no hay forma de recuperarlo.`)}
+      ${tituloHTML(configurado ? 'Escribe tu PIN' : 'Crea el PIN del administrador', configurado ? 'Los registros de este dispositivo están cifrados. Se bloquean tras 5 minutos sin uso.' : `Los registros de los niños se guardan cifrados (${PIN_MINIMO} dígitos o más). Sin un PIN no se pueden leer: no hay forma de recuperarlo. Después, el administrador da de alta a cada terapeuta con su propio PIN.`)}
       <form class="panel" id="form-pin" autocomplete="off">
+        ${
+          elegir
+            ? `<label>¿Quién eres? <select name="persona" required><option value="">Elige tu nombre</option>${personas.map((p) => `<option value="${esc(p.id)}">${esc(p.nombre)}${p.rol === 'administrador' ? ' (administrador)' : ''}</option>`).join('')}</select></label>`
+            : configurado && personas.length === 1
+              ? `<p class="meta">PIN de ${esc(personas[0].nombre)}</p>`
+              : ''
+        }
+        ${configurado ? '' : `<label>Tu nombre o iniciales <input name="nombre" maxlength="${NOMBRE_MAXIMO}" required autocomplete="off"></label>`}
         <label>PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${configurado ? PIN_MINIMO_ANTERIOR : PIN_MINIMO}" required autocomplete="off"></label>
         ${configurado ? '' : `<label>Repite el PIN <input name="pin2" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${PIN_MINIMO}" required autocomplete="off"></label>`}
         <p class="aviso" role="alert" id="pin-mensaje" ${mensaje ? '' : 'hidden'}>${esc(mensaje)}</p>
@@ -56,9 +67,11 @@ export function renderBloqueo(app, { configurado, alCrear, alDesbloquear, mensaj
     // Al crear, 8 dígitos o más (decisión P12); al abrir, también sirve un PIN de 6 o 7 creado antes.
     if (!pinValido(pin, { minimo: configurado ? PIN_MINIMO_ANTERIOR : PIN_MINIMO })) return mostrar(`El PIN debe tener al menos ${configurado ? PIN_MINIMO_ANTERIOR : PIN_MINIMO} dígitos.`);
     if (!configurado && pin !== form.pin2.value) return mostrar('Los dos PIN no coinciden.');
+    if (!configurado && !nombreValido(form.nombre.value)) return mostrar(`Escribe tu nombre o iniciales (hasta ${NOMBRE_MAXIMO} caracteres).`);
+    if (elegir && !form.persona.value) return mostrar('Elige tu nombre.');
     form.querySelector('button').disabled = true;
     mostrar('Un momento…');
-    const error = configurado ? await alDesbloquear(pin) : await alCrear(pin);
+    const error = configurado ? await alDesbloquear(pin, elegir ? form.persona.value : (personas[0]?.id ?? null)) : await alCrear(pin, form.nombre.value.trim());
     form.querySelector('button').disabled = false;
     if (error) {
       mostrar(error);
@@ -66,5 +79,5 @@ export function renderBloqueo(app, { configurado, alCrear, alDesbloquear, mensaj
       form.pin.focus();
     }
   };
-  form.pin.focus();
+  (elegir ? form.persona : configurado ? form.pin : form.nombre).focus();
 }

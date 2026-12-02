@@ -25,6 +25,8 @@ import { utilizable, validoLatencia, rtDe, calidadDeSesion, calidadBaja } from '
 import { calcularIndicadores } from '../indicadores/exportar.js';
 import { motivoDeBloqueo } from '../envolvente.js';
 import { conHistoria } from '../ninos.js';
+import { tabletaDe } from '../dispositivo.js';
+import { INDICADORES_DE_TIEMPO } from '../autoprueba.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -89,6 +91,15 @@ export function respuestasDe(h, actividad) {
 export function sesionesDeLineaBase(historial) {
   const validas = historial.filter((h) => h.sesion.modo_fase === P.lineaBase.modo && !calidadBaja(calidadDe(h) ?? 0));
   return validas.length >= P.lineaBase.sesiones ? validas.slice(0, P.lineaBase.sesiones) : null;
+}
+
+// Tanda 13: los tiempos no se comparan entre tabletas distintas. Una sesión está «en otra tableta» si
+// su tableta (modelo y pantalla) no es la de ninguna sesión de la línea base.
+const TIEMPO = new Set(INDICADORES_DE_TIEMPO);
+export function enOtraTableta(historial, h) {
+  const base = sesionesDeLineaBase(historial);
+  if (!base || !h) return false;
+  return !new Set(base.map((b) => tabletaDe(b.sesion.dispositivo))).has(tabletaDe(h.sesion.dispositivo));
 }
 
 // Banda de variación de una serie de valores de línea base: mediana ± 3 MAD (escalada). Decisión
@@ -292,7 +303,7 @@ function indicadorHTML(plantillas, x, { banda, calidad, marcas, hayBase, persist
     // El motivo del cálculo elige la plantilla: calidad, banda que cambió (A6), pocos datos o pocos minutos (A6).
     const m = x.motivo ?? '';
     const minimo = P.minimos[x.indicador]?.valor ?? 0;
-    const id = /calidad/.test(m) ? 'IND-03' : /banda cambió/.test(m) ? 'IND-05' : x.n < minimo ? 'IND-04' : /abarcan/.test(m) ? 'IND-06' : 'IND-04';
+    const id = /autoprueba/.test(m) ? 'IND-07' : /calidad/.test(m) ? 'IND-03' : /banda cambió/.test(m) ? 'IND-05' : x.n < minimo ? 'IND-04' : /abarcan/.test(m) ? 'IND-06' : 'IND-04';
     partes.push(frase(plantillas, id, { indicador, calidad: numero(calidad) }));
   } else {
     partes.push(
@@ -371,6 +382,11 @@ export function sesionHTML(plantillas, historial, k, { config, fichas = {}, regl
     partes.push(`<section class="panel-seccion"><h3 data-plantilla="ETQ-04">${esc(texto(plantillas, 'ETQ-04'))}</h3>${frase(plantillas, 'RES-07')}</section>`);
   } else {
     const actividades = [...new Set(h.indicadores.filter((x) => x.actividad).map((x) => x.actividad))];
+    // Con los tiempos medidos en otra tableta (esta sesión o la anterior), sin banda ni cambio.
+    const otra = enOtraTableta(historial, h);
+    const otraAntes = k > 0 && enOtraTableta(historial, historial[k - 1]);
+    const bandaDe = (a, id) => (TIEMPO.has(id) && otra ? undefined : bandas?.get(`${a}|${id}`));
+    const persisteAqui = (a, id) => (!bandas || (TIEMPO.has(id) && (otra || otraAntes)) ? null : persiste(historial, k, a, id, bandas));
     const bloques = actividades.map((a) => {
       const xs = ORDEN_NUCLEO.map((id) => h.indicadores.find((x) => x.actividad === a && x.indicador === id)).filter(Boolean);
       const lecturas = [];
@@ -388,12 +404,12 @@ export function sesionHTML(plantillas, historial, k, { config, fichas = {}, regl
         for (const l of lecturasDePares(pares)) lecturas.push(frase(plantillas, l.id, l.valores));
       }
       return `<h4 data-plantilla="ETQ-12">${esc(texto(plantillas, 'ETQ-12', { actividad: fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a }))}</h4>${lecturas.join('')}
-        <ul class="panel-indicadores">${xs.map((x) => indicadorHTML(plantillas, x, { banda: bandas?.get(`${a}|${x.indicador}`), calidad, marcas: h.sesion.marcas_observacion, hayBase: Boolean(bandas), persistente: bandas ? persiste(historial, k, a, x.indicador, bandas) : null })).join('')}</ul>`;
+        <ul class="panel-indicadores">${xs.map((x) => indicadorHTML(plantillas, x, { banda: bandaDe(a, x.indicador), calidad, marcas: h.sesion.marcas_observacion, hayBase: Boolean(bandas), persistente: persisteAqui(a, x.indicador) })).join('')}</ul>`;
     });
-    partes.push(`<section class="panel-seccion"><h3 data-plantilla="ETQ-04">${esc(texto(plantillas, 'ETQ-04'))}</h3>${bandas ? '' : frase(plantillas, 'PNL-05')}${frase(plantillas, 'PNL-07')}${bloques.join('')}</section>`);
+    partes.push(`<section class="panel-seccion"><h3 data-plantilla="ETQ-04">${esc(texto(plantillas, 'ETQ-04'))}</h3>${bandas ? '' : frase(plantillas, 'PNL-05')}${bandas && otra ? frase(plantillas, 'PNL-10') : ''}${frase(plantillas, 'PNL-07')}${bloques.join('')}</section>`);
     // Cambios que persisten (Modelo 6.4).
     const persistentes = bandas
-      ? actividades.flatMap((a) => ORDEN_NUCLEO.map((id) => [id, persiste(historial, k, a, id, bandas)]).filter(([, lado]) => lado).map(([id, lado]) => frase(plantillas, lado === 'arriba' ? 'CMP-05' : 'CMP-09', { indicador: `${a} · ${NOMBRES[id]}` }, 'li')))
+      ? actividades.flatMap((a) => ORDEN_NUCLEO.map((id) => [id, persisteAqui(a, id)]).filter(([, lado]) => lado).map(([id, lado]) => frase(plantillas, lado === 'arriba' ? 'CMP-05' : 'CMP-09', { indicador: `${a} · ${NOMBRES[id]}` }, 'li')))
       : [];
     partes.push(`<section class="panel-seccion"><h3 data-plantilla="ETQ-05">${esc(texto(plantillas, 'ETQ-05'))}</h3>${bandas ? (persistentes.length ? `<ul>${persistentes.join('')}</ul>` : frase(plantillas, 'PNL-06')) : frase(plantillas, 'PNL-05')}</section>`);
     // Ítems dominados: lista y ritmo (A9).

@@ -253,7 +253,7 @@ test('R15: toda frase con sentido tiene su par simétrico y neutral, con los mis
     const direccional = /\b(más|menos)\b|por (arriba|abajo)/.test(p.texto.replace(/o más\b|menos de \d/g, ''));
     if (direccional) assert.ok(p.sentido && p.par, `${id} tiene dirección y no tiene par`);
   }
-  assert.equal(plantillas.version, '0.4.0');
+  assert.equal(plantillas.version, '0.5.0');
 });
 
 test('R15: el panel usa la frase del sentido que corresponde', () => {

@@ -295,6 +295,12 @@ Efecto en la aplicación:
 - La galería muestra el estado de cada ítem, las notas de los clínicos y, en ACT-07, el estado de las figuras; se puede filtrar por estado (`#galeria?actividad=ACT-02&estado=retirado&todos=1`).
 - Mientras una ficha no tenga revisor y fecha, el inicio avisa que la actividad solo sirve para demostración. Arquitectura 4.4 pide que la aplicación se niegue a cargarla; ese bloqueo se activará con el modo de fase del estudio (hoja de ruta, H2.3), para no impedir las demostraciones.
 
+## Personas, autoprueba y cambio de tableta (tanda 13)
+
+- **Personas con PIN propio (`src/almacen.js`; `#ajustes`).** Los registros se cifran con una llave de datos aleatoria de 256 bits, envuelta una vez por persona con la llave de su PIN (PBKDF2-SHA-256, 600,000 iteraciones, sal propia). El primer PIN es del administrador, con su nombre o iniciales. En «Personas y tableta» el administrador da de alta a cada terapeuta (la persona escribe su PIN ahí mismo y el administrador confirma el suyo) o de baja (debe quedar al menos un administrador), y cada quien cambia su PIN. Con varias personas, la pantalla del PIN pide elegir quién es. Nombre y rol se guardan sin cifrar: no son datos de niños. La auditoría registra en cada entrada quién abrió la tableta, y la sesión, en `persona`. Una tableta de un solo PIN (versiones anteriores) se convierte al abrirla: su PIN pasa a ser el del administrador, sin volver a cifrar los registros.
+- **Autoprueba de la tableta (`src/autoprueba.js`).** El retraso del dedo a la pantalla se mide con hardware una vez por modelo de tableta (H8.2), no en cada tableta. En cada tableta, al iniciar una sesión si no hay una autoprueba vigente (cambia la versión de la aplicación, el navegador o el modelo), se miden en 3 s los cuadros de la pantalla (menos de 2 % perdidos, RNF-03; 50 Hz o más) y la resolución del reloj (1 ms o menos); el retraso del audio que reporta el navegador se guarda sin ser criterio. Si no pasa, el adulto puede seguir, pero las sesiones de esa tableta no tienen indicadores de tiempo (A2, A3, A6 y A7; plantilla IND-07); los aciertos, las omisiones y el dominio se calculan igual. Resultado en la sesión (`autoprueba`) y en «Personas y tableta», con el botón para repetirla.
+- **Cambio de tableta.** La tableta es el modelo y la pantalla (no el navegador). Si la sesión anterior del niño fue en otra tableta, la sesión lo guarda (`cambio_tableta`), y el panel no compara sus tiempos con una línea base medida en otra tableta (plantilla PNL-10). Los aciertos se siguen comparando.
+
 ## Decisiones de la tanda 12
 
 Aplicadas en diciembre de 2026 con la recomendación de `Pendientes_clinicos_y_del_Modelo.md` (sección 3):
@@ -681,6 +687,10 @@ Una fila por sesión, en este orden:
 | `aviso_bloqueos` | `true` desde el tercer bloqueo: el panel avisa al terapeuta (Arquitectura 7.4). |
 | `alerta_temprana` | Solo observación (H4.4; decisión R13; INV-9): lista JSON por actividad con `residuos`, `ventana`, `ventanas`, `tau_rho`, `tau_v`, `c_rho`, `c_v`, `cuantil`, `senal`, `sensibilidad` (lo mismo con ventanas de 1/4 y 3/4), `tres_errores_seguidos` (`senal`, `ensayo`, `bloque`), `version` y `solo_observacion`. Nunca se muestra ni se usa. |
 | `marcas_observacion` | Marcas del panel (H5.5): lista JSON de `actividad`, `indicador`, `coincide` (`true` o `false`), `comentario` y `hora`. Solo datos: no cambian parámetros ni indicadores. |
+| `autoprueba` | Resultado de la autoprueba de la tableta vigente al iniciar la sesión (tanda 13): `apta`, `motivos`, `fecha` y `version`. Con `apta` = `false`, la sesión no tiene indicadores de tiempo (A2, A3, A6 y A7). Vacía en las sesiones anteriores a la tanda 13. |
+| `persona` | Identificador de la persona que abrió la tableta con su PIN (tanda 13). Su nombre y su rol están solo en la tableta; la auditoría registra el mismo identificador en cada entrada. |
+| `cambio_tableta` | `true` si la sesión anterior del mismo niño fue en otra tableta (otro modelo o pantalla). El panel no compara sus tiempos con una línea base medida en otra tableta. |
+| `apoyo_segundo_observador` | Modo clínico: nivel de apoyo que anotó un segundo observador, lista JSON de `bloque`, `ensayo` y `nivel`. El del terapeuta va en la columna `apoyo` del registro. |
 
 ## Indicadores del núcleo (H3)
 
@@ -857,7 +867,11 @@ Las sesiones de demostración y del modo experto no tienen historia de un niño:
 
 No se usan fotografías inventadas ni generadas. Respeta las notas de cada concepto; por ejemplo, el pollito sin gallina y la misma forma de paleta en sus tres ejemplares.
 
+**Lista y herramienta (tanda 13).** `docs/imagenes/fotografias.csv` (`node tools/lista-fotos.mjs`) dice, para cada uno de los 180 ejemplares, el archivo de destino, qué buscar, palabras de búsqueda en inglés y su estado actual. `node tools/foto.mjs <concepto> <1|2|3> <archivo> --autor "…" --licencia "…" --url "…" [--origen "…"]` hace los pasos 1 a 4: convierte la foto a JPG de 1024 px como máximo, borra el dibujo o el marcador del ejemplar y su fila, agrega la fila de la foto (estado «propuesta») y regenera el banco.
+
 **Audio.** Cada consigna tiene una clave, y su archivo va en `assets/audio/<clave>.mp3`; por ejemplo, `cual-es-igual.mp3` o `donde-esta-el-perro.mp3`. `npm run check-items` lista las claves que faltan. Cada archivo necesita su fila en `licencias.csv`. Mientras falte, la aplicación usa la voz del navegador en español de México y lo registra como `audio_fuente` = `sintesis`.
+
+**Voz grabada (tanda 13).** [`docs/voz/guion.md`](docs/voz/guion.md) explica cómo grabar y lista las 63 frases del piloto; `docs/voz/guion.csv` tiene las 345 (`node tools/guion-voz.mjs` los regenera desde el banco). Con los archivos grabados en una carpeta, uno por frase con el nombre de su clave, `node tools/voz.mjs <carpeta> --autor "Nombre"` quita el silencio del inicio (menos de 50 ms) y del final, iguala la sonoridad (−20 LUFS, pico de −1 dBTP o menos), los guarda en `assets/audio/` en MP3 mono de 44.1 kHz y 96 kbps y agrega su fila en `licencias.csv`. Necesita ffmpeg.
 
 **Recortes para las escenas de ACT-04.** Los 16 archivos de `assets/escenas/<concepto>.png` son dibujos sin el fondo blanco (manzana, plátano, galleta, paleta, naranja, leche, peine, escoba, teléfono, almohada, perro, gato, conejo, pato, pollito y zapato), para ponerlos dentro de una escena. Cada uno tiene su fila en `licencias.csv`, que dice de qué dibujo sale.
 

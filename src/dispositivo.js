@@ -12,3 +12,10 @@ export async function modeloDelDispositivo(nav = globalThis.navigator) {
 }
 
 export const describirDispositivo = ({ modelo, ua, ancho, alto, escala }) => `modelo ${modelo || 'desconocido'} | ${ua} | ${ancho}x${alto} @${escala}x`;
+
+// La tableta, sin el navegador: modelo y pantalla de la descripción (tanda 13). Si el navegador se
+// actualiza, la tableta sigue siendo la misma; si cambia el modelo o la pantalla, es otra.
+export function tabletaDe(descripcion) {
+  const partes = String(descripcion ?? '').split(' | ');
+  return partes.length >= 3 ? `${partes[0]} | ${partes.at(-1)}` : String(descripcion ?? '');
+}
