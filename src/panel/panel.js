@@ -56,23 +56,38 @@ const valorDe = (id, x) => numero(x, decimales(id));
 
 // ---------- Historial y línea base (H5.1 y H5.2) ----------
 
-// Sesiones del niño, en orden, con sus ensayos e indicadores.
-export function historialDelNino({ codigo, sesiones, ensayos, fichas = {}, items = [] }) {
+// Sesiones del niño, en orden, con sus ensayos e indicadores. resumenes: el historial resumido de las
+// sesiones que ya salieron con recibo (src/historia.js); de esas, `resumen` trae lo que el panel usa
+// y `ensayos` queda vacío.
+export function historialDelNino({ codigo, sesiones, ensayos, resumenes = [], fichas = {}, items = [] }) {
   const propias = sesiones.filter((s) => s.codigo_nino === codigo && conHistoria(s.sesion_id));
   const ids = new Set(propias.map((s) => s.sesion_id));
   const deNino = ensayos.filter((r) => ids.has(r.sesion_id));
-  const indicadores = calcularIndicadores(deNino, propias, { fichas, items });
+  const resumidas = new Map(resumenes.filter((r) => ids.has(r.sesion_id)).map((r) => [r.sesion_id, r]));
+  const indicadores = calcularIndicadores(deNino, propias, { fichas, items, resumenes: [...resumidas.values()] });
   return propias.map((s, k) => ({
     numero: k + 1,
     sesion: s,
-    ensayos: deNino.filter((r) => r.sesion_id === s.sesion_id),
+    ensayos: resumidas.has(s.sesion_id) ? [] : deNino.filter((r) => r.sesion_id === s.sesion_id),
+    resumen: resumidas.get(s.sesion_id) ?? null,
     indicadores: indicadores.filter((x) => x.sesion_id === s.sesion_id),
   }));
 }
 
+// Calidad de una sesión del historial: la del resumen o la de sus ensayos.
+const calidadDe = (h) => (h.resumen ? h.resumen.calidad : calidadDeSesion(h.ensayos));
+
+// Respuestas de una actividad en una sesión del historial (utilizables, sin sondas ni omisiones):
+// aciertos y total.
+export function respuestasDe(h, actividad) {
+  if (h.resumen) return h.resumen.por_actividad?.[actividad]?.respuestas ?? { aciertos: 0, n: 0 };
+  const resp = h.ensayos.filter((x) => x.actividad === actividad && utilizable(x) && !x.sonda && !x.omision);
+  return { aciertos: resp.filter((x) => x.acierto).length, n: resp.length };
+}
+
 // Sesiones de la línea base (decisión D3): las primeras 5 de la fase 1 con calidad de 0.80 o más.
 export function sesionesDeLineaBase(historial) {
-  const validas = historial.filter((h) => h.sesion.modo_fase === P.lineaBase.modo && !calidadBaja(calidadDeSesion(h.ensayos) ?? 0));
+  const validas = historial.filter((h) => h.sesion.modo_fase === P.lineaBase.modo && !calidadBaja(calidadDe(h) ?? 0));
   return validas.length >= P.lineaBase.sesiones ? validas.slice(0, P.lineaBase.sesiones) : null;
 }
 
@@ -183,9 +198,18 @@ const L7 = P.lecturasACT07;
 // en las sesiones de la fase 3 del niño hasta la que se ve; cada lectura pide 20 ensayos de cambio y
 // 20 de repetición, lleva su intervalo de 95 % (bootstrap con semilla fija) y solo se dice si el
 // intervalo queda de un lado del cero. Decisión R15: cada una con su par simétrico.
-export function lecturasACT07(rows, reglas) {
-  const ps = cambioDeRegla(rows.filter(utilizable).filter((r) => !r.omision), reglas);
-  const de = (c) => ps.filter((p) => p.cambio === c).map((p) => p.r);
+export function lecturasACT07(rows, reglas, { pares = [] } = {}) {
+  return lecturasDePares([...pares, ...paresACT07(rows, reglas)]);
+}
+
+// Lo que las lecturas de ACT-07 usan de cada ensayo: si la regla cambió, si acertó y su tiempo (si es
+// válido para la latencia). Es lo que queda de ACT-07 en el historial resumido (src/historia.js): el
+// intervalo bootstrap necesita los ensayos en orden, no solo los conteos.
+export const paresACT07 = (rows, reglas) =>
+  cambioDeRegla(rows.filter(utilizable).filter((r) => !r.omision), reglas).map(({ r, cambio }) => ({ cambio, acierto: Boolean(r.acierto), tr: validoLatencia(r) ? rtDe(r) : null }));
+
+export function lecturasDePares(pares) {
+  const de = (c) => pares.filter((p) => p.cambio === c);
   const [cambio, repite] = [de(true), de(false)];
   const out = [];
   if (Math.min(cambio.length, repite.length) < L7.minimoPorTipo) return out;
@@ -193,13 +217,13 @@ export function lecturasACT07(rows, reglas) {
   const opciones = { remuestras: L7.remuestras, semilla: L7.semilla };
   const pp = (v) => Math.round(v * 100);
   // Errores: diferencia de proporciones (cambio − repetición), en puntos porcentuales.
-  const err = (xs) => xs.filter((r) => !r.acierto).length / xs.length;
+  const err = (xs) => xs.filter((p) => !p.acierto).length / xs.length;
   const icE = bootstrap([cambio, repite], (a, b) => err(a) - err(b), opciones);
   const dE = err(cambio) - err(repite);
   if (icE && icE[0] > 0) out.push({ id: 'LEC-08', valores: { diferencia: pp(dE), inferior: pp(icE[0]), superior: pp(icE[1]), ...n } });
   else if (icE && icE[1] < 0) out.push({ id: 'LEC-13', valores: { diferencia: pp(-dE), inferior: pp(-icE[1]), superior: pp(-icE[0]), ...n } });
   // Tiempo: diferencia de medias de los ensayos con latencia válida (cambio − repetición), en ms.
-  const [tc, tr] = [cambio.filter(validoLatencia).map(rtDe), repite.filter(validoLatencia).map(rtDe)];
+  const [tc, tr] = [cambio.filter((p) => p.tr !== null).map((p) => p.tr), repite.filter((p) => p.tr !== null).map((p) => p.tr)];
   if (Math.min(tc.length, tr.length) < L7.minimoPorTipo) return out;
   const icT = bootstrap([tc, tr], (a, b) => media(a) - media(b), opciones);
   const dT = media(tc) - media(tr);
@@ -212,19 +236,34 @@ export function lecturasACT07(rows, reglas) {
 // ---------- Resumen (siempre) ----------
 
 export function resumenDeSesion(h, fichas = {}) {
+  const ms = h.sesion.duracion_uso_ms ?? null;
+  const nombre = (a) => (fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a);
+  const comun = {
+    minutos: ms === null ? '—' : Math.floor(ms / 60000),
+    segundos: ms === null ? '—' : String(Math.floor((ms % 60000) / 1000)).padStart(2, '0'),
+    pausas: (h.sesion.pausas ?? []).length,
+  };
+  if (h.resumen) {
+    const R = h.resumen;
+    return {
+      actividades: R.recorridas.map(([a]) => nombre(a)).join(', ') || '—',
+      validos: R.validos,
+      ensayos: R.ensayos,
+      calidad: R.calidad,
+      ...comun,
+      bandas: R.recorridas.map(([a, bs]) => `${a}: ${bs.join(' → ')}`).join('; ') || '—',
+    };
+  }
   const rows = h.ensayos;
   const actividades = [...new Set(rows.map((r) => r.actividad))];
   const recorridas = actividades.map((a) => `${a}: ${[...new Set(rows.filter((r) => r.actividad === a).map((r) => r.banda))].join(' → ')}`);
-  const ms = h.sesion.duracion_uso_ms ?? null;
   return {
-    actividades: actividades.map((a) => (fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a)).join(', ') || '—',
+    actividades: actividades.map(nombre).join(', ') || '—',
     validos: rows.filter(utilizable).length,
     ensayos: rows.length,
     calidad: calidadDeSesion(rows),
-    minutos: ms === null ? '—' : Math.floor(ms / 60000),
-    segundos: ms === null ? '—' : String(Math.floor((ms % 60000) / 1000)).padStart(2, '0'),
+    ...comun,
     bandas: recorridas.join('; ') || '—',
-    pausas: (h.sesion.pausas ?? []).length,
   };
 }
 
@@ -335,17 +374,18 @@ export function sesionHTML(plantillas, historial, k, { config, fichas = {}, regl
     const bloques = actividades.map((a) => {
       const xs = ORDEN_NUCLEO.map((id) => h.indicadores.find((x) => x.actividad === a && x.indicador === id)).filter(Boolean);
       const lecturas = [];
-      const filas = h.ensayos.filter((x) => x.actividad === a);
-      const resp = filas.filter(utilizable).filter((x) => !x.sonda && !x.omision);
-      if (a === 'ACT-02' && resp.length) {
+      const resp = respuestasDe(h, a);
+      if (a === 'ACT-02' && resp.n) {
         const base = sesionesDeLineaBase(historial);
-        const deBase = base?.map((b) => b.ensayos.filter((x) => x.actividad === a && utilizable(x) && !x.sonda && !x.omision && x.acierto).length);
-        lecturas.push(base ? frase(plantillas, 'LEC-05', { aciertos: resp.filter((x) => x.acierto).length, n: resp.length, minimo: Math.min(...deBase), maximo: Math.max(...deBase) }) : frase(plantillas, 'LEC-06', { aciertos: resp.filter((x) => x.acierto).length, n: resp.length }));
+        const deBase = base?.map((b) => respuestasDe(b, a).aciertos);
+        lecturas.push(base ? frase(plantillas, 'LEC-05', { aciertos: resp.aciertos, n: resp.n, minimo: Math.min(...deBase), maximo: Math.max(...deBase) }) : frase(plantillas, 'LEC-06', { aciertos: resp.aciertos, n: resp.n }));
       }
       if (a === 'ACT-07') {
-        // Decisión P10: acumuladas en las sesiones con panel completo (fase 3) hasta esta.
-        const acumuladas = historial.slice(0, k + 1).filter((hh) => conIndicadores(hh.sesion.modo_fase, config)).flatMap((hh) => hh.ensayos.filter((x) => x.actividad === a));
-        for (const l of lecturasACT07(acumuladas, reglas)) lecturas.push(frase(plantillas, l.id, l.valores));
+        // Decisión P10: acumuladas en las sesiones con panel completo (fase 3) hasta esta. De las
+        // sesiones resumidas, sus pares guardados.
+        const fase3 = historial.slice(0, k + 1).filter((hh) => conIndicadores(hh.sesion.modo_fase, config));
+        const pares = fase3.flatMap((hh) => (hh.resumen ? (hh.resumen.por_actividad?.[a]?.pares ?? []) : paresACT07(hh.ensayos.filter((x) => x.actividad === a), reglas)));
+        for (const l of lecturasDePares(pares)) lecturas.push(frase(plantillas, l.id, l.valores));
       }
       return `<h4 data-plantilla="ETQ-12">${esc(texto(plantillas, 'ETQ-12', { actividad: fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a }))}</h4>${lecturas.join('')}
         <ul class="panel-indicadores">${xs.map((x) => indicadorHTML(plantillas, x, { banda: bandas?.get(`${a}|${x.indicador}`), calidad, marcas: h.sesion.marcas_observacion, hayBase: Boolean(bandas), persistente: bandas ? persiste(historial, k, a, x.indicador, bandas) : null })).join('')}</ul>`;

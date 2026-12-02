@@ -38,20 +38,32 @@ export function percentil(xs, p) {
 
 // Línea base de la señal de regulación de un niño en una actividad: las primeras 5 sesiones válidas
 // de la fase 1 (calidad de 0.80 o más), y el percentil 90 de la proporción de omisiones y de
-// prematuras en sus ventanas. historial: filas del niño en la actividad, en orden. Sin 5 sesiones
+// prematuras en sus ventanas. historial: filas del niño en la actividad, en orden. resumidas: las
+// sesiones del niño con la actividad que ya salieron con recibo (historial resumido, src/historia.js),
+// en orden y antes de las filas: { sesion_id, modo_fase, calidad, ventanas }. Sin 5 sesiones
 // válidas, null (sin línea base).
-export function lineaBaseRegulacion(historial) {
+export function lineaBaseRegulacion(historial, resumidas = []) {
   const ids = [...new Set(historial.filter((r) => r.modo_fase === P.lineaBase.modo).map((r) => r.sesion_id))];
-  const validas = ids.filter((id) => !calidadBaja(calidadDeSesion(historial.filter((r) => r.sesion_id === id)) ?? 0)).slice(0, P.lineaBase.sesiones);
+  const candidatas = [
+    ...resumidas.filter((x) => x.modo_fase === P.lineaBase.modo).map((x) => ({ id: x.sesion_id, calidad: x.calidad, ventanas: () => x.ventanas })),
+    ...ids.map((id) => {
+      const filas = historial.filter((r) => r.sesion_id === id);
+      return { id, calidad: calidadDeSesion(filas), ventanas: () => ventanas(filas).map(proporciones) };
+    }),
+  ];
+  const validas = candidatas.filter((c) => !calidadBaja(c.calidad ?? 0)).slice(0, P.lineaBase.sesiones);
   if (validas.length < P.lineaBase.sesiones) return null;
-  const vs = validas.flatMap((id) => ventanas(historial.filter((r) => r.sesion_id === id))).map(proporciones);
+  const vs = validas.flatMap((c) => c.ventanas());
   return {
-    sesiones: validas,
+    sesiones: validas.map((c) => c.id),
     ventanas: vs.length,
     omisiones: percentil(vs.map((v) => v.omisiones), R.percentil),
     prematuras: percentil(vs.map((v) => v.prematuras), R.percentil),
   };
 }
+
+// Proporciones de cada ventana de las filas (lo que guarda el historial resumido para la regulación).
+export const proporcionesPorVentana = (rows) => ventanas(rows).map(proporciones);
 
 // Señal de regulación en una ventana: 'omisiones', 'prematuras' o null. Con línea base, la
 // proporción de la ventana supera el percentil 90 de la línea base y hay al menos 2 eventos de ese

@@ -109,13 +109,19 @@ export function filasConIndicadoresVisibles(filas, sesiones, config) {
   return { filas: filas.filter((r) => ids.has(r.sesion_id)), sesiones: visibles };
 }
 
-function bloqueHTML({ bloque, filas }, sesion, fichas, indice, previas = [], config = null) {
+// Líneas del resumen de un bloque en la pantalla «Sesiones». Sin la ficha (por ejemplo, un registro
+// de otra versión) solo se cuentan los ensayos. El historial resumido (src/historia.js) las guarda.
+export function lineasDeBloqueEnSesion({ filas }, sesion, fichas, indice, previas = [], config = null) {
+  const ficha = fichas[filas[0].actividad];
+  if (ficha && muestraIndicadores(sesion.modo_fase, config)) return lineasDeBloque(filas, ficha, indice, { previas });
+  return [plural(filas.length, 'ensayo registrado', 'ensayos registrados')];
+}
+
+function bloqueHTML({ bloque, filas, lineas: guardadas = null }, sesion, fichas, indice, previas = [], config = null) {
   const [r] = filas;
   const ficha = fichas[r.actividad];
   const nivel = sesion.nivel_apoyo?.find((n) => n.bloque === bloque)?.nivel;
-  // Sin la ficha (por ejemplo, un registro de otra versión) solo se cuentan los ensayos.
-  let lineas = [plural(filas.length, 'ensayo registrado', 'ensayos registrados')];
-  if (ficha && muestraIndicadores(sesion.modo_fase, config)) lineas = lineasDeBloque(filas, ficha, indice, { previas });
+  const lineas = guardadas ?? lineasDeBloqueEnSesion({ filas }, sesion, fichas, indice, previas, config);
   return `
     <li class="sesion-bloque">
       <p class="sesion-bloque-titulo"><strong>Bloque ${bloque}</strong> · ${esc(r.actividad)} ${esc(ficha?.nombre ?? '')} · banda ${esc(r.banda)} · modalidad ${esc(r.modalidad)}${nivel ? ` · apoyo ${esc(nivel)}` : ''}</p>
@@ -123,8 +129,13 @@ function bloqueHTML({ bloque, filas }, sesion, fichas, indice, previas = [], con
     </li>`;
 }
 
-function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null, descargable = rows.length > 0) {
-  const bloques = bloquesDeSesion(rows);
+// bloquesResumidos: los de una sesión que ya salió con recibo (historial resumido, src/historia.js);
+// entonces rows está vacío y cada bloque trae sus líneas guardadas.
+function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null, descargable = rows.length > 0, bloquesResumidos = null) {
+  const bloques = bloquesResumidos
+    ? bloquesResumidos.map((b) => ({ bloque: b.bloque, filas: [{ actividad: b.actividad, banda: b.banda, modalidad: b.modalidad }], lineas: b.lineas }))
+    : bloquesDeSesion(rows);
+  const nEnsayos = bloquesResumidos ? bloquesResumidos.reduce((t, b) => t + b.ensayos, 0) : rows.length;
   const tipo = ETIQUETA_TIPO[tipoDeSesion(sesion.sesion_id)];
   const pausas = sesion.pausas ?? [];
   const guiadas = pausas.filter((p) => p.pausa_guiada_ms);
@@ -140,7 +151,7 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
       <header class="sesion-cabeza">
         <div>
           <h2>${esc(fechaLocal(sesion.inicio) || sesion.sesion_id)}</h2>
-          <p class="meta">Sesión <strong>${esc(sesion.sesion_id)}</strong> · ${esc(participanteDeSesion(sesion, padron))} · ${plural(rows.length, 'ensayo', 'ensayos')} en ${plural(bloques.length, 'bloque', 'bloques')}</p>
+          <p class="meta">Sesión <strong>${esc(sesion.sesion_id)}</strong> · ${esc(participanteDeSesion(sesion, padron))} · ${plural(nEnsayos, 'ensayo', 'ensayos')} en ${plural(bloques.length, 'bloque', 'bloques')}</p>
         </div>
         <p class="sesion-etiquetas">
           ${abierta ? '<span class="etiqueta">En curso</span>' : ''}
@@ -155,7 +166,7 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
           ? `<details class="sesion-detalle">
                <summary>Ver el resumen de ${bloques.length === 1 ? 'su bloque' : `sus ${bloques.length} bloques`}</summary>
                <ol class="sesion-bloques">${bloques.map((b, k) => bloqueHTML(b, sesion, fichas, indice, bloques.slice(0, k).flatMap((x) => x.filas), config)).join('')}</ol>
-               <p class="ayuda">Describe lo registrado. No es un puntaje ni una interpretación clínica.</p>
+               <p class="ayuda">Describe lo registrado. No es un puntaje ni una interpretación clínica.${bloquesResumidos ? ' Los ensayos ya los tiene el investigador responsable (recibo cargado): aquí queda el resumen.' : ''}</p>
              </details>`
           : '<p class="meta">Esta sesión no tiene ensayos guardados.</p>'
       }
@@ -167,22 +178,28 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
     </article>`;
 }
 
-// ctx: { state, log, sesiones, padron, registroHTML, bindRegistro, completarRegistros, ensayos,
+// ctx: { state, log, sesiones, padron, registroHTML, bindRegistro, completarRegistros, ensayos, resumenes,
 // puedeDescargar }. puedeDescargar(id): en modo de estudio, solo las sesiones ficticias (D6).
 export function renderSesiones(app, ctx) {
   const { state, log, sesiones, padron = [], registroHTML, bindRegistro } = ctx;
   const todas = [...sesiones.rows()].reverse(); // la más reciente primero
-  // Lo que se muestra incluye el historial de los ensayos que ya salieron en un lote con recibo
-  // (decisión D6); la descarga de una sesión, solo lo que sigue completo en el registro.
+  // Lo que se muestra incluye el historial de lo que ya salió en un lote con recibo (decisión D6);
+  // la descarga de una sesión, solo lo que sigue completo en el registro.
   const ensayos = ctx.ensayos ? ctx.ensayos() : log.rows();
   const deSesion = (id) => ensayos.filter((r) => r.sesion_id === id);
   const enRegistro = (id) => log.rows().filter((r) => r.sesion_id === id);
   const descargable = (id) => enRegistro(id).length > 0 && (ctx.puedeDescargar?.(id) ?? true);
+  // Sesiones que ya salieron con recibo: su resumen (historial resumido, src/historia.js).
+  const resumidas = new Map((ctx.resumenes?.() ?? []).map((r) => [r.sesion_id, r]));
+  const bloquesResumidos = (id) => (resumidas.has(id) ? filasVisibles(resumidas.get(id).bloques ?? []) : null);
+  const suma = (bs) => bs.reduce((t, b) => t + b.ensayos, 0);
   // Sin modo experto, solo los bloques de las actividades del piloto. La descarga de cada
   // sesión sigue completa: nada se pierde del registro.
   const visibles = (id) => filasVisibles(deSesion(id));
-  const ocultas = ensayos.length - filasVisibles(ensayos).length;
-  const conBloques = todas.filter((s) => !deSesion(s.sesion_id).length || visibles(s.sesion_id).length);
+  const ocultas = ensayos.length - filasVisibles(ensayos).length + [...resumidas.values()].reduce((t, r) => t + suma(r.bloques ?? []) - suma(filasVisibles(r.bloques ?? [])), 0);
+  const conBloques = todas.filter((s) =>
+    resumidas.has(s.sesion_id) ? !(resumidas.get(s.sesion_id).bloques ?? []).length || bloquesResumidos(s.sesion_id).length : !deSesion(s.sesion_id).length || visibles(s.sesion_id).length,
+  );
   const indice = indiceDeItems(state.items);
   app.innerHTML = `
     <div class="adulto medio">
@@ -193,7 +210,7 @@ export function renderSesiones(app, ctx) {
           ${ocultas ? `<p class="meta">Hay ${ocultas} ensayos de actividades fuera del piloto. Se ven con el modo experto encendido.</p>` : ''}
           ${
             conBloques.length
-              ? conBloques.map((s) => sesionHTML(s, visibles(s.sesion_id), state.fichas, indice, state.session?.id === s.sesion_id, padron, state.sesion, descargable(s.sesion_id))).join('')
+              ? conBloques.map((s) => sesionHTML(s, visibles(s.sesion_id), state.fichas, indice, state.session?.id === s.sesion_id, padron, state.sesion, descargable(s.sesion_id), bloquesResumidos(s.sesion_id))).join('')
               : `<div class="panel vacio">
                    <p><strong>Todavía no hay sesiones guardadas.</strong></p>
                    <p>Aquí aparecerá cada sesión con el resumen de sus bloques, en cuanto termines el primero.</p>

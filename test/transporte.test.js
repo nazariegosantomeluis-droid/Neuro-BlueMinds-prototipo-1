@@ -15,9 +15,9 @@ import { crearSalida, esDeNino } from '../src/transporte/salida.js';
 import { crearTransporte } from '../src/transporte/index.js';
 import { historialDelNino } from '../src/panel/panel.js';
 import { lineaBaseRegulacion } from '../src/adaptacion.js';
-import { unidadesDominadas } from '../src/indicadores/dominio.js';
 import { calcularIndicadores } from '../src/indicadores/exportar.js';
 import { prepararConfiguracion } from '../tools/configuracion.mjs';
+import { resumirSesiones, COLUMNAS_RESUMEN, lineaBaseDeRegulacion } from '../src/historia.js';
 
 const leer = (ruta) => JSON.parse(readFileSync(new URL(`../${ruta}`, import.meta.url), 'utf8'));
 const publicas = leer('config/investigador.json');
@@ -49,8 +49,10 @@ function tableta({ transporte, ahora = () => Date.parse('2026-11-30T12:00:00Z'),
   const auditoria = crearAuditoria(registroAud);
   const descargas = [];
   const t = transporte ?? crearTransporte('archivo', { descargar: (nombre, texto) => descargas.push({ nombre, texto }) });
-  const salida = crearSalida({ storage, log, historial, sesiones, auditoria, ninos, llaves: PUBLICAS, transporte: t, exportables: () => exportar(log.rows()), enCurso: () => enCurso, ahora, version: () => ({ version: '0.1.0', commit: null }) });
-  return { storage, log, sesiones, historial, ninos, auditoria, salida, descargas, transporte: t };
+  const resumenes = createLog(storage, { key: 'resumenes', columns: COLUMNAS_RESUMEN });
+  const resumir = (ids, datos) => resumirSesiones(ids, { sesiones: sesiones.rows(), fichas, items, ...datos });
+  const salida = crearSalida({ storage, log, historial, resumenes, resumir, sesiones, auditoria, ninos, llaves: PUBLICAS, transporte: t, exportables: () => exportar(log.rows()), enCurso: () => enCurso, ahora, version: () => ({ version: '0.1.0', commit: null }) });
+  return { storage, log, sesiones, historial, resumenes, ninos, auditoria, salida, descargas, transporte: t };
 }
 
 const demo = { sesion_id: 'DEMO-abcd1234', codigo_nino: 'DEMO', modo_fase: 'prototipo', inicio: '2026-11-20T10:00:00.000Z' };
@@ -120,14 +122,17 @@ test('exportar: solo datos de niños (nunca demostración ni la sesión en curso
   assert.equal(ap.borrados, totalNino);
   assert.equal(t.log.rows().length, antes - totalNino, 'quedan la demostración y la sesión en curso');
   assert.ok(t.log.rows().every((x) => !esDeNino(x.sesion_id) || x.sesion_id === enCurso));
-  assert.equal(t.historial.rows().length, totalNino);
+  // Queda el resumen de cada sesión del lote (Arquitectura 6.1), no sus ensayos.
+  assert.equal(t.historial.rows().length, 0);
+  const delLote = new Set(exportar(historia.ensayos).filter((r) => r.sesion_id !== enCurso).map((r) => r.sesion_id));
+  assert.deepEqual(t.resumenes.rows().map((x) => x.sesion_id).sort(), [...delLote].sort());
   assert.equal(t.salida.estado().pendientes.length, 0);
   // Cargar otra vez el mismo recibo no hace nada.
   assert.deepEqual(await t.salida.aplicarRecibo(imp.recibo), { borrados: 0, repetido: true });
   assert.deepEqual(t.auditoria.verificar().ok, true);
 });
 
-test('con el historial que queda en la tableta, el panel, los indicadores, la regulación y el dominio dan lo mismo', async () => {
+test('con el historial resumido que queda en la tableta, el panel, los indicadores, la regulación y el dominio dan lo mismo', async () => {
   const t = tableta();
   const completo = exportar(t.log.rows());
   await t.salida.exportar();
@@ -135,21 +140,20 @@ test('con el historial que queda en la tableta, el panel, los indicadores, la re
   const { recibo } = await importarLote(base, t.descargas[0].texto, LLAVES);
   await t.salida.aplicarRecibo(recibo);
   assert.equal(t.log.rows().length, 0);
-  const corto = [...t.historial.rows(), ...exportar(t.log.rows())];
+  const resumenes = t.resumenes.rows();
   for (const codigo of [...new Set(historia.sesiones.map((s) => s.codigo_nino))]) {
     const a = historialDelNino({ codigo, sesiones: t.sesiones.rows(), ensayos: completo, fichas, items });
-    const b = historialDelNino({ codigo, sesiones: t.sesiones.rows(), ensayos: corto, fichas, items });
+    const b = historialDelNino({ codigo, sesiones: t.sesiones.rows(), ensayos: [], resumenes, fichas, items });
     assert.deepEqual(b.map((h) => h.indicadores), a.map((h) => h.indicadores), 'indicadores del panel');
     for (const act of ['ACT-02', 'ACT-07']) {
       const de = (rows) => rows.filter((r) => r.codigo_nino === codigo && r.actividad === act);
-      assert.deepEqual(lineaBaseRegulacion(de(corto)), lineaBaseRegulacion(de(completo)), 'línea base de la señal de regulación');
-      assert.deepEqual([...unidadesDominadas(de(corto), { unidad: (r) => r.item, criterio: { umbral: 0.7, probabilidad: 0.95 } })], [...unidadesDominadas(de(completo), { unidad: (r) => r.item, criterio: { umbral: 0.7, probabilidad: 0.95 } })], 'dominio');
+      assert.deepEqual(lineaBaseDeRegulacion({ resumenes, filas: [], codigo, actividad: act, hoy: null }), lineaBaseRegulacion(de(completo)), 'línea base de la señal de regulación');
     }
   }
-  assert.deepEqual(calcularIndicadores(corto, t.sesiones.rows(), { fichas, items }), calcularIndicadores(completo, t.sesiones.rows(), { fichas, items }));
-  // Lo que queda no tiene tiempos de la consigna ni del audio, posiciones, toques ni la tableta.
-  assert.deepEqual(Object.keys(t.historial.rows()[0]).sort(), [...COLUMNAS_HISTORIAL].sort());
-  for (const c of ['dispositivo', 't_consigna_inicio', 't_audio_inicio', 'pos_correcta', 'toques_fuera', 'version_app']) assert.ok(!COLUMNAS_HISTORIAL.includes(c));
+  assert.deepEqual(calcularIndicadores([], t.sesiones.rows(), { fichas, items, resumenes }), calcularIndicadores(completo, t.sesiones.rows(), { fichas, items }));
+  // Lo que queda no tiene ensayos: ni tiempos, ni posiciones, ni toques, ni la tableta.
+  const texto = JSON.stringify(resumenes);
+  for (const c of ['dispositivo', 't_consigna_inicio', 't_audio_inicio', 'pos_correcta', 'toques_fuera', 'version_app', 'tr_bruto_ms', 't_toque']) assert.ok(!texto.includes(`"${c}"`), c);
 });
 
 test('cero pérdidas y cero duplicados con lotes repetidos, cortados, alterados y en desorden', async () => {

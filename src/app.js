@@ -38,11 +38,11 @@ import { renderBloqueo, crearInactividad, RUTAS_SIN_DATOS } from './bloqueo.js';
 import { modoDe, fijarBanda } from './ninos.js';
 import { rutinaInicioHTML, transicionHTML, cierreHTML } from './rutinas.js';
 import { aplicarTema, temaPorId, TEMA_GENERAL } from './temas.js';
-import { conSondas, conReapariciones, reaparicionesDeHoy, sesionesEnOrden, conceptoDeFila, codigoBase } from './sondas.js';
-import { unidadesDominadas, criterioDe } from './indicadores/dominio.js';
+import { conSondas, conReapariciones, reaparicionesDeHoy, conceptoDeFila, codigoBase } from './sondas.js';
+import { criterioDe } from './indicadores/dominio.js';
+import { resumirSesiones, historiaDeSondas, lineaBaseDeRegulacion, medidasPrevias, RESUMEN_KEY, COLUMNAS_RESUMEN } from './historia.js';
 import { VERSION_INDICADORES } from './indicadores/parametros.js';
 import { calcularIndicadores, indicadoresCSV } from './indicadores/exportar.js';
-import { lineaBaseRegulacion } from './adaptacion.js';
 import { crearAdaptacionDeBloque } from './adaptacion-en-linea.js';
 import { crearEnvolvente, huellaDeParametros } from './envolvente.js';
 import { huellaDe } from './huella.js';
@@ -83,7 +83,7 @@ const almacen = crearAlmacen({
       return memoriaIDB();
     }
   })(),
-  claves: [REGISTRO_KEY, SESION_KEY, NINO_KEY, AUDITORIA_KEY, HISTORIAL_KEY, SALIDA_KEY],
+  claves: [REGISTRO_KEY, SESION_KEY, NINO_KEY, AUDITORIA_KEY, HISTORIAL_KEY, RESUMEN_KEY, SALIDA_KEY],
 });
 const log = createLog(almacen.storage);
 // Una fila por sesión: inicio, fin, pausas, terminación anticipada y nivel de apoyo por bloque.
@@ -100,12 +100,15 @@ const ninos = createLog(almacen.storage, { key: NINO_KEY, columns: NINO_COLUMNS 
 const registroAuditoria = createLog(almacen.storage, { key: AUDITORIA_KEY, columns: AUDITORIA_COLUMNS });
 const auditoria = crearAuditoria(registroAuditoria);
 const auditar = (tipo, datos) => (almacen.desbloqueado ? auditoria.agregar(tipo, datos) : null);
-// Historial de los ensayos que ya salieron en un lote con recibo (decisión D6; Arquitectura 6.1 y
-// 9.3): solo las columnas que usan el panel, la regla, las sondas y el dominio.
+// Historial resumido de las sesiones que ya salieron en un lote con recibo (decisión D6; Arquitectura
+// 6.1 y 9.3; src/historia.js): resumen, indicadores, línea base y contadores de dominio, no los ensayos.
+const resumenes = createLog(almacen.storage, { key: RESUMEN_KEY, columns: COLUMNAS_RESUMEN });
+// Historial por ensayo con columnas reducidas de versiones anteriores: ya no se escribe, se lee.
 const historial = createLog(almacen.storage, { key: HISTORIAL_KEY, columns: COLUMNAS_HISTORIAL });
-const recargarRegistros = () => [log, sesiones, ninos, registroAuditoria, historial].forEach((x) => x.recargar());
-// Ensayos en la forma exportada (tiempos a 0.1 ms y fuera de tarea marcado) y, con ellos, el
-// historial: lo que usan el panel, la regla de adaptación, las sondas y la auditoría.
+const recargarRegistros = () => [log, sesiones, ninos, registroAuditoria, historial, resumenes].forEach((x) => x.recargar());
+// Ensayos en la forma exportada (tiempos a 0.1 ms y fuera de tarea marcado) y, con ellos, los que
+// guardaron versiones anteriores: lo que usan el panel, la regla de adaptación, las sondas y la
+// auditoría, junto con los resúmenes.
 const exportados = () => paraExportar(comoSeExporta(log.rows()), { sinTiempos: sinTiempos() });
 const ensayosHistoricos = () => [...historial.rows(), ...exportados()];
 // Salida de datos (decisión D6): lotes cifrados con la llave pública del investigador, recibos y
@@ -238,9 +241,11 @@ async function init() {
       storage: almacen.storage,
       log,
       historial,
+      resumenes,
       sesiones,
       auditoria,
       ninos,
+      resumir: (ids, datos) => resumirSesiones(ids, { sesiones: sesiones.rows(), fichas: state.fichas, items: state.items, config: state.sesion, ...datos }),
       llaves: { cifrado: state.llaves.cifrado, firma: state.llaves.firma, prueba: Boolean(state.llaves.prueba) },
       transporte,
       exportables: exportados,
@@ -405,13 +410,13 @@ function route() {
   if (ruta === 'galeria' && !state.problemas.items) {
     renderGaleria(app, state, new URLSearchParams(query));
     agregarEnlaceF3(app);
-  } else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
+  } else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
   else if (ruta === 'pausa' && state.pausa && modoExpertoActivo()) renderPausa();
   else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state);
   else if (ruta === 'formulario' && !state.problemas.items) renderF3(app, state);
   else if (ruta === 'opinion') renderOpinion(app);
   else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null });
-  else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
+  else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'calibracion') {
     renderCalibracion(app, {
@@ -1048,8 +1053,11 @@ function auditarIndicadores(s) {
   const hasta = delNino.slice(0, delNino.findIndex((x) => x.sesion_id === s.id) + 1);
   const ids = new Set(hasta.map((x) => x.sesion_id));
   const ensayos = ensayosHistoricos().filter((r) => ids.has(r.sesion_id));
-  const resultado = calcularIndicadores(ensayos, hasta, { fichas: state.fichas, items: state.items }).filter((x) => x.sesion_id === s.id);
-  auditar('indicadores', { sesion_id: s.id, version_indicadores: VERSION_INDICADORES, huella_entrada: huellaDe({ ensayos, sesiones: [...ids] }), resultado, huella_resultado: huellaDe(resultado) });
+  const previos = resumenes.rows().filter((r) => ids.has(r.sesion_id));
+  const resultado = calcularIndicadores(ensayos, hasta, { fichas: state.fichas, items: state.items, resumenes: previos }).filter((x) => x.sesion_id === s.id);
+  // Con sesiones ya resumidas (recibo cargado), la entrada incluye sus resúmenes.
+  const entrada = previos.length ? { ensayos, resumenes: previos, sesiones: [...ids] } : { ensayos, sesiones: [...ids] };
+  auditar('indicadores', { sesion_id: s.id, version_indicadores: VERSION_INDICADORES, huella_entrada: huellaDe(entrada), resultado, huella_resultado: huellaDe(resultado) });
 }
 
 // Pantalla del niño con una rutina o una transición, el tiempo fijado. Sin texto.
@@ -1149,15 +1157,17 @@ function conMecanismos(trials, { ficha, s, rand, deConcepto }) {
   const porCodigo = new Map(state.items.map((i) => [i.codigo, i]));
   const conceptoFila = conceptoDeFila(porCodigo);
   const conceptoEnsayo = (t) => porCodigo.get(codigoBase(t.codigo))?.concepto ?? null;
-  const historia = ensayosHistoricos().filter((r) => r.codigo_nino === s.codigo && r.actividad === ficha.id && r.sesion_id !== s.id);
-  const alcanzados = unidadesDominadas(historia, { unidad: (r) => conceptoFila(r) ?? r.item, criterio: criterioDe(ficha) });
+  const filas = ensayosHistoricos().filter((r) => r.codigo_nino === s.codigo && r.actividad === ficha.id && r.sesion_id !== s.id);
+  // Lo que ya salió con recibo llega resumido (src/historia.js): dominio acumulado y conceptos sondeados.
+  const historia = historiaDeSondas({ resumenes: resumenes.rows(), filas, codigo: s.codigo, actividad: ficha.id, hoy: s.id, unidad: (r) => conceptoFila(r) ?? r.item, concepto: conceptoFila, criterio: criterioDe(ficha) });
+  const alcanzados = historia.alcanzados;
   let out = trials;
   if (distribuida) {
-    const hoy = reaparicionesDeHoy({ alcanzados, sesiones: sesionesEnOrden(historia), demoras: cfgD.demorasSesiones, activaEnModos: cfgD.activaEnModos });
+    const hoy = reaparicionesDeHoy({ alcanzados, sesiones: historia.sesiones, demoras: cfgD.demorasSesiones, activaEnModos: cfgD.activaEnModos });
     out = conReapariciones(out, hoy, { deConcepto, concepto: conceptoEnsayo, rand });
   }
   if (sondas) {
-    const sondeados = new Set(historia.filter((r) => r.sonda).map(conceptoFila));
+    const sondeados = historia.sondeados;
     const candidatos = shuffle([...alcanzados.keys()].filter((c) => !sondeados.has(c)), rand);
     out = conSondas(out, candidatos, { cada: cfgS.cadaEnsayos, ejemplar: cfgS.ejemplar, deConcepto, concepto: conceptoEnsayo, rand });
   }
@@ -1301,7 +1311,7 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
       actividad: ficha.id,
       bandas: ficha.bandas.map((b) => b.id),
       estado: s.estadoAdaptacion,
-      base: lineaBaseRegulacion(historialPrevio),
+      base: lineaBaseDeRegulacion({ resumenes: resumenes.rows(), filas: historialPrevio, codigo: s.codigo, actividad: ficha.id, hoy: s.id }),
       ordenesDelBloque,
       soloPausa: !adaptativo,
       ensayosValidos: () => log.rows().filter((r) => r.sesion_id === s.id && r.actividad === ficha.id && utilizable(r)).length,
@@ -1635,7 +1645,9 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
   const conIndicadores = muestraIndicadores(modo, state.sesion);
   // Ficha de calidad del dato (tanda 11, idea 1): modo clínico, fuera de las sesiones de estudio.
   const previas = f.codigo_nino ? [...new Set(ensayosHistoricos().filter((r) => r.codigo_nino === f.codigo_nino && r.sesion_id !== id).map((r) => r.sesion_id))].map((sid) => ensayosHistoricos().filter((r) => r.sesion_id === sid)) : [];
-  const ficha = resultados && !enEstudio() && state.plantillasClinico ? fichaHTML(fichaDeCalidad(exportados().filter((r) => r.sesion_id === id), previas, { desempeno: conIndicadores }), state.plantillasClinico, esc) : '';
+  // De las sesiones que ya salieron con recibo quedan sus medidas (src/historia.js).
+  const previasResumidas = f.codigo_nino ? medidasPrevias({ resumenes: resumenes.rows(), codigo: f.codigo_nino, hoy: id }) : [];
+  const ficha = resultados && !enEstudio() && state.plantillasClinico ? fichaHTML(fichaDeCalidad(exportados().filter((r) => r.sesion_id === id), previas, { desempeno: conIndicadores, medidasPrevias: previasResumidas }), state.plantillasClinico, esc) : '';
   app.innerHTML = `
     <div class="adulto">
       ${marcaHTML()}

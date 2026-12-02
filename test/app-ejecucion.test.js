@@ -25,6 +25,7 @@ test('auditarIndicadores registra solo los indicadores de la sesión, con la his
     const d = globalThis.__datos;
     const sesiones = { rows: () => d.sesiones };
     const ensayosHistoricos = () => d.ensayos;
+    const resumenes = { rows: () => [] };
     const state = { fichas: {}, items: [] };
     const auditar = (tipo, datos) => d.auditado.push({ tipo, datos });
     ${fuenteDeFuncion('../../src/app.js', 'auditarIndicadores')}

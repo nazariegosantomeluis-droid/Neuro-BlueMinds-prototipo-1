@@ -380,6 +380,7 @@
   "src/f3.js",
   "src/fases.js",
   "src/frecuencia.js",
+  "src/historia.js",
   "src/html.js",
   "src/huella.js",
   "src/indicadores/dominio.js",

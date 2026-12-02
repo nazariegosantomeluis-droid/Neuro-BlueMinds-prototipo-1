@@ -39,8 +39,10 @@ const cuenta = (r) => utilizable(r) && !r.sonda && !r.omision;
 // Devuelve Map unidad → { a, e, probabilidad, dominado, alcanzado: { sesion_id, bloque, ensayo } | null }.
 // «alcanzado» es la primera presentación con la que la unidad cumplió el criterio; una vez
 // alcanzado se conserva aunque después haya errores (el ritmo cuenta unidades que lo alcanzan).
-export function estadoDeDominio(rows, { unidad = (r) => r.item, criterio = criterioDe(null) } = {}) {
-  const estado = new Map();
+// inicial: el estado acumulado de las sesiones que ya salieron con recibo (historial resumido,
+// src/historia.js), como pares [unidad, estado]; las filas siguen desde ahí.
+export function estadoDeDominio(rows, { unidad = (r) => r.item, criterio = criterioDe(null), inicial = [] } = {}) {
+  const estado = new Map(inicial.map(([u, s]) => [u, { ...s }]));
   for (const r of rows) {
     if (!cuenta(r)) continue;
     const u = unidad(r);
@@ -59,9 +61,9 @@ export function estadoDeDominio(rows, { unidad = (r) => r.item, criterio = crite
 // cada 100 presentaciones contadas de la sesión (Modelo 4.3). previas: filas anteriores del niño en
 // la actividad. El mínimo de datos es el propio criterio (Modelo 4.1): el ritmo se reporta con
 // cualquier número de presentaciones si la calidad de la sesión alcanza 0.80. Sin intervalo.
-export function a9(rows, { previas = [], unidad, criterio, calidad }) {
+export function a9(rows, { previas = [], inicial = [], unidad, criterio, calidad }) {
   const sesion = rows[0]?.sesion_id;
-  const estado = estadoDeDominio([...previas, ...rows], { unidad, criterio });
+  const estado = estadoDeDominio([...previas, ...rows], { unidad, criterio, inicial });
   const nuevos = [...estado.entries()].filter(([, s]) => s.alcanzado?.sesion_id === sesion).map(([u]) => u);
   const n = rows.filter(cuenta).length;
   const motivos = [];
