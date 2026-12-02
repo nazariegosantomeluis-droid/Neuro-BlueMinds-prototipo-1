@@ -85,9 +85,12 @@ test('al cerrar: la propuesta se confirma o se cambia con motivo; el aviso de in
   assert.deepEqual(faltantes(ok, { bandaInicial }), []);
   // Cambiar sin motivo no se guarda como completo; con motivo, queda registrado.
   const sin = leerRegistros({ participacion: '4', no_marcados: '0', banda_inicial: { 'ACT-02': 'B3', 'ACT-07': 'B1' } }, { bandaInicial });
-  assert.deepEqual(faltantes(sin, { bandaInicial }), ['Escribe por qué cambias la banda inicial de ACT-02 (la plataforma propuso B2).']);
-  const con = leerRegistros({ participacion: '4', no_marcados: '0', banda_inicial: { 'ACT-02': 'B3', 'ACT-07': 'B1' }, motivo_banda: { 'ACT-02': 'En B3 se distrajo al final; la conoce' } }, { bandaInicial });
-  assert.deepEqual(con.banda_inicial_cambios, [{ actividad: 'ACT-02', propuesta: 'B2', elegida: 'B3', motivo: 'En B3 se distrajo al final; la conoce' }]);
+  assert.deepEqual(faltantes(sin, { bandaInicial }), ['Elige por qué cambias la banda inicial de ACT-02 (la plataforma propuso B2).']);
+  // Decisión P13: el motivo sale de una lista cerrada; un texto libre no cuenta como motivo.
+  const libre = leerRegistros({ participacion: '4', no_marcados: '0', banda_inicial: { 'ACT-02': 'B3', 'ACT-07': 'B1' }, motivo_banda: { 'ACT-02': 'Se llama Ana y se distrajo' } }, { bandaInicial });
+  assert.equal(libre.banda_inicial_cambios[0].motivo, null);
+  const con = leerRegistros({ participacion: '4', no_marcados: '0', banda_inicial: { 'ACT-02': 'B3', 'ACT-07': 'B1' }, motivo_banda: { 'ACT-02': 'conoce' } }, { bandaInicial });
+  assert.deepEqual(con.banda_inicial_cambios, [{ actividad: 'ACT-02', propuesta: 'B2', elegida: 'B3', motivo: 'conoce' }]);
   assert.deepEqual(faltantes(con, { bandaInicial }), []);
 });
 

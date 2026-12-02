@@ -82,11 +82,13 @@ test('señal con línea base: supera el percentil 90 de las ventanas de 5 sesion
   assert.equal(base.ventanas, 15);
   assert.ok(Math.abs(base.omisiones - 0.16) < 1e-12);
   assert.equal(base.prematuras, 0);
-  // Hoy: 2 omisiones (0.2 > 0.16) es señal; 1 (0.1) no. Una prematura (0.1 > 0) sí.
+  // 2 omisiones (0.2 > 0.16) es señal; 1 (0.1) no. Decisión P9: una prematura (0.1 > 0) ya no basta;
+  // dos (0.2 > 0) sí.
   assert.equal(senalEnVentana(ventana(10, (k) => (k <= 2 ? omision : {})), base), 'omisiones');
   assert.equal(senalEnVentana(ventana(10, (k) => (k <= 1 ? omision : {})), base), null);
-  assert.equal(senalEnVentana(ventana(10, (k) => (k <= 1 ? { anticipatoria: true } : {})), base), 'prematuras');
-  assert.equal(proponer(bloque([ventana(9, (k) => (k === 10 ? omision : {}))]), { bandas: BANDAS, base })[0].criterio_senal, 'linea_base');
+  assert.equal(senalEnVentana(ventana(10, (k) => (k <= 1 ? { anticipatoria: true } : {})), base), null);
+  assert.equal(senalEnVentana(ventana(10, (k) => (k <= 2 ? { anticipatoria: true } : {})), base), 'prematuras');
+  assert.equal(proponer(bloque([ventana(8, (k) => (k >= 9 ? omision : {}))]), { bandas: BANDAS, base })[0].criterio_senal, 'linea_base');
   // Con 4 sesiones válidas no hay línea base (D3: 5). Una sesión con calidad baja no es válida.
   assert.equal(lineaBaseRegulacion(historial.filter((r) => r.sesion_id !== 'F5')), null);
   assert.equal(lineaBaseRegulacion(historial.map((r) => (r.sesion_id === 'F2' ? { ...r, peso_calidad: 0.5 } : r))), null);

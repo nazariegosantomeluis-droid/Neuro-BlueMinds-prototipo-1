@@ -64,28 +64,52 @@ export function sesionesDeLaFase(hasta, s) {
 }
 
 // ensayos: el registro por ensayo (ya con fuera_de_tarea marcado); sesiones: sesiones.csv, en orden;
-// fichas: id → ficha; items: el banco (para el concepto de cada ítem).
-export function calcularIndicadores(ensayos, sesiones, { fichas = {}, items = [] } = {}) {
+// fichas: id → ficha; items: el banco (para el concepto de cada ítem). resumenes: el historial
+// resumido de las sesiones que ya salieron con recibo (src/historia.js). De esas sesiones se usan
+// los indicadores que se calcularon al resumirlas, y para las siguientes, su estado acumulado
+// (dominio y última presentación de cada ítem) y sus bloques (A11): el resultado es el mismo que con
+// los ensayos (test/historia.test.js).
+export function calcularIndicadores(ensayos, sesiones, { fichas = {}, items = [], resumenes = [] } = {}) {
   const porCodigo = new Map(items.map((i) => [i.codigo, i]));
+  const resumidas = new Map(resumenes.map((r) => [r.sesion_id, r]));
+  // A11 cuenta los bloques de las sesiones: de las resumidas, los de su resumen.
+  const conBloques = [...ensayos, ...resumenes.flatMap((r) => (r.bloques ?? []).map((b) => ({ sesion_id: r.sesion_id, bloque: b.bloque, actividad: b.actividad })))];
   const out = [];
   sesiones.forEach((s, k) => {
+    const resumen = resumidas.get(s.sesion_id);
+    if (resumen) {
+      out.push(...resumen.indicadores);
+      return;
+    }
     const deSesion = ensayos.filter((r) => r.sesion_id === s.sesion_id);
     const calidad = calidadDeSesion(deSesion);
     const anteriores = new Set(sesiones.slice(0, k).map((x) => x.sesion_id));
     for (const actividad of [...new Set(deSesion.map((r) => r.actividad))]) {
       const rows = deSesion.filter((r) => r.actividad === actividad);
       const previas = conNino(s) ? ensayos.filter((r) => anteriores.has(r.sesion_id) && r.codigo_nino === s.codigo_nino && r.actividad === actividad) : [];
+      const acumulado = conNino(s) ? ultimoAcumulado(resumenes, anteriores, s.codigo_nino, actividad) : null;
       const ficha = fichas[actividad];
-      const res = [...indicadoresDeSesion(rows, { calidad, previas }), a9(rows, { previas, unidad: unidadDe(ficha, porCodigo), criterio: criterioDe(ficha), calidad })];
+      const res = [
+        ...indicadoresDeSesion(rows, { calidad, previas, ultimas: acumulado?.ultimas ?? [] }),
+        a9(rows, { previas, inicial: acumulado?.dominio ?? [], unidad: unidadDe(ficha, porCodigo), criterio: criterioDe(ficha), calidad }),
+      ];
       for (const x of res.sort((a, b) => ORDEN.indexOf(a.id) - ORDEN.indexOf(b.id))) out.push(fila(s, actividad, calidad, x));
     }
     if (conNino(s)) {
       const fase = sesionesDeLaFase(sesiones.slice(0, k + 1), s);
       const extra = { fase: s.modo_fase ?? null, sesiones_fase: fase.length };
-      out.push(fila(s, null, calidad, { ...a11(fase, ensayos, { calidad }), ...extra }, 'fase'));
+      out.push(fila(s, null, calidad, { ...a11(fase, conBloques, { calidad }), ...extra }, 'fase'));
       out.push(fila(s, null, calidad, { ...a12(fase, { calidad }), ...extra }, 'fase'));
     }
   });
+  return out;
+}
+
+// Estado acumulado del niño en la actividad tras la última sesión resumida de las dadas (ids) que la
+// tuvo; null si ninguna.
+export function ultimoAcumulado(resumenes, ids, codigo, actividad) {
+  let out = null;
+  for (const r of resumenes) if (ids.has(r.sesion_id) && r.codigo_nino === codigo && r.por_actividad?.[actividad]) out = r.por_actividad[actividad];
   return out;
 }
 

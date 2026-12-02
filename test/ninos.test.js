@@ -241,3 +241,16 @@ test('modo de estudio: el selector de banda fija queda desactivado y sin acción
   assert.ok(selects.every((s) => s.onchange === null), 'sin manejador de cambio en modo de estudio');
   assert.equal(padron.rows()[0].bandas['ACT-02'], 'B3');
 });
+
+test('decisión P14: sin configuración firmada no hay sesiones con niños reales; el niño de demostración sí', async () => {
+  const { participante, NINO_DEMO, SIN_CONFIGURACION, crearNino } = await import('../src/ninos.js');
+  const real = crearNino({ edad_meses: 70 }, []);
+  const demo = { ...real, codigo: NINO_DEMO };
+  assert.deepEqual(participante(real.codigo, false, [real], { estudio: false }), { error: SIN_CONFIGURACION });
+  assert.equal(participante(real.codigo, false, [real], { estudio: true }).tipo, 'nino');
+  assert.equal(participante(NINO_DEMO, false, [demo], { estudio: false }).prefijo, 'DN');
+  const { readFileSync } = await import('node:fs');
+  const pantalla = readFileSync(new URL('../src/ninos-pantalla.js', import.meta.url), 'utf8');
+  assert.match(pantalla, /data-sin-configuracion>\$\{esc\(SIN_CONFIGURACION\)\}/);
+  assert.doesNotMatch(pantalla, /\$\{inscripcionHTML\(\)\}/, 'sin formulario para inscribir en la tableta');
+});

@@ -15,10 +15,10 @@
   "A11": "0.2.0",
   "A12": "0.2.0",
   "C8": "0.2.0",
-  "regulacion": "0.2.0",
+  "regulacion": "0.3.0",
   "C9": "0.1.0",
   "alerta": "0.2.0",
-  "panel": "0.1.0",
+  "panel": "0.2.0",
   "IG": "0.1.0",
   "IRet": "0.1.0"
  },
@@ -143,10 +143,11 @@
   },
   "regulacion": {
    "percentil": 0.9,
+   "conLineaBaseMinimo": 2,
    "sinLineaBaseOmisiones": 3,
    "sinLineaBasePrematuras": 3,
    "motivoMalestar": "Desregulación o malestar del niño",
-   "seccion": "Arquitectura 7.3; Modelo 9.2"
+   "seccion": "Arquitectura 7.3; Modelo 9.2; decisión P9"
   },
   "lineaBase": {
    "sesiones": 5,
@@ -178,11 +179,24 @@
    "erroresSeguidos": 3,
    "seccion": "Decisión R13, 23 nov 2026; Modelo 10.1 y 13.7; Dakos et al. (2012)"
   },
+  "lecturasACT07": {
+   "minimoPorTipo": 20,
+   "remuestras": 2000,
+   "semilla": "lecturas-act07",
+   "seccion": "Decisión P10; Catálogo 5.3; Documento rector 3.1"
+  },
   "bandaVariacion": {
    "mads": 3,
    "sesionesConsecutivas": 2,
    "fiabilidadParaRCI": 0.75,
-   "seccion": "Decisión R12, 23 nov 2026; Modelo 6.3, 6.4 y 13; Arquitectura 6.4; Jensen et al. (2006)"
+   "binomial": {
+    "indicadores": [
+     "A4",
+     "A5"
+    ],
+    "alfa": 0.2
+   },
+   "seccion": "Decisiones R12, P7 y P8; Modelo 6.3, 6.4 y 13; Arquitectura 6.4; Jensen et al. (2006)"
   }
  },
  "generador": {

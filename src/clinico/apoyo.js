@@ -31,3 +31,16 @@ export function acuerdo(a, b) {
   const pe = NIVELES.reduce((s, k) => s + (pares.filter(([x]) => x === k).length / n) * (pares.filter(([, y]) => y === k).length / n), 0);
   return { n, acuerdo: po, kappa: pe === 1 ? null : (po - pe) / (1 - pe) };
 }
+
+// ---------- Marcas por ensayo (pantalla del niño y #clinico; tanda 12) ----------
+
+// El terapeuta marca durante el bloque con un botón discreto: queda en la columna `apoyo` del registro.
+// Un segundo observador anota después en #clinico: sus marcas van en la fila de la sesión
+// (sesiones.csv, `apoyo_segundo_observador`: [{ bloque, ensayo, nivel }]).
+
+// Filas con la columna `apoyo` del segundo observador (null si no anotó ese ensayo).
+export const filasDelSegundo = (filas, marcas = []) =>
+  filas.map((r) => ({ ...r, apoyo: valorDeApoyo(marcas.find((m) => m.bloque === r.bloque && m.ensayo === r.ensayo)?.nivel) }));
+
+// Reemplaza las marcas del segundo observador en un bloque.
+export const conMarcas = (todas, nuevas, bloque) => [...(todas ?? []).filter((m) => m.bloque !== bloque), ...nuevas];

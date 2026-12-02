@@ -180,23 +180,34 @@ export function a8(rows, calidad) {
 
 // ---------- A10 ----------
 
+// Lo que A10 necesita de la última presentación de cada ítem: si fue error, si fue sonda y la opción
+// elegida. Es lo que queda de cada ítem en el historial resumido tras el recibo (src/historia.js).
+export const presentacionA10 = (r) => ({ error: error(r), sonda: Boolean(r.sonda), opcion_elegida_id: r.opcion_elegida_id });
+
+// Última presentación de cada ítem: la del estado inicial (pares [ítem, presentación]) y después las
+// filas utilizables, en orden.
+export function ultimasPresentaciones(rows, inicial = []) {
+  const ultima = new Map(inicial);
+  for (const r of rows.filter(utilizable)) ultima.set(r.item, presentacionA10(r));
+  return ultima;
+}
+
 // A10. Errores perseverativos (Modelo 4.2): una presentación de un ítem cuya presentación anterior
 // del mismo ítem fue un error con retroalimentación correctiva es una oportunidad; es perseverativa
 // si el niño vuelve a elegir la misma opción incorrecta (opcion_elegida_id). La presentación
 // anterior puede ser de una sesión previa (previas: filas anteriores, en orden). Las sondas no tienen
 // retroalimentación correctiva y no abren oportunidades. 10 oportunidades; intervalo de Wilson.
-export function a10(rows, calidad, { previas = [] } = {}) {
-  const ultima = new Map();
-  for (const r of previas.filter(utilizable)) ultima.set(r.item, r);
+export function a10(rows, calidad, { previas = [], ultimas = [] } = {}) {
+  const ultima = ultimasPresentaciones(previas, ultimas);
   let oportunidades = 0;
   let perseverativos = 0;
   for (const r of rows.filter(utilizable)) {
     const antes = ultima.get(r.item);
-    if (antes && error(antes) && !antes.sonda) {
+    if (antes && antes.error && !antes.sonda) {
       oportunidades++;
       if (error(r) && r.opcion_elegida_id === antes.opcion_elegida_id) perseverativos++;
     }
-    ultima.set(r.item, r);
+    ultima.set(r.item, presentacionA10(r));
   }
   return resultado('A10', {
     valor: oportunidades ? perseverativos / oportunidades : null,
@@ -211,7 +222,8 @@ export function a10(rows, calidad, { previas = [] } = {}) {
 // ---------- Todos ----------
 
 // rows: los ensayos de una actividad en una sesión (o en un bloque), en orden. calidad: la de toda
-// la sesión (calidadDeSesion). previas: ensayos anteriores de la misma actividad y niño (A10).
-export function indicadoresDeSesion(rows, { calidad = calidadDeSesion(rows), previas = [] } = {}) {
-  return [a1(rows, calidad), a2(rows, calidad), a3(rows, calidad), a4(rows, calidad), a5(rows, calidad), a6(rows, calidad), a7(rows, calidad), a8(rows, calidad), a10(rows, calidad, { previas })];
+// la sesión (calidadDeSesion). previas: ensayos anteriores de la misma actividad y niño (A10);
+// ultimas: lo que quedó de las sesiones ya resumidas (A10).
+export function indicadoresDeSesion(rows, { calidad = calidadDeSesion(rows), previas = [], ultimas = [] } = {}) {
+  return [a1(rows, calidad), a2(rows, calidad), a3(rows, calidad), a4(rows, calidad), a5(rows, calidad), a6(rows, calidad), a7(rows, calidad), a8(rows, calidad), a10(rows, calidad, { previas, ultimas })];
 }

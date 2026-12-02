@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "descripcion": "Plantillas fijas de las funciones del modo clínico (tanda 11, horizonte 1 del análisis de novedad). Fuera de las sesiones de estudio hasta que el Protocolo las incluya. Nunca texto generado.",
   "plantillas": {
     "CAL-01": {
@@ -65,6 +65,34 @@
     "NDE-04": {
       "texto": "Faltan bloques: hacen falta al menos 2 de cada condición",
       "fuente": "Idea 2"
+    },
+    "NDE-05": {
+      "texto": "Plan: {n} bloques en este orden: {orden}",
+      "fuente": "Idea 2; diseño de tratamientos alternantes"
+    },
+    "NDE-06": {
+      "texto": "Bloques hechos según el plan: {k} de {n}",
+      "fuente": "Idea 2"
+    },
+    "APO-01": {
+      "texto": "Desempeño con y sin apoyo (marcado ensayo por ensayo)",
+      "fuente": "Idea 3"
+    },
+    "APO-02": {
+      "texto": "Sin apoyo: {aciertos} de {n} (intervalo de 95 %: {a} a {b})",
+      "fuente": "Idea 3; Modelo 7.1 (Wilson)"
+    },
+    "APO-03": {
+      "texto": "Con apoyo: {aciertos} de {n} (intervalo de 95 %: {a} a {b})",
+      "fuente": "Idea 3; Modelo 7.1 (Wilson)"
+    },
+    "APO-04": {
+      "texto": "Acuerdo entre los dos observadores: {p} (kappa {k}; {n} ensayos)",
+      "fuente": "Idea 3"
+    },
+    "APO-05": {
+      "texto": "Describe cuándo hubo apoyo; no prueba que el apoyo cause el desempeño.",
+      "fuente": "Idea 3; Documento rector 3.1"
     }
   }
 }

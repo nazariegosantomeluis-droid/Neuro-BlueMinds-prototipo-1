@@ -9,10 +9,11 @@ import { historialDelNino, historialHTML, sesionHTML, texto, marcaRegistro } fro
 // Código del ensayo de ACT-07 → regla (para las lecturas de la ficha).
 const reglasDe = (items) => new Map(items.filter((i) => i.actividad === 'ACT-07' && i.ensayos).flatMap((i) => i.ensayos.map((e) => [e.codigo, e.regla])));
 
-// ctx: { state, ensayos, sesiones, ninos, editSesion, params, auditar, resultados }. ensayos(): los
-// del registro más el historial de los que ya salieron en un lote con recibo (decisión D6).
+// ctx: { state, ensayos, resumenes, clinico, sesiones, ninos, editSesion, params, auditar, resultados }.
+// ensayos(): los del registro; resumenes(): el historial resumido de las sesiones que ya salieron en
+// un lote con recibo (decisión D6; src/historia.js).
 // resultados(codigo): los del entorno de análisis que trajo la configuración firmada.
-export function renderPanel(app, { state, ensayos, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null }) {
+export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null }) {
   const plantillas = state.plantillas;
   const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
   const cabecera = `${navHTML('sesiones')}<h1 data-plantilla="ETQ-01">${esc(plantillas ? texto(plantillas, 'ETQ-01') : 'Panel del terapeuta')}</h1>`;
@@ -20,14 +21,17 @@ export function renderPanel(app, { state, ensayos, sesiones, ninos, editSesion, 
     app.innerHTML = `<div class="adulto ancho panel-terapeuta">${cabecera}<p class="mensaje">${!plantillas ? 'No se pudieron cargar las plantillas del panel (src/panel/plantillas.json).' : 'Elige un niño desde «Niños inscritos».'}</p><div class="acciones"><a class="boton" href="#ninos">Niños inscritos</a></div></div>`;
     return;
   }
-  const historial = historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayos(), fichas: state.fichas, items: state.items });
+  const historial = historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayos(), resumenes: resumenes(), fichas: state.fichas, items: state.items });
   const k = Number(params.get('sesion'));
   const enSesion = params.has('sesion') && Number.isInteger(k) && k >= 0 && k < historial.length;
   const base = `#panel?nino=${encodeURIComponent(nino.codigo)}`;
   const cuerpo = enSesion
     ? `${sesionHTML(plantillas, historial, k, { config: state.sesion, fichas: state.fichas, reglas: reglasDe(state.items), resultados: resultados(nino.codigo) })}
        <div class="acciones"><a class="boton" href="${esc(base)}" data-plantilla="ETQ-17">${esc(texto(plantillas, 'ETQ-17'))}</a></div>`
-    : historialHTML(plantillas, historial, { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${i}` });
+    : `${historialHTML(plantillas, historial, { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${i}` })}${
+        // Modo clínico (tanda 12): comparación n-de-1 y apoyo por ensayo; nunca en modo de estudio.
+        clinico ? `<div class="acciones"><a class="boton" href="#clinico?nino=${encodeURIComponent(nino.codigo)}" data-enlace-clinico>Modo clínico: n-de-1 y apoyo</a></div>` : ''
+      }`;
   app.innerHTML = `
     <div class="adulto ancho panel-terapeuta">
       ${cabecera}

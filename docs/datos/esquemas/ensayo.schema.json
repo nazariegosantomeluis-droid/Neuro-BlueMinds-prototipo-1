@@ -418,7 +418,7 @@
     "null",
     "number"
    ],
-   "description": "Foco (0 o 1) × proporción de cuadros a tiempo × plausibilidad (0 si es anticipatoria) × técnico (0 si hubo fallo técnico)."
+   "description": "Foco (0 o 1) × proporción de cuadros a tiempo × técnico (0 si hubo fallo técnico). Desde la decisión P6 (parámetros 0.5.0) la respuesta anticipatoria no lo reduce: ya sale de las latencias y cuenta en A4."
   },
   "t_muestra_fin": {
    "type": "null",

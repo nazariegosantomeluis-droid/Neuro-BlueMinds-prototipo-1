@@ -262,8 +262,8 @@ test('sin referencia disponible, referencia_motora_ms queda vacía en el CSV', (
   assert.equal(fila.split(',')[i], '');
 });
 
-test('la versión de los parámetros cambió al agregar los de la referencia motora (0.3.0) y la anticipatoria con tiempo corregido (0.4.0, tanda 11)', () => {
-  assert.equal(VERSION_PARAMETROS, '0.4.0');
+test('la versión de los parámetros cambió al agregar los de la referencia motora (0.3.0), la anticipatoria con tiempo corregido (0.4.0, tanda 11) y el peso de calidad sin la anticipatoria (0.5.0, decisión P6)', () => {
+  assert.equal(VERSION_PARAMETROS, '0.5.0');
 });
 
 test('RNF-04 y RNF-05: el objetivo mide al menos 2 cm, sin animación ni transición', () => {

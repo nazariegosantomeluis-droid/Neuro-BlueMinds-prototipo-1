@@ -98,9 +98,10 @@ for (const semilla of [1, 2, 3, 4, 5, 6, 7, 8]) {
       assert.equal(new Set(ensayos.map(clave)).size, ensayos.length, 'cero duplicados');
       assert.deepEqual(ensayos.map(clave).sort(), exportar(historia.ensayos).map(clave).sort());
       assert.equal(filasDe(srv.base, 'sesion').length, historia.sesiones.length);
-      // Tableta: todo con recibo, borrado del registro y una sola vez en el historial.
+      // Tableta: todo con recibo, borrado del registro y cada sesión una sola vez en el historial resumido.
       assert.equal(t.log.rows().length, 0);
-      assert.equal(t.historial.rows().length, historia.ensayos.length);
+      assert.equal(t.historial.rows().length, 0, 'ya no queda historial por ensayo');
+      assert.deepEqual(t.salida.resumenes.rows().map((r) => r.sesion_id).sort(), historia.sesiones.map((s) => s.sesion_id).sort());
       assert.equal(t.salida.estado().pendientes.length, 0);
       assert.equal(t.auditoria.verificar().ok, true);
     } finally {

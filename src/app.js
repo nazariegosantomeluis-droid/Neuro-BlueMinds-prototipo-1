@@ -6,13 +6,16 @@ import { sesionesPreviasConActividad, ordenAlterno, parejaAlterna } from './alte
 import { parsearCSV, estadosDeArchivos, bloqueosDeEstudio } from './compuerta.js';
 import { describirDispositivo, modeloDelDispositivo } from './dispositivo.js';
 import { fichaDeCalidad, fichaHTML } from './clinico/ficha-calidad.js';
+import { activoEn } from './clinico/apoyo.js';
+import { renderClinico, APOYO_PREF } from './clinico/clinico-pantalla.js';
+import { PLANES_KEY } from './clinico/n-de-1.js';
 import { startBlock, NO_AUDIO_MSG, NO_AUDIO_SESION_MSG } from './engine/trial.js';
 import { browserEnv, eventTime } from './engine/clock.js';
 import { createAudio } from './engine/audio.js';
 import { marcarFueraDeTarea, paraExportar, frecuenciaSesion } from './engine/quality.js';
 import { lineasDelBloque } from './resumen.js';
 import { comprobarFrecuencia } from './frecuencia.js';
-import { PANTALLAS, cargarCatalogo, requiereModoExperto } from './catalogo.js';
+import { PANTALLAS, cargarCatalogo, requiereModoExperto, esPiloto } from './catalogo.js';
 import { juegoDeSesion } from './activities/categorias.js';
 import { elegirPorEmocion } from './activities/emociones.js';
 import { esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
@@ -38,11 +41,11 @@ import { renderBloqueo, crearInactividad, RUTAS_SIN_DATOS } from './bloqueo.js';
 import { modoDe, fijarBanda } from './ninos.js';
 import { rutinaInicioHTML, transicionHTML, cierreHTML } from './rutinas.js';
 import { aplicarTema, temaPorId, TEMA_GENERAL } from './temas.js';
-import { conSondas, conReapariciones, reaparicionesDeHoy, sesionesEnOrden, conceptoDeFila, codigoBase } from './sondas.js';
-import { unidadesDominadas, criterioDe } from './indicadores/dominio.js';
+import { conSondas, conReapariciones, reaparicionesDeHoy, conceptoDeFila, codigoBase } from './sondas.js';
+import { criterioDe } from './indicadores/dominio.js';
+import { resumirSesiones, historiaDeSondas, lineaBaseDeRegulacion, medidasPrevias, RESUMEN_KEY, COLUMNAS_RESUMEN } from './historia.js';
 import { VERSION_INDICADORES } from './indicadores/parametros.js';
 import { calcularIndicadores, indicadoresCSV } from './indicadores/exportar.js';
-import { lineaBaseRegulacion } from './adaptacion.js';
 import { crearAdaptacionDeBloque } from './adaptacion-en-linea.js';
 import { crearEnvolvente, huellaDeParametros } from './envolvente.js';
 import { huellaDe } from './huella.js';
@@ -83,7 +86,7 @@ const almacen = crearAlmacen({
       return memoriaIDB();
     }
   })(),
-  claves: [REGISTRO_KEY, SESION_KEY, NINO_KEY, AUDITORIA_KEY, HISTORIAL_KEY, SALIDA_KEY],
+  claves: [REGISTRO_KEY, SESION_KEY, NINO_KEY, AUDITORIA_KEY, HISTORIAL_KEY, RESUMEN_KEY, SALIDA_KEY, PLANES_KEY],
 });
 const log = createLog(almacen.storage);
 // Una fila por sesión: inicio, fin, pausas, terminación anticipada y nivel de apoyo por bloque.
@@ -100,12 +103,15 @@ const ninos = createLog(almacen.storage, { key: NINO_KEY, columns: NINO_COLUMNS 
 const registroAuditoria = createLog(almacen.storage, { key: AUDITORIA_KEY, columns: AUDITORIA_COLUMNS });
 const auditoria = crearAuditoria(registroAuditoria);
 const auditar = (tipo, datos) => (almacen.desbloqueado ? auditoria.agregar(tipo, datos) : null);
-// Historial de los ensayos que ya salieron en un lote con recibo (decisión D6; Arquitectura 6.1 y
-// 9.3): solo las columnas que usan el panel, la regla, las sondas y el dominio.
+// Historial resumido de las sesiones que ya salieron en un lote con recibo (decisión D6; Arquitectura
+// 6.1 y 9.3; src/historia.js): resumen, indicadores, línea base y contadores de dominio, no los ensayos.
+const resumenes = createLog(almacen.storage, { key: RESUMEN_KEY, columns: COLUMNAS_RESUMEN });
+// Historial por ensayo con columnas reducidas de versiones anteriores: ya no se escribe, se lee.
 const historial = createLog(almacen.storage, { key: HISTORIAL_KEY, columns: COLUMNAS_HISTORIAL });
-const recargarRegistros = () => [log, sesiones, ninos, registroAuditoria, historial].forEach((x) => x.recargar());
-// Ensayos en la forma exportada (tiempos a 0.1 ms y fuera de tarea marcado) y, con ellos, el
-// historial: lo que usan el panel, la regla de adaptación, las sondas y la auditoría.
+const recargarRegistros = () => [log, sesiones, ninos, registroAuditoria, historial, resumenes].forEach((x) => x.recargar());
+// Ensayos en la forma exportada (tiempos a 0.1 ms y fuera de tarea marcado) y, con ellos, los que
+// guardaron versiones anteriores: lo que usan el panel, la regla de adaptación, las sondas y la
+// auditoría, junto con los resúmenes.
 const exportados = () => paraExportar(comoSeExporta(log.rows()), { sinTiempos: sinTiempos() });
 const ensayosHistoricos = () => [...historial.rows(), ...exportados()];
 // Salida de datos (decisión D6): lotes cifrados con la llave pública del investigador, recibos y
@@ -238,9 +244,11 @@ async function init() {
       storage: almacen.storage,
       log,
       historial,
+      resumenes,
       sesiones,
       auditoria,
       ninos,
+      resumir: (ids, datos) => resumirSesiones(ids, { sesiones: sesiones.rows(), fichas: state.fichas, items: state.items, config: state.sesion, ...datos }),
       llaves: { cifrado: state.llaves.cifrado, firma: state.llaves.firma, prueba: Boolean(state.llaves.prueba) },
       transporte,
       exportables: exportados,
@@ -405,13 +413,31 @@ function route() {
   if (ruta === 'galeria' && !state.problemas.items) {
     renderGaleria(app, state, new URLSearchParams(query));
     agregarEnlaceF3(app);
-  } else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
+  } else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
   else if (ruta === 'pausa' && state.pausa && modoExpertoActivo()) renderPausa();
   else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state);
   else if (ruta === 'formulario' && !state.problemas.items) renderF3(app, state);
   else if (ruta === 'opinion') renderOpinion(app);
   else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null });
-  else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
+  else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
+  else if (ruta === 'clinico')
+    renderClinico(app, {
+      estudio: enEstudio(),
+      ninos: ninos.rows(),
+      fichas: Object.fromEntries(Object.entries(state.fichas).filter(([id]) => esPiloto(id))),
+      sesiones,
+      ensayos: exportados,
+      storage: almacen.storage,
+      prefs,
+      editSesion,
+      plantillas: state.plantillasClinico,
+      params: new URLSearchParams(query),
+      ahora: () => Date.now(),
+      preparar: (campos) => {
+        state.form = { ...state.form, ...campos, experto: '' };
+        location.hash = '#inicio';
+      },
+    });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'calibracion') {
     renderCalibracion(app, {
@@ -726,7 +752,7 @@ async function start(form) {
   // Quién participa se comprueba en cada bloque: si el consentimiento dejó de estar vigente, no se
   // inicia (Arquitectura 9.6). En una sesión en curso vale el participante con que empezó.
   const valor = state.session ? state.session.valor : forzado ? DEMO : f.participante;
-  const p = participante(valor, state.session ? state.session.experto : forzado || f.experto === '1', ninos.rows());
+  const p = participante(valor, state.session ? state.session.experto : forzado || f.experto === '1', ninos.rows(), { estudio: enEstudio() });
   if (p.error) return renderInicio(p.error);
   // R6: el terapeuta confirma el ícono y el color antes del primer bloque de una sesión con niño.
   if (!state.session && p.tipo === 'nino' && !(await confirmarNino(app, p.nino))) return renderInicio();
@@ -791,7 +817,7 @@ async function empezarSesion(form) {
   state.form = { ...state.form, ...Object.fromEntries(new FormData(form)) };
   const cfg = state.sesion;
   if (!cfg) return renderInicio(state.problemas.sesion?.[0] ?? 'Falta la estructura de la sesión.');
-  const p = participante(state.form.participante, false, ninos.rows());
+  const p = participante(state.form.participante, false, ninos.rows(), { estudio: enEstudio() });
   if (p.error) return renderInicio(p.error);
   if (p.tipo !== 'nino') return renderInicio('La sesión completa es solo con un niño inscrito.');
   if (!(await confirmarNino(app, p.nino))) return renderInicio();
@@ -1048,8 +1074,11 @@ function auditarIndicadores(s) {
   const hasta = delNino.slice(0, delNino.findIndex((x) => x.sesion_id === s.id) + 1);
   const ids = new Set(hasta.map((x) => x.sesion_id));
   const ensayos = ensayosHistoricos().filter((r) => ids.has(r.sesion_id));
-  const resultado = calcularIndicadores(ensayos, hasta, { fichas: state.fichas, items: state.items }).filter((x) => x.sesion_id === s.id);
-  auditar('indicadores', { sesion_id: s.id, version_indicadores: VERSION_INDICADORES, huella_entrada: huellaDe({ ensayos, sesiones: [...ids] }), resultado, huella_resultado: huellaDe(resultado) });
+  const previos = resumenes.rows().filter((r) => ids.has(r.sesion_id));
+  const resultado = calcularIndicadores(ensayos, hasta, { fichas: state.fichas, items: state.items, resumenes: previos }).filter((x) => x.sesion_id === s.id);
+  // Con sesiones ya resumidas (recibo cargado), la entrada incluye sus resúmenes.
+  const entrada = previos.length ? { ensayos, resumenes: previos, sesiones: [...ids] } : { ensayos, sesiones: [...ids] };
+  auditar('indicadores', { sesion_id: s.id, version_indicadores: VERSION_INDICADORES, huella_entrada: huellaDe(entrada), resultado, huella_resultado: huellaDe(resultado) });
 }
 
 // Pantalla del niño con una rutina o una transición, el tiempo fijado. Sin texto.
@@ -1149,15 +1178,17 @@ function conMecanismos(trials, { ficha, s, rand, deConcepto }) {
   const porCodigo = new Map(state.items.map((i) => [i.codigo, i]));
   const conceptoFila = conceptoDeFila(porCodigo);
   const conceptoEnsayo = (t) => porCodigo.get(codigoBase(t.codigo))?.concepto ?? null;
-  const historia = ensayosHistoricos().filter((r) => r.codigo_nino === s.codigo && r.actividad === ficha.id && r.sesion_id !== s.id);
-  const alcanzados = unidadesDominadas(historia, { unidad: (r) => conceptoFila(r) ?? r.item, criterio: criterioDe(ficha) });
+  const filas = ensayosHistoricos().filter((r) => r.codigo_nino === s.codigo && r.actividad === ficha.id && r.sesion_id !== s.id);
+  // Lo que ya salió con recibo llega resumido (src/historia.js): dominio acumulado y conceptos sondeados.
+  const historia = historiaDeSondas({ resumenes: resumenes.rows(), filas, codigo: s.codigo, actividad: ficha.id, hoy: s.id, unidad: (r) => conceptoFila(r) ?? r.item, concepto: conceptoFila, criterio: criterioDe(ficha) });
+  const alcanzados = historia.alcanzados;
   let out = trials;
   if (distribuida) {
-    const hoy = reaparicionesDeHoy({ alcanzados, sesiones: sesionesEnOrden(historia), demoras: cfgD.demorasSesiones, activaEnModos: cfgD.activaEnModos });
+    const hoy = reaparicionesDeHoy({ alcanzados, sesiones: historia.sesiones, demoras: cfgD.demorasSesiones, activaEnModos: cfgD.activaEnModos });
     out = conReapariciones(out, hoy, { deConcepto, concepto: conceptoEnsayo, rand });
   }
   if (sondas) {
-    const sondeados = new Set(historia.filter((r) => r.sonda).map(conceptoFila));
+    const sondeados = historia.sondeados;
     const candidatos = shuffle([...alcanzados.keys()].filter((c) => !sondeados.has(c)), rand);
     out = conSondas(out, candidatos, { cada: cfgS.cadaEnsayos, ejemplar: cfgS.ejemplar, deConcepto, concepto: conceptoEnsayo, rand });
   }
@@ -1202,12 +1233,14 @@ function confirmarVozGrabada() {
 }
 
 // Pantalla del niño: escenario y botón de pausa del terapeuta. En modo experto: el código del ítem en
-// una esquina y un botón para pasar al siguiente ítem.
-function montarNino({ experto = false, claseStage = '' } = {}) {
+// una esquina y un botón para pasar al siguiente ítem. apoyo: el botón discreto del apoyo por ensayo
+// (modo clínico, tanda 12).
+function montarNino({ experto = false, claseStage = '', apoyo = false } = {}) {
   app.innerHTML = `
     <div class="nino">
       <div class="stage ${claseStage}" id="stage"></div>
       <button type="button" class="esquina" id="pausa" aria-label="Menú del terapeuta: mantener pulsado">${ICONO_PAUSA}</button>
+      ${apoyo ? '<button type="button" class="apoyo-ensayo" id="apoyo-ensayo" aria-label="Marcar apoyo en este ensayo"></button>' : ''}
       ${experto ? '<p class="codigo-item" id="codigo-item"></p><button type="button" class="siguiente" id="siguiente">Siguiente</button>' : ''}
     </div>`;
   const wrap = app.firstElementChild;
@@ -1263,7 +1296,10 @@ async function runBlock(opciones) {
 // de la sesión con niño (por ejemplo, la mitad de conceptos de la fase 2).
 async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s, usados, pantalla, periodo }) {
   const banda = bandaDeFicha.id;
-  const { wrap, stage } = montarNino({ experto: s.experto });
+  // Apoyo por ensayo (modo clínico, src/clinico/apoyo.js): nunca en modo de estudio.
+  const nivelApoyo = activoEn({ estudio: enEstudio(), pedido: Boolean(prefs.get(APOYO_PREF, '')) }) ? prefs.get(APOYO_PREF, '') : null;
+  const { wrap, stage } = montarNino({ experto: s.experto, apoyo: Boolean(nivelApoyo) });
+  const tocados = new Map(); // ensayo → nivel de apoyo marcado por el terapeuta
   state.running = true;
   const wake = navigator.wakeLock ? await navigator.wakeLock.request('screen').catch(() => null) : null;
   const env = browserEnv({ framePeriod: periodo, audio });
@@ -1301,7 +1337,7 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
       actividad: ficha.id,
       bandas: ficha.bandas.map((b) => b.id),
       estado: s.estadoAdaptacion,
-      base: lineaBaseRegulacion(historialPrevio),
+      base: lineaBaseDeRegulacion({ resumenes: resumenes.rows(), filas: historialPrevio, codigo: s.codigo, actividad: ficha.id, hoy: s.id }),
       ordenesDelBloque,
       soloPausa: !adaptativo,
       ensayosValidos: () => log.rows().filter((r) => r.sesion_id === s.id && r.actividad === ficha.id && utilizable(r)).length,
@@ -1351,6 +1387,15 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
     block.pointer({ t: eventTime(e), x: Math.round(e.clientX), y: Math.round(e.clientY), pos: opcion ? Number(opcion.dataset.pos) : null });
   });
   mantenerPulsado(wrap.querySelector('#pausa'), () => block.pause());
+  const botonApoyo = wrap.querySelector('#apoyo-ensayo');
+  botonApoyo?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation(); // no llega al motor: no es una respuesta del niño
+    if (!ensayo) return;
+    tocados.set(ensayo, nivelApoyo);
+    botonApoyo.classList.add('marcado');
+    setTimeout(() => botonApoyo.classList.remove('marcado'), 400);
+  });
 
   let rows;
   try {
@@ -1374,6 +1419,11 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
   }
   const deLaSesion = log.rows().filter((r) => r.sesion_id === s.id);
   editSesion(s.id, (r) => Object.assign(r, { fin: new Date().toISOString(), ensayos: deLaSesion.length, ...frecuenciaSesion(deLaSesion) }));
+  // Apoyo por ensayo: la columna `apoyo` del registro (el terapeuta, durante el bloque).
+  if (nivelApoyo) {
+    const delBloque = new Set(rows);
+    log.edit((all) => all.filter((r) => delBloque.has(r)).forEach((r) => (r.apoyo = tocados.get(r.ensayo) ?? 'ninguno')));
+  }
   // Una orden de malestar después de la última ventana (por ejemplo, al terminar el bloque) también es
   // señal: la envolvente decide la bajada, que vale para el bloque siguiente.
   adaptacion?.alTerminarBloque(rows);
@@ -1635,7 +1685,9 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
   const conIndicadores = muestraIndicadores(modo, state.sesion);
   // Ficha de calidad del dato (tanda 11, idea 1): modo clínico, fuera de las sesiones de estudio.
   const previas = f.codigo_nino ? [...new Set(ensayosHistoricos().filter((r) => r.codigo_nino === f.codigo_nino && r.sesion_id !== id).map((r) => r.sesion_id))].map((sid) => ensayosHistoricos().filter((r) => r.sesion_id === sid)) : [];
-  const ficha = resultados && !enEstudio() && state.plantillasClinico ? fichaHTML(fichaDeCalidad(exportados().filter((r) => r.sesion_id === id), previas, { desempeno: conIndicadores }), state.plantillasClinico, esc) : '';
+  // De las sesiones que ya salieron con recibo quedan sus medidas (src/historia.js).
+  const previasResumidas = f.codigo_nino ? medidasPrevias({ resumenes: resumenes.rows(), codigo: f.codigo_nino, hoy: id }) : [];
+  const ficha = resultados && !enEstudio() && state.plantillasClinico ? fichaHTML(fichaDeCalidad(exportados().filter((r) => r.sesion_id === id), previas, { desempeno: conIndicadores, medidasPrevias: previasResumidas }), state.plantillasClinico, esc) : '';
   app.innerHTML = `
     <div class="adulto">
       ${marcaHTML()}
@@ -1702,9 +1754,56 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
   form.querySelector('#despues').onclick = () => guardar(false);
 }
 
-function renderResumen() {
+// Decisión P11 (1 dic 2026; revisión integral INN-01): se mantiene el veto del terapeuta (Documento
+// rector; Arquitectura 3.3), y el cambio de banda que hizo la regla en el bloque se le muestra al
+// terminarlo, con «Anular» a un toque. La orden queda en ordenes_terapeuta y pasa por la envolvente,
+// como desde el menú.
+const cambiosDelBloque = (s) =>
+  (sesiones.rows().find((r) => r.sesion_id === s.id)?.adaptacion_propuestas ?? []).filter((p) => p.bloque === s.bloque && p.ejecutada && p.banda_propuesta !== p.banda_actual);
+
+function anularDesdeResumen(s, ficha) {
+  const env = s.envolvente;
+  const cfg = state.sesion;
+  const bandaActual = env?.estado.bandas[ficha.id] ?? s.bandaFijada?.[ficha.id] ?? null;
+  const menu = crearMenu({ modo: s.modo ?? null, config: cfg, actividad: ficha.id, banda: bandaActual, adaptacion: env ? env.estado.adaptacion : Boolean(s.adaptacion), cambios: env ? env.estado.cambios : (s.cambiosBanda ?? []) });
+  const res = menu.tocar('anular');
+  const validos = log.rows().filter((r) => r.sesion_id === s.id && r.actividad === ficha.id && utilizable(r)).length;
+  if (res.orden) {
+    editSesion(s.id, (r) => {
+      r.ordenes_terapeuta = [
+        ...(r.ordenes_terapeuta ?? []),
+        ordenRegistro(res.orden, {
+          hora: new Date().toISOString(),
+          ms: s.inicioMs !== undefined ? performance.now() - s.inicioMs : null,
+          bloque: s.bloque,
+          ensayo: null,
+          modo: s.modo ?? null,
+          banda: menu.estado.banda,
+          adaptacion: menu.estado.adaptacion,
+          propuestas_previas: (r.adaptacion_propuestas ?? []).length,
+          ensayos_validos: validos,
+          actividad: ficha.id,
+        }),
+      ];
+      const o = r.ordenes_terapeuta.at(-1);
+      auditar('orden', { sesion_id: s.id, accion: o.accion, detalle: o.detalle, bloqueada: o.bloqueada, bloque: o.bloque, ensayo: o.ensayo, propuestas_previas: o.propuestas_previas });
+    });
+    if (env && !res.orden.bloqueada) env.terapeuta({ ...res.orden, ensayosValidos: validos });
+  }
+  s.cambiosBanda = menu.estado.cambios;
+  if (menu.estado.banda && menu.estado.banda !== bandaActual) {
+    s.bandaFijada = { ...(s.bandaFijada ?? {}), [ficha.id]: menu.estado.banda };
+    state.form.banda = menu.estado.banda;
+  }
+  return res.mensaje ?? '';
+}
+
+function renderResumen(mensajeAnular = '') {
   const { ficha, banda, modalidad, lineas } = state.last;
   const s = state.session;
+  const cambios = muestraIndicadores(s.modo, state.sesion) ? cambiosDelBloque(s) : [];
+  const ultimo = cambios.at(-1);
+  const yaAnulado = (sesiones.rows().find((r) => r.sesion_id === s.id)?.ordenes_terapeuta ?? []).some((o) => o.accion === 'anular_cambio_banda' && o.bloque === s.bloque && !o.bloqueada);
   const nivel = sesiones.rows().find((r) => r.sesion_id === s.id)?.nivel_apoyo.find((n) => n.bloque === s.bloque)?.nivel;
   const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
   // Decisión R16 (Protocolo 3.1): fuera de la fase 3 el terapeuta no ve aciertos, omisiones ni tiempos.
@@ -1714,6 +1813,13 @@ function renderResumen() {
       ${marcaHTML()}
       ${tituloHTML('Resumen del bloque', `${esc(ficha.id)} ${esc(ficha.nombre)} · banda ${esc(banda)} · modalidad ${esc(modalidad)} · sesión ${esc(s.id)}, bloque ${s.bloque}`)}
       <div class="panel">
+        ${
+          ultimo && !yaAnulado
+            ? `<div class="aviso cambio-banda" role="status" data-cambio-banda><p>La plataforma cambió la banda de ${esc(ultimo.actividad)} de ${esc(ultimo.banda_actual)} a ${esc(ultimo.banda_propuesta)} en este bloque (${esc(ultimo.regla ?? 'regla de adaptación')}). El siguiente bloque empieza en ${esc(ultimo.banda_propuesta)}.</p>
+                <div class="acciones"><button type="button" data-anular-cambio>Anular el cambio: volver a ${esc(ultimo.banda_actual)}</button></div></div>`
+            : ''
+        }
+        ${mensajeAnular ? `<p class="meta" role="status" data-anular-mensaje>${esc(mensajeAnular)}</p>` : ''}
         <ul class="resumen">${lineas.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
         <p class="ayuda">Describe lo registrado en este bloque. No es un puntaje ni una interpretación clínica.</p>
         <details class="no-concluir">
@@ -1739,11 +1845,12 @@ function renderResumen() {
   }
   if (s.terminarSesion || s.limiteAlcanzado) app.querySelector('.panel .acciones').insertAdjacentHTML('beforebegin', `<p class="aviso">${esc(s.terminarSesion ? 'La sesión se terminó desde el menú del terapeuta.' : LIMITE_MSG)}</p>`);
   app.querySelector('#otro')?.addEventListener('click', () => renderInicio());
+  app.querySelector('[data-anular-cambio]')?.addEventListener('click', () => renderResumen(anularDesdeResumen(s, ficha)));
   app.querySelector('#cerrar').onclick = () => {
     cerrarSesion();
     renderInicio();
   };
-  bindRegistro(app, renderResumen);
+  bindRegistro(app, () => renderResumen());
 }
 
 init();

@@ -77,3 +77,93 @@ export function compararFase2(sesiones, { semilla = 'fase2' } = {}) {
   const bloques = sesiones.flatMap((s) => s.orden.map((m) => ({ condicion: m === 'AV' ? 1 : 0, valor: s[m] })));
   return comparar(bloques, { esquema: 'pareado', semilla });
 }
+
+// ---------- Plan del terapeuta (pantalla #clinico; tanda 12) ----------
+
+// Preguntas que las actividades del piloto ya permiten. La de fotografía o pictograma espera a que
+// alguna actividad cambie la imagen de la consigna: hoy ninguna lo hace.
+export const NO_DISPONIBLE = {
+  'foto-pictograma': 'Ninguna actividad del piloto cambia todavía la imagen de la consigna; esta pregunta queda para cuando exista.',
+};
+export const BLOQUES_POSIBLES = [4, 6, 8];
+export const PLANES_KEY = 'neuro-blueminds.n-de-1';
+
+// Actividades en que se puede hacer la pregunta: con la palabra hablada, las que tienen V y AV.
+export const actividadesPara = (pregunta, fichas) =>
+  Object.values(fichas)
+    .filter((f) => (pregunta === 'audio' ? ['V', 'AV'].every((m) => (f.modalidades ?? []).includes(m)) : true))
+    .map((f) => f.id)
+    .sort();
+
+// Plan nuevo: la secuencia de condiciones sale al azar entre las válidas, con semilla fija por niño,
+// pregunta, actividad y fecha (se puede reproducir). creado: fecha ISO.
+export function nuevoPlan({ codigo, pregunta, actividad, bloques, creado }) {
+  if (!PREGUNTAS.some((p) => p.id === pregunta) || NO_DISPONIBLE[pregunta]) throw new Error('Esa pregunta no se puede hacer todavía.');
+  if (!BLOQUES_POSIBLES.includes(bloques)) throw new Error(`El plan tiene ${BLOQUES_POSIBLES.join(', ')} bloques.`);
+  const id = `${codigo}:${pregunta}:${actividad}:${creado}`;
+  return { id, codigo, pregunta, actividad, n: bloques, plan: planAlternante(bloques, id), creado, hechos: [], cerrado: false };
+}
+
+// Condición de un bloque según la pregunta: 0 o 1 (el índice en PREGUNTAS[…].condiciones) o null si
+// todavía no se sabe (el nivel de apoyo se marca al terminar el bloque).
+export function condicionDeBloque(pregunta, { modalidad, nivel }) {
+  if (pregunta === 'audio') return modalidad === 'V' ? 0 : modalidad === 'AV' ? 1 : null;
+  if (pregunta === 'apoyo') return !nivel ? null : nivel === 'ninguno' ? 0 : 1;
+  return null;
+}
+
+// Bloques del niño en la actividad desde que se creó el plan, en orden, con su valor: la proporción
+// de aciertos entre los ensayos con respuesta (sin sondas ni interrupciones). sesiones: sesiones.csv;
+// ensayos: el registro.
+export function bloquesDelNino({ sesiones, ensayos, codigo, actividad, desde }) {
+  const out = [];
+  for (const s of sesiones.filter((x) => x.codigo_nino === codigo && x.inicio >= desde)) {
+    const filas = ensayos.filter((r) => r.sesion_id === s.sesion_id && r.actividad === actividad);
+    for (const bloque of [...new Set(filas.map((r) => r.bloque))].sort((a, b) => a - b)) {
+      const deB = filas.filter((r) => r.bloque === bloque);
+      const resp = deB.filter((r) => !r.omision && !r.interrumpido && !r.fallo_tecnico && !r.sonda);
+      out.push({
+        sesion_id: s.sesion_id,
+        bloque,
+        modalidad: deB[0].modalidad,
+        nivel: (s.nivel_apoyo ?? []).find((x) => x.bloque === bloque)?.nivel ?? null,
+        n: resp.length,
+        valor: resp.length ? resp.filter((r) => r.acierto).length / resp.length : null,
+      });
+    }
+  }
+  return out;
+}
+
+const clave = (b) => `${b.sesion_id}|${b.bloque}`;
+
+// Avanza el plan con los bloques hechos: cada bloque nuevo ocupa el lugar siguiente si su condición
+// es la que toca; si no, queda fuera del plan con su motivo. Los bloques ya asignados se conservan
+// aunque sus ensayos hayan salido de la tableta con un recibo. Devuelve el plan actualizado, los
+// bloques fuera y los que esperan su nivel de apoyo.
+export function avanzarPlan(plan, bloques) {
+  const hechos = [...plan.hechos];
+  const usados = new Set(hechos.map(clave));
+  const ultimo = hechos.length ? bloques.findIndex((b) => clave(b) === clave(hechos.at(-1))) : -1;
+  const fuera = [];
+  const esperan = [];
+  for (const b of bloques.slice(ultimo + 1)) {
+    if (usados.has(clave(b)) || hechos.length >= plan.n) continue;
+    const c = condicionDeBloque(plan.pregunta, b);
+    if (c === null) {
+      esperan.push(b);
+      break; // sin su nivel de apoyo no se sabe si sigue el plan: los siguientes esperan
+    }
+    if (b.valor === null) fuera.push({ ...b, motivo: 'sin ensayos con respuesta' });
+    else if (c !== plan.plan[hechos.length]) fuera.push({ ...b, motivo: 'no sigue el plan' });
+    else hechos.push({ sesion_id: b.sesion_id, bloque: b.bloque, condicion: c, valor: b.valor, n: b.n });
+  }
+  return { plan: { ...plan, hechos, cerrado: hechos.length >= plan.n }, fuera, esperan };
+}
+
+// Resultado: solo con todos los bloques del plan (la prueba de aleatorización usa todas las
+// secuencias válidas de n bloques).
+export function resultadoDelPlan(plan) {
+  if (plan.hechos.length < plan.n) return { disponible: false, faltan: plan.n - plan.hechos.length };
+  return comparar(plan.hechos.map((h) => ({ condicion: h.condicion, valor: h.valor })), { esquema: 'alternante', semilla: plan.id });
+}

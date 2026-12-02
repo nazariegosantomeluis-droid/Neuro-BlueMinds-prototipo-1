@@ -449,7 +449,7 @@ test('las actividades de uso posterior no se usan con niños: siempre demostraci
   assert.deepEqual(participante(DEMO, true, [a]), { tipo: 'experto', prefijo: 'EXP', codigo: DEMO });
   const app = texto('src/app.js');
   assert.match(app, /const valor = state\.session \? state\.session\.valor : forzado \? DEMO : f\.participante;/);
-  assert.match(app, /participante\(valor, state\.session \? state\.session\.experto : forzado \|\| f\.experto === '1', ninos\.rows\(\)\)/);
+  assert.match(app, /participante\(valor, state\.session \? state\.session\.experto : forzado \|\| f\.experto === '1', ninos\.rows\(\), \{ estudio: enEstudio\(\) \}\)/);
 });
 
 test('el inicio no tiene ningún campo de texto: ni código libre ni nombre', () => {

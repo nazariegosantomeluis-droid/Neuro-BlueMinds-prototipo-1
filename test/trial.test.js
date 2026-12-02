@@ -146,11 +146,11 @@ test('multitáctil: dos toques simultáneos en opciones distintas, cuenta el de 
   assert.equal(r.toques_repetidos, 1);
 });
 
-test('un toque antes de 150 ms es anticipatorio y su peso de calidad es 0', async () => {
+test('un toque antes de 150 ms es anticipatorio; su peso de calidad no baja (decisión P6)', async () => {
   const { run } = setup({ onOptions: (env, trial) => touch(env, trial, 100, { pos: 2 }) });
   const r = await run();
   assert.equal(r.anticipatoria, true);
-  assert.equal(r.peso_calidad, 0);
+  assert.equal(r.peso_calidad, 1);
 });
 
 test('la pausa cierra el ensayo como interrumpido', async () => {

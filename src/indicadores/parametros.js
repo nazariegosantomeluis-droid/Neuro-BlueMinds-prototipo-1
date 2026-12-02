@@ -75,7 +75,10 @@ export const PARAMETROS = Object.freeze({
   // de respuestas prematuras de la ventana supera el percentil 90 de esa proporción en las ventanas
   // de la línea base del niño; sin línea base, 3 o más omisiones o 3 o más prematuras en la ventana;
   // siempre, un episodio de desregulación marcado o terminar por malestar. Valores de planeación.
-  regulacion: { percentil: 0.9, sinLineaBaseOmisiones: 3, sinLineaBasePrematuras: 3, motivoMalestar: 'Desregulación o malestar del niño', seccion: 'Arquitectura 7.3; Modelo 9.2' },
+  // Decisión P9 (1 dic 2026; revisión integral MOD-07): con línea base, la ventana además debe
+  // tener al menos 2 omisiones (o 2 prematuras). Con el percentil 90 solo, una omisión bastaba y
+  // ~24 % de las sesiones de un niño estable daban señal.
+  regulacion: { percentil: 0.9, conLineaBaseMinimo: 2, sinLineaBaseOmisiones: 3, sinLineaBasePrematuras: 3, motivoMalestar: 'Desregulación o malestar del niño', seccion: 'Arquitectura 7.3; Modelo 9.2; decisión P9' },
   // Línea base: 5 sesiones válidas (decisión D3; Protocolo 2.4), las primeras de la fase 1 con
   // calidad de 0.80 o más en la actividad. El percentil es el de tipo 7 (interpolación lineal; el que
   // usa R por defecto).
@@ -104,14 +107,28 @@ export const PARAMETROS = Object.freeze({
   // 400 000 repeticiones). Sensibilidad con k = 3: cambio de 1 DE, 11.3 % (normal) y 13.3 % (t5);
   // de 2 DE, 29.3 % y 36.4 %. Sin índice de cambio fiable (RCI) hasta que la fiabilidad test-retest
   // del indicador sea de 0.75 o más (ninguna lo es todavía).
-  bandaVariacion: { mads: 3, sesionesConsecutivas: 2, fiabilidadParaRCI: 0.75, seccion: 'Decisión R12, 23 nov 2026; Modelo 6.3, 6.4 y 13; Arquitectura 6.4; Jensen et al. (2006)' },
+  // Decisión P8 (1 dic 2026; MOD-06): la banda solo con los valores de las 5 sesiones de la línea
+  // base (D3); con menos, sin comparación (con 3 valores las falsas señales llegaban a 13.4 %).
+  // Decisión P7 (1 dic 2026; MOD-05): para A4 y A5 (proporciones de pocos eventos), banda binomial:
+  // con p0 = (eventos + 0.5) / (ensayos + 1) de las 5 sesiones de la línea base juntas, un valor está
+  // fuera si su cola binomial exacta, con los ensayos de esa sesión, es menor de alfa / 2. Con la
+  // MAD, una sola omisión salía de una banda de ancho cero (15 a 19 % de falsas señales). Con
+  // alfa = 0.20 y 2 sesiones seguidas, la peor tasa de falsas señales simulada es 3.3 % (p de 0 a 0.5,
+  // 20 a 60 ensayos; tools/simular-banda-binomial.mjs). Un intervalo de Wilson centrado en p0 daba
+  // 28 a 39 % con p de 0.02, por eso se usan las colas exactas.
+  // Decisión P10 (1 dic 2026; CLI-03): las lecturas de costo de cambio de ACT-07 (más o menos
+  // errores, más o menos tiempo al cambiar de regla) solo con 20 ensayos de cambio y 20 de repetición
+  // acumulados en las sesiones de la fase 3 del niño (Catálogo 5.3, nivel B), con su intervalo de
+  // 95 % por bootstrap con semilla fija, y solo si el intervalo queda de un lado del cero.
+  lecturasACT07: { minimoPorTipo: 20, remuestras: 2000, semilla: 'lecturas-act07', seccion: 'Decisión P10; Catálogo 5.3; Documento rector 3.1' },
+  bandaVariacion: { mads: 3, sesionesConsecutivas: 2, fiabilidadParaRCI: 0.75, binomial: { indicadores: ['A4', 'A5'], alfa: 0.2 }, seccion: 'Decisiones R12, P7 y P8; Modelo 6.3, 6.4 y 13; Arquitectura 6.4; Jensen et al. (2006)' },
 });
 
 // Versión de definición de cada indicador (Arquitectura 6.2). Remite a la versión del Modelo con
 // la que se programó; un cambio de fórmula, umbral o mínimo crea una versión nueva.
 export const VERSIONES = Object.freeze({
   A1: '0.3.0', A2: '0.2.0', A3: '0.3.0', A4: '0.2.0', A5: '0.2.0', A6: '0.2.0', A7: '0.3.0', A8: '0.2.0', A9: '0.3.0', A10: '0.2.0', A11: '0.2.0', A12: '0.2.0',
-  C8: '0.2.0', regulacion: '0.2.0', C9: '0.1.0', alerta: '0.2.0', panel: '0.1.0',
+  C8: '0.2.0', regulacion: '0.3.0', C9: '0.1.0', alerta: '0.2.0', panel: '0.2.0',
   IG: '0.1.0', IRet: '0.1.0',
 });
 

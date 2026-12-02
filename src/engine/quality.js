@@ -5,7 +5,7 @@
 // (trial.js) y los de la referencia motora (referencia.js: apariciones, esperas, permanencia de
 // 5 s —valor de planeación, por confirmar con los clínicos— y mínimo de toques válidos).
 // Cambia cuando cambia alguno de ellos o la regla de fuera de tarea.
-export const VERSION_PARAMETROS = '0.4.0';
+export const VERSION_PARAMETROS = '0.5.0';
 
 // Un tiempo de respuesta menor a este valor se considera anticipatorio.
 export const ANTICIPATORIA_MS = 150;
@@ -28,11 +28,15 @@ export function derive(r, latencia = null) {
   const trCorregido = tr !== null && latencia !== null ? tr - latencia : null;
   const rtDecision = trCorregido ?? tr;
   const anticipatoria = rtDecision !== null && rtDecision < ANTICIPATORIA_MS;
+  // Decisión P6 (1 dic 2026; revisión integral MOD-03): el peso de calidad mide la calidad técnica
+  // del dato (foco, cuadros a tiempo y audio), no la conducta del niño. La anticipatoria se excluye de
+  // las latencias y se reporta en A4, pero ya no baja la calidad de la sesión: antes, con 7
+  // anticipatorias de 30 la calidad quedaba en 0.77 y desaparecían todos los indicadores. El fuera de
+  // tarea tampoco la baja (nunca la bajó).
   const foco = r.perdida_foco ? 0 : 1;
   const aTiempo = r.cuadros_total > 0 ? (r.cuadros_total - r.cuadros_perdidos) / r.cuadros_total : 1;
-  const plausibilidad = anticipatoria ? 0 : 1;
   const tecnico = r.fallo_tecnico ? 0 : 1; // el audio de la consigna AV no arrancó o falló
-  return { tr_bruto_ms: tr, tr_corregido_ms: trCorregido, anticipatoria, peso_calidad: foco * aTiempo * plausibilidad * tecnico };
+  return { tr_bruto_ms: tr, tr_corregido_ms: trCorregido, anticipatoria, peso_calidad: foco * aTiempo * tecnico };
 }
 
 // RT del ensayo: tr_corregido_ms si hay latencia del dispositivo; si no, tr_bruto_ms.

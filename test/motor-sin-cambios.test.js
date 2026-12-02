@@ -31,13 +31,21 @@ test('el motor da los mismos registros del piloto que antes de t_muestra_fin', a
   // peso_calidad. Todo lo demás sigue igual.
   const porTie01 = (r) => r.tr_corregido_ms !== null && r.tr_corregido_ms < 150 && r.tr_bruto_ms >= 150;
   assert.equal(antes.filter(porTie01).length, 6);
+  // Decisión P6 (VERSION_PARAMETROS 0.5.0): la anticipatoria ya no baja el peso de calidad. Solo
+  // cambia peso_calidad en las filas anticipatorias de ahora, al valor sin el factor de plausibilidad.
+  const anticipatoriaAhora = (i) => ahora[i].anticipatoria;
+  assert.ok(ahora.filter((r) => r.anticipatoria).length > 0, 'hay anticipatorias en la referencia');
   ahora.forEach((fila, i) => {
     // version_ficha es la de la ficha de ahora: sube cuando cambia su contenido (tanda 4).
     for (const c of Object.keys(antes[i])) {
       if (c === 'version_ficha') continue;
-      if (c === 'version_parametros') assert.equal(fila[c], '0.4.0', `fila ${i + 1}`);
+      if (c === 'version_parametros') assert.equal(fila[c], '0.5.0', `fila ${i + 1}`);
       else if (porTie01(antes[i]) && c === 'anticipatoria') assert.equal(fila[c], true, `fila ${i + 1}`);
-      else if (porTie01(antes[i]) && c === 'peso_calidad') assert.equal(fila[c], 0, `fila ${i + 1}`);
+      else if (anticipatoriaAhora(i) && c === 'peso_calidad') {
+        const tiempo = fila.cuadros_total > 0 ? (fila.cuadros_total - fila.cuadros_perdidos) / fila.cuadros_total : 1;
+        assert.equal(fila[c], (fila.perdida_foco ? 0 : 1) * tiempo * (fila.fallo_tecnico ? 0 : 1), `fila ${i + 1}`);
+        assert.equal(antes[i][c] === 0 || porTie01(antes[i]), true, `fila ${i + 1}: antes pesaba 0`);
+      }
       else assert.deepEqual(fila[c], antes[i][c], `fila ${i + 1}, ${c}`);
     }
     assert.equal(fila.version_ficha, versiones[fila.actividad], `fila ${i + 1}: version_ficha`);

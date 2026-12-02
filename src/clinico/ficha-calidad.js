@@ -61,9 +61,11 @@ export function indiceCambioFiable(x1, x2, de, fiabilidad, { activo = RCI_ACTIVO
 // filas: las de la sesión; previas: lista de listas de filas, una por sesión anterior del niño (vacía
 // sin niño). desempeno: si se muestran acierto, tiempos y fuera de tarea (decisión R16: solo donde el
 // panel muestra indicadores). Devuelve [{ id, valores, estado }] para las plantillas.
-export function fichaDeCalidad(filas, previas = [], { desempeno = true } = {}) {
+// medidasPrevias: las de las sesiones que ya salieron con recibo (historial resumido, src/historia.js),
+// antes de las previas que siguen en la tableta.
+export function fichaDeCalidad(filas, previas = [], { desempeno = true, medidasPrevias = [] } = {}) {
   const m = medidasDeSesion(filas);
-  const ps = previas.map(medidasDeSesion);
+  const ps = [...medidasPrevias, ...previas.map(medidasDeSesion)];
   const r1 = (x) => Math.round(x * 10) / 10;
   const r2 = (x) => x.toFixed(2);
   const out = [

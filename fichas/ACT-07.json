@@ -1,6 +1,6 @@
 {
   "id": "ACT-07",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "nombre": "Cambia la regla",
   "objetivo": "Describir el desempeño al clasificar por un criterio y al cambiar de criterio, y el costo de ese cambio.",
   "paradigma": "Clasificación por dimensiones con cambio de regla, del tipo de la tarea de cambio dimensional de tarjetas (Zelazo, 2006).",
@@ -14,7 +14,7 @@
       "id": "B1",
       "opciones": 2,
       "disposicion": "1x2",
-      "descripcion": "Una sola regla durante todo el bloque (color o forma, sorteada al iniciar).",
+      "descripcion": "Una sola regla durante todo el bloque (color o forma, alternando entre sesiones).",
       "cambio": "ninguno",
       "composicion": ["{a}", "{a}", "{a}"]
     },

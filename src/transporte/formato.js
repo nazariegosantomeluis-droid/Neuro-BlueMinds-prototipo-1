@@ -140,11 +140,9 @@ export function verificarConfiguracion(c) {
 
 // ---------- Historial que queda en la tableta (Arquitectura 6.1 y 9.3) ----------
 
-// Al cargar el recibo de un lote, sus ensayos salen del registro de la tableta. Para el panel, la
-// regla de adaptación, las sondas y el dominio quedan solo estas columnas de cada ensayo, en la forma
-// exportada: sin tiempos de la consigna, el audio ni la retroalimentación, sin posiciones, toques,
-// tableta ni versiones. test/transporte.test.js comprueba que con ellas el panel, los indicadores, la
-// línea base de la regulación y el dominio dan lo mismo que con el registro completo.
+// Columnas del historial por ensayo que guardaban las versiones anteriores al cargar un recibo. Desde
+// la tanda 12 queda el historial resumido de Arquitectura 6.1 (src/historia.js); estas filas, si un
+// dispositivo las tiene, se siguen leyendo, pero ya no se escriben.
 export const COLUMNAS_HISTORIAL = [
   'sesion_id', 'bloque', 'ensayo', 'codigo_nino', 'actividad', 'item', 'banda', 'modalidad', 'modo_fase', 'n_opciones',
   't_opciones_insercion', 't_opciones', 't_toque', 'opcion_elegida', 'opcion_elegida_id', 'acierto', 'omision',

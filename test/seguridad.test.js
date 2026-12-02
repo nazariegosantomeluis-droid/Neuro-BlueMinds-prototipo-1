@@ -53,9 +53,9 @@ test('MASVS-PLATFORM: lo que escribe el terapeuta se muestra escapado (sin inyec
   assert.doesNotMatch(panel, /<img src=x/);
 });
 
-test('MASVS-AUTH: PIN de 6 dígitos o más, freno de intentos y bloqueo por inactividad', () => {
+test('MASVS-AUTH: PIN de 8 dígitos o más (decisión P12), freno de intentos y bloqueo por inactividad', () => {
   const almacen = leer('src/almacen.js');
-  assert.match(almacen, /export const PIN_MINIMO = 6;/);
+  assert.match(almacen, /export const PIN_MINIMO = 8;/);
   assert.match(almacen, /export const INTENTOS_LIBRES = 5;/);
   assert.match(leer('src/bloqueo.js'), /export const INACTIVIDAD_MS = 5 \* 60 \* 1000;/);
   assert.match(leer('src/app.js'), /const espera = await almacen\.espera\(\);/);

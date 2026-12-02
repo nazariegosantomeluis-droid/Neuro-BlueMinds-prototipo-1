@@ -7,16 +7,19 @@
 //   huella de su último eslabón; lo cifra con la llave pública del investigador y lo entrega. La
 //   sesión en curso no sale hasta que se cierra.
 // - Recibo firmado: la tableta comprueba la firma y que el recibo sea de un lote suyo pendiente con
-//   los mismos ensayos; solo entonces borra esos ensayos del registro. De cada uno queda en el
-//   historial de la tableta solo lo que usan el panel y la regla (formato.COLUMNAS_HISTORIAL).
+//   los mismos ensayos; solo entonces borra esos ensayos del registro. De cada sesión queda su
+//   resumen (Arquitectura 6.1; src/historia.js): lo que usan el panel, la regla, el dominio y las
+//   sondas, no los ensayos.
 // - Configuración firmada: fija el consentimiento y el modo de fase de cada niño (el terapeuta no los
 //   cambia) y trae los resultados del entorno de análisis (nivel B y modalidad con mejor
 //   desempeño). Con una configuración cargada, la tableta está en modo de estudio.
 // - Lo rechazado (firma inválida, recibo ajeno, configuración vieja) no cambia nada y queda en la
 //   auditoría.
-import { registrosDe, armarLote, conIds, sumaDeIds, verificarConfiguracion, aHistorial, sumaDe, FORMATO_RECIBO, FORMATO_CONFIGURACION } from './formato.js';
+import { registrosDe, armarLote, conIds, sumaDeIds, verificarConfiguracion, sumaDe, FORMATO_RECIBO, FORMATO_CONFIGURACION } from './formato.js';
 import { cifrarLote, verificarFirma } from './cripto.js';
 import { borrarDemo } from '../demo.js';
+import { resumirSesiones, RESUMEN_KEY, COLUMNAS_RESUMEN } from '../historia.js';
+import { createLog } from '../engine/logger.js';
 
 // Modo de estudio (revisión integral, SEG-02): si no se pudo crear la salida (no cargaron las llaves
 // del investigador), la tableta no sabe si tiene una configuración, así que se comporta como en modo
@@ -24,6 +27,8 @@ import { borrarDemo } from '../demo.js';
 export const modoEstudio = (salida) => (salida ? Boolean(salida.estudio) : true);
 
 export const SALIDA_KEY = 'neuro-blueminds.salida';
+// Historial por ensayo con columnas reducidas que guardaban las versiones anteriores tras el recibo
+// (formato.COLUMNAS_HISTORIAL). Ya no se escribe; lo que hubiera se sigue leyendo.
 export const HISTORIAL_KEY = 'neuro-blueminds.historial';
 export const DIAS_AVISO = 7; // Arquitectura 9.4
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -35,10 +40,15 @@ export const filtrarDescarga = (rows, estudio) => (estudio ? rows.filter((r) => 
 
 const nuevoId = (cripto) => [...cripto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-// storage: getItem/setItem del almacén cifrado. log, historial, sesiones: registros (createLog).
-// auditoria: crearAuditoria(...). llaves: { cifrado: JWK pública, firma: JWK pública } del
-// investigador. exportables(): ensayos en la forma exportada. enCurso(): id de la sesión en curso.
-export function crearSalida({ storage, log, historial, sesiones, auditoria, ninos, llaves, transporte, exportables, enCurso = () => null, ahora = () => Date.now(), version = () => ({}), cripto = globalThis.crypto }) {
+// storage: getItem/setItem del almacén cifrado. log, sesiones, resumenes: registros (createLog);
+// historial: el historial por ensayo de versiones anteriores, si lo hay. auditoria:
+// crearAuditoria(...). llaves: { cifrado: JWK pública, firma: JWK pública } del investigador.
+// exportables(): ensayos en la forma exportada. enCurso(): id de la sesión en curso.
+// resumir(ids, { ensayos, resumenes }): resúmenes de esas sesiones (src/historia.js), con las fichas,
+// el banco y la configuración de sesión que tenga la aplicación.
+export function crearSalida({ storage, log, historial = null, resumenes = null, sesiones, auditoria, ninos, llaves, transporte, exportables, resumir = null, enCurso = () => null, ahora = () => Date.now(), version = () => ({}), cripto = globalThis.crypto }) {
+  resumenes ??= createLog(storage, { key: RESUMEN_KEY, columns: COLUMNAS_RESUMEN });
+  const resumirLas = resumir ?? ((ids, datos) => resumirSesiones(ids, { sesiones: sesiones.rows(), ...datos }));
   function leer() {
     let e = null;
     try {
@@ -94,14 +104,15 @@ export function crearSalida({ storage, log, historial, sesiones, auditoria, nino
       auditar('recibo_rechazado', { lote_id: recibo.lote_id, motivo: p ? 'los ensayos no coinciden' : 'no hay un lote pendiente con ese id' });
       throw new Error(p ? 'El recibo no corresponde a los ensayos del lote: no se borró nada.' : 'Esta tableta no tiene pendiente ese lote: no se borró nada.');
     }
-    // Borra del registro los ensayos del lote; de cada uno queda su forma corta en el historial.
+    // Borra del registro los ensayos del lote; de cada sesión queda su resumen (Arquitectura 6.1).
     const ids = new Set(p.ensayos);
-    const exportadas = new Map(conIds(exportables()).map(({ id, fila }) => [id, fila]));
     const quitar = new Set(conIds(log.rows()).filter(({ id }) => ids.has(id)).map(({ fila }) => fila));
-    // Una sola escritura del historial (y otra del registro): en el almacén cifrado cada escritura
-    // es una operación aparte.
-    const cortas = conIds(log.rows()).filter(({ fila }) => quitar.has(fila)).map(({ id }) => aHistorial(exportadas.get(id)));
-    historial.edit((all) => all.push(...cortas));
+    const delLote = [...new Set([...quitar].map((f) => f.sesion_id))];
+    const yaResumidas = new Set(resumenes.rows().map((r) => r.sesion_id));
+    const nuevos = resumirLas(delLote.filter((id) => !yaResumidas.has(id)), { ensayos: [...(historial?.rows() ?? []), ...exportables()], resumenes: resumenes.rows() });
+    // Una sola escritura de los resúmenes (y otra del registro): en el almacén cifrado cada
+    // escritura es una operación aparte.
+    resumenes.edit((all) => all.push(...nuevos));
     log.edit((all) => {
       const quedan = all.filter((r) => !quitar.has(r));
       all.length = 0;
@@ -112,7 +123,7 @@ export function crearSalida({ storage, log, historial, sesiones, auditoria, nino
     e.pendientes = e.pendientes.filter((x) => x.numero > recibo.numero);
     e.recibos.push({ lote_id: recibo.lote_id, numero: recibo.numero, recibido: recibo.recibido, ensayos: recibo.ensayos, nuevos: recibo.nuevos, duplicados: recibo.duplicados });
     guardar(e);
-    auditar('recibo', { lote_id: recibo.lote_id, ensayos_borrados: quitar.size, huella_auditoria: recibo.huella_auditoria });
+    auditar('recibo', { lote_id: recibo.lote_id, ensayos_borrados: quitar.size, sesiones_resumidas: nuevos.length, huella_auditoria: recibo.huella_auditoria });
     return { borrados: quitar.size, repetido: false };
   }
 
@@ -136,7 +147,7 @@ export function crearSalida({ storage, log, historial, sesiones, auditoria, nino
     const antes = new Map(ninos.rows().map((n) => [n.codigo, n]));
     // El niño de demostración (ficticio) sale del padrón con su historia: en modo de estudio no
     // convive con los niños reales (revisión integral, SEG-03).
-    borrarDemo({ ninos, log, sesiones, historial });
+    borrarDemo({ ninos, log, sesiones, historial, resumenes });
     const padron = c.ninos.map((n) => ({ ...n, video: Boolean(n.video), bandas: n.bandas ?? antes.get(n.codigo)?.bandas ?? {} }));
     ninos.edit((all) => {
       all.length = 0;
@@ -164,6 +175,7 @@ export function crearSalida({ storage, log, historial, sesiones, auditoria, nino
   return {
     estado: leer,
     dispositivo,
+    resumenes,
     get estudio() {
       return Boolean(leer().configuracion);
     },

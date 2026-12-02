@@ -16,7 +16,7 @@ const ordenes = [
   { hora: '2026-11-15T20:01:02.000Z', ms: 62000, accion: 'episodio_desregulacion', bloque: 1, ensayo: 4 },
   { hora: '2026-11-15T20:06:00.000Z', ms: 360000, accion: 'episodio_desregulacion', bloque: 2, ensayo: 9 },
 ];
-const evento = { hora: '10:15', descripcion: 'Llanto al cambiar de actividad', actividad: 'ACT-07', banda: 'B2', duracion_min: '2', medidas: 'Pausa y apoyo verbal', gravedad: 'leve', relacion: 'posible' };
+const evento = { hora: '10:15', descripcion: 'Llanto al cambiar de actividad', actividad: 'ACT-07', banda: 'B2', duracion_min: '2', medidas: ['pausa', 'apoyo_verbal'], gravedad: 'leve', relacion: 'posible' };
 
 test('las categorías de gravedad, relación y decisión son las del Protocolo', () => {
   assert.deepEqual(Object.keys(GRAVEDADES), protocolo.gravedades);
@@ -42,6 +42,9 @@ test('un evento adverso lleva hora, descripción, gravedad y relación; la descr
   const reg = leerRegistros({ participacion: '3', no_marcados: '0', eventos: [evento, { descripcion: 'x'.repeat(300) }] }, {});
   assert.deepEqual(reg.eventos_adversos[0], { ...evento, duracion_min: 2 });
   assert.equal(reg.eventos_adversos[1].descripcion.length, 120);
+  // Decisión P13: las medidas son de una lista cerrada; lo que no está en ella se descarta.
+  assert.deepEqual(leerRegistros({ eventos: [{ ...evento, medidas: ['pausa', 'llamé a la mamá de Ana'] }] }, {}).eventos_adversos[0].medidas, ['pausa']);
+  assert.deepEqual(leerRegistros({ eventos: [{ ...evento, medidas: 'texto viejo' }] }, {}).eventos_adversos[0].medidas, []);
   const f = faltantes(reg, {});
   assert.deepEqual(f, ['Evento adverso 2: elige la gravedad.', 'Evento adverso 2: elige la relación con la plataforma.', 'Evento adverso 2: anota la hora.']);
   assert.match(faltantes(leerRegistros({ no_marcados: '0' }, {}), {})[0], /participación/);
