@@ -5,10 +5,10 @@
 //
 // Fuente: el Modelo matemático del zip del proyecto del 8 de noviembre de 2026, con las decisiones
 // D2 a D5 del 12 de noviembre (hoja de ruta del prototipo, sección 2) y las decisiones R1 a R11 del
-// 23 de noviembre (claude/Pendientes_clinicos_y_del_Modelo.md, sección 1), que mandan sobre los
+// 23 de noviembre (registro de decisiones clínicas y del Modelo del proyecto, sección 1), que mandan sobre los
 // valores provisionales.
 
-export const VERSION_INDICADORES = '0.3.0';
+export const VERSION_INDICADORES = '0.4.0';
 
 export const PARAMETROS = Object.freeze({
   // Todo indicador se reporta con su intervalo de 95 % (Modelo 2.3).
@@ -110,7 +110,7 @@ export const PARAMETROS = Object.freeze({
 // Versión de definición de cada indicador (Arquitectura 6.2). Remite a la versión del Modelo con
 // la que se programó; un cambio de fórmula, umbral o mínimo crea una versión nueva.
 export const VERSIONES = Object.freeze({
-  A1: '0.3.0', A2: '0.2.0', A3: '0.2.0', A4: '0.2.0', A5: '0.2.0', A6: '0.2.0', A7: '0.2.0', A8: '0.2.0', A9: '0.3.0', A10: '0.2.0', A11: '0.2.0', A12: '0.2.0',
+  A1: '0.3.0', A2: '0.2.0', A3: '0.3.0', A4: '0.2.0', A5: '0.2.0', A6: '0.2.0', A7: '0.3.0', A8: '0.2.0', A9: '0.3.0', A10: '0.2.0', A11: '0.2.0', A12: '0.2.0',
   C8: '0.2.0', regulacion: '0.2.0', C9: '0.1.0', alerta: '0.2.0', panel: '0.1.0',
   IG: '0.1.0', IRet: '0.1.0',
 });

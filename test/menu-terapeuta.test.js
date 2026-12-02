@@ -63,7 +63,7 @@ test('INV-7: en los modos con dificultad fija la banda y la adaptación no cambi
     const menu = crearMenu(contexto(modo));
     const r = menu.tocar('banda', 'B4');
     assert.equal(r.orden.bloqueada, 'INV-7', modo);
-    assert.match(r.mensaje, /INV-7/);
+    assert.match(r.mensaje, /dificultad es fija/); // sin el código interno (revisión integral, USA-01)
     assert.equal(menu.estado.banda, 'B2', `${modo}: la banda no cambió`);
     assert.equal(menu.tocar('adaptacion').orden.bloqueada, 'INV-7');
     assert.equal(menu.estado.adaptacion, false);
@@ -115,4 +115,16 @@ test('la pulsación prolongada solo abre el menú si el dedo se queda el tiempo 
   eventos.pointerdown(ev);
   await new Promise((r) => setTimeout(r, 50));
   assert.equal(abierto, 1);
+});
+
+// Revisión integral, USA-01: en los modos con dificultad fija el menú no ofrece fijar la banda, la
+// adaptación ni anular cambios (nunca funcionarían por INV-7); dice que la banda es fija, sin códigos.
+test('modo con dificultad fija: sin controles de banda ni de adaptación, con una frase clara', async () => {
+  const { menuHTML, MENSAJE_BLOQUEO } = await import('../src/menu-terapeuta.js');
+  const html = menuHTML({ donde: 'bloque', bandas: ['B1', 'B2', 'B3'], banda: 'B2', bandaFija: true });
+  assert.doesNotMatch(html, /menu-banda|data-menu="adaptacion"|data-menu="anular"/);
+  assert.match(html, /En este modo de fase la banda es fija/);
+  assert.doesNotMatch(html + MENSAJE_BLOQUEO['INV-7'], /INV-\d/);
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /bandaFija: Boolean\(bloqueoDe\('fijar_banda', s\.modo \?\? null, cfg\)\),/);
 });

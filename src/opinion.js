@@ -9,7 +9,7 @@ import { versionActual } from './version.js';
 import { AREAS, FUNCIONA, GRAVEDAD, ABIERTAS, PROFESIONES, nuevaOpinion, faltantes, opinionCSV, nombreArchivoOpinion, necesitaGravedad } from './opinion-datos.js';
 
 const CLAVE = 'nbm.opinion.respuesta';
-const CORREO = 'luisnazariegosantome@gmail.com';
+import { CORREO_FORMULARIOS as CORREO } from './contacto.js';
 
 const almacen = {
   leer() {

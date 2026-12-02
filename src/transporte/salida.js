@@ -199,6 +199,19 @@ export function crearSalida({ storage, log, historial, sesiones, auditoria, nino
     aplicarConfiguracion,
     // Lo que trae el transporte (archivos cargados o respuestas del servidor).
     recibir: async () => procesar(await transporte.recibir()),
+    // Aviso diario (decisión de las tandas 9 y 10): sesiones de niños que empezaron después de la última
+    // exportación. Con exportar cada día con sesiones, la huella de la auditoría (que va en cada
+    // lote) tiene copia diaria en los días de trabajo (desviación de Arquitectura 10.1). Devuelve
+    // { hoy, anteriores } (sesiones de hoy y de días anteriores) o null.
+    avisoDiario() {
+      const e = leer();
+      const desde = e.ultima_exportacion ? Date.parse(e.ultima_exportacion) : -Infinity;
+      const hoy = new Date(ahora()).toDateString();
+      const nuevas = contenido().sesiones.filter((s) => Date.parse(s.inicio) > desde);
+      if (!nuevas.length) return null;
+      const deHoy = nuevas.filter((s) => new Date(Date.parse(s.inicio)).toDateString() === hoy).length;
+      return { hoy: deHoy, anteriores: nuevas.length - deHoy };
+    },
     // Aviso de Arquitectura 9.4: hay ensayos de niños sin recibo y pasaron 7 días o más desde la
     // última exportación (o, si nunca se exportó, desde la sesión más antigua sin exportar).
     aviso() {

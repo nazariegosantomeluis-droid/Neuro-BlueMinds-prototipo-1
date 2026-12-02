@@ -4,7 +4,9 @@ import { createLog, toCSV, toJSON, comoSeExporta, download, VERSION_APP, SESION_
 import { pickItems, pickComposed, rng, seedOf, shuffle, disponibleEnSesion } from './engine/selector.js';
 import { sesionesPreviasConActividad, ordenAlterno, parejaAlterna } from './alternancia.js';
 import { parsearCSV, estadosDeArchivos, bloqueosDeEstudio } from './compuerta.js';
-import { startBlock, NO_AUDIO_MSG } from './engine/trial.js';
+import { describirDispositivo, modeloDelDispositivo } from './dispositivo.js';
+import { fichaDeCalidad, fichaHTML } from './clinico/ficha-calidad.js';
+import { startBlock, NO_AUDIO_MSG, NO_AUDIO_SESION_MSG } from './engine/trial.js';
 import { browserEnv, eventTime } from './engine/clock.js';
 import { createAudio } from './engine/audio.js';
 import { marcarFueraDeTarea, paraExportar, frecuenciaSesion } from './engine/quality.js';
@@ -25,7 +27,7 @@ import { crearDemo, borrarDemo, hayDemo } from './demo.js';
 import { AVISO_VOZ_GRABADA } from './voz-grabada.js';
 import { PAUSA_SOLO_EXPERTO, pausaGuiadaPermitida } from './pausa-permiso.js';
 import { CLAVE_MODO_EXPERTO, fijarModoExperto, leerModoExperto, modoExpertoActivo } from './modo-experto.js';
-import { crearMenu, ordenRegistro, menuHTML, mantenerPulsado } from './menu-terapeuta.js';
+import { crearMenu, ordenRegistro, menuHTML, mantenerPulsado, bloqueoDe } from './menu-terapeuta.js';
 import { AVISO_SIN_REVISION, revisadaClinicamente } from './revision-estado.js';
 import { NINO_KEY, NINO_COLUMNS, DEMO, NINO_DEMO, conHistoria, participante, esNinoDemo } from './ninos.js';
 import { renderNinos, confirmarNino } from './ninos-pantalla.js';
@@ -176,7 +178,7 @@ const newSession = (p, valor) => ({
   usados: {},
   orden: {},
 });
-const dispositivo = () => `${navigator.userAgent} | ${screen.width}x${screen.height} @${devicePixelRatio}x`;
+const dispositivo = () => describirDispositivo({ modelo: state.modelo, ua: navigator.userAgent, ancho: screen.width, alto: screen.height, escala: devicePixelRatio });
 const volumen = () => Number(prefs.get('nbm.volumen', '80'));
 // Actividades de respuesta «secuencia» (ACT-10 y ACT-16): sus tiempos entre toques no entran en
 // «fuera de tarea» (Arquitectura 4.5).
@@ -216,6 +218,12 @@ async function init() {
   } catch {
     state.problemas.sesion = ['No se pudo cargar la estructura de la sesión (fichas/sesion.json).'];
   }
+  // Plantillas de las funciones del modo clínico (tanda 11): sin ellas, no se muestran.
+  try {
+    state.plantillasClinico = await (await fetch('src/clinico/plantillas.json')).json();
+  } catch {
+    state.plantillasClinico = null;
+  }
   // Plantillas del panel del terapeuta (H5.3): sin ellas, el panel no muestra nada.
   try {
     state.plantillas = await (await fetch('src/panel/plantillas.json')).json();
@@ -243,6 +251,8 @@ async function init() {
     state.llaves = null;
     state.problemas.llaves = ['No se pudieron cargar las llaves públicas del investigador (config/investigador.json): no se puede exportar.'];
   }
+  // Modelo de la tableta para el registro (TIE-04).
+  state.modelo = await modeloDelDispositivo(navigator);
   // Estado de cada archivo del banco (items/licencias.csv): en modo de estudio, una actividad con
   // imágenes provisionales o marcadores no arranca con un niño real (src/compuerta.js). Sin el
   // archivo, nada con imágenes del banco se considera apto.
@@ -552,6 +562,7 @@ function salidaHTML() {
   const e = salida.estado();
   const p = salida.porExportar();
   const aviso = salida.aviso();
+  const diario = salida.avisoDiario();
   const c = e.configuracion;
   return `
     <section class="panel salida" aria-labelledby="salida-titulo">
@@ -559,6 +570,7 @@ function salidaHTML() {
       <p class="meta" data-modo-tableta>${c ? `<strong>Modo de estudio</strong>: configuración ${esc(c.numero)} del investigador responsable.` : '<strong>Prototipo</strong>: sin configuración del investigador responsable.'}</p>
       ${state.llaves?.prueba ? '<p class="aviso" data-llaves-prueba>Llaves de prueba del investigador: esta versión no entra al modo de estudio ni debe usarse con datos de niños reales.</p>' : ''}
       ${aviso ? `<p class="aviso" role="alert" data-aviso-exportar>Pasaron ${aviso.dias} días sin exportar y hay datos de niños sin recibo del investigador. Exporta un lote y entrégalo; si el navegador borrara los datos del sitio, se perderían.</p>` : ''}
+      ${diario ? `<p class="aviso" data-aviso-diario>${diario.anteriores ? `Hay sesiones de días anteriores sin exportar (${diario.anteriores}).` : `Hoy hubo ${diario.hoy === 1 ? 'una sesión' : `${diario.hoy} sesiones`}.`} Antes de guardar la tableta, exporta el lote del día y entrégalo: así queda copia diaria de los datos y de la auditoría.</p>` : ''}
       <p class="meta" data-persistencia>${esc(textoPersistencia())}</p>
       <p class="meta">Por exportar: ${p.ensayos} ensayos de ${p.sesiones} sesiones de niños. Lotes sin recibo: ${e.pendientes.length}. Última exportación: ${esc(fechaCorta(e.ultima_exportacion))}.</p>
       <div class="acciones">
@@ -834,7 +846,7 @@ async function empezarSesion(form) {
   }
   const todos = [...bloques, ...[...escaleras.values()].flat()];
   const conAudio = todos.flatMap((b) => b.trials.filter((t) => (t.modalidad ?? b.paso.modalidad) === 'AV').map((t) => t.consigna.audio));
-  if (conAudio.length && !(await audio.available(conAudio))) return renderInicio(NO_AUDIO_MSG);
+  if (conAudio.length && !(await audio.available(conAudio))) return renderInicio(NO_AUDIO_SESION_MSG);
   for (const b of todos) {
     const ajuste = avisoDeAjuste(b.ficha, b.banda);
     if (ajuste && !(await confirmarPantalla(ajuste))) return renderInicio();
@@ -1448,6 +1460,7 @@ function abrirMenu(wrap, { s, ficha = null, enReferencia = false, enRutina = fal
             banda: menu.estado.banda,
             adaptacion: menu.estado.adaptacion,
             hayCambios: menu.estado.cambios.length > 0,
+            bandaFija: Boolean(bloqueoDe('fijar_banda', s.modo ?? null, cfg)),
             uso: usoMs !== null ? minutos(usoMs) : '',
             aviso: [aviso, limite ? LIMITE_MSG : ''].filter(Boolean).join(' '),
           })}
@@ -1620,6 +1633,9 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
   const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
   // Decisión R16 (Protocolo 3.1): fuera de la fase 3 el terapeuta no ve aciertos, omisiones ni tiempos.
   const conIndicadores = muestraIndicadores(modo, state.sesion);
+  // Ficha de calidad del dato (tanda 11, idea 1): modo clínico, fuera de las sesiones de estudio.
+  const previas = f.codigo_nino ? [...new Set(ensayosHistoricos().filter((r) => r.codigo_nino === f.codigo_nino && r.sesion_id !== id).map((r) => r.sesion_id))].map((sid) => ensayosHistoricos().filter((r) => r.sesion_id === sid)) : [];
+  const ficha = resultados && !enEstudio() && state.plantillasClinico ? fichaHTML(fichaDeCalidad(exportados().filter((r) => r.sesion_id === id), previas, { desempeno: conIndicadores }), state.plantillasClinico, esc) : '';
   app.innerHTML = `
     <div class="adulto">
       ${marcaHTML()}
@@ -1639,6 +1655,7 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
         .join('') || '<div class="panel"><p>La sesión terminó antes del primer bloque.</p></div>'}
       ${resultados && conIndicadores ? '<p class="ayuda">El resumen describe lo registrado. No es un puntaje ni una interpretación clínica.</p>' : ''}
       ${resultados && !conIndicadores ? `<p class="ayuda" data-sin-indicadores>En este modo de fase no se muestran aciertos, omisiones ni tiempos de respuesta (Protocolo 3.1: el terapeuta ve los indicadores solo en la fase 3). Quedan en el registro.</p>` : ''}
+      ${ficha}
       <h2 class="registros-titulo">Registros del terapeuta</h2>
       ${registrosHTML({ marcados, fase3, actividades, bandas, previo: f.registros_hora ? f : {}, bandaInicial, avisoInclusion: Boolean(f.aviso_inclusion) })}
     </div>`;

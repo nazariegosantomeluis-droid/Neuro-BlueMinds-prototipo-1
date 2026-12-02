@@ -91,6 +91,27 @@ export function generarVectores() {
   // 6. Bloque suelto de demostración (sin historia del niño, sin A11 ni A12).
   casos.push({ nombre: 'demostracion', descripcion: 'Sesión de demostración (DEMO-): A9 y A10 solo miran la propia sesión; no hay A11 ni A12.', ensayos: sesion({ id: 'DEMO-v5', nino: 'DEMO', modo: 'prototipo', actividad: 'ACT-01', g: 4, n: 20, semilla: 'v5' }), sesiones: [sesionCSV('DEMO-v5', 'DEMO', 'prototipo')] });
 
+  // 7. Sondas, pérdida de foco y latencia del dispositivo (revisión integral, MOD-13): las sondas no
+  // entran en A1 a A10 (R4); la pérdida de foco excluye el ensayo; con latencia de 40 ms la
+  // anticipatoria se decide con el tiempo corregido (TIE-01) y las latencias usan el corregido.
+  {
+    const LAT = 40;
+    const ensayos = sesion({ id: 'S-v7', nino: 'nino-f', modo: 'fase3', actividad: 'ACT-02', n: 40, semilla: 'v7', pAnticip: 0.06 }).map((r) => {
+      const sonda = r.ensayo % 10 === 0;
+      const perdida_foco = r.ensayo === 5 || r.ensayo === 25;
+      const tr_corregido_ms = r.tr_bruto_ms === null ? null : redondear(r.tr_bruto_ms - LAT);
+      const anticipatoria = tr_corregido_ms !== null && tr_corregido_ms < 150;
+      const peso = r.interrumpido || anticipatoria || perdida_foco ? 0 : r.cuadros_perdidos ? redondear(1 - 1 / 60) : 1;
+      return { ...r, sonda, perdida_foco, tr_corregido_ms, anticipatoria, peso_calidad: peso, item: sonda ? `${r.item}-S3` : r.item };
+    });
+    marcarFueraDeTarea(ensayos, false);
+    casos.push({ nombre: 'sondas-foco-latencia', descripcion: 'Fase 3 de ACT-02 (40 ensayos): una sonda cada 10 ensayos (no entran en A1 a A10), pérdida de foco en los ensayos 5 y 25, y latencia del dispositivo de 40 ms (tr_corregido_ms = tr_bruto_ms − 40; anticipatoria con el corregido).', ensayos, sesiones: [sesionCSV('S-v7', 'nino-f', 'fase3')] });
+  }
+  // 8. Casos límite: exactamente el mínimo de A1 (20 ensayos) con todos aciertos, y una sesión de
+  // solo omisiones (A1 sin denominador; A5 = 1).
+  casos.push({ nombre: 'minimo-todo-acierto', descripcion: '20 ensayos de ACT-02, todos aciertos, sin incidentes: el mínimo exacto de A1, A2, A4 y A5.', ensayos: sesion({ id: 'S-v8', nino: 'nino-g', actividad: 'ACT-02', n: 20, semilla: 'v8', pAcierto: 1, pOmision: 0, pAnticip: 0, pInterrump: 0, pCuadro: 0 }), sesiones: [sesionCSV('S-v8', 'nino-g', 'fase1')] });
+  casos.push({ nombre: 'solo-omisiones', descripcion: '30 ensayos de ACT-02 sin respuesta: A1 y A9 sin ensayos con respuesta (R3) y A5 igual a 1.', ensayos: sesion({ id: 'S-v9', nino: 'nino-h', actividad: 'ACT-02', n: 30, semilla: 'v9', pOmision: 1, pInterrump: 0, pCuadro: 0 }), sesiones: [sesionCSV('S-v9', 'nino-h', 'fase1')] });
+
   const u = rng(seedOf('S-v1:ACT-02:A3'));
   return {
     descripcion: 'Vectores de prueba de los indicadores A1 a A12 del prototipo AutiPal (H3.6). Para reimplementarlos en R (H3.7) y comparar: con las entradas de cada caso, las salidas deben coincidir con tolerancia de 1 ms en latencias y exacta en proporciones (Arquitectura 6.3). Las definiciones y los parámetros están en el README («Indicadores del núcleo») y en src/indicadores/parametros.js.',
@@ -102,6 +123,7 @@ export function generarVectores() {
       algoritmo: 'a = (a + 0x6D2B79F5) mod 2^32; t = a; t = imul(t XOR (t >>> 15), t OR 1); t = t XOR (t + imul(t XOR (t >>> 7), t OR 61)); u = ((t XOR (t >>> 14)) mod 2^32) / 2^32. imul es la multiplicación de enteros de 32 bits con signo y resultado truncado a 32 bits.',
       semilla: 'FNV-1a de 32 bits del texto: h = 0x811C9DC5; por cada punto de código c: h = (h XOR c) · 0x01000193 mod 2^32.',
       remuestreo: 'índice = floor(u · n), con un número u por elemento, grupo por grupo, remuestra por remuestra.',
+      percentiles: 'Cuantil tipo 1 de las B = 2000 réplicas ordenadas: el ⌈p·B⌉-ésimo, con p = 0.025 y 0.975 exactos (el valor 50.º y el 1950.º). En R: quantile(x, c(0.025, 0.975), type = 1).',
       comprobacion: { texto: 'S-v1:ACT-02:A3', semilla: seedOf('S-v1:ACT-02:A3'), primeros: [u(), u(), u(), u(), u()] },
     },
     columnas_entrada: COLUMNAS_ENTRADA,

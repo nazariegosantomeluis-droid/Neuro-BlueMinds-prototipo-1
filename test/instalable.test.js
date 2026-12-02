@@ -38,3 +38,15 @@ test('red primero, lo guardado sin red; solo archivos propios y nunca datos de n
   assert.doesNotMatch(sw.replace(/\/\/.*$/gm, ''), /indexedDB|localStorage/);
   assert.match(leer('src/app.js'), /navigator\.serviceWorker\.register\('sw\.js'\)/);
 });
+
+// Revisión integral, COD-02: sw.js lleva la versión de los archivos de la aplicación. Si cambia algún
+// archivo, cambia sw.js, el navegador instala la versión nueva (que guarda los archivos nuevos) y al
+// activarse borra las cachés anteriores.
+test('sw.js lleva la huella de los archivos de la aplicación y borra las cachés viejas', async () => {
+  const { huellaDeArchivos } = await import('../tools/generar-sw.mjs');
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const version = sw.match(/^const VERSION = '([0-9a-f]{16})';$/m)?.[1];
+  assert.equal(version, huellaDeArchivos(), 'sw.js desactualizado: corre node tools/generar-sw.mjs');
+  assert.match(sw, /const CACHE = `autipal-archivos-\$\{VERSION\}`;/);
+  assert.match(sw, /caches\.keys\(\)[\s\S]*caches\.delete/);
+});

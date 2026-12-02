@@ -24,7 +24,7 @@ test('el registro tiene todas las columnas en el orden acordado', () => {
     // Tanda 2: al final, para que las columnas anteriores no cambien de lugar.
     't_muestra_fin',
     // Tanda 3: la mitad de conceptos de la fase 2.
-    'mitad_fase2', 'sonda', 'reaparicion',
+    'mitad_fase2', 'sonda', 'reaparicion', 'apoyo',
   ]);
   assert.deepEqual(SESION_COLUMNS, [
     'sesion_id', 'codigo_nino', 'dispositivo', 'inicio', 'fin', 'ensayos', 'pausas',
@@ -121,7 +121,7 @@ test('exportación: los tiempos se redondean a 0.1 ms y en memoria quedan comple
 
 test('peso_calidad = foco × cuadros a tiempo × plausibilidad', () => {
   const base = { t_opciones: 1000, perdida_foco: false, cuadros_total: 100, cuadros_perdidos: 0 };
-  assert.deepEqual(derive({ ...base, t_toque: 1800 }), { tr_bruto_ms: 800, anticipatoria: false, peso_calidad: 1 });
+  assert.deepEqual(derive({ ...base, t_toque: 1800 }), { tr_bruto_ms: 800, tr_corregido_ms: null, anticipatoria: false, peso_calidad: 1 });
   assert.equal(derive({ ...base, t_toque: 1149 }).peso_calidad, 0);
   assert.equal(derive({ ...base, t_toque: 1800, cuadros_perdidos: 25 }).peso_calidad, 0.75);
   assert.equal(derive({ ...base, t_toque: 1800, perdida_foco: true }).peso_calidad, 0);

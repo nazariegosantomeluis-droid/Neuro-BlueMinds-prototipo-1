@@ -128,7 +128,9 @@ export function bootstrap(grupos, estadistico, { remuestras = 2000, semilla, con
   }
   if (!reps.length) return null;
   const s = ordenar(reps);
-  const alfa = (1 - confianza) / 2;
+  // Redondeado a 12 decimales: (1 − 0.95)/2 da 0.025000000000000022 y el cuantil tipo 1 tomaría el
+  // valor 51.º de 2000 en lugar del 50.º (revisión integral, MOD-01).
+  const alfa = Number(((1 - confianza) / 2).toFixed(12));
   return [cuantilTipo1(s, alfa), cuantilTipo1(s, 1 - alfa)];
 }
 

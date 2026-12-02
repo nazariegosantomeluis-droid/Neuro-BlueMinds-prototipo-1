@@ -34,7 +34,7 @@ export function bloqueoDe(accion, modo, config) {
 }
 
 export const MENSAJE_BLOQUEO = {
-  'INV-7': 'En este modo de fase la dificultad es fija: la banda y la adaptación no cambian (INV-7). La orden quedó registrada como bloqueada.',
+  'INV-7': 'En este modo de fase la dificultad es fija: la banda y la adaptación no cambian. La orden quedó registrada como bloqueada.',
 };
 
 // contexto: { modo, config, actividad, banda, bandas (ids de la ficha), adaptacion, cambios
@@ -124,7 +124,9 @@ const EN_CURSO = {
 
 // HTML del menú. donde: 'bloque', 'referencia' o 'rutina'; fuera de un bloque no hay «Terminar el
 // bloque». aviso: el de los 15 minutos, si ya se llegó (INV-8).
-export function menuHTML({ donde = 'bloque', bandas = [], banda = null, adaptacion = false, hayCambios = false, uso = '', aviso = '' }) {
+// bandaFija: modo con dificultad fija (INV-7). Entonces no se ofrecen controles que nunca funcionarían
+// (revisión integral, USA-01).
+export function menuHTML({ donde = 'bloque', bandas = [], banda = null, adaptacion = false, hayCambios = false, uso = '', aviso = '', bandaFija = false }) {
   return `
     <div class="menu-terapeuta">
       <p class="meta">Sesión en pausa${uso ? ` · ${esc(uso)} de uso` : ''}. ${EN_CURSO[donde]}</p>
@@ -139,8 +141,9 @@ export function menuHTML({ donde = 'bloque', bandas = [], banda = null, adaptaci
         ${donde === 'bloque' ? '<button type="button" data-menu="terminar-bloque">Terminar el bloque</button>' : ''}
         <button type="button" data-menu="terminar-sesion">Terminar la sesión</button>
       </div>
+      ${bandas.length && bandaFija ? `<p class="meta" data-banda-fija>En este modo de fase la banda es fija (banda ${esc(banda ?? '')}): no se cambia desde el menú.</p>` : ''}
       ${
-        bandas.length
+        bandas.length && !bandaFija
           ? `<fieldset class="chips">
                <legend>Fijar la banda</legend>
                ${bandas.map((b) => chip('menu-banda', b, b, b === banda)).join('')}

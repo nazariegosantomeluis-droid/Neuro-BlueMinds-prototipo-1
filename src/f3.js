@@ -11,7 +11,7 @@ import {
 } from './f3-datos.js';
 
 const CLAVE = 'nbm.f3.respuesta';
-const CORREO = 'luisnazariegosantome@gmail.com';
+import { CORREO_FORMULARIOS as CORREO } from './contacto.js';
 
 const almacen = {
   leer() {

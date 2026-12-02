@@ -46,14 +46,18 @@ export async function derivarLlave(pin, sal, iteraciones = PBKDF2_ITERACIONES, c
   return cripto.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: iteraciones, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 
+// El sobre se guarda como bytes en IndexedDB: pasar a base64 varios MB en cada ensayo bloqueaba el
+// hilo principal (revisión integral, COD-01). Los sobres en base64 de versiones anteriores se leen.
 export async function cifrar(llave, clave, valor, cripto = globalThis.crypto) {
   const iv = cripto.getRandomValues(new Uint8Array(12));
   const datos = await cripto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: texto.encode(clave) }, llave, texto.encode(valor));
-  return { iv: aBase64(iv), datos: aBase64(datos) };
+  return { iv, datos: new Uint8Array(datos) };
 }
 
+const aBytes = (x) => (typeof x === 'string' ? deBase64(x) : x);
+
 export async function descifrar(llave, clave, sobre, cripto = globalThis.crypto) {
-  const claro = await cripto.subtle.decrypt({ name: 'AES-GCM', iv: deBase64(sobre.iv), additionalData: texto.encode(clave) }, llave, deBase64(sobre.datos));
+  const claro = await cripto.subtle.decrypt({ name: 'AES-GCM', iv: aBytes(sobre.iv), additionalData: texto.encode(clave) }, llave, aBytes(sobre.datos));
   return deTexto.decode(claro);
 }
 
@@ -106,10 +110,19 @@ export function crearAlmacen({ db, claves, cripto = globalThis.crypto, ahora = (
     }
   }
 
+  // Las escrituras de una misma clave que todavía esperan en la cola se juntan: solo se cifra la
+  // última (revisión integral, COD-01).
+  const pendientes = new Map();
   function escribir(k, v) {
-    const l = llave;
+    const yaEnCola = pendientes.has(k);
+    pendientes.set(k, { v, l: llave });
+    if (yaEnCola) return;
     cola = cola
-      .then(async () => db.put(k, await cifrar(l, k, v, cripto)))
+      .then(async () => {
+        const { v: valor, l } = pendientes.get(k);
+        pendientes.delete(k);
+        await db.put(k, await cifrar(l, k, valor, cripto));
+      })
       .catch((e) => {
         error = e;
       });

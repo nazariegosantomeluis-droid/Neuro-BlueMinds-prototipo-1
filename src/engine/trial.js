@@ -16,6 +16,8 @@ export const AUDIO_CAP_MS = 5000;
 export const DECODE_CAP_MS = 1000;
 
 export const NO_AUDIO_MSG = 'No hay audio disponible en este dispositivo. Use la modalidad visual o revise el volumen.';
+// La sesión completa no deja elegir la modalidad (decisión R2): solo se puede arreglar el audio.
+export const NO_AUDIO_SESION_MSG = 'No hay audio disponible en este dispositivo. Suba el volumen, quite el modo silencio y vuelva a empezar la sesión: la sesión completa usa la voz.';
 
 const STOP = Symbol('interrumpido');
 const CAP = Symbol('tope');
@@ -110,7 +112,11 @@ export function createTrial({ ficha, modalidad, consigna, opciones, posCorrecta,
     const fin = await guard(Promise.race([a.fin.catch(() => FAIL), env.sleep(AUDIO_CAP_MS).then(() => CAP)]));
     if (fin === STOP) return STOP;
     // Sin evento de fin no se inventa la hora: t_audio_fin queda vacío.
-    if (fin === CAP) r.audio_fin_por_tope = true;
+    if (fin === CAP) {
+      r.audio_fin_por_tope = true;
+      // Sin inicio confirmado y sin fin, no se sabe si la consigna sonó: fallo técnico (TIE-02).
+      if (a.inicioConfirmado === false) r.fallo_tecnico = true;
+    }
     else if (fin === FAIL) r.fallo_tecnico = true;
     else r.t_audio_fin = fin;
   }
@@ -293,9 +299,10 @@ export function startBlock({ ficha, modalidad, trials, base, env, view, log, ran
           pos_correcta: posCorrecta,
           pos_distractores: opciones.flatMap((o, k) => (o.correcta ? [] : [{ id: o.id, pos: k + 1 }])),
           ...measured,
-          tr_corregido_ms: measured.tr_bruto_ms !== null && latencia !== null ? measured.tr_bruto_ms - latencia : null,
+          ...derive(measured, latencia),
           sonda: Boolean(t.sonda),
           reaparicion: t.reaparicion ?? null,
+          apoyo: null, // lo marca el terapeuta después, si usa el apoyo por ensayo (modo clínico)
         }),
       );
       // El ensayo pausado no se repite: al continuar sigue el siguiente.

@@ -117,7 +117,7 @@ test('el motor no marca la opción correcta en una sonda y guarda sonda y reapar
   assert.deepEqual(marcos, [1, null], 'práctica: marco en la correcta; sonda: ningún marco');
   assert.deepEqual(rows.map((r) => [r.item, r.sonda, r.reaparicion]), [['ACT02-B2-perro', false, 1], ['ACT02-B2-gato-S3', true, null]]);
   assert.ok(rows.every((r) => r.t_retro_fin - r.t_retro_inicio >= act02.retroalimentacionMs - 20), 'la retroalimentación dura lo mismo');
-  assert.deepEqual(COLUMNS.slice(-2), ['sonda', 'reaparicion']);
+  assert.deepEqual(COLUMNS.slice(-3), ['sonda', 'reaparicion', 'apoyo']); // apoyo: tanda 11, idea 3
 });
 
 test('la aplicación las usa solo en los modos activos y antes de precargar las imágenes', () => {

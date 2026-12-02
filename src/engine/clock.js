@@ -66,8 +66,10 @@ export function frameMonitor(
   let intervals = [];
   const tick = (ts) => {
     if (last !== null) {
-      total++;
-      if (ts - last > 1.5 * period) late++;
+      // Un intervalo de k periodos son k cuadros, de los que k − 1 no se dibujaron (TIE-03).
+      const k = Math.max(1, Math.round((ts - last) / period));
+      total += k;
+      if (ts - last > 1.5 * period) late += k - 1;
       intervals.push(ts - last);
     }
     last = ts;
