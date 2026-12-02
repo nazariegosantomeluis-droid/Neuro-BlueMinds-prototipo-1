@@ -54,12 +54,15 @@ export function lineaBaseRegulacion(historial) {
 }
 
 // Señal de regulación en una ventana: 'omisiones', 'prematuras' o null. Con línea base, la
-// proporción de la ventana supera el percentil 90 de la línea base; sin ella, 3 o más de 10.
+// proporción de la ventana supera el percentil 90 de la línea base y hay al menos 2 eventos de ese
+// tipo en la ventana (decisión P9); sin ella, 3 o más de 10.
 export function senalEnVentana(v, base) {
   const p = proporciones(v);
   if (base) {
-    if (p.omisiones > base.omisiones) return 'omisiones';
-    if (p.prematuras > base.prematuras) return 'prematuras';
+    const omisiones = v.filter((r) => r.omision).length;
+    const prematuras = v.filter((r) => r.anticipatoria).length;
+    if (p.omisiones > base.omisiones && omisiones >= R.conLineaBaseMinimo) return 'omisiones';
+    if (p.prematuras > base.prematuras && prematuras >= R.conLineaBaseMinimo) return 'prematuras';
     return null;
   }
   if (v.filter((r) => r.omision).length >= R.sinLineaBaseOmisiones) return 'omisiones';

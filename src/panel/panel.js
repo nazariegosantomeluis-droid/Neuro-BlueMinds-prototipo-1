@@ -20,7 +20,7 @@
 // la banda se describe como «dentro de su variación habitual» (CMP-01; test/panel.test.js).
 // Nunca muestra las señales de alerta temprana (INV-9) ni compara con otros niños.
 import { PARAMETROS as P, NOMBRES } from '../indicadores/parametros.js';
-import { mediana, mad } from '../indicadores/estadistica.js';
+import { mediana, mad, binomialCDF, bootstrap } from '../indicadores/estadistica.js';
 import { utilizable, validoLatencia, rtDe, calidadDeSesion, calidadBaja } from '../indicadores/nucleo.js';
 import { calcularIndicadores } from '../indicadores/exportar.js';
 import { motivoDeBloqueo } from '../envolvente.js';
@@ -76,18 +76,48 @@ export function sesionesDeLineaBase(historial) {
   return validas.length >= P.lineaBase.sesiones ? validas.slice(0, P.lineaBase.sesiones) : null;
 }
 
-// Banda de variación de una serie de valores de línea base: mediana ± 2 MAD (escalada). Con menos
-// de 3 valores disponibles no hay banda.
-export function bandaDeVariacion(valores, { mads = P.bandaVariacion.mads } = {}) {
+// Banda de variación de una serie de valores de línea base: mediana ± 3 MAD (escalada). Decisión
+// P8: solo con un valor de cada una de las 5 sesiones de la línea base; con menos, no hay banda.
+export function bandaDeVariacion(valores, { mads = P.bandaVariacion.mads, minimo = P.lineaBase.sesiones } = {}) {
   const xs = valores.filter((x) => x !== null && Number.isFinite(x));
-  if (xs.length < 3) return null;
+  if (xs.length < minimo) return null;
   const m = mediana(xs);
   const d = mad(xs, P.madEscala.valor);
   return { mediana: m, minimo: m - mads * d, maximo: m + mads * d, n: xs.length };
 }
 
-// 'arriba', 'abajo' o null (dentro, o sin banda).
-export const ladoFuera = (valor, banda) => (banda && valor !== null && Number.isFinite(valor) ? (valor > banda.maximo ? 'arriba' : valor < banda.minimo ? 'abajo' : null) : null);
+// Banda binomial (decisión P7) para A4 y A5: p0 de las sesiones de la línea base juntas, con
+// corrección de 0.5. Pide las 5 sesiones (P8). conteos: [{ eventos, ensayos }].
+export function bandaBinomial(conteos, { minimo = P.lineaBase.sesiones, alfa = P.bandaVariacion.binomial.alfa } = {}) {
+  const cs = conteos.filter((c) => c && c.ensayos > 0);
+  if (cs.length < minimo) return null;
+  const eventos = cs.reduce((a, c) => a + c.eventos, 0);
+  const ensayos = cs.reduce((a, c) => a + c.ensayos, 0);
+  return { tipo: 'binomial', p0: (eventos + 0.5) / (ensayos + 1), eventos, ensayos, alfa, n: cs.length };
+}
+
+const colaArriba = (x, n, p) => 1 - binomialCDF(x - 1, n, p);
+// Rango de proporciones que no salen de la banda binomial con n ensayos en la sesión.
+export function rangoBinomial(banda, n) {
+  let lo = 0;
+  while (lo < n && binomialCDF(lo, n, banda.p0) < banda.alfa / 2) lo++;
+  let hi = n;
+  while (hi > 0 && colaArriba(hi, n, banda.p0) < banda.alfa / 2) hi--;
+  return { minimo: lo / n, maximo: hi / n };
+}
+
+// 'arriba', 'abajo' o null (dentro, o sin banda). n: ensayos de la sesión (para la banda binomial).
+export function ladoFuera(valor, banda, n = null) {
+  if (!banda || valor === null || !Number.isFinite(valor)) return null;
+  if (banda.tipo === 'binomial') {
+    if (!n) return null;
+    const x = Math.round(valor * n);
+    return colaArriba(x, n, banda.p0) < banda.alfa / 2 ? 'arriba' : binomialCDF(x, n, banda.p0) < banda.alfa / 2 ? 'abajo' : null;
+  }
+  return valor > banda.maximo ? 'arriba' : valor < banda.minimo ? 'abajo' : null;
+}
+
+const BINOMIALES = new Set(P.bandaVariacion.binomial.indicadores);
 
 // Bandas por actividad e indicador (A1 a A10, por sesión).
 export function bandasDeLineaBase(historial) {
@@ -98,10 +128,17 @@ export function bandasDeLineaBase(historial) {
     for (const x of h.indicadores.filter((i) => i.ambito === 'sesion' && i.actividad)) {
       const k = `${x.actividad}|${x.indicador}`;
       if (!out.has(k)) out.set(k, []);
-      out.get(k).push(x.disponible ? x.valor : null);
+      out.get(k).push(x);
     }
   }
-  return new Map([...out.entries()].map(([k, vs]) => [k, bandaDeVariacion(vs)]));
+  return new Map(
+    [...out.entries()].map(([k, xs]) => [
+      k,
+      BINOMIALES.has(k.split('|')[1])
+        ? bandaBinomial(xs.map((x) => (x.disponible && x.n > 0 ? { eventos: Math.round(x.valor * x.n), ensayos: x.n } : null)))
+        : bandaDeVariacion(xs.map((x) => (x.disponible ? x.valor : null))),
+    ]),
+  );
 }
 
 // Cambio que persiste (Modelo 6.4): el valor sale de la banda, hacia el mismo lado, en la sesión k y
@@ -109,8 +146,8 @@ export function bandasDeLineaBase(historial) {
 export function persiste(historial, k, actividad, indicador, bandas, { consecutivas = P.bandaVariacion.sesionesConsecutivas } = {}) {
   if (k < consecutivas - 1 || !bandas) return null;
   const banda = bandas.get(`${actividad}|${indicador}`);
-  const valor = (h) => h.indicadores.find((x) => x.actividad === actividad && x.indicador === indicador && x.disponible)?.valor ?? null;
-  const lados = Array.from({ length: consecutivas }, (_, j) => ladoFuera(valor(historial[k - j]), banda));
+  const de = (h) => h.indicadores.find((x) => x.actividad === actividad && x.indicador === indicador && x.disponible);
+  const lados = Array.from({ length: consecutivas }, (_, j) => ladoFuera(de(historial[k - j])?.valor ?? null, banda, de(historial[k - j])?.n ?? null));
   return lados[0] && lados.every((l) => l === lados[0]) ? lados[0] : null;
 }
 
@@ -119,42 +156,56 @@ export function persiste(historial, k, actividad, indicador, bandas, { consecuti
 // valor real después de la línea base (0 = sin cambio: señal falsa). Para la prueba de H5.2 y la
 // calibración de la decisión R12 (tools/simular-banda.mjs).
 export function senalSimulada(z, { n = P.lineaBase.sesiones, mads = P.bandaVariacion.mads, consecutivas = P.bandaVariacion.sesionesConsecutivas, desplazamiento = 0 } = {}) {
-  const banda = bandaDeVariacion(Array.from({ length: n }, z), { mads });
+  const banda = bandaDeVariacion(Array.from({ length: n }, z), { mads, minimo: Math.min(n, 3) });
   const lados = Array.from({ length: consecutivas }, () => ladoFuera(z() + desplazamiento, banda));
   return Boolean(lados[0]) && lados.every((l) => l === lados[0]);
 }
 
 // ---------- Lecturas de las fichas ----------
 
-// ACT-07: ensayos en que la regla cambió respecto al anterior del mismo bloque (Catálogo, ACT-07).
-// reglas: código del ensayo → regla.
+// ACT-07: ensayos en que la regla cambió respecto al anterior del mismo bloque de la misma sesión
+// (Catálogo, ACT-07). reglas: código del ensayo → regla.
 export function cambioDeRegla(rows, reglas) {
   const out = [];
   for (let k = 0; k < rows.length; k++) {
     const r = rows[k];
     const antes = rows[k - 1];
-    if (!antes || antes.bloque !== r.bloque || !reglas.has(r.item) || !reglas.has(antes.item)) continue;
+    if (!antes || antes.sesion_id !== r.sesion_id || antes.bloque !== r.bloque || !reglas.has(r.item) || !reglas.has(antes.item)) continue;
     out.push({ r, cambio: reglas.get(r.item) !== reglas.get(antes.item) });
   }
   return out;
 }
 
 const media = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+const L7 = P.lecturasACT07;
 
-// Lecturas de ACT-07 (las dos de su ficha), con el mínimo de 10 ensayos de cada tipo (Modelo 4.1, A7).
+// Lecturas de ACT-07 (las dos de su ficha). Decisión P10: rows son los ensayos de ACT-07 acumulados
+// en las sesiones de la fase 3 del niño hasta la que se ve; cada lectura pide 20 ensayos de cambio y
+// 20 de repetición, lleva su intervalo de 95 % (bootstrap con semilla fija) y solo se dice si el
+// intervalo queda de un lado del cero. Decisión R15: cada una con su par simétrico.
 export function lecturasACT07(rows, reglas) {
   const ps = cambioDeRegla(rows.filter(utilizable).filter((r) => !r.omision), reglas);
   const de = (c) => ps.filter((p) => p.cambio === c).map((p) => p.r);
   const [cambio, repite] = [de(true), de(false)];
   const out = [];
-  if (Math.min(cambio.length, repite.length) < P.minimos.A7.valor) return out;
-  const error = (xs) => xs.filter((r) => !r.acierto).length / xs.length;
-  // Decisión R15: cada lectura con su par simétrico (más o menos errores; más o menos tiempo).
-  if (error(cambio) > error(repite)) out.push({ id: 'LEC-08', valores: {} });
-  else if (error(cambio) < error(repite)) out.push({ id: 'LEC-13', valores: {} });
-  const [mc, mr] = [media(cambio.filter(validoLatencia).map(rtDe)), media(repite.filter(validoLatencia).map(rtDe))];
-  if (mc !== null && mr !== null && mc - mr >= 1) out.push({ id: 'LEC-09', valores: { ms: Math.round(mc - mr) } });
-  else if (mc !== null && mr !== null && mr - mc >= 1) out.push({ id: 'LEC-14', valores: { ms: Math.round(mr - mc) } });
+  if (Math.min(cambio.length, repite.length) < L7.minimoPorTipo) return out;
+  const n = { cambio: cambio.length, repite: repite.length };
+  const opciones = { remuestras: L7.remuestras, semilla: L7.semilla };
+  const pp = (v) => Math.round(v * 100);
+  // Errores: diferencia de proporciones (cambio − repetición), en puntos porcentuales.
+  const err = (xs) => xs.filter((r) => !r.acierto).length / xs.length;
+  const icE = bootstrap([cambio, repite], (a, b) => err(a) - err(b), opciones);
+  const dE = err(cambio) - err(repite);
+  if (icE && icE[0] > 0) out.push({ id: 'LEC-08', valores: { diferencia: pp(dE), inferior: pp(icE[0]), superior: pp(icE[1]), ...n } });
+  else if (icE && icE[1] < 0) out.push({ id: 'LEC-13', valores: { diferencia: pp(-dE), inferior: pp(-icE[1]), superior: pp(-icE[0]), ...n } });
+  // Tiempo: diferencia de medias de los ensayos con latencia válida (cambio − repetición), en ms.
+  const [tc, tr] = [cambio.filter(validoLatencia).map(rtDe), repite.filter(validoLatencia).map(rtDe)];
+  if (Math.min(tc.length, tr.length) < L7.minimoPorTipo) return out;
+  const icT = bootstrap([tc, tr], (a, b) => media(a) - media(b), opciones);
+  const dT = media(tc) - media(tr);
+  const nT = { cambio: tc.length, repite: tr.length };
+  if (icT && icT[0] > 0) out.push({ id: 'LEC-09', valores: { ms: Math.round(dT), inferior: Math.round(icT[0]), superior: Math.round(icT[1]), ...nT } });
+  else if (icT && icT[1] < 0) out.push({ id: 'LEC-14', valores: { ms: Math.round(-dT), inferior: Math.round(-icT[1]), superior: Math.round(-icT[0]), ...nT } });
   return out;
 }
 
@@ -194,7 +245,7 @@ function marcaHTML(plantillas, { sesion_id, actividad, indicador }, marcas) {
 }
 
 // Un indicador del núcleo: valor e intervalo, comparación con la línea base y lecturas permitidas.
-function indicadorHTML(plantillas, x, { banda, calidad, marcas, hayBase }) {
+function indicadorHTML(plantillas, x, { banda, calidad, marcas, hayBase, persistente = null }) {
   const indicador = NOMBRES[x.indicador] ?? x.indicador;
   const unidad = UNIDAD[x.indicador] ?? '';
   const partes = [];
@@ -210,13 +261,19 @@ function indicadorHTML(plantillas, x, { banda, calidad, marcas, hayBase }) {
         ? frase(plantillas, 'IND-01', { indicador, valor: valorDe(x.indicador, x.valor), unidad, inferior: valorDe(x.indicador, x.ic_inferior), superior: valorDe(x.indicador, x.ic_superior), n: x.n })
         : frase(plantillas, 'IND-02', { indicador, valor: valorDe(x.indicador, x.valor), unidad, n: x.n }),
     );
-    // Comparación con la línea base (Modelo 6.3): solo con línea base completa.
+    // Comparación con la línea base (Modelo 6.3): solo con línea base completa. Decisión P16 (1 dic
+    // 2026; MOD-11): «por arriba» o «por abajo» solo cuando sale de la banda en 2 sesiones seguidas
+    // hacia el mismo lado (Modelo 6.4); una sesión suelta fuera se describe sin frase de comparación.
     if (hayBase && banda) {
-      const lado = ladoFuera(x.valor, banda);
-      const rango = { minimo: valorDe(x.indicador, banda.minimo), maximo: valorDe(x.indicador, banda.maximo), unidad };
+      const lado = ladoFuera(x.valor, banda, x.n);
+      const limites = banda.tipo === 'binomial' ? rangoBinomial(banda, x.n) : banda;
+      const rango = { minimo: valorDe(x.indicador, limites.minimo), maximo: valorDe(x.indicador, limites.maximo), unidad };
       // Decisión R15: por arriba y por abajo, con frases simétricas y sin calificar el sentido.
       const arriba = lado === 'arriba';
       if (!lado) partes.push(frase(plantillas, 'CMP-01', rango));
+      else if (persistente !== lado) {
+        // Fuera en esta sesión, pero todavía no en dos seguidas: sin frase de comparación.
+      }
       else if (x.indicador === 'A2') partes.push(frase(plantillas, arriba ? 'CMP-03' : 'CMP-07', { valor: valorDe('A2', x.valor), minimo: rango.minimo, maximo: rango.maximo }));
       else if (x.indicador === 'A3') partes.push(frase(plantillas, arriba ? 'CMP-04' : 'CMP-08'));
       else partes.push(frase(plantillas, arriba ? 'CMP-02' : 'CMP-06', rango));
@@ -285,9 +342,13 @@ export function sesionHTML(plantillas, historial, k, { config, fichas = {}, regl
         const deBase = base?.map((b) => b.ensayos.filter((x) => x.actividad === a && utilizable(x) && !x.sonda && !x.omision && x.acierto).length);
         lecturas.push(base ? frase(plantillas, 'LEC-05', { aciertos: resp.filter((x) => x.acierto).length, n: resp.length, minimo: Math.min(...deBase), maximo: Math.max(...deBase) }) : frase(plantillas, 'LEC-06', { aciertos: resp.filter((x) => x.acierto).length, n: resp.length }));
       }
-      if (a === 'ACT-07') for (const l of lecturasACT07(filas, reglas)) lecturas.push(frase(plantillas, l.id, l.valores));
+      if (a === 'ACT-07') {
+        // Decisión P10: acumuladas en las sesiones con panel completo (fase 3) hasta esta.
+        const acumuladas = historial.slice(0, k + 1).filter((hh) => conIndicadores(hh.sesion.modo_fase, config)).flatMap((hh) => hh.ensayos.filter((x) => x.actividad === a));
+        for (const l of lecturasACT07(acumuladas, reglas)) lecturas.push(frase(plantillas, l.id, l.valores));
+      }
       return `<h4 data-plantilla="ETQ-12">${esc(texto(plantillas, 'ETQ-12', { actividad: fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a }))}</h4>${lecturas.join('')}
-        <ul class="panel-indicadores">${xs.map((x) => indicadorHTML(plantillas, x, { banda: bandas?.get(`${a}|${x.indicador}`), calidad, marcas: h.sesion.marcas_observacion, hayBase: Boolean(bandas) })).join('')}</ul>`;
+        <ul class="panel-indicadores">${xs.map((x) => indicadorHTML(plantillas, x, { banda: bandas?.get(`${a}|${x.indicador}`), calidad, marcas: h.sesion.marcas_observacion, hayBase: Boolean(bandas), persistente: bandas ? persiste(historial, k, a, x.indicador, bandas) : null })).join('')}</ul>`;
     });
     partes.push(`<section class="panel-seccion"><h3 data-plantilla="ETQ-04">${esc(texto(plantillas, 'ETQ-04'))}</h3>${bandas ? '' : frase(plantillas, 'PNL-05')}${frase(plantillas, 'PNL-07')}${bloques.join('')}</section>`);
     // Cambios que persisten (Modelo 6.4).

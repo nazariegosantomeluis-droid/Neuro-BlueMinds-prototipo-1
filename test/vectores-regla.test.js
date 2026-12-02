@@ -17,8 +17,11 @@ test('los casos de la regla cubren subir, mantener, bajar y pausa y bajar', () =
   for (const a of ['subir', 'mantener', 'bajar', 'pausa_y_bajar']) assert.ok(acciones.has(a), a);
 });
 
-test('la banda incluye el caso de MAD cero y el de 3 valores de línea base (decisiones pendientes MOD-05 y MOD-06)', () => {
+test('la banda incluye el caso de MAD cero, el de 3 valores (sin banda, P8) y la banda binomial (P7)', () => {
   const mad0 = archivo.banda.find((b) => b.nombre === 'proporcion-mad-cero');
   assert.equal(mad0.banda.minimo, mad0.banda.maximo);
-  assert.equal(archivo.banda.find((b) => b.nombre === 'tres-valores').banda.n, 3);
+  assert.equal(archivo.banda.find((b) => b.nombre === 'tres-valores').banda, null);
+  const casiCero = archivo.binomial.find((b) => b.nombre === 'omisiones-casi-cero');
+  assert.deepEqual(casiCero.lados, [null, 'arriba', 'arriba']);
+  assert.equal(casiCero.banda.tipo, 'binomial');
 });

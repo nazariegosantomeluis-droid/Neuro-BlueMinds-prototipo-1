@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  texto, frase, patronDe, historialDelNino, historialHTML, sesionHTML, bandaDeVariacion, ladoFuera, persiste, bandasDeLineaBase, sesionesDeLineaBase, lecturasACT07, marcaRegistro,
+  texto, frase, patronDe, historialDelNino, historialHTML, sesionHTML, bandaDeVariacion, ladoFuera, persiste, bandasDeLineaBase, sesionesDeLineaBase, lecturasACT07, cambioDeRegla, marcaRegistro,
 } from '../src/panel/panel.js';
 import { calcularIndicadores } from '../src/indicadores/exportar.js';
 import { PARAMETROS } from '../src/indicadores/parametros.js';
@@ -168,7 +168,7 @@ test('banda de variación: mediana ± 3 MAD escalada (a mano) y cambio solo con 
   assert.ok(Math.abs(b.minimo - 5.1044) < 1e-9 && Math.abs(b.maximo - 22.8956) < 1e-9);
   const b2 = bandaDeVariacion([10, 12, 14, 16, 18], { mads: 2 });
   assert.ok(Math.abs(b2.maximo - 19.9304) < 1e-9, 'con k = 2, 14 + 5.9304');
-  assert.equal(bandaDeVariacion([1, null, 2]), null, 'con menos de 3 valores no hay banda');
+  assert.equal(bandaDeVariacion([1, null, 2, 3, 4]), null, 'decisión P8: con menos de 5 valores no hay banda');
   assert.equal(ladoFuera(23, b), 'arriba');
   assert.equal(ladoFuera(5, b), 'abajo');
   assert.equal(ladoFuera(20, b), null);
@@ -193,7 +193,7 @@ test('banda de variación: mediana ± 3 MAD escalada (a mano) y cambio solo con 
 test('R12: con k = 3 y 2 sesiones seguidas, menos de 5 % de falsas señales con ruido normal y t5', () => {
   assert.equal(PARAMETROS.bandaVariacion.mads, 3);
   assert.equal(PARAMETROS.bandaVariacion.sesionesConsecutivas, 2);
-  assert.match(PARAMETROS.bandaVariacion.seccion, /Decisión R12/);
+  assert.match(PARAMETROS.bandaVariacion.seccion, /Decisiones R12, P7 y P8/);
   const reps = 40000;
   for (const ruido of ['normal', 't5']) {
     const t3 = tasa({ k: 3, ruido, repeticiones: reps, semilla: 7 });
@@ -208,12 +208,12 @@ test('R12: con k = 3 y 2 sesiones seguidas, menos de 5 % de falsas señales con 
 
 // ---------- Lecturas de ACT-07 ----------
 
-test('ACT-07: más errores al cambiar de regla y diferencia de tiempo, con 10 ensayos de cada tipo', () => {
+test('ACT-07 (decisión P10): lecturas con 20 ensayos de cambio y 20 de repetición, con su intervalo', () => {
   const reglas = new Map();
   const rows = [];
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 44; i++) {
     const codigo = `S7-${i}`;
-    const regla = Math.floor(i / 2) % 2 ? 'forma' : 'color'; // cambia cada 2 ensayos: 20 cambios y 19 repeticiones
+    const regla = Math.floor(i / 2) % 2 ? 'forma' : 'color'; // cambia cada 2 ensayos: 21 cambios y 22 repeticiones
     reglas.set(codigo, regla);
     const cambio = i > 0 && regla !== reglas.get(`S7-${i - 1}`);
     rows.push(fila(i + 1, { actividad: 'ACT-07', item: codigo, acierto: !(cambio && i % 4 === 2), tr_bruto_ms: cambio ? 1200 : 900 }));
@@ -221,7 +221,16 @@ test('ACT-07: más errores al cambiar de regla y diferencia de tiempo, con 10 en
   const ls = lecturasACT07(rows, reglas);
   assert.deepEqual(ls.map((l) => l.id), ['LEC-08', 'LEC-09']);
   assert.equal(ls[1].valores.ms, 300);
-  assert.deepEqual(lecturasACT07(rows.slice(0, 15), reglas), [], 'con menos de 10 de cada tipo, nada');
+  assert.deepEqual([ls[1].valores.inferior, ls[1].valores.superior], [300, 300]);
+  assert.ok(ls[0].valores.inferior > 0 && ls[0].valores.inferior <= ls[0].valores.diferencia && ls[0].valores.diferencia <= ls[0].valores.superior);
+  assert.deepEqual([ls[0].valores.cambio, ls[0].valores.repite], [21, 22]);
+  assert.deepEqual(lecturasACT07(rows.slice(0, 40), reglas), [], 'con 19 cambios, nada (antes bastaban 10)');
+  // Una diferencia cuyo intervalo cruza el cero no se dice.
+  const ruido = rows.map((r, k) => ({ ...r, acierto: k % 3 !== 0, tr_bruto_ms: 900 + ((k * 37) % 200) }));
+  assert.deepEqual(lecturasACT07(ruido, reglas), []);
+  // Acumuladas: dos sesiones de 22 ensayos juntan lo que pide una lectura; el cambio de sesión no es cambio de regla.
+  const dos = rows.map((r, k) => ({ ...r, sesion_id: k < 22 ? 'S-1' : 'S-2' }));
+  assert.equal(cambioDeRegla(dos, reglas).length, rows.length - 2, 'el primer ensayo de cada sesión no tiene anterior');
 });
 
 // ---------- Decisión R15: pares simétricos ----------
@@ -244,7 +253,7 @@ test('R15: toda frase con sentido tiene su par simétrico y neutral, con los mis
     const direccional = /\b(más|menos)\b|por (arriba|abajo)/.test(p.texto.replace(/o más\b|menos de \d/g, ''));
     if (direccional) assert.ok(p.sentido && p.par, `${id} tiene dirección y no tiene par`);
   }
-  assert.equal(plantillas.version, '0.3.0');
+  assert.equal(plantillas.version, '0.4.0');
 });
 
 test('R15: el panel usa la frase del sentido que corresponde', () => {
@@ -258,7 +267,7 @@ test('R15: el panel usa la frase del sentido que corresponde', () => {
   // ACT-07 al revés: menos errores y menos tiempo al cambiar de regla.
   const reglas = new Map();
   const rows = [];
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 44; i++) {
     const codigo = `S7-${i}`;
     const regla = Math.floor(i / 2) % 2 ? 'forma' : 'color';
     reglas.set(codigo, regla);
@@ -341,4 +350,33 @@ test('R17: ninguna plantilla dice ni sugiere «sin cambio»; dentro de la banda,
 
 test('R18: la poca potencia de la alerta temprana se acepta y se cita', () => {
   assert.match(leer('src/alerta.js'), /Decisión R18 \(24 nov 2026\)/);
+});
+
+// ---------- Decisiones P7, P8 y P16 ----------
+
+test('P7: A4 y A5 con banda binomial; una omisión suelta ya no sale de una banda de ancho cero', async () => {
+  const { bandaBinomial, rangoBinomial } = await import('../src/panel/panel.js');
+  // Línea base: 0 omisiones en 4 sesiones y 1 en otra (30 ensayos cada una). Con la MAD la banda era [0, 0].
+  const banda = bandaBinomial([0, 0, 1, 0, 0].map((e) => ({ eventos: e, ensayos: 30 })));
+  assert.equal(banda.tipo, 'binomial');
+  assert.ok(Math.abs(banda.p0 - 1.5 / 151) < 1e-12);
+  assert.equal(ladoFuera(1 / 30, banda, 30), null, 'una omisión: dentro');
+  assert.equal(ladoFuera(5 / 30, banda, 30), 'arriba');
+  assert.equal(ladoFuera(0, banda, 30), null, 'cero nunca sale por abajo con p0 bajo');
+  const r = rangoBinomial(banda, 30);
+  assert.equal(r.minimo, 0);
+  assert.ok(r.maximo >= 1 / 30 && r.maximo < 5 / 30);
+  assert.equal(bandaBinomial([0, 0, 1, 0].map((e) => ({ eventos: e, ensayos: 30 }))), null, 'P8: con 4 sesiones no hay banda');
+  // Falsas señales con 2 sesiones seguidas: menos de 5 % (peor caso simulado).
+  const { falsasSenales } = await import('../tools/simular-banda-binomial.mjs');
+  for (const p of [0.02, 0.1, 0.3]) assert.ok(falsasSenales({ p, ensayos: 30, repeticiones: 3000 }) < 0.05, `p = ${p}`);
+  assert.deepEqual(PARAMETROS.bandaVariacion.binomial.indicadores, ['A4', 'A5']);
+});
+
+test('P16: una sola sesión fuera de la banda no lleva frase de comparación; con dos seguidas, sí', () => {
+  const solo = historial(datos({ fase3: [{ rt: 950 }, { rt: 500 }] }));
+  const ids = revisarHTML(sesionHTML(plantillas, solo, 6, { config, fichas }));
+  assert.ok(!ids.some((id) => /^CMP-0[2-9]$/.test(id)), ids.join(' '));
+  const dos = historial(datos({ fase3: [{ rt: 500 }, { rt: 500 }] }));
+  assert.ok(revisarHTML(sesionHTML(plantillas, dos, 6, { config, fichas })).includes('CMP-07'));
 });

@@ -15,12 +15,12 @@ import { simEnv } from '../tools/sim-env.mjs';
 
 const fila = (cambios = {}) => ({ t_opciones: 1000, t_toque: 1200, perdida_foco: false, cuadros_total: 100, cuadros_perdidos: 0, fallo_tecnico: false, ...cambios });
 
-test('TIE-01: con latencia de 80 ms, un toque a 200 ms (120 ms corregido) es anticipatorio y pesa 0', () => {
+test('TIE-01: con latencia de 80 ms, un toque a 200 ms (120 ms corregido) es anticipatorio; decisión P6: su peso de calidad no baja', () => {
   const d = derive(fila(), 80);
   assert.equal(d.tr_bruto_ms, 200);
   assert.equal(d.tr_corregido_ms, 120);
   assert.equal(d.anticipatoria, true);
-  assert.equal(d.peso_calidad, 0);
+  assert.equal(d.peso_calidad, 1);
 });
 
 test('TIE-01: sin latencia medida nada cambia (se usa el tiempo bruto)', () => {

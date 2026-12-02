@@ -8,7 +8,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { rng, seedOf } from '../src/engine/selector.js';
 import { proponer } from '../src/adaptacion.js';
-import { bandaDeVariacion, ladoFuera } from '../src/panel/panel.js';
+import { bandaDeVariacion, bandaBinomial, rangoBinomial, ladoFuera } from '../src/panel/panel.js';
 import { PARAMETROS, VERSION_INDICADORES } from '../src/indicadores/parametros.js';
 
 export const RUTA_VECTORES_REGLA = new URL('../test/vectores/regla-y-banda.json', import.meta.url);
@@ -39,19 +39,30 @@ export function generarVectoresRegla() {
   const banda = [
     { nombre: 'continua', linea_base: [812.4, 790.1, 845.7, 801.3, 828.9], siguientes: [835.2, 990.4, 1002.8, 640.0] },
     { nombre: 'proporcion-mad-cero', linea_base: [1, 1, 1, 0.9667, 1], siguientes: [0.9667, 0.9333, 1] },
+    // Decisión P8: con 3 valores de línea base no hay banda.
     { nombre: 'tres-valores', linea_base: [0.62, 0.71, 0.66], siguientes: [0.9, 0.4] },
   ].map((c) => {
     const b = bandaDeVariacion(c.linea_base);
     return { ...c, banda: b, lados: c.siguientes.map((v) => ladoFuera(v, b)) };
   });
+  // Decisión P7: banda binomial de A4 y A5 (eventos y ensayos de las 5 sesiones de la línea base;
+  // siguientes: eventos con sus ensayos). Fuera si la cola binomial exacta es menor de alfa / 2.
+  const binomial = [
+    { nombre: 'omisiones-casi-cero', linea_base: [0, 0, 1, 0, 0].map((e) => ({ eventos: e, ensayos: 30 })), siguientes: [{ eventos: 1, ensayos: 30 }, { eventos: 3, ensayos: 30 }, { eventos: 5, ensayos: 30 }] },
+    { nombre: 'prematuras-moderadas', linea_base: [3, 5, 2, 4, 6].map((e) => ({ eventos: e, ensayos: 30 })), siguientes: [{ eventos: 0, ensayos: 30 }, { eventos: 4, ensayos: 25 }, { eventos: 12, ensayos: 30 }] },
+  ].map((c) => {
+    const b = bandaBinomial(c.linea_base);
+    return { ...c, banda: b, rangos: c.siguientes.map((x) => rangoBinomial(b, x.ensayos)), lados: c.siguientes.map((x) => ladoFuera(x.eventos / x.ensayos, b, x.ensayos)) };
+  });
 
   return {
-    descripcion: 'Vectores de la regla de adaptación (proponer, Modelo 9.1 y 9.2) y de la banda de variación del panel (mediana ± k MAD escalada, Modelo 6.3; R12). Con las entradas, las salidas deben coincidir exactamente.',
+    descripcion: 'Vectores de la regla de adaptación (proponer, Modelo 9.1 y 9.2; señal de regulación con decisión P9) y de la banda de variación del panel (mediana ± k MAD escalada con las 5 sesiones de la línea base, Modelo 6.3, R12 y P8; banda binomial de A4 y A5, P7). Con las entradas, las salidas deben coincidir exactamente.',
     version_indicadores: VERSION_INDICADORES,
     parametros: { adaptacion: PARAMETROS.adaptacion, regulacion: PARAMETROS.regulacion, bandaVariacion: PARAMETROS.bandaVariacion, madEscala: PARAMETROS.madEscala },
     bandas: BANDAS,
     regla,
     banda,
+    binomial,
   };
 }
 
