@@ -6,7 +6,7 @@
 //
 // Desviación de Arquitectura 9.3 por la decisión D1 (aplicación web): el navegador no tiene acceso
 // al almacén seguro de llaves del sistema operativo, así que la llave se deriva del PIN; la
-// seguridad depende de que el PIN no sea trivial (6 dígitos o más) y del bloqueo de la tableta.
+// seguridad depende de que el PIN no sea trivial (8 dígitos o más) y del bloqueo de la tableta.
 //
 // Para que el resto de la aplicación siga igual, el almacén ofrece una interfaz síncrona como la de
 // localStorage (getItem y setItem) sobre una copia en memoria; cada setItem se cifra y se escribe en
@@ -15,7 +15,11 @@
 // puede mover un valor cifrado de una clave a otra.
 
 export const PBKDF2_ITERACIONES = 600000;
-export const PIN_MINIMO = 6;
+// Decisión P12 (1 dic 2026; revisión integral SEG-04): el PIN nuevo tiene 8 dígitos o más. Con 6 y
+// 600,000 iteraciones, quien copie la base prueba todos los PIN en unas 38 h con un hilo; con 8, en
+// unas 3,800 h. Un PIN de 6 o 7 dígitos creado antes sigue abriendo la tableta (PIN_MINIMO_ANTERIOR).
+export const PIN_MINIMO = 8;
+export const PIN_MINIMO_ANTERIOR = 6;
 export const VERSION_ALMACEN = '0.1.0';
 const META = '__meta__';
 const INTENTOS = '__intentos__';
@@ -61,7 +65,7 @@ export async function descifrar(llave, clave, sobre, cripto = globalThis.crypto)
   return deTexto.decode(claro);
 }
 
-export const pinValido = (pin) => /^\d+$/.test(String(pin ?? '')) && String(pin).length >= PIN_MINIMO;
+export const pinValido = (pin, { minimo = PIN_MINIMO } = {}) => /^\d+$/.test(String(pin ?? '')) && String(pin).length >= minimo;
 
 // IndexedDB con una sola tabla de pares clave → valor (lo cifrado y la sal).
 export function abrirIDB(nombre = 'neuro-blueminds', tabla = 'datos', idb = globalThis.indexedDB) {

@@ -26,21 +26,21 @@ test('varias escrituras seguidas de la misma clave se cifran una o dos veces, y 
   const db = memoriaIDB();
   const { cripto, cuenta } = criptoContado();
   const a = crearAlmacen({ db, claves: CLAVES, cripto });
-  await a.crearPin('482915', RAPIDO);
+  await a.crearPin('48291573', RAPIDO);
   await a.listo();
   const antes = cuenta();
   for (let i = 1; i <= 20; i++) a.storage.setItem('neuro-blueminds.registro', JSON.stringify({ i }));
   await a.listo();
   assert.ok(cuenta() - antes <= 2, `cifrados: ${cuenta() - antes}`);
   const b = crearAlmacen({ db, claves: CLAVES });
-  assert.equal(await b.desbloquear('482915'), true);
+  assert.equal(await b.desbloquear('48291573'), true);
   assert.equal(b.storage.getItem('neuro-blueminds.registro'), JSON.stringify({ i: 20 }));
 });
 
 test('lo cifrado se guarda como bytes (sin base64)', async () => {
   const db = memoriaIDB();
   const a = crearAlmacen({ db, claves: CLAVES });
-  await a.crearPin('482915', RAPIDO);
+  await a.crearPin('48291573', RAPIDO);
   a.storage.setItem('neuro-blueminds.registro', '[1,2,3]');
   await a.listo();
   const sobre = db.mapa.get('neuro-blueminds.registro');
@@ -49,7 +49,7 @@ test('lo cifrado se guarda como bytes (sin base64)', async () => {
 
 test('un valor guardado en base64 por una versión anterior se sigue leyendo', async () => {
   const sal = globalThis.crypto.getRandomValues(new Uint8Array(16));
-  const llave = await derivarLlave('482915', sal, 1000);
+  const llave = await derivarLlave('48291573', sal, 1000);
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
   const datos = await globalThis.crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('k') }, llave, new TextEncoder().encode('hola'));
   const viejo = { iv: Buffer.from(iv).toString('base64'), datos: Buffer.from(datos).toString('base64') };

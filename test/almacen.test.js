@@ -23,13 +23,13 @@ test('PBKDF2-SHA-256 con 600,000 iteraciones o más y AES-GCM de 256 bits', asyn
   const db = memoriaIDB();
   const a = crearAlmacen({ db, claves: CLAVES });
   const t0 = performance.now();
-  await a.crearPin('482915');
+  await a.crearPin('48291573');
   const meta = db.mapa.get('__meta__');
   assert.equal(meta.iteraciones, 600000, 'la llave real usa las 600,000 iteraciones');
   assert.equal(Buffer.from(meta.sal, 'base64').length, 16);
-  assert.ok(!JSON.stringify(meta).includes('482915'), 'el PIN nunca se guarda');
+  assert.ok(!JSON.stringify(meta).includes('48291573'), 'el PIN nunca se guarda');
   assert.ok(performance.now() - t0 > 20, 'derivar la llave cuesta tiempo (frena los intentos)');
-  const llave = await derivarLlave('482915', Buffer.from(meta.sal, 'base64'), 1000);
+  const llave = await derivarLlave('48291573', Buffer.from(meta.sal, 'base64'), 1000);
   assert.equal(llave.algorithm.name, 'AES-GCM');
   assert.equal(llave.algorithm.length, 256);
   assert.equal(llave.extractable, false, 'la llave no se puede exportar');
@@ -38,7 +38,7 @@ test('PBKDF2-SHA-256 con 600,000 iteraciones o más y AES-GCM de 256 bits', asyn
 test('sin el PIN, lo que hay en IndexedDB no se lee; con el PIN, sí', async () => {
   const db = memoriaIDB();
   const a = crearAlmacen({ db, claves: CLAVES });
-  await a.crearPin('482915', RAPIDO);
+  await a.crearPin('48291573', RAPIDO);
   const ninos = createLog(a.storage, { key: 'neuro-blueminds.ninos', columns: NINO_COLUMNS });
   ninos.add({ codigo: 'A1B2C3D4E5F60718293A4B5C6D7E8F90', icono: 'rombo', color: 'rojo', edad_meses: 70, consentimiento: 'vigente' });
   await a.listo();
@@ -52,7 +52,7 @@ test('sin el PIN, lo que hay en IndexedDB no se lee; con el PIN, sí', async () 
   assert.throws(() => b.storage.setItem('neuro-blueminds.ninos', '[]'), /bloqueado/);
   assert.equal(await b.desbloquear('000000'), false, 'PIN equivocado');
   assert.equal(b.desbloqueado, false);
-  assert.equal(await b.desbloquear('482915'), true);
+  assert.equal(await b.desbloquear('48291573'), true);
   const otra = createLog(b.storage, { key: 'neuro-blueminds.ninos', columns: NINO_COLUMNS });
   assert.equal(otra.rows()[0].codigo, 'A1B2C3D4E5F60718293A4B5C6D7E8F90');
   // Bloquear olvida la llave y la copia en memoria.
@@ -62,7 +62,7 @@ test('sin el PIN, lo que hay en IndexedDB no se lee; con el PIN, sí', async () 
 });
 
 test('cada valor cifrado con su clave como dato autenticado: no se puede cambiar de lugar ni alterar', async () => {
-  const llave = await derivarLlave('482915', new Uint8Array(16), 1000);
+  const llave = await derivarLlave('48291573', new Uint8Array(16), 1000);
   const sobre = await cifrar(llave, 'neuro-blueminds.ninos', '[1]');
   assert.equal(await descifrar(llave, 'neuro-blueminds.ninos', sobre), '[1]');
   await assert.rejects(descifrar(llave, 'neuro-blueminds.registro', sobre), 'con otra clave no descifra');
@@ -77,13 +77,15 @@ test('al crear el PIN, los registros sin cifrar de versiones anteriores pasan al
   const viejo = localStorageViejo({ 'neuro-blueminds.registro': '[{"ensayo":1}]', 'neuro-blueminds.sesiones': '[{"sesion_id":"S-1"}]', 'nbm.cm': '37.8' });
   const db = memoriaIDB();
   const a = crearAlmacen({ db, claves: CLAVES });
-  await a.crearPin('482915', { ...RAPIDO, previo: viejo });
+  await a.crearPin('48291573', { ...RAPIDO, previo: viejo });
   assert.equal(a.storage.getItem('neuro-blueminds.registro'), '[{"ensayo":1}]');
   assert.equal(viejo.getItem('neuro-blueminds.registro'), null);
   assert.equal(viejo.getItem('neuro-blueminds.sesiones'), null);
   assert.equal(viejo.getItem('nbm.cm'), '37.8', 'las preferencias sin datos de niños se quedan');
-  await assert.rejects(a.crearPin('111111', RAPIDO), /ya existe/);
-  assert.ok(!pinValido('12345') && !pinValido('abcdef') && pinValido('123456'));
+  await assert.rejects(a.crearPin('11111111', RAPIDO), /ya existe/);
+  await assert.rejects(crearAlmacen({ db: memoriaIDB(), claves: CLAVES }).crearPin('123456', RAPIDO), /al menos 8 dígitos/);
+  assert.ok(!pinValido('1234567') && !pinValido('abcdefgh') && pinValido('12345678'), 'decisión P12: 8 dígitos para crear');
+  assert.ok(pinValido('123456', { minimo: 6 }), 'un PIN de 6 creado antes sigue abriendo');
 });
 
 test('bloqueo tras 5 minutos sin uso, nunca con la pantalla del niño a la vista', () => {
@@ -128,7 +130,7 @@ test('H8.5: después de 5 PIN equivocados, espera creciente guardada en IndexedD
   let t = 1_000_000;
   const db = memoriaIDB();
   const a = crearAlmacen({ db, claves: CLAVES, ahora: () => t });
-  await a.crearPin('482915', RAPIDO);
+  await a.crearPin('48291573', RAPIDO);
   const { esperaTrasFallos, INTENTOS_LIBRES } = await import('../src/almacen.js');
   assert.deepEqual([4, 5, 6, 7, 20].map(esperaTrasFallos), [0, 30000, 60000, 120000, 15 * 60000]);
   assert.equal(INTENTOS_LIBRES, 5);
@@ -140,22 +142,22 @@ test('H8.5: después de 5 PIN equivocados, espera creciente guardada en IndexedD
   // Otra instancia (la página recargada) ve la misma espera; ni el PIN correcto entra.
   const c = crearAlmacen({ db, claves: CLAVES, ahora: () => t });
   assert.equal(await c.espera(), 30000);
-  assert.equal(await c.desbloquear('482915'), false);
+  assert.equal(await c.desbloquear('48291573'), false);
   t += 30001;
-  assert.equal(await c.desbloquear('482915'), true);
+  assert.equal(await c.desbloquear('48291573'), true);
   assert.equal(await c.espera(), 0, 'el PIN correcto reinicia la cuenta');
 });
 
 test('guarda y vuelve a leer un registro grande (varios MB): el cifrado no falla con valores grandes', async () => {
   const db = memoriaIDB();
   const a = crearAlmacen({ db, claves: CLAVES });
-  await a.crearPin('482915', RAPIDO);
+  await a.crearPin('48291573', RAPIDO);
   const grande = JSON.stringify(Array.from({ length: 4000 }, (_, i) => ({ i, texto: 'x'.repeat(800) })));
   assert.ok(grande.length > 3e6);
   a.storage.setItem('neuro-blueminds.registro', grande);
   await a.listo();
   assert.equal(a.error, null, 'la escritura no falló');
   await a.bloquear();
-  assert.equal(await a.desbloquear('482915'), true);
+  assert.equal(await a.desbloquear('48291573'), true);
   assert.equal(a.storage.getItem('neuro-blueminds.registro'), grande);
 });

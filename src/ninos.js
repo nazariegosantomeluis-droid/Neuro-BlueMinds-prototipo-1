@@ -145,11 +145,19 @@ export function puedeIniciar(nino) {
 // niño o el modo experto (solo en demostración). Devuelve { error } si no se puede empezar.
 // prefijo: separa las sesiones en el registro (S- niño, DN- niño de demostración, DEMO- demostración,
 // EXP- experto).
-export function participante(valor, experto, ninos) {
+// Decisión P14 (1 dic 2026; revisión integral PRO-06): sin configuración firmada (prototipo) no hay
+// sesiones con niños reales: solo con el niño de demostración, la demostración o el modo experto. Sin
+// configuración la tableta descarga sin cifrar, y un niño real quedaría fuera de lo que protege el
+// modo de estudio. estudio: si hay configuración firmada.
+export const SIN_CONFIGURACION =
+  'Sin la configuración firmada del investigador responsable, esta tableta es un prototipo: solo se pueden hacer sesiones con el niño de demostración, la demostración o el modo experto (decisión P14).';
+
+export function participante(valor, experto, ninos, { estudio = true } = {}) {
   if (valor === DEMO) return experto ? { tipo: 'experto', prefijo: 'EXP', codigo: DEMO } : { tipo: 'demo', prefijo: 'DEMO', codigo: DEMO };
   if (experto) return { error: 'El modo experto es solo para la demostración, sin niño.' };
   if (!valor) return { error: 'Elige al niño o la demostración.' };
   const nino = ninos.find((n) => n.codigo === valor);
+  if (nino && !esNinoDemo(nino) && !estudio) return { error: SIN_CONFIGURACION };
   const { ok, motivo } = puedeIniciar(nino);
   return ok ? { tipo: 'nino', prefijo: esNinoDemo(nino) ? PREFIJO_DEMO_NINO : 'S', codigo: nino.codigo, nino } : { error: motivo };
 }

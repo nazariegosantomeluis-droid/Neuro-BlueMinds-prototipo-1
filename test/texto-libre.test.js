@@ -20,5 +20,6 @@ test('todo campo de texto libre del terapeuta lleva el aviso de no escribir nomb
       assert.match(conPlantillas, AVISO, `${ruta}: campo sin aviso`);
     }
   }
-  assert.equal(campos, 5, 'descripción y medidas del evento adverso, motivo de banda, nota de terminación y comentario del panel');
+  // Decisión P13: las medidas del evento adverso y el motivo de cambio de banda son listas cerradas.
+  assert.equal(campos, 3, 'descripción del evento adverso, nota de terminación y comentario del panel');
 });

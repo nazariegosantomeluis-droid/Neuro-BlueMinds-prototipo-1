@@ -726,7 +726,7 @@ async function start(form) {
   // Quién participa se comprueba en cada bloque: si el consentimiento dejó de estar vigente, no se
   // inicia (Arquitectura 9.6). En una sesión en curso vale el participante con que empezó.
   const valor = state.session ? state.session.valor : forzado ? DEMO : f.participante;
-  const p = participante(valor, state.session ? state.session.experto : forzado || f.experto === '1', ninos.rows());
+  const p = participante(valor, state.session ? state.session.experto : forzado || f.experto === '1', ninos.rows(), { estudio: enEstudio() });
   if (p.error) return renderInicio(p.error);
   // R6: el terapeuta confirma el ícono y el color antes del primer bloque de una sesión con niño.
   if (!state.session && p.tipo === 'nino' && !(await confirmarNino(app, p.nino))) return renderInicio();
@@ -791,7 +791,7 @@ async function empezarSesion(form) {
   state.form = { ...state.form, ...Object.fromEntries(new FormData(form)) };
   const cfg = state.sesion;
   if (!cfg) return renderInicio(state.problemas.sesion?.[0] ?? 'Falta la estructura de la sesión.');
-  const p = participante(state.form.participante, false, ninos.rows());
+  const p = participante(state.form.participante, false, ninos.rows(), { estudio: enEstudio() });
   if (p.error) return renderInicio(p.error);
   if (p.tipo !== 'nino') return renderInicio('La sesión completa es solo con un niño inscrito.');
   if (!(await confirmarNino(app, p.nino))) return renderInicio();
@@ -1702,9 +1702,56 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
   form.querySelector('#despues').onclick = () => guardar(false);
 }
 
-function renderResumen() {
+// Decisión P11 (1 dic 2026; revisión integral INN-01): se mantiene el veto del terapeuta (Documento
+// rector; Arquitectura 3.3), y el cambio de banda que hizo la regla en el bloque se le muestra al
+// terminarlo, con «Anular» a un toque. La orden queda en ordenes_terapeuta y pasa por la envolvente,
+// como desde el menú.
+const cambiosDelBloque = (s) =>
+  (sesiones.rows().find((r) => r.sesion_id === s.id)?.adaptacion_propuestas ?? []).filter((p) => p.bloque === s.bloque && p.ejecutada && p.banda_propuesta !== p.banda_actual);
+
+function anularDesdeResumen(s, ficha) {
+  const env = s.envolvente;
+  const cfg = state.sesion;
+  const bandaActual = env?.estado.bandas[ficha.id] ?? s.bandaFijada?.[ficha.id] ?? null;
+  const menu = crearMenu({ modo: s.modo ?? null, config: cfg, actividad: ficha.id, banda: bandaActual, adaptacion: env ? env.estado.adaptacion : Boolean(s.adaptacion), cambios: env ? env.estado.cambios : (s.cambiosBanda ?? []) });
+  const res = menu.tocar('anular');
+  const validos = log.rows().filter((r) => r.sesion_id === s.id && r.actividad === ficha.id && utilizable(r)).length;
+  if (res.orden) {
+    editSesion(s.id, (r) => {
+      r.ordenes_terapeuta = [
+        ...(r.ordenes_terapeuta ?? []),
+        ordenRegistro(res.orden, {
+          hora: new Date().toISOString(),
+          ms: s.inicioMs !== undefined ? performance.now() - s.inicioMs : null,
+          bloque: s.bloque,
+          ensayo: null,
+          modo: s.modo ?? null,
+          banda: menu.estado.banda,
+          adaptacion: menu.estado.adaptacion,
+          propuestas_previas: (r.adaptacion_propuestas ?? []).length,
+          ensayos_validos: validos,
+          actividad: ficha.id,
+        }),
+      ];
+      const o = r.ordenes_terapeuta.at(-1);
+      auditar('orden', { sesion_id: s.id, accion: o.accion, detalle: o.detalle, bloqueada: o.bloqueada, bloque: o.bloque, ensayo: o.ensayo, propuestas_previas: o.propuestas_previas });
+    });
+    if (env && !res.orden.bloqueada) env.terapeuta({ ...res.orden, ensayosValidos: validos });
+  }
+  s.cambiosBanda = menu.estado.cambios;
+  if (menu.estado.banda && menu.estado.banda !== bandaActual) {
+    s.bandaFijada = { ...(s.bandaFijada ?? {}), [ficha.id]: menu.estado.banda };
+    state.form.banda = menu.estado.banda;
+  }
+  return res.mensaje ?? '';
+}
+
+function renderResumen(mensajeAnular = '') {
   const { ficha, banda, modalidad, lineas } = state.last;
   const s = state.session;
+  const cambios = muestraIndicadores(s.modo, state.sesion) ? cambiosDelBloque(s) : [];
+  const ultimo = cambios.at(-1);
+  const yaAnulado = (sesiones.rows().find((r) => r.sesion_id === s.id)?.ordenes_terapeuta ?? []).some((o) => o.accion === 'anular_cambio_banda' && o.bloque === s.bloque && !o.bloqueada);
   const nivel = sesiones.rows().find((r) => r.sesion_id === s.id)?.nivel_apoyo.find((n) => n.bloque === s.bloque)?.nivel;
   const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
   // Decisión R16 (Protocolo 3.1): fuera de la fase 3 el terapeuta no ve aciertos, omisiones ni tiempos.
@@ -1714,6 +1761,13 @@ function renderResumen() {
       ${marcaHTML()}
       ${tituloHTML('Resumen del bloque', `${esc(ficha.id)} ${esc(ficha.nombre)} · banda ${esc(banda)} · modalidad ${esc(modalidad)} · sesión ${esc(s.id)}, bloque ${s.bloque}`)}
       <div class="panel">
+        ${
+          ultimo && !yaAnulado
+            ? `<div class="aviso cambio-banda" role="status" data-cambio-banda><p>La plataforma cambió la banda de ${esc(ultimo.actividad)} de ${esc(ultimo.banda_actual)} a ${esc(ultimo.banda_propuesta)} en este bloque (${esc(ultimo.regla ?? 'regla de adaptación')}). El siguiente bloque empieza en ${esc(ultimo.banda_propuesta)}.</p>
+                <div class="acciones"><button type="button" data-anular-cambio>Anular el cambio: volver a ${esc(ultimo.banda_actual)}</button></div></div>`
+            : ''
+        }
+        ${mensajeAnular ? `<p class="meta" role="status" data-anular-mensaje>${esc(mensajeAnular)}</p>` : ''}
         <ul class="resumen">${lineas.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
         <p class="ayuda">Describe lo registrado en este bloque. No es un puntaje ni una interpretación clínica.</p>
         <details class="no-concluir">
@@ -1739,11 +1793,12 @@ function renderResumen() {
   }
   if (s.terminarSesion || s.limiteAlcanzado) app.querySelector('.panel .acciones').insertAdjacentHTML('beforebegin', `<p class="aviso">${esc(s.terminarSesion ? 'La sesión se terminó desde el menú del terapeuta.' : LIMITE_MSG)}</p>`);
   app.querySelector('#otro')?.addEventListener('click', () => renderInicio());
+  app.querySelector('[data-anular-cambio]')?.addEventListener('click', () => renderResumen(anularDesdeResumen(s, ficha)));
   app.querySelector('#cerrar').onclick = () => {
     cerrarSesion();
     renderInicio();
   };
-  bindRegistro(app, renderResumen);
+  bindRegistro(app, () => renderResumen());
 }
 
 init();

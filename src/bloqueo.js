@@ -4,7 +4,7 @@
 // se abren sin él. El modo del terapeuta se bloquea tras 5 minutos sin uso, pero nunca durante la
 // pantalla del niño: la sesión no se interrumpe y el bloqueo llega al volver al adulto.
 import { esc, marcaHTML, tituloHTML } from './paginas.js';
-import { PIN_MINIMO, pinValido } from './almacen.js';
+import { PIN_MINIMO, PIN_MINIMO_ANTERIOR, pinValido } from './almacen.js';
 
 export const INACTIVIDAD_MS = 5 * 60 * 1000;
 // Pantallas sin datos de niños: se abren sin PIN. Todas las demás lo piden.
@@ -37,7 +37,7 @@ export function renderBloqueo(app, { configurado, alCrear, alDesbloquear, mensaj
       ${marcaHTML()}
       ${tituloHTML(configurado ? 'Escribe el PIN' : 'Crea el PIN del terapeuta', configurado ? 'Los registros de este dispositivo están cifrados. Se bloquean tras 5 minutos sin uso.' : `Los registros de los niños se guardan cifrados con este PIN (${PIN_MINIMO} dígitos o más). Sin él no se pueden leer: no hay forma de recuperarlo.`)}
       <form class="panel" id="form-pin" autocomplete="off">
-        <label>PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${PIN_MINIMO}" required autocomplete="off"></label>
+        <label>PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${configurado ? PIN_MINIMO_ANTERIOR : PIN_MINIMO}" required autocomplete="off"></label>
         ${configurado ? '' : `<label>Repite el PIN <input name="pin2" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${PIN_MINIMO}" required autocomplete="off"></label>`}
         <p class="aviso" role="alert" id="pin-mensaje" ${mensaje ? '' : 'hidden'}>${esc(mensaje)}</p>
         <div class="acciones"><button type="submit" class="primario">${configurado ? 'Desbloquear' : 'Crear el PIN'}</button></div>
@@ -53,7 +53,8 @@ export function renderBloqueo(app, { configurado, alCrear, alDesbloquear, mensaj
   form.onsubmit = async (e) => {
     e.preventDefault();
     const pin = form.pin.value;
-    if (!pinValido(pin)) return mostrar(`El PIN debe tener al menos ${PIN_MINIMO} dígitos.`);
+    // Al crear, 8 dígitos o más (decisión P12); al abrir, también sirve un PIN de 6 o 7 creado antes.
+    if (!pinValido(pin, { minimo: configurado ? PIN_MINIMO_ANTERIOR : PIN_MINIMO })) return mostrar(`El PIN debe tener al menos ${configurado ? PIN_MINIMO_ANTERIOR : PIN_MINIMO} dígitos.`);
     if (!configurado && pin !== form.pin2.value) return mostrar('Los dos PIN no coinciden.');
     form.querySelector('button').disabled = true;
     mostrar('Un momento…');

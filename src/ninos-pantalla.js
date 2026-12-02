@@ -2,7 +2,7 @@
 // La lógica está en ninos.js; aquí solo se dibuja. No hay ningún campo de texto: el padrón no puede
 // recibir un nombre ni otro dato que identifique al niño.
 import { esc, navHTML } from './paginas.js';
-import { COLORES, EDAD_MIN, EDAD_MAX, MODOS_FASE, abreviar, nombreNino, crearNino, cambiarConsentimiento, modoDe, cambiarModo, fijarBanda } from './ninos.js';
+import { COLORES, EDAD_MIN, EDAD_MAX, MODOS_FASE, SIN_CONFIGURACION, abreviar, nombreNino, crearNino, cambiarConsentimiento, modoDe, cambiarModo, fijarBanda } from './ninos.js';
 
 // Nombre de cada modo de fase (Arquitectura 14).
 export const NOMBRE_MODO = { familiarizacion: 'Familiarización', fase1: 'Fase 1', fase2: 'Fase 2', fase3: 'Fase 3', cierre: 'Cierre' };
@@ -113,7 +113,7 @@ export function renderNinos(app, { ninos, fichas = {}, estudio = null }) {
                 ${estudio ? '' : `<p class="ayuda">${esc(AVISO_FASE)}</p>`}</div>`
             : '<p class="meta">Todavía no hay niños inscritos. Sin ellos solo se puede usar la demostración.</p>'
         }
-        ${estudio ? '<p class="mensaje meta" role="status" id="ninos-msg"></p>' : `<section><h2>Inscribir un niño</h2>${inscripcionHTML()}</section>`}
+        ${estudio ? '<p class="mensaje meta" role="status" id="ninos-msg"></p>' : `<section><h2>Inscribir un niño</h2><p class="aviso" data-sin-configuracion>${esc(SIN_CONFIGURACION)} Los niños del estudio llegan con la configuración firmada; para probar, crea el niño de demostración en el inicio.</p><p class="mensaje meta" role="status" id="ninos-msg"></p></section>`}
       </div>`;
     const mensaje = app.querySelector('#ninos-msg');
     mensaje.textContent = msg;

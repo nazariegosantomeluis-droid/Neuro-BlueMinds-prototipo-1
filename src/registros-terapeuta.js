@@ -33,6 +33,31 @@ export const RELACIONES = {
 // Protocolo 7.6: tipos de decisión informada por el panel.
 export const TIPOS_DECISION = ['ajustar el objetivo', 'cambiar el material', 'cambiar el nivel de apoyo', 'cambiar la duración de la actividad', 'comentar con la familia', 'otra'];
 
+// Decisión P13 (1 dic 2026; revisión integral PRO-05): el motivo del cambio de la banda inicial y las
+// medidas tomadas ante un evento adverso se eligen de una lista cerrada (el texto libre puede llevar
+// nombres aunque se avise; RNF-07). Texto libre solo en la descripción del evento adverso, la nota de
+// terminación y el comentario del panel. Listas por validar con el equipo clínico.
+export const MOTIVOS_BANDA = {
+  cansancio: 'Cansancio o distracción durante la escalera',
+  conoce: 'Conoce la tarea mejor de lo que mostró la escalera',
+  dificil: 'La banda propuesta parece demasiado difícil para empezar',
+  facil: 'La banda propuesta parece demasiado fácil para empezar',
+  tecnico: 'Fallo técnico durante la escalera',
+  otro: 'Otro (comentarlo con el investigador responsable)',
+};
+export const MEDIDAS = {
+  pausa: 'Pausa',
+  apoyo_verbal: 'Apoyo verbal',
+  cambio_actividad: 'Cambio de actividad',
+  terminar_actividad: 'Terminar la actividad',
+  terminar_sesion: 'Terminar la sesión',
+  apoyo_fisico: 'Contención o apoyo físico',
+  atencion_medica: 'Atención médica',
+  aviso_familia: 'Aviso a la familia',
+  aviso_investigador: 'Aviso al investigador responsable',
+  otra: 'Otra',
+};
+
 export const TEXTO_MAX = 120;
 export const CRITERIO_EPISODIO =
   'Episodio: llanto, grito, agresión, autolesión, huida o rechazo de la actividad que dure 30 segundos o más, o que obligue a detenerla (Protocolo 8.4).';
@@ -53,7 +78,7 @@ export function leerRegistros(datos, { marcados = [], fase3 = false, bandaInicia
     actividad: e.actividad || null,
     banda: e.banda || null,
     duracion_min: num(e.duracion_min),
-    medidas: texto(e.medidas),
+    medidas: (Array.isArray(e.medidas) ? e.medidas : []).filter((m) => m in MEDIDAS),
     gravedad: e.gravedad || null,
     relacion: e.relacion || null,
   }));
@@ -70,7 +95,7 @@ export function leerRegistros(datos, { marcados = [], fase3 = false, bandaInicia
     banda_inicial_cambios: bandaInicial.length
       ? bandaInicial
           .filter(({ id, propuesta }) => propuesta && datos.banda_inicial?.[id] && datos.banda_inicial[id] !== propuesta)
-          .map(({ id, propuesta }) => ({ actividad: id, propuesta, elegida: datos.banda_inicial[id], motivo: texto(datos.motivo_banda?.[id]) }))
+          .map(({ id, propuesta }) => ({ actividad: id, propuesta, elegida: datos.banda_inicial[id], motivo: datos.motivo_banda?.[id] in MOTIVOS_BANDA ? datos.motivo_banda[id] : null }))
       : null,
   };
 }
@@ -90,7 +115,7 @@ export function faltantes(reg, { fase3 = false, bandaInicial = [] }) {
   for (const { id, bandas } of bandaInicial) {
     if (!bandas.includes(reg.banda_inicial_fase1?.[id])) f.push(`Elige la banda inicial de ${id} para la fase 1.`);
   }
-  for (const c of reg.banda_inicial_cambios ?? []) if (!c.motivo) f.push(`Escribe por qué cambias la banda inicial de ${c.actividad} (la plataforma propuso ${c.propuesta}).`);
+  for (const c of reg.banda_inicial_cambios ?? []) if (!c.motivo) f.push(`Elige por qué cambias la banda inicial de ${c.actividad} (la plataforma propuso ${c.propuesta}).`);
   if (fase3) {
     if (reg.consulto_panel === null) f.push('Indica si consultaste el panel.');
     if (reg.decision_informada === null) f.push('Indica si la información contribuyó a alguna decisión.');
@@ -114,8 +139,9 @@ export function eventoHTML(i, { actividades = [], bandas = [], e = {} } = {}) {
       <label>Actividad en curso <select name="ev-actividad-${i}">${opcion('', '—', e.actividad ?? '')}${actividades.map((a) => opcion(a, a, e.actividad)).join('')}${opcion('fuera', 'Fuera de la plataforma (en las 24 horas siguientes)', e.actividad)}</select></label>
       <label>Banda <select name="ev-banda-${i}">${opcion('', '—', e.banda ?? '')}${bandas.map((b) => opcion(b, b, e.banda)).join('')}</select></label>
       <label>Duración (minutos) <input type="number" name="ev-duracion-${i}" min="0" step="1" inputmode="numeric" value="${esc(e.duracion_min ?? '')}"></label>
-      <label>Medidas tomadas <input name="ev-medidas-${i}" maxlength="${TEXTO_MAX}" autocomplete="off" value="${esc(e.medidas ?? '')}">
-        <span class="ayuda">Sin nombres ni datos personales.</span></label>
+      <fieldset class="chips medidas"><legend>Medidas tomadas</legend>${Object.entries(MEDIDAS)
+        .map(([k, v]) => `<label class="chip"><input type="checkbox" name="ev-medidas-${i}" value="${esc(k)}" ${Array.isArray(e.medidas) && e.medidas.includes(k) ? 'checked' : ''}><span>${esc(v)}</span></label>`)
+        .join('')}</fieldset>
       <label>Gravedad <select name="ev-gravedad-${i}">${opcion('', '—', e.gravedad ?? '')}${Object.entries(GRAVEDADES).map(([k, v]) => opcion(k, v, e.gravedad)).join('')}</select></label>
       <label>Relación con la plataforma <select name="ev-relacion-${i}">${opcion('', '—', e.relacion ?? '')}${Object.entries(RELACIONES).map(([k, v]) => opcion(k, v, e.relacion)).join('')}</select></label>
     </fieldset>`;
@@ -134,8 +160,7 @@ function bandaInicialHTML({ id, nombre, bandas: bs, actual, propuesta, motivo = 
     <div class="banda-inicial-actividad" data-banda-inicial="${esc(id)}">
       <p><strong>${esc(id)} ${esc(nombre ?? '')}</strong> · ${pasos}. Propuesta: <strong>${esc(propuesta ?? '—')}</strong>.</p>
       <label>Banda inicial <select name="banda-inicial-${esc(id)}">${bs.map((b) => opcion(b, b === propuesta ? `${b} (propuesta)` : b, actual)).join('')}</select></label>
-      <label>Motivo del cambio (solo si eliges otra) <input name="motivo-banda-${esc(id)}" maxlength="${TEXTO_MAX}" autocomplete="off" value="${esc(motivo)}">
-        <span class="ayuda">Sin nombres ni datos personales.</span></label>
+      <label>Motivo del cambio (solo si eliges otra) <select name="motivo-banda-${esc(id)}">${opcion('', '—', motivo ?? '')}${Object.entries(MOTIVOS_BANDA).map(([k, v]) => opcion(k, v, motivo)).join('')}</select></label>
     </div>`;
 }
 
@@ -151,7 +176,7 @@ export function registrosHTML({ marcados = [], fase3 = false, actividades = [], 
           ? `<fieldset class="banda-inicial">
                <legend>Banda inicial para la fase 1</legend>
                ${bandaInicial.map((b) => bandaInicialHTML(b)).join('')}
-               <p class="ayuda">La plataforma propone la última banda aprobada en la escalera (10 ensayos por banda, 8 aciertos o más; B1 si no aprobó ninguna). Confírmala o cámbiala; si la cambias, escribe el motivo. Queda en el padrón del niño y se usa en la fase 1 y el cierre (decisión R6; Protocolo 3.2).</p>
+               <p class="ayuda">La plataforma propone la última banda aprobada en la escalera (10 ensayos por banda, 8 aciertos o más; B1 si no aprobó ninguna). Confírmala o cámbiala; si la cambias, elige el motivo. Queda en el padrón del niño y se usa en la fase 1 y el cierre (decisión R6; Protocolo 3.2).</p>
              </fieldset>`
           : ''
       }
@@ -216,7 +241,7 @@ export function datosDelFormulario(form) {
   const eventos = [...form.querySelectorAll('[data-evento]')].map((f) => {
     const i = f.dataset.evento;
     const v = (k) => fd.get(`ev-${k}-${i}`) ?? '';
-    return { hora: v('hora'), descripcion: v('descripcion'), actividad: v('actividad'), banda: v('banda'), duracion_min: v('duracion'), medidas: v('medidas'), gravedad: v('gravedad'), relacion: v('relacion') };
+    return { hora: v('hora'), descripcion: v('descripcion'), actividad: v('actividad'), banda: v('banda'), duracion_min: v('duracion'), medidas: fd.getAll(`ev-medidas-${i}`), gravedad: v('gravedad'), relacion: v('relacion') };
   });
   return {
     participacion: fd.get('participacion') ?? '',
