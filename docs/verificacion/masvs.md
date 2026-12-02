@@ -31,7 +31,7 @@ Las comprobaciones automáticas están en `test/seguridad.test.js`, `test/almace
 | Control | En AutiPal | Estado | Evidencia |
 | --- | --- | --- | --- |
 | AUTH-1: protocolos seguros de autenticación y autorización con un servidor | El piloto no tiene servidor ni cuentas (D6). Lo que entra a la tableta (recibos y configuración) se autentica con la firma ECDSA del investigador: una firma inválida se rechaza y queda en la auditoría. Roles, dos factores y registro de accesos (Arquitectura 9.2), con el servidor (`docs/servidor/plan.md`) | Cumple en el piloto; servidor, cuando exista | `test/transporte.test.js` |
-| AUTH-2: autenticación local segura | PIN de 6 dígitos o más; derivar la llave tarda (600,000 iteraciones); después de 5 PIN equivocados seguidos, espera de 30 s que se duplica hasta 15 min, guardada en IndexedDB (recargar la página no la reinicia); bloqueo tras 5 minutos sin uso del adulto | Cumple | `test/almacen.test.js` |
+| AUTH-2: autenticación local segura | PIN nuevo de 8 dígitos o más (decisión P12; los de 6 o 7 creados antes siguen abriendo); derivar la llave tarda (600,000 iteraciones); después de 5 PIN equivocados seguidos, espera de 30 s que se duplica hasta 15 min, guardada en IndexedDB (recargar la página no la reinicia); bloqueo tras 5 minutos sin uso del adulto | Cumple | `test/almacen.test.js` |
 | AUTH-3: autenticación adicional para operaciones sensibles | Borrar el registro pide confirmación y queda en la auditoría. No hay otra operación sensible sin el PIN | Cumple | `test/auditoria.test.js` |
 
 ## MASVS-NETWORK
