@@ -1,7 +1,6 @@
-// Modo experto de la aplicación. Apagado por defecto (también en GitHub Pages): el inicio, la
-// galería, las sesiones y el formulario F3 muestran solo las actividades del piloto (ACT-01,
-// ACT-02 y ACT-07), sin los grupos «En preparación» ni «En investigación» y sin la pausa guiada.
-// Encendido, se ven todas, como prototipos para revisar. Se guarda en este dispositivo.
+// Modo experto de la aplicación: permite sesiones de revisión sin niño (código de cada ítem y
+// botón «Siguiente»). Desde la tanda 15 ya no esconde actividades: las 17 se ven siempre (en el modo
+// de estudio, las que no son del piloto solo se abren en la demostración). Se guarda en este dispositivo.
 import { esPiloto } from './catalogo.js';
 import { esc } from './html.js';
 
@@ -16,12 +15,13 @@ export function fijarModoExperto(valor) {
 // prefs: { get(clave, valorPorDefecto) }. Cualquier valor que no sea «1» es «apagado».
 export const leerModoExperto = (prefs) => prefs.get(CLAVE_MODO_EXPERTO, '0') === '1';
 
-// Con el modo apagado, solo las actividades del piloto.
-export const actividadesVisibles = (ids, experto = activo) => (experto ? ids : ids.filter((id) => esPiloto(id)));
-export const gruposVisibles = (grupos, experto = activo) => (experto ? grupos : grupos.filter((g) => g.id === 'piloto'));
-export const filasVisibles = (filas, experto = activo) => (experto ? filas : filas.filter((r) => esPiloto(r.actividad)));
+// Todas las actividades, sus grupos y sus filas se ven siempre (tanda 15).
+export const actividadesVisibles = (ids) => ids;
+export const gruposVisibles = (grupos) => grupos;
+export const filasVisibles = (filas) => filas;
+export const esActividadDelPiloto = esPiloto;
 
-export const AYUDA_MODO_EXPERTO = 'Muestra también las actividades fuera del piloto y la pausa guiada, como prototipos para revisar.';
+export const AYUDA_MODO_EXPERTO = 'Permite sesiones de revisión sin niño: muestra el código de cada ítem y un botón para avanzar.';
 
 // Interruptor del encabezado de las pantallas del adulto.
 export const interruptorHTML = (experto = activo) => `

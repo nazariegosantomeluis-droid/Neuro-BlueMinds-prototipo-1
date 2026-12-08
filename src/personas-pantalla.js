@@ -2,6 +2,7 @@
 // propio PIN (src/almacen.js). El administrador da de alta y de baja; cada quien cambia su PIN. Abajo,
 // el resultado de la autoprueba de la tableta (src/autoprueba.js) y el botón para repetirla.
 import { latenciaHTML } from './latencia.js';
+import { modoUsoHTML } from './modo-uso.js';
 import { esc, navHTML, tituloHTML } from './paginas.js';
 import { PIN_MINIMO, NOMBRE_MAXIMO, ROLES, generarPin } from './almacen.js';
 import { pinGeneradoHTML } from './bloqueo.js';
@@ -73,12 +74,18 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
           <div class="acciones"><button type="submit">Generar un PIN nuevo para mí</button></div>
         </form>
       </section>
+      ${ctx.modo ? modoUsoHTML(ctx.modo, { admin }, esc) : ''}
       <section class="panel" aria-labelledby="tableta-titulo">
         <h2 id="tableta-titulo">Autoprueba de la tableta</h2>
         <p class="ayuda">Mide cómo dibuja la pantalla (menos de 2 % de cuadros perdidos, 50 Hz o más) y la precisión del reloj. Se repite sola si cambia la versión de la aplicación o del navegador. El retraso del dedo a la pantalla se mide una vez por modelo de tableta con la prueba de latencia y una cámara lenta o un Arduino.</p>
         ${autopruebaHTML(ctx.autoprueba())}
         ${latenciaHTML(ctx.latencias, ctx.modelo, ctx.sistema)}
         <div class="acciones"><button type="button" data-repetir-autoprueba>Repetir la autoprueba</button> <a href="#latencia">Prueba de latencia</a></div>
+      </section>
+      <section class="panel" aria-labelledby="revision-titulo">
+        <h2 id="revision-titulo">Revisión clínica de ítems</h2>
+        <p class="ayuda">Para registrar lo que decidan los especialistas sobre cada ítem e imagen. Lo aprobado deja de ser «propuesta».</p>
+        <div class="acciones"><a href="#revision">Ronda 1: la muestra</a> <a href="#revision?ronda=2">Ronda 2: el resto del banco</a></div>
       </section>
     </div>`;
   const decir = (m) => (app.querySelector('[data-personas-mensaje]').textContent = m);
@@ -146,6 +153,18 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
       decir(err.message);
     }
   };
+  const modo = app.querySelector('[data-modo-clinico]');
+  if (modo) {
+    modo.onclick = async () => {
+      const activar = modo.dataset.modoClinico === '1';
+      const texto = activar
+        ? '¿Activar el modo clínico? Podrás inscribir a tus pacientes con un código seudónimo y su consentimiento. Sus registros quedan cifrados en esta tableta.'
+        : '¿Volver a la demostración? Los pacientes inscritos se conservan, pero no se pueden hacer sesiones con ellos hasta activar otra vez el modo clínico.';
+      if (!globalThis.confirm?.(texto)) return;
+      ctx.fijarModoClinico(activar);
+      await renderPersonas(app, { ...ctx, modo: activar ? 'clinico' : 'prototipo' }, activar ? 'Modo clínico activado.' : 'La tableta volvió a la demostración.');
+    };
+  }
   app.querySelector('[data-repetir-autoprueba]').onclick = async () => {
     await ctx.repetirAutoprueba();
     await renderPersonas(app, ctx, 'Autoprueba repetida.');

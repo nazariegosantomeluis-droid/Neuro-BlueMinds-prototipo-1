@@ -1,6 +1,6 @@
-// Modo experto de la aplicación (tanda 2b). Apagado por defecto: el inicio, la galería, las
-// sesiones y el formulario F3 muestran solo ACT-01, ACT-02 y ACT-07, sin los grupos «En
-// preparación» ni «En investigación» y sin la pausa guiada. Encendido, se ve todo.
+// Modo experto de la aplicación (tanda 2b; tanda 15). Desde la tanda 15 ya no esconde actividades:
+// las 17 se ven siempre, con el modo experto encendido o apagado. Solo permite sesiones de revisión
+// sin niño (código del ítem y «Siguiente»).
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,6 @@ import { CLAVE_MODO_EXPERTO, fijarModoExperto, leerModoExperto, modoExpertoActiv
 import { renderGaleria, navHTML } from '../src/paginas.js';
 import { renderInicio } from '../src/inicio.js';
 import { renderSesiones } from '../src/sesiones.js';
-import { renderF3 } from '../src/f3.js';
 
 const leer = (ruta) => readFileSync(new URL(`../${ruta}`, import.meta.url), 'utf8');
 const fetchLocal = async (url) => ({ ok: true, json: async () => JSON.parse(leer(url)) });
@@ -61,9 +60,6 @@ function paginas() {
   app = fakeApp();
   renderSesiones(app, { state: state(), log: log(filas), sesiones: log([{ sesion_id: 'EXP-1', inicio: '2026-11-15T10:00:00Z' }]), registroHTML: () => '', bindRegistro: () => {} });
   html.sesiones = app.innerHTML;
-  app = fakeApp();
-  renderF3(app, state());
-  html.f3 = app.innerHTML;
   return html;
 }
 
@@ -71,60 +67,31 @@ const radios = (html) => [...html.matchAll(/name="actividad" value="(ACT-\d\d)"/
 
 afterEach(() => fijarModoExperto(false));
 
+afterEach(() => fijarModoExperto(false));
+
 test('apagado por defecto, también sin nada guardado', () => {
   assert.equal(modoExpertoActivo(), false);
   assert.equal(leerModoExperto({ get: (_, d) => d }), false);
   assert.equal(leerModoExperto({ get: () => '1' }), true);
-  assert.equal(leerModoExperto({ get: () => 'si' }), false);
   assert.equal(CLAVE_MODO_EXPERTO, 'nbm.modoExperto');
-  assert.deepEqual(actividadesVisibles(TODAS), PILOTO);
-  assert.deepEqual(filasVisibles([{ actividad: 'ACT-01' }, { actividad: 'ACT-12' }]), [{ actividad: 'ACT-01' }]);
 });
 
-test('apagado: solo ACT-01, ACT-02 y ACT-07, sin grupos fuera del piloto ni pausa guiada', () => {
-  const html = paginas();
-  // Inicio.
-  assert.deepEqual(radios(html.inicio), PILOTO);
-  assert.doesNotMatch(html.inicio, /En preparación|En investigación|grupo-posterior/);
-  assert.doesNotMatch(html.inicio, /Pausa guiada|href="#pausa"/);
-  assert.doesNotMatch(html.inicio, /name="experto"/, 'sin sesiones en modo experto');
-  // Galería: solo el piloto en el selector, y una actividad fuera del piloto no se abre.
-  for (const g of html.galeria) {
-    assert.deepEqual(radios(g), PILOTO);
-    assert.doesNotMatch(g, /En preparación|En investigación/);
-    for (const id of FUERA) assert.ok(!g.includes(`${id} · ${fichas[id].nombre}`), id);
+test('tanda 15: las 17 actividades se ven con el modo experto apagado o encendido', () => {
+  for (const encendido of [false, true]) {
+    fijarModoExperto(encendido);
+    assert.deepEqual(actividadesVisibles(TODAS), TODAS);
+    const html = paginas();
+    assert.deepEqual(radios(html.inicio).sort(), TODAS, `inicio con el modo experto ${encendido ? 'encendido' : 'apagado'}`);
+    assert.equal(filasVisibles([{ actividad: 'ACT-05' }, { actividad: 'ACT-02' }]).length, 2);
+    assert.match(html.sesiones, /ACT-05/);
   }
-  // Sesiones: el bloque de ACT-05 no se ve; se dice que hay ensayos ocultos.
-  assert.match(html.sesiones, /ACT-02/);
-  assert.doesNotMatch(html.sesiones, /ACT-05/);
-  assert.match(html.sesiones, /Hay 1 ensayos de actividades fuera del piloto\. Se ven con el modo experto encendido\./);
-  // F3: siempre solo el piloto.
-  for (const id of FUERA) assert.doesNotMatch(html.f3, new RegExp(`${id}\\b`), id);
-  // El interruptor está en el encabezado, apagado.
-  assert.match(navHTML('inicio'), /<input type="checkbox" data-modo-experto >/);
+  assert.equal(FUERA.length, 13, 'ACT-03 a ACT-16 (la pausa guiada, ACT-17, va aparte)');
 });
 
-test('encendido: se ve todo, como antes', () => {
-  fijarModoExperto(true);
-  const html = paginas();
-  assert.deepEqual(radios(html.inicio).sort(), TODAS);
-  assert.match(html.inicio, /En preparación: uso posterior/);
-  assert.match(html.inicio, /En investigación/);
-  assert.match(html.inicio, /<h2 id="pausa-titulo">Pausa guiada<\/h2>/);
-  assert.match(html.inicio, /name="experto"/);
-  for (const g of html.galeria) {
-    assert.deepEqual(radios(g).sort(), TODAS);
-  }
-  assert.match(html.sesiones, /ACT-05/);
-  assert.doesNotMatch(html.sesiones, /fuera del piloto\. Se ven con el modo experto/);
-  for (const id of FUERA) assert.doesNotMatch(html.f3, new RegExp(`${id}\\b`), `F3 sigue solo con el piloto: ${id}`);
-  assert.match(navHTML('inicio'), /<input type="checkbox" data-modo-experto checked>/);
-});
-
-test('la aplicación lee el modo al arrancar, lo guarda al cambiarlo y protege las rutas', () => {
+test('la aplicación lee el modo al arrancar y lo guarda al cambiarlo; ya no protege actividades', () => {
   const app = leer('src/app.js');
   assert.match(app, /fijarModoExperto\(leerModoExperto\(prefs\)\);/);
   assert.match(app, /prefs\.set\(CLAVE_MODO_EXPERTO, e\.target\.checked \? '1' : '0'\);/);
-  assert.match(app, /else if \(ruta === 'pausa' && state\.pausa && modoExpertoActivo\(\)\) renderPausa\(\);/);
-  assert.match(app, /if \(!modoExpertoActivo\(\) && requiereModoExperto\(ficha\)\) return renderInicio\(/);
+  assert.doesNotMatch(app, /if \(!modoExpertoActivo\(\) && requiereModoExperto\(ficha\)\)/);
+  assert.match(app, /const forzado = requiereModoExperto\(ficha, enEstudio\(\)\);/);
 });

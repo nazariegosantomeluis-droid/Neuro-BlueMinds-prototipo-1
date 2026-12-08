@@ -148,16 +148,17 @@ export function puedeIniciar(nino) {
 // Decisión P14 (1 dic 2026; revisión integral PRO-06): sin configuración firmada (prototipo) no hay
 // sesiones con niños reales: solo con el niño de demostración, la demostración o el modo experto. Sin
 // configuración la tableta descarga sin cifrar, y un niño real quedaría fuera de lo que protege el
-// modo de estudio. estudio: si hay configuración firmada.
+// modo de estudio. estudio: si hay configuración firmada. clinico: si el administrador activó el modo
+// clínico (tanda 15; src/modo-uso.js), que permite pacientes reales fuera del estudio.
 export const SIN_CONFIGURACION =
-  'Sin la configuración firmada del investigador responsable, esta tableta es un prototipo: solo se pueden hacer sesiones con el niño de demostración, la demostración o el modo experto (decisión P14).';
+  'Esta tableta está en demostración: solo se pueden hacer sesiones con el niño de demostración, la demostración o el modo experto. Para trabajar con pacientes, el administrador activa el modo clínico en Ajustes → Personas y tableta.';
 
-export function participante(valor, experto, ninos, { estudio = true } = {}) {
+export function participante(valor, experto, ninos, { estudio = true, clinico = false } = {}) {
   if (valor === DEMO) return experto ? { tipo: 'experto', prefijo: 'EXP', codigo: DEMO } : { tipo: 'demo', prefijo: 'DEMO', codigo: DEMO };
   if (experto) return { error: 'El modo experto es solo para la demostración, sin niño.' };
   if (!valor) return { error: 'Elige al niño o la demostración.' };
   const nino = ninos.find((n) => n.codigo === valor);
-  if (nino && !esNinoDemo(nino) && !estudio) return { error: SIN_CONFIGURACION };
+  if (nino && !esNinoDemo(nino) && !estudio && !clinico) return { error: SIN_CONFIGURACION };
   const { ok, motivo } = puedeIniciar(nino);
   return ok ? { tipo: 'nino', prefijo: esNinoDemo(nino) ? PREFIJO_DEMO_NINO : 'S', codigo: nino.codigo, nino } : { error: motivo };
 }

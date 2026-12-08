@@ -86,14 +86,14 @@ function filaHTML(n, fichas, estudio = null) {
 }
 
 export const AVISO_FASE =
-  'El modo de fase y la banda fija de cada niño los fija el investigador responsable (Arquitectura 14). En el estudio vienen de la configuración firmada; en este prototipo se fijan aquí. La banda fija se usa en las fases 1, 2, 3 y en el cierre. En la familiarización, una escalera de 10 ensayos por banda propone la banda inicial de la fase 1; el terapeuta la confirma o la cambia al cerrar y queda aquí.';
+  'El modo de fase y la banda fija de cada niño los fija el investigador responsable (Arquitectura 14). En el estudio vienen de la configuración firmada; en el modo clínico se fijan aquí. La banda fija se usa en las fases 1, 2, 3 y en el cierre. En la familiarización, una escalera de 10 ensayos por banda propone la banda inicial de la fase 1; el terapeuta la confirma o la cambia al cerrar y queda aquí.';
 
 // Modo de estudio (decisión D6): el padrón, el consentimiento y el modo de fase vienen de la
 // configuración firmada por el investigador; el terapeuta no los cambia ni inscribe niños.
 export const AVISO_ESTUDIO = (numero) =>
   `Modo de estudio: el padrón, el consentimiento y el modo de fase vienen de la configuración ${numero}, firmada por el investigador responsable (Arquitectura 9.6 y 14). No se cambian en la tableta; para cambiarlos, el investigador emite una configuración nueva.`;
 
-export function renderNinos(app, { ninos, fichas = {}, estudio = null }) {
+export function renderNinos(app, { ninos, fichas = {}, estudio = null, clinico = false }) {
   let msg = '';
   let exito = false; // el aviso de éxito no usa el estilo rojo de los errores
   const dibujar = () => {
@@ -113,7 +113,13 @@ export function renderNinos(app, { ninos, fichas = {}, estudio = null }) {
                 ${estudio ? '' : `<p class="ayuda">${esc(AVISO_FASE)}</p>`}</div>`
             : '<p class="meta">Todavía no hay niños inscritos. Sin ellos solo se puede usar la demostración.</p>'
         }
-        ${estudio ? '<p class="mensaje meta" role="status" id="ninos-msg"></p>' : `<section><h2>Inscribir un niño</h2><p class="aviso" data-sin-configuracion>${esc(SIN_CONFIGURACION)} Los niños del estudio llegan con la configuración firmada; para probar, crea el niño de demostración en el inicio.</p><p class="mensaje meta" role="status" id="ninos-msg"></p></section>`}
+        ${
+          estudio
+            ? '<p class="mensaje meta" role="status" id="ninos-msg"></p>'
+            : clinico
+              ? `<section><h2>Inscribir un niño</h2>${inscripcionHTML()}</section>`
+              : `<section><h2>Inscribir un niño</h2><p class="aviso" data-sin-configuracion>${esc(SIN_CONFIGURACION)} Para probar, crea el niño de demostración en el inicio.</p><p class="mensaje meta" role="status" id="ninos-msg"></p></section>`
+        }
       </div>`;
     const mensaje = app.querySelector('#ninos-msg');
     mensaje.textContent = msg;

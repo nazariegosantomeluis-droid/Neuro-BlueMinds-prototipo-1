@@ -212,5 +212,5 @@ test('el encabezado del adulto lleva AutiPal, la línea de la herramienta y el a
   const index = texto('index.html');
   assert.match(index, /<title>AutiPal · Prototipo E13<\/title>/);
   // Todas las pantallas del adulto con pestañas usan el encabezado común.
-  for (const ruta of ['src/inicio.js', 'src/sesiones.js', 'src/revision.js', 'src/f3.js', 'src/ninos-pantalla.js']) assert.match(texto(ruta), /navHTML\(/, ruta);
+  for (const ruta of ['src/inicio.js', 'src/sesiones.js', 'src/revision.js', 'src/ninos-pantalla.js']) assert.match(texto(ruta), /navHTML\(/, ruta);
 });

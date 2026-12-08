@@ -1,10 +1,10 @@
 // Registro de actividades: qué actividades tiene la aplicación, en qué estado está cada una
 // según el Catálogo de actividades y qué módulo dibuja su pantalla.
-// - Piloto: ACT-01, ACT-02 y ACT-07. Son las únicas que se usan en una sesión normal.
-// - Uso posterior: tienen prototipo, pero el Catálogo no las habilita hasta después del piloto
-//   y de la validez de contenido. Por eso solo se abren en modo experto.
-// - Investigación (ACT-12 y ACT-13): el Catálogo pide definir antes sus indicadores. Sus
-//   prototipos también solo se abren en modo experto.
+// - Piloto: ACT-01, ACT-02 y ACT-07. Son las del estudio de validación (Protocolo).
+// - Uso posterior e investigación (ACT-12 y ACT-13): su contenido clínico es una propuesta que
+//   revisan los especialistas. Desde la tanda 15 (decisión de Luis, 8 dic 2026) las 17 se usan con
+//   niños en el modo clínico; en el modo de estudio, las que no son del piloto solo se abren en la
+//   demostración (el Protocolo no las incluye).
 import { validateFicha, FichaError } from './engine/ficha.js';
 import * as seleccion from './activities/seleccion.js';
 import * as cambiaRegla from './activities/cambia-regla.js';
@@ -28,8 +28,9 @@ export const ESTADOS = ['Piloto', 'Uso posterior', 'Investigación'];
 
 export const esPiloto = (id) => PILOTO.includes(id);
 export const INVESTIGACION = ['ACT-12', 'ACT-13'];
-// Una actividad de uso posterior no se usa con niños: solo se abre en modo experto.
-export const requiereModoExperto = (ficha) => !esPiloto(ficha.id);
+// En el modo de estudio, una actividad fuera del piloto solo se abre en la demostración (modo
+// experto, sin niño). Fuera del modo de estudio, todas se usan con niños.
+export const requiereModoExperto = (ficha, estudio = true) => Boolean(estudio) && !esPiloto(ficha.id);
 
 // Una línea por actividad para la pantalla de inicio: qué hace el niño.
 export const EN_UNA_LINEA = {

@@ -8,6 +8,7 @@ import { describirDispositivo, modeloDelDispositivo, sistemaDelDispositivo } fro
 import { fichaDeCalidad, fichaHTML } from './clinico/ficha-calidad.js';
 import { activoEn } from './clinico/apoyo.js';
 import { renderLatencia, latenciaDelModelo } from './latencia.js';
+import { CLAVE_MODO_CLINICO, leerModoClinico, modoDeUso } from './modo-uso.js';
 import { correrAutoprueba, firmaDeTableta, vigente, paraLaSesion, AUTOPRUEBA_KEY } from './autoprueba.js';
 import { tabletaDe } from './dispositivo.js';
 import { renderClinico, APOYO_PREF } from './clinico/clinico-pantalla.js';
@@ -27,9 +28,6 @@ import { renderInicio as dibujarInicio, maxEnsayos, avisoDeAjuste } from './inic
 import { muestraIndicadores, filasConIndicadoresVisibles, renderSesiones } from './sesiones.js';
 import { pausaGuiada } from './pausa-guiada.js';
 import { renderRevision } from './revision.js';
-import { agregarEnlaceF3 } from './enlaces.js';
-import { renderF3 } from './f3.js';
-import { renderOpinion } from './opinion.js';
 import { crearDemo, borrarDemo, hayDemo } from './demo.js';
 import { AVISO_VOZ_GRABADA } from './voz-grabada.js';
 import { PAUSA_SOLO_EXPERTO, pausaGuiadaPermitida } from './pausa-permiso.js';
@@ -124,6 +122,9 @@ const ensayosHistoricos = () => [...historial.rows(), ...exportados()];
 const transporte = crearTransporte(TRANSPORTE_DEL_PILOTO.tipo, { ...TRANSPORTE_DEL_PILOTO, descargar: download });
 let salida = null; // se crea al cargar las llaves públicas (config/investigador.json)
 const enEstudio = () => modoEstudio(salida); // sin llaves cargadas, como en modo de estudio (SEG-02)
+// Modo clínico (tanda 15): lo activa el administrador; el modo de estudio manda sobre él.
+const enClinico = () => !enEstudio() && leerModoClinico(prefs);
+const modoActual = () => modoDeUso({ estudio: enEstudio(), clinico: enClinico() });
 // En modo de estudio, lo que se descarga sin cifrar es solo lo ficticio (demostración y modo
 // experto): los datos de los niños solo salen en lotes cifrados (Arquitectura 9.2).
 const descargables = (rows) => filtrarDescarga(rows, enEstudio());
@@ -416,7 +417,7 @@ function enfocarTitulo() {
   h1.focus({ preventScroll: true });
 }
 
-// Rutas: #inicio, #galeria (con filtros: #galeria?actividad=ACT-02&banda=B3), #sesiones, #revision, #formulario (F3),
+// Rutas: #inicio, #galeria (con filtros: #galeria?actividad=ACT-02&banda=B3), #sesiones, #revision,
 // #ninos (padrón), #panel?nino=CÓDIGO&sesion=k (panel del terapeuta), #creditos, #calibracion y #pausa (la pausa guiada).
 // Cambiar un filtro de la galería no es cambiar de pantalla: ahí el foco se queda en el filtro.
 let rutaAnterior = null;
@@ -425,21 +426,18 @@ function route() {
   const [ruta, query = ''] = location.hash.slice(1).split('?');
   // Las pantallas con registros de niños piden el PIN (H6.2).
   if (!almacen.desbloqueado && !RUTAS_SIN_DATOS.has(ruta)) return pedirPin();
-  if (ruta === 'galeria' && !state.problemas.items) {
-    renderGaleria(app, state, new URLSearchParams(query));
-    agregarEnlaceF3(app);
-  } else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
-  else if (ruta === 'pausa' && state.pausa && modoExpertoActivo()) renderPausa();
+  state.estudio = enEstudio();
+  if (ruta === 'galeria' && !state.problemas.items) renderGaleria(app, state, new URLSearchParams(query));
+  else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
+  else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() })) renderPausa();
   else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state, new URLSearchParams(query));
-  else if (ruta === 'formulario' && !state.problemas.items) renderF3(app, state);
-  else if (ruta === 'opinion') renderOpinion(app);
-  else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null });
+  else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null, clinico: enClinico() });
   else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
   else if (ruta === 'clinico')
     renderClinico(app, {
       estudio: enEstudio(),
       ninos: ninos.rows(),
-      fichas: Object.fromEntries(Object.entries(state.fichas).filter(([id]) => esPiloto(id))),
+      fichas: state.fichas,
       sesiones,
       ensayos: exportados,
       storage: almacen.storage,
@@ -453,7 +451,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), fijarModoClinico: (si) => { prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {
@@ -558,8 +556,6 @@ function expertosHTML() {
   return `
     <section class="panel expertos" aria-labelledby="expertos-titulo">
       <h2 id="expertos-titulo">Revisión de expertos</h2>
-      <p class="meta">Recorra la plataforma y diga si funciona como esperaría en su práctica.</p>
-      <div class="acciones"><a class="boton primario" href="#opinion">Formulario de opinión</a></div>
       <h3>Niño de demostración</h3>
       <p class="ayuda">Un niño ficticio con 12 sesiones ya hechas (familiarización, fases 1, 2 y 3), para ver el panel con indicadores. Nunca se exporta con los datos reales.</p>
       <div class="acciones">
@@ -577,7 +573,7 @@ function bindExpertos(root, rerender) {
       crear.disabled = true;
       try {
         const historia = await (await fetch('config/demo-historia.json')).json();
-        const r = crearDemo({ ninos, log, sesiones }, historia, { estudio: enEstudio() });
+        const r = crearDemo({ ninos, log, sesiones }, historia, { estudio: enEstudio(), clinico: enClinico() });
         await almacen.listo();
         rerender();
         estado().textContent = `Niño de demostración creado: ${r.sesiones} sesiones con ${r.ensayos} ensayos.`;
@@ -817,14 +813,12 @@ async function start(form) {
   const antes = state.form;
   const f = (state.form = Object.fromEntries(new FormData(form)));
   const ficha = state.fichas[f.actividad];
-  // Sin el modo experto de la aplicación, solo las actividades del piloto.
-  if (!modoExpertoActivo() && requiereModoExperto(ficha)) return renderInicio('Esta actividad solo se abre con el modo experto encendido.');
   const banda = ficha.bandas.find((b) => b.id === f.banda) ?? ficha.bandas[0];
   const pantalla = PANTALLAS[ficha.pantalla];
   const n = Math.min(maxEnsayos(ficha, banda), Math.max(1, Math.floor(Number(f.ensayos)) || ficha.ensayosPorBloque));
-  // Las actividades de uso posterior no se usan con niños: su sesión siempre es de demostración y en
-  // modo experto. Esos dos controles van desactivados y no llegan en el formulario: se conserva lo elegido.
-  const forzado = requiereModoExperto(ficha);
+  // En el modo de estudio, las actividades fuera del piloto solo se abren en la demostración, en modo
+  // experto. Esos dos controles van desactivados y no llegan en el formulario: se conserva lo elegido.
+  const forzado = requiereModoExperto(ficha, enEstudio());
   if (forzado) Object.assign(f, { experto: antes.experto, participante: antes.participante });
   if (forzado && state.session && !state.session.experto) {
     return renderInicio('Esta actividad solo se abre en modo experto. Termina la sesión en curso y vuelve a intentarlo.');
@@ -832,7 +826,7 @@ async function start(form) {
   // Quién participa se comprueba en cada bloque: si el consentimiento dejó de estar vigente, no se
   // inicia (Arquitectura 9.6). En una sesión en curso vale el participante con que empezó.
   const valor = state.session ? state.session.valor : forzado ? DEMO : f.participante;
-  const p = participante(valor, state.session ? state.session.experto : forzado || f.experto === '1', ninos.rows(), { estudio: enEstudio() });
+  const p = participante(valor, state.session ? state.session.experto : forzado || f.experto === '1', ninos.rows(), { estudio: enEstudio(), clinico: enClinico() });
   if (p.error) return renderInicio(p.error);
   // R6: el terapeuta confirma el ícono y el color antes del primer bloque de una sesión con niño.
   if (!state.session && p.tipo === 'nino' && !(await confirmarNino(app, p.nino))) return renderInicio();
@@ -899,7 +893,7 @@ async function empezarSesion(form) {
   state.form = { ...state.form, ...Object.fromEntries(new FormData(form)) };
   const cfg = state.sesion;
   if (!cfg) return renderInicio(state.problemas.sesion?.[0] ?? 'Falta la estructura de la sesión.');
-  const p = participante(state.form.participante, false, ninos.rows(), { estudio: enEstudio() });
+  const p = participante(state.form.participante, false, ninos.rows(), { estudio: enEstudio(), clinico: enClinico() });
   if (p.error) return renderInicio(p.error);
   if (p.tipo !== 'nino') return renderInicio('La sesión completa es solo con un niño inscrito.');
   if (!(await confirmarNino(app, p.nino))) return renderInicio();
@@ -1606,7 +1600,7 @@ function abrirMenu(wrap, { s, ficha = null, enReferencia = false, enRutina = fal
             <input name="nota" maxlength="80" autocomplete="off">
             <span class="ayuda">Sin nombres ni datos personales.</span>
           </label>
-          ${state.pausa && !enReferencia && pausaGuiadaPermitida({ sesion: s, ficha }) ? pausaOpcionesHTML(true) : ''}
+          ${state.pausa && !enReferencia && pausaGuiadaPermitida({ sesion: s, ficha, estudio: enEstudio() }) ? pausaOpcionesHTML(true) : ''}
         </div>
       </div>`;
     bindVolumen(capa);
@@ -1679,7 +1673,7 @@ function opcionesDePausa(root) {
 // y queda anotada en ella.
 function renderPausa(msg = '') {
   const p = state.pausa;
-  const permitida = pausaGuiadaPermitida({ sesion: state.session });
+  const permitida = pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() });
   const lista = (xs) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
   app.innerHTML = `
     <div class="adulto">

@@ -48,7 +48,7 @@ export const navHTML = (actual) => `
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   ${marcaHTML()}
   <nav class="nav" aria-label="Secciones">
-    ${[['inicio', 'Inicio'], ['galeria', 'Galería'], ['sesiones', 'Sesiones'], ['revision', 'Revisión'], ['formulario', 'Formulario F3'], ['opinion', 'Opinión'], ['calibracion', 'Calibración'], ['creditos', 'Créditos']]
+    ${[['inicio', 'Inicio'], ['galeria', 'Galería'], ['sesiones', 'Sesiones'], ['calibracion', 'Calibración'], ['creditos', 'Créditos']]
       .map(([id, label]) => `<a href="#${id}" ${id === actual ? 'aria-current="page"' : ''}>${label}</a>`)
       .join('')}
   </nav>`;
@@ -99,7 +99,6 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
       ${navHTML('galeria')}
       ${tituloHTML('Galería de ítems', 'Cada ítem con su código, la consigna, las opciones y la respuesta correcta marcada.')}
       ${avisoImagenesHTML()}
-      <div id="enlace-f3"></div>
       <form class="panel filtros" id="filtros">
         <fieldset class="chips">
           <legend>${posteriores.length || enInvestigacion.length ? 'Actividades del piloto' : 'Actividad'}</legend>
@@ -150,8 +149,8 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
         esPiloto(ficha.id)
           ? ''
           : INVESTIGACION.includes(ficha.id)
-            ? '<p class="nota-pantalla">Actividad en investigación: el Catálogo pide definir antes sus indicadores. Es un prototipo para revisar la mecánica; no forma parte del piloto, del formulario F3 ni de la revisión clínica, y solo se abre en modo experto.</p>'
-            : '<p class="nota-pantalla">Actividad de uso posterior: es un prototipo. No forma parte del piloto, del formulario F3 ni de la revisión clínica, y solo se abre en modo experto.</p>'
+            ? '<p class="nota-pantalla">Actividad en investigación: sus indicadores propios están en definición. Su contenido clínico es una propuesta que revisan los especialistas. No forma parte del estudio de validación.</p>'
+            : '<p class="nota-pantalla">Actividad fuera del estudio de validación. Su contenido clínico es una propuesta que revisan los especialistas.</p>'
       }
       <details class="panel ficha">
         <summary>Ficha técnica de ${esc(ficha.id)} (versión ${esc(ficha.version)}) · ${revisada ? `revisada por ${esc(ficha.revisionClinica.revisor)}, ${esc(ficha.revisionClinica.fecha)}` : 'sin revisión clínica'}</summary>
@@ -426,7 +425,7 @@ export const EQUIPO = [
   {
     nombre: 'Luis Nazariego Santome',
     rol: 'Fundador y CEO · líder de proyecto · calidad y verificación',
-    aporte: 'Catálogo de actividades y fichas técnicas, motor de medición y registro, banco de ítems, revisión clínica y formulario F3.',
+    aporte: 'Catálogo de actividades y fichas técnicas, motor de medición y registro, banco de ítems y revisión clínica.',
   },
   {
     nombre: 'José Miguel Fausto Tapia',

@@ -443,13 +443,13 @@ test('el inicio no preselecciona a ningún niño: con padrón hay que elegir; si
   assert.equal(participanteElegido('f'.repeat(32), []), DEMO);
 });
 
-test('las actividades de uso posterior no se usan con niños: siempre demostración y modo experto', () => {
+test('en el modo de estudio, las actividades fuera del piloto solo se abren en la demostración', () => {
   const a = crearNino({ edad_meses: 60 });
   assert.equal(participanteElegido(a.codigo, [a], true), DEMO);
   assert.deepEqual(participante(DEMO, true, [a]), { tipo: 'experto', prefijo: 'EXP', codigo: DEMO });
   const app = texto('src/app.js');
   assert.match(app, /const valor = state\.session \? state\.session\.valor : forzado \? DEMO : f\.participante;/);
-  assert.match(app, /participante\(valor, state\.session \? state\.session\.experto : forzado \|\| f\.experto === '1', ninos\.rows\(\), \{ estudio: enEstudio\(\) \}\)/);
+  assert.match(app, /participante\(valor, state\.session \? state\.session\.experto : forzado \|\| f\.experto === '1', ninos\.rows\(\), \{ estudio: enEstudio\(\), clinico: enClinico\(\) \}\)/);
 });
 
 test('el inicio no tiene ningún campo de texto: ni código libre ni nombre', () => {

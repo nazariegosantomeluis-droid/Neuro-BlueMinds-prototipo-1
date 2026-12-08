@@ -12,7 +12,7 @@ Al terminar cualquier paso que cambie archivos del repositorio: `npm test`, `npm
 | 2 | Grabar las 63 frases del piloto | Quien preste la voz; Luis integra | La modalidad AV con voz grabada (H1.2) | [Voz](#2-voz-grabada-h12) |
 | 3 | Reemplazar dibujos y marcadores por fotografías | Miguel; revisión clínica | ACT-01 y ACT-02 con niños en modo de estudio (R11; P18) | [Fotografías](#3-fotografías-r11-p18) |
 | 4 | Revisión clínica: aplicar la ronda 1, hacer la ronda 2, pictogramas, listas de P13, plantillas de P17 | Dos clínicos; Luis | El estudio (Arquitectura 4.4 y 13.4) | [Revisión clínica](#4-revisión-clínica) |
-| 5 | Panel de expertos (F3) y formulario de opinión | 6 a 9 expertos; Luis | La validez de contenido (E14) | [Panel](#5-panel-de-expertos-f3-y-opinión) |
+| 5 | Revisión de los especialistas sobre la plataforma completa | Especialistas; Luis | Lo que cambie del producto | [Especialistas](#5-revisión-de-los-especialistas) |
 | 6 | Usabilidad con 5 terapeutas | Luis | H8.4; RF-07 y RF-12 | [Usabilidad](#6-usabilidad-con-5-terapeutas-h84) |
 | 7 | Implementación independiente en R | Angel | H3.7; publicar resultados | [R](#7-implementación-en-r-h37) |
 | 8 | Llaves reales, configuración firmada e importación | Investigador responsable | Entrar al modo de estudio | [Llaves](#8-llaves-reales-configuración-firmada-e-importación) |
@@ -123,11 +123,13 @@ Arquitectura 13.2 la acepta, con resolución de unos 4 ms.
 5. **Plantillas MOD-01, MOD-02 y NVB-01 (P17)** de `src/panel/plantillas.json`: el texto que ve el terapeuta con los resultados del entorno de análisis. Revisarlas junto con el Catálogo.
 6. **Fichas:** al aplicar la revisión, `aplicar-revision.mjs` anota revisor y fecha en cada ficha revisada; sin eso, la actividad solo sirve para demostración.
 
-## 5. Panel de expertos (F3) y opinión
+## 5. Revisión de los especialistas
 
-- Envía a cada experto el enlace de GitHub Pages con `#formulario` (F3) y `#opinion`. Responden sin cuenta y mandan sus CSV a nazariegosantomeluis@gmail.com.
-- Para que vean el panel con datos: «Crear niño de demostración» en el inicio.
-- Análisis: `node tools/unir-f3.mjs f3-*.csv` (I-CVI, κ* y S-CVI/Ave; Polit et al., 2007) y `node tools/unir-opinion.mjs opinion-*.csv` (problemas ordenados por gravedad).
+Desde la tanda 15 ya no hay formularios: los especialistas ven la plataforma completa y dicen qué está bien, qué está mal y qué cambiar.
+
+- Envíales el enlace de GitHub Pages. Para que vean el panel con datos: «Crear niño de demostración» en el inicio. Para que prueben con pacientes ficticios: Ajustes → Personas y tableta → «Activar el modo clínico».
+- Anota lo que digan por pantalla y por actividad (qué, dónde, qué tan grave) y pásamelo: lo corrijo y lo vuelvo a publicar.
+- Lo que decidan sobre ítems e imágenes concretos se registra en la revisión clínica (sección 4).
 
 ## 6. Usabilidad con 5 terapeutas (H8.4)
 

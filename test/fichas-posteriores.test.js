@@ -1,12 +1,11 @@
 // Reglas generales de las fichas de uso posterior y en investigación (tanda 2): su contenido
 // clínico es una propuesta con decisiones pendientes, los bloques siguen la Arquitectura (20 a
-// 40 ensayos, 30 por defecto) o dicen por qué no, y nunca se usan fuera del modo experto.
+// 40 ensayos, 30 por defecto) o dicen por qué no, y en el modo de estudio solo se abren en la demostración (tanda 15).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { requiereModoExperto, esPiloto, problemasDeFicha } from '../src/catalogo.js';
 import { maxEnsayos } from '../src/inicio.js';
-import { ACTIVIDADES_F3 } from '../src/f3-datos.js';
 import { itemsDeRevision } from '../src/revision-datos.js';
 
 const leer = (ruta) => JSON.parse(readFileSync(new URL(`../${ruta}`, import.meta.url), 'utf8'));
@@ -28,12 +27,12 @@ test('ninguna ficha tiene revisión clínica, y todas son de uso posterior o de 
     assert.deepEqual(fichas[id].revisionClinica, { revisor: '', fecha: '' }, id);
     assert.ok(['Uso posterior', 'Investigación'].includes(fichas[id].estado), id);
     assert.equal(esPiloto(id), false, id);
-    assert.equal(requiereModoExperto(fichas[id]), true, id);
+    assert.equal(requiereModoExperto(fichas[id], true), true, `${id}: en el modo de estudio, solo demostración`);
+    assert.equal(requiereModoExperto(fichas[id], false), false, `${id}: fuera del estudio se usa con niños (tanda 15)`);
   }
 });
 
-test('ninguna entra en el formulario F3 ni en la revisión clínica', () => {
-  assert.deepEqual(ACTIVIDADES_F3, ['ACT-01', 'ACT-02', 'ACT-07']);
+test('ninguna entra en la revisión clínica de ítems', () => {
   const posteriores = leer('items/items-posteriores.json').items;
   assert.ok(posteriores.length > 0);
   assert.deepEqual(itemsDeRevision(posteriores), []);
