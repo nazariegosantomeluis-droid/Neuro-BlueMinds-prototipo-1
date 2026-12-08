@@ -9,6 +9,9 @@ import { fichaDeCalidad, fichaHTML } from './clinico/ficha-calidad.js';
 import { activoEn } from './clinico/apoyo.js';
 import { renderLatencia, latenciaDelModelo } from './latencia.js';
 import { CLAVE_MODO_CLINICO, leerModoClinico, modoDeUso } from './modo-uso.js';
+import { renderModelos } from './modelos/modelos-pantalla.js';
+import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor } from './modelos/redactor.js';
+import { historialDelNino } from './panel/panel.js';
 import { correrAutoprueba, firmaDeTableta, vigente, paraLaSesion, AUTOPRUEBA_KEY } from './autoprueba.js';
 import { tabletaDe } from './dispositivo.js';
 import { renderClinico, APOYO_PREF } from './clinico/clinico-pantalla.js';
@@ -274,6 +277,18 @@ async function init() {
   } catch {
     state.latencias = null;
   }
+  // Modelos del modo clínico (tanda 15): el banco calibrado (IRT) y el modelo de predicción se
+  // entrenan fuera de la tableta; si no existen, esos modelos dicen que no están disponibles.
+  const opcional = async (ruta) => {
+    try {
+      const r = await fetch(ruta);
+      return r.ok ? await r.json() : null;
+    } catch {
+      return null;
+    }
+  };
+  state.banco = await opcional('config/irt.json');
+  state.modeloPrediccion = await opcional('config/modelo-prediccion.json');
   // Estado de cada archivo del banco (items/licencias.csv): en modo de estudio, una actividad con
   // imágenes provisionales o marcadores no arranca con un niño real (src/compuerta.js). Sin el
   // archivo, nada con imágenes del banco se considera apto.
@@ -432,7 +447,11 @@ function route() {
   else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() })) renderPausa();
   else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state, new URLSearchParams(query));
   else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null, clinico: enClinico() });
-  else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
+  else if (ruta === 'modelos') {
+    const nino = ninos.rows().find((n) => n.codigo === new URLSearchParams(query).get('nino'));
+    const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
+    leerRedactor(almacen.storage).then((redactor) => renderModelos(app, { state, nino, historial: historia, modo: modoActual(), banco: state.banco, modeloPrediccion: state.modeloPrediccion, fiabilidad: null, redactor, auditar }));
+  } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
   else if (ruta === 'clinico')
     renderClinico(app, {
       estudio: enEstudio(),
@@ -451,7 +470,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), fijarModoClinico: (si) => { prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify(c)); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: c?.url ? new URL(c.url).host : null }); } }, fijarModoClinico: (si) => { prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {
