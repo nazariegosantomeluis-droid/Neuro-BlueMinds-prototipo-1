@@ -24,9 +24,6 @@ test('el menú del terapeuta no deja terminar sin motivo', async () => {
   assert.match(src('app.js'), /if \(res\.cerrar\) \{\n\s+capa\.remove\(\);/);
 });
 
-test('la galería tiene el contenedor del botón F3 y el botón se ancla a él', () => {
-  const galeria = src('paginas.js').slice(src('paginas.js').indexOf('export function renderGaleria'), src('paginas.js').indexOf('function fichaHTML'));
-  assert.ok(galeria.includes('<div id="enlace-f3"></div>'), 'falta <div id="enlace-f3"></div> en la galería');
-  assert.match(src('enlaces.js'), /querySelector\('#enlace-f3'\)\?\.append\(boton\)/);
-  assert.doesNotMatch(src('enlaces.js'), /querySelector\('h1'\)/);
+test('la galería ya no tiene el botón del formulario F3 (tanda 15)', () => {
+  assert.doesNotMatch(src('paginas.js'), /enlace-f3/);
 });

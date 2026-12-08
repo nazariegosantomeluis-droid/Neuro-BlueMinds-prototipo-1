@@ -79,15 +79,16 @@ const paso = (n, id, titulo) =>
 
 // ---------- Paso 1: actividad ----------
 
+// Fuera del modo de estudio se usan con niños (tanda 15); en el modo de estudio, solo en la demostración.
 const NOTA_GRUPO = {
-  posterior: 'Prototipos de actividades que el Catálogo deja para después del piloto. Solo se abren en modo experto y todavía no se usan con niños.',
-  investigacion:
-    'El Catálogo deja estas actividades en investigación: antes de usarlas hay que definir sus indicadores en el Modelo matemático. Sus prototipos solo se abren en modo experto, para revisarlas.',
+  posterior: 'Actividades fuera del estudio de validación. Su contenido clínico es una propuesta que revisan los especialistas.',
+  investigacion: 'Actividades en investigación: sus indicadores propios están en definición en el Modelo matemático. Su contenido clínico es una propuesta que revisan los especialistas.',
 };
+const NOTA_ESTUDIO = ' En el modo de estudio solo se abren en la demostración, sin niño.';
 
 function actividadesHTML({ state, actual }) {
-  // Con una sesión normal en curso no se puede cambiar a modo experto: se termina primero.
-  const sesionNormal = Boolean(state.session && !state.session.experto);
+  // En el modo de estudio, con una sesión normal en curso no se puede cambiar a modo experto.
+  const sesionNormal = Boolean(state.estudio && state.session && !state.session.experto);
   return gruposVisibles(grupos(state.catalogo, state.fichas, state.problemas))
     .filter((g) => g.actividades.length)
     .map((g) => {
@@ -96,8 +97,8 @@ function actividadesHTML({ state, actual }) {
       const nota = !posterior
         ? ''
         : sesionNormal
-          ? 'Hay una sesión normal en curso. Termínala para probar estas actividades, que solo se abren en modo experto.'
-          : NOTA_GRUPO[g.id];
+          ? 'Hay una sesión del estudio en curso. Termínala para probar estas actividades en la demostración.'
+          : NOTA_GRUPO[g.id] + (state.estudio ? NOTA_ESTUDIO : '');
       const tarjetas = g.actividades
           .map(
             ({ id }) => `
@@ -273,7 +274,7 @@ export function renderInicio(app, ctx, msg = '') {
   const disponibles = gruposVisibles(grupos(state.catalogo, state.fichas, state.problemas)).flatMap((g) => g.actividades.map((a) => a.id));
   const actividad = disponibles.includes(f.actividad) ? f.actividad : disponibles[0];
   const ficha = state.fichas[actividad];
-  const deUsoPosterior = Boolean(ficha && requiereModoExperto(ficha));
+  const deUsoPosterior = Boolean(ficha && requiereModoExperto(ficha, state.estudio));
   const problemas = [...(state.problemas[actividad] ?? []), ...(state.problemas.items ?? []), ...(deUsoPosterior ? (state.problemas.posteriores ?? []) : [])];
   const lista = Boolean(ficha && !problemas.length);
   const forzado = lista && deUsoPosterior;
@@ -339,7 +340,7 @@ export function renderInicio(app, ctx, msg = '') {
                  <h2 id="pausa-titulo">Pausa guiada</h2>
                  <p class="meta">${esc(EN_UNA_LINEA['ACT-17'])} No mide nada.</p>
                  ${
-                   pausaGuiadaPermitida({ sesion: state.session })
+                   pausaGuiadaPermitida({ sesion: state.session, estudio: state.estudio })
                      ? '<div class="acciones"><a class="boton" href="#pausa">Abrir la pausa guiada</a></div>'
                      : `<p class="ayuda">${esc(PAUSA_SOLO_EXPERTO)}</p>`
                  }

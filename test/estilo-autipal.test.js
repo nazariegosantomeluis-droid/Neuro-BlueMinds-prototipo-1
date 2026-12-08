@@ -195,10 +195,16 @@ test('la calibración de 5 cm no cambia', () => {
 
 // ---------- Encabezado ----------
 
-test('el encabezado del adulto lleva AutiPal, la línea de la herramienta y el aviso de prototipo', async () => {
-  const { marcaHTML, navHTML, LINEA_HERRAMIENTA, AVISO_PROTOTIPO } = await import('../src/paginas.js');
+test('el encabezado del adulto lleva AutiPal, el modo de uso, la línea de la herramienta y el aviso de que no diagnostica', async () => {
+  const { marcaHTML, navHTML, LINEA_HERRAMIENTA, AVISO_PROTOTIPO, fijarModoVisible } = await import('../src/paginas.js');
   assert.equal(LINEA_HERRAMIENTA, 'Herramienta de apoyo y medición para el terapeuta');
-  assert.equal(AVISO_PROTOTIPO, 'Prototipo para revisión de expertos. No es una herramienta diagnóstica.');
+  // Tanda 15: ya no es un prototipo para revisión de expertos; el aviso de que no diagnostica se queda.
+  assert.equal(AVISO_PROTOTIPO, 'No es una herramienta diagnóstica.');
+  assert.match(marcaHTML(), /data-modo-uso-etiqueta="prototipo">Demostración</);
+  fijarModoVisible('clinico');
+  assert.match(marcaHTML(), />Modo clínico</);
+  fijarModoVisible('otro');
+  assert.match(marcaHTML(), />Demostración</);
   for (const html of [marcaHTML(), navHTML('inicio'), navHTML('galeria')]) {
     assert.match(html, /alt="AutiPal"/);
     assert.ok(html.includes(`<p class="marca-linea">${LINEA_HERRAMIENTA}</p>`));
@@ -210,7 +216,7 @@ test('el encabezado del adulto lleva AutiPal, la línea de la herramienta y el a
     assert.notEqual(decl.visibility, 'hidden', selector);
   }
   const index = texto('index.html');
-  assert.match(index, /<title>AutiPal · Prototipo E13<\/title>/);
+  assert.match(index, /<title>AutiPal<\/title>/);
   // Todas las pantallas del adulto con pestañas usan el encabezado común.
-  for (const ruta of ['src/inicio.js', 'src/sesiones.js', 'src/revision.js', 'src/f3.js', 'src/ninos-pantalla.js']) assert.match(texto(ruta), /navHTML\(/, ruta);
+  for (const ruta of ['src/inicio.js', 'src/sesiones.js', 'src/revision.js', 'src/ninos-pantalla.js']) assert.match(texto(ruta), /navHTML\(/, ruta);
 });

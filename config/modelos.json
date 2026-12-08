@@ -1,0 +1,5 @@
+{
+ "nota": "Modelos entrenados o calibrados fuera de la tableta (tanda 15). banco: lo escribe node tools/calibrar-irt.mjs; prediccion: node tools/entrenar-prediccion.mjs. Vacíos hasta tener datos reales: los modelos que dependen de ellos dicen que no están disponibles.",
+ "banco": null,
+ "prediccion": null
+}

@@ -1,4 +1,4 @@
-# AutiPal · Prototipo E13
+# AutiPal
 
 > **Actividades fuera del piloto ocultas por defecto.** El repositorio tiene las 14 actividades del Catálogo que no son del piloto (sección 6), como prototipos para que el equipo revise su mecánica. Con el **modo experto** apagado, que es el valor por defecto (también en GitHub Pages), la aplicación muestra solo ACT-01, ACT-02 y ACT-07.
 
@@ -6,7 +6,7 @@
 
 **AutiPal** es la aplicación de Neuro-BlueMinds: una herramienta de apoyo y medición para el terapeuta que trabaja con niñas y niños autistas de 4 a 10 años. Registra cada ensayo, con sus tiempos y su calidad, de lo que el niño hace en actividades breves de selección en una pantalla táctil (la precisión de los tiempos en cada tableta se medirá con H8.2).
 
-> **Prototipo para revisión de expertos. No es una herramienta diagnóstica.**
+> **Herramienta de apoyo y medición para el terapeuta. No es una herramienta diagnóstica.**
 > No es una intervención ni un instrumento de diagnóstico. No calcula puntajes, niveles ni perfiles del niño.
 
 Este prototipo sirve para que un panel de 6 a 9 expertos (terapia de lenguaje, terapia ocupacional, psicología y terapia conductual) juzgue si las actividades son relevantes y claras (validez de contenido). La aplicación del estudio será esta misma web, instalable (PWA) en tabletas Android; la decisión es provisional hasta medir la latencia de cada tableta (hoja de ruta, H8.2). Las fichas de las actividades y el formato del registro son archivos de datos independientes del código.
@@ -21,7 +21,7 @@ Este prototipo sirve para que un panel de 6 a 9 expertos (terapia de lenguaje, t
 
 Son las tres del estudio piloto (Catálogo de actividades, sección 5) y las únicas que se usan en una sesión con un niño.
 
-**Uso posterior, con prototipo.** El Catálogo las habilita después del piloto y de su propia validez de contenido. Aquí ya se pueden revisar, pero **solo se abren en modo experto**: sus sesiones llevan `EXP-`, y sus ítems no entran en la revisión clínica ni en el formulario F3.
+**Uso posterior, con prototipo.** El Catálogo las habilita después del piloto y de su propia validez de contenido. Desde la tanda 15 se usan con niños en el **modo clínico**; en el **modo de estudio** solo se abren en la demostración (sus sesiones llevan `EXP-`). Sus ítems no entran en la revisión clínica de la muestra.
 
 | Código | Nombre | Qué hace el niño | Modalidad | Bandas |
 |---|---|---|---|---|
@@ -38,14 +38,14 @@ Son las tres del estudio piloto (Catálogo de actividades, sección 5) y las ún
 | ACT-16 | Forma la palabra | Forma el nombre de un dibujo tocando sus sílabas o sus letras en orden, o una frase con sus palabras; una pieza sobra | V y AV | B1 a B4 |
 | ACT-17 | Pausa guiada | Mira un globo que se infla y se desinfla despacio. No mide nada. Solo en una sesión en modo experto | — | Sin bandas |
 
-**En investigación, con prototipo.** El Catálogo deja dos actividades en investigación: antes de usarlas hay que definir sus indicadores en el Modelo matemático. Su prototipo sirve para que el equipo revise la mecánica. Se abren solo en modo experto, van aparte en el inicio, en un grupo plegado, y no entran en el piloto, en la revisión clínica ni en el formulario F3.
+**En investigación, con prototipo.** El Catálogo deja dos actividades en investigación: antes de usarlas hay que definir sus indicadores en el Modelo matemático. Su prototipo sirve para que el equipo revise la mecánica. Van aparte en el inicio, en un grupo plegado; desde la tanda 15 se usan con niños en el modo clínico y no entran en el estudio de validación.
 
 | Código | Nombre | Qué hace el niño | Modalidad | Bandas |
 |---|---|---|---|---|
 | ACT-12 | Elige y descubre | Elige entre dos cofres; uno tiene la estrella más veces que el otro (9, 8 o 7 de cada 10). En B3 y B4, en las 80 elecciones de dos bloques esa ventaja pasa al otro cofre una vez, en la elección 41 | Solo V | B1 a B4 |
 | ACT-13 | Espera la señal | Toca el pez cuando aparece y deja sin tocar la nube. Las bandas cambian la proporción de nubes (de 5 a 2 de cada 10) y el ritmo | Solo V | B1 a B4 |
 
-Todo el contenido clínico de las 14 actividades (oraciones, palabras, rimas, historias, emociones, ejemplares poco típicos, objetivos y contraindicaciones propias) es una **propuesta**: cada ficha lo dice en `notaPrototipo` y lista en `pendientesClinicos` las decisiones que faltan. Todas tienen `revisionClinica` vacío, se abren solo en modo experto y no entran en la revisión clínica ni en el formulario F3.
+Todo el contenido clínico de las 14 actividades (oraciones, palabras, rimas, historias, emociones, ejemplares poco típicos, objetivos y contraindicaciones propias) es una **propuesta**: cada ficha lo dice en `notaPrototipo` y lista en `pendientesClinicos` las decisiones que faltan. Todas tienen `revisionClinica` vacío. Desde la tanda 15 se usan con niños en el modo clínico; en el modo de estudio, solo en la demostración.
 
 Ensayos por bloque (Arquitectura 4.4: de 20 a 40, 30 por defecto). Donde la mecánica no lo permite, la ficha lo explica en `ensayosExcepcion`:
 
@@ -68,7 +68,7 @@ Cada actividad se describe en una ficha técnica en [`fichas/`](fichas/). El mot
 ## Datos y seguridad en la tableta (H6)
 
 - **Aplicación instalable sin conexión (H6.1).** `manifest.webmanifest` (AutiPal, pantalla completa, íconos de 192 y 512 px) y el trabajador de servicio `sw.js`, que al instalarse guarda todos los archivos de `sw-archivos.json` (la aplicación, las fichas, el banco y las imágenes; nunca datos de niños). Cada pedido va primero a la red y, sin red o si tarda más de 3 s, se sirve lo guardado. Si agregas, quitas o cambias un archivo, corre `node tools/generar-sw.mjs` (la prueba `test/instalable.test.js` lo comprueba): escribe la lista y la huella de los archivos en `sw.js` (`VERSION`). Así cada cambio publicado cambia `sw.js`, el navegador instala la versión nueva con los archivos nuevos y, al activarla, borra las cachés anteriores. Falta medir en la tableta más lenta que arranque en menos de 10 s sin red (H8.2).
-- **Almacén cifrado y PIN (H6.2; Arquitectura 9.3; RNF-06).** `src/almacen.js` guarda los registros en IndexedDB cifrados con AES-GCM de 256 bits (WebCrypto), con un vector inicial aleatorio por escritura y la clave del registro como dato autenticado. Lo cifrado se guarda como bytes (sin pasar por base64, que con varios MB bloqueaba la pantalla en cada ensayo) y las escrituras de un mismo registro que esperan en la cola se juntan en una sola, la última; lo guardado en base64 por versiones anteriores se sigue leyendo. La llave se deriva del PIN del terapeuta (8 dígitos o más al crearlo, decisión P12; un PIN de 6 o 7 dígitos creado antes sigue abriendo la tableta) con PBKDF2-SHA-256 de 600,000 iteraciones y una sal aleatoria de 16 bytes; no se exporta y solo vive en memoria mientras la aplicación está desbloqueada. El PIN no se guarda en ninguna parte y no se puede recuperar. La primera vez se crea el PIN y los registros sin cifrar de versiones anteriores (en `localStorage`) pasan al almacén y se borran de donde estaban. Las pantallas con datos de niños (inicio, sesiones, niños inscritos y panel) piden el PIN; la galería, la revisión clínica, el formulario F3, los créditos y la calibración se abren sin él. El modo del terapeuta se bloquea tras 5 minutos sin uso, pero nunca con la pantalla del niño a la vista: el bloqueo llega al volver al adulto. Después de 5 PIN equivocados seguidos hay que esperar 30 s, y la espera se duplica con cada fallo hasta 15 min; se guarda en IndexedDB, así que recargar la página no la reinicia (H8.5).
+- **Almacén cifrado y PIN (H6.2; Arquitectura 9.3; RNF-06).** `src/almacen.js` guarda los registros en IndexedDB cifrados con AES-GCM de 256 bits (WebCrypto), con un vector inicial aleatorio por escritura y la clave del registro como dato autenticado. Lo cifrado se guarda como bytes (sin pasar por base64, que con varios MB bloqueaba la pantalla en cada ensayo) y las escrituras de un mismo registro que esperan en la cola se juntan en una sola, la última; lo guardado en base64 por versiones anteriores se sigue leyendo. La llave se deriva del PIN del terapeuta (8 dígitos o más al crearlo, decisión P12; un PIN de 6 o 7 dígitos creado antes sigue abriendo la tableta) con PBKDF2-SHA-256 de 600,000 iteraciones y una sal aleatoria de 16 bytes; no se exporta y solo vive en memoria mientras la aplicación está desbloqueada. El PIN no se guarda en ninguna parte y no se puede recuperar. La primera vez se crea el PIN y los registros sin cifrar de versiones anteriores (en `localStorage`) pasan al almacén y se borran de donde estaban. Las pantallas con datos de niños (inicio, sesiones, niños inscritos y panel) piden el PIN; la galería, la revisión clínica, los créditos y la calibración se abren sin él. El modo del terapeuta se bloquea tras 5 minutos sin uso, pero nunca con la pantalla del niño a la vista: el bloqueo llega al volver al adulto. Después de 5 PIN equivocados seguidos hay que esperar 30 s, y la espera se duplica con cada fallo hasta 15 min; se guarda en IndexedDB, así que recargar la página no la reinicia (H8.5).
 - **Desviaciones de Arquitectura por la decisión D1 (aplicación web):**
   - **La web no puede bloquear capturas de pantalla** (Arquitectura 9.3: «no permite hacer capturas de pantalla del panel»). Lo cubren el bloqueo de la tableta con código, el bloqueo por inactividad y la capacitación de los terapeutas.
   - **La llave se deriva del PIN** (Arquitectura 9.3: «la llave se guarda en el almacén seguro de llaves del sistema operativo»). El navegador no tiene acceso a ese almacén; la seguridad depende de que el PIN no sea trivial y del bloqueo de la tableta.
@@ -88,13 +88,14 @@ El piloto va sin servidor (decisión D6, 24 nov 2026). Todo lo que sale o entra 
 - **Almacenamiento persistente (tanda 10).** Al crear o escribir el PIN, la aplicación pide al navegador que no borre los datos del sitio aunque le falte espacio (`navigator.storage.persist`), y «Salida de datos» dice si se concedió. Instalar la aplicación en la tableta suele permitirlo.
 - **Configuración firmada (`tools/configuracion.mjs`).** `node tools/configuracion.mjs --llaves investigador-privadas.json entrada.json configuracion.json` firma el padrón (código, ícono, color, edad en meses, consentimiento, video, modo de fase y banda fija; nada más) y los resultados del entorno de análisis (modalidad con mejor desempeño y nivel B, con fecha). Al cargarla, la tableta queda en **modo de estudio**: el padrón, el consentimiento y el modo de fase son los de la configuración y el terapeuta no los cambia ni inscribe niños; el panel muestra esos resultados (plantillas MOD-01, MOD-02 y NVB-01). Una firma inválida, una configuración igual o más vieja o una para otra tableta se rechazan y quedan en la auditoría.
 - **Modo de estudio y descargas.** En modo de estudio, las descargas sin cifrar (registro, sesiones, indicadores y cada sesión) solo llevan datos ficticios (demostración y modo experto), la auditoría no se descarga y «Borrar» solo borra lo ficticio (Arquitectura 9.2). La banda fija de cada niño la trae la configuración: en «Niños inscritos» el selector queda desactivado. Si no cargan las llaves del investigador, la tableta no sabe si tiene una configuración y se comporta como en modo de estudio (`modoEstudio` en `src/transporte/salida.js`). Sin configuración (prototipo para la revisión de expertos), las descargas siguen como antes, salvo la de indicadores, que en cualquier modo solo lleva las sesiones en las que el panel los muestra (la fase 3, la demostración y el modo experto; decisión R16).
+- **Modo clínico (tanda 15; `src/modo-uso.js`).** Para usar AutiPal con los pacientes de un consultorio, fuera del estudio. Lo activa el administrador en «Ajustes → Personas y tableta» («Activar el modo clínico»; queda en la auditoría como `modo_uso`). En el modo clínico el terapeuta inscribe niños en «Niños inscritos» (código seudónimo, edad en meses, video y consentimiento; ningún dato que identifique), fija su modo de fase y su banda, y hace sesiones con las 17 actividades; los registros quedan cifrados con los PIN de las personas y el consultorio puede descargarlos. El modo de estudio (configuración firmada) manda sobre el clínico. Sin ninguno de los dos, la tableta está en **demostración**: solo el niño de demostración, la demostración y el modo experto. Reemplaza fuera del estudio la decisión P14.
 - **Llaves.** El investigador genera las suyas con `node tools/llaves.mjs <carpeta privada>` y copia la pública a `config/investigador.json` antes de etiquetar la versión del estudio. Las del repositorio son de prueba (su privada está en `test/fixtures/llaves-prueba.json`); con ellas la tableta rechaza toda configuración firmada (no entra al modo de estudio) y «Salida de datos» avisa que no se usen con datos de niños reales.
 - **Servidor (después del piloto).** `docs/servidor/contrato.yaml` (OpenAPI 3) define los mismos lotes, recibos y configuración como recursos; `docs/servidor/plan.md` dice qué cambia (solo el transporte), qué requisitos de Arquitectura 9.1 a 9.6 tendrá que cumplir el servidor y la lista de verificación de despliegue. `test/servidor-prueba.mjs` implementa el contrato en Node, sin dependencias, solo para las pruebas: `test/sincronizacion.test.js` comprueba cero pérdidas y cero duplicados con cortes de red al azar. No hay nada desplegado.
 
 ## Verificación (H8)
 
 - **Integración (H8.3; Arquitectura 13.1; RF-02).** `test/integracion.test.js` simula 500 sesiones de 25 niños ficticios con la secuencia del estudio, más corta (familiarización, 5 sesiones de la fase 1, 4 de la fase 2, 8 de la fase 3 y 2 de cierre), con el motor real en tiempo simulado, la regla de adaptación, la envolvente, la alerta temprana y la auditoría, y comprueba que ningún campo obligatorio quede vacío. Qué campo es obligatorio y en qué condición está en `tools/campos-obligatorios.mjs`. `node tools/integracion.mjs` escribe el resultado en [`docs/verificacion/integracion.json`](docs/verificacion/integracion.json).
-- **Seguridad (H8.5; Arquitectura 9.5).** Revisión con OWASP MASVS, perfil básico, adaptada a la web: [`docs/verificacion/masvs.md`](docs/verificacion/masvs.md), con sus hallazgos. Las comprobaciones automáticas están en `test/seguridad.test.js`. Desde esta revisión: espera creciente tras 5 PIN equivocados, política de seguridad del contenido en `index.html` (solo recursos propios, sin scripts en línea ni conexiones a otros sitios), sin referente al salir y sin arrancar dentro de un marco ajeno.
+- **Seguridad (H8.5; Arquitectura 9.5).** Revisión con OWASP MASVS, perfil básico, adaptada a la web: [`docs/verificacion/masvs.md`](docs/verificacion/masvs.md), con sus hallazgos. Las comprobaciones automáticas están en `test/seguridad.test.js`. Desde esta revisión: espera creciente tras 5 PIN equivocados, política de seguridad del contenido en `index.html` (solo recursos propios y sin scripts en línea; desde la tanda 15 permite conexiones HTTPS para el redactor con IA del modo clínico, hallazgo H-10), sin referente al salir y sin arrancar dentro de un marco ajeno.
 - **Informe de verificación (H8.6, borrador).** [`docs/verificacion/informe-verificacion.md`](docs/verificacion/informe-verificacion.md): requisito por requisito (RF-01 a RF-12 y RNF-01 a RNF-10), cómo se verificó, con qué prueba y qué queda pendiente de H7 (servidor), H8.2 (latencia), H8.4 (usabilidad) y H3.7 (R). `test/requisitos.test.js` agrega las pruebas de RF-01 (una actividad nueva solo con su ficha) y RNF-01 (reloj monótono).
 
 ## Cómo correrlo localmente
@@ -183,9 +184,7 @@ En iPad, el sonido se activa con el toque en «Empezar»; antes de eso, Safari n
 - Después del cierre, el adulto toca dos veces la esquina para ver el resumen de la sesión, bloque por bloque, con el nivel de apoyo de cada uno.
 - Los 6 s del inicio y los 5 s del cierre son una propuesta (`fichas/sesion.json`); el Catálogo solo fija la transición.
 
-**Modo experto de la aplicación.** Es el interruptor «Modo experto» del encabezado de las pantallas del adulto (`src/modo-experto.js`). Empieza apagado y se guarda en este dispositivo (`localStorage`, clave `nbm.modoExperto`).
-- **Apagado:** el inicio, la galería, las sesiones y el formulario F3 muestran solo ACT-01, ACT-02 y ACT-07, sin los grupos «En preparación» ni «En investigación» y sin la pausa guiada; tampoco hay sesiones en modo experto. «Sesiones» oculta los bloques de las demás actividades y dice cuántos ensayos no muestra; la descarga de cada sesión y la del registro siguen completas.
-- **Encendido:** se ven todas las actividades, y en el inicio aparece la casilla de la sesión en modo experto.
+**Modo experto de la aplicación.** Es el interruptor «Modo experto» del encabezado de las pantallas del adulto (`src/modo-experto.js`). Empieza apagado y se guarda en este dispositivo (`localStorage`, clave `nbm.modoExperto`). Encendido, en el inicio aparece la casilla de la sesión en modo experto. Desde la tanda 15 ya no esconde actividades: las 17 se ven siempre.
 
 **Sesión en modo experto.** Con el modo experto de la aplicación encendido, se elige en el inicio, antes de empezar la sesión, y solo con la demostración (sin niño). Permite elegir cualquier actividad, banda y modalidad. No hace la referencia motora.
 - Durante el ensayo muestra el código del ítem en la esquina inferior izquierda.
@@ -195,7 +194,6 @@ En iPad, el sonido se activa con el toque en «Empezar»; antes de eso, Safari n
 **Galería de ítems** (`#galeria`). Muestra todos los ítems por actividad y banda: el código, la consigna, las opciones con la correcta marcada y el estado de revisión. También incluye la ficha técnica de la actividad.
 - Por defecto muestra solo la muestra para expertos; una casilla muestra todos.
 - Los filtros quedan en el enlace, así que una vista se puede compartir. Por ejemplo, `#galeria?actividad=ACT-02&banda=B4&todos=1` o `#galeria?actividad=ACT-07&banda=B2&pareja=1`.
-- Si [`config/enlaces.json`](config/enlaces.json) tiene el campo `formularioF3`, la galería muestra el botón «Calificar en el formulario F3», que abre ese enlace en otra pestaña. Sin el archivo (o sin el campo), no se muestra nada.
 
 **Sesiones** (`#sesiones`). Cada sesión guardada en el dispositivo es una tarjeta con su fecha, su participante (por su ícono y su código abreviado, nunca por un dato personal), la referencia motora, sus pausas y el resumen de cada bloque, con las mismas líneas descriptivas del fin de bloque.
 
@@ -327,36 +325,35 @@ Funciones del horizonte 1 del análisis de novedad. Lo que no está en el Protoc
 - **Formato abierto (`docs/datos/`).** `diccionario.md` (cada columna del registro, de sesiones, de indicadores y de los lotes, con tipo, unidad y regla) y los esquemas JSON en `docs/datos/esquemas/`, generados con `node tools/diccionario.mjs` desde las tablas de este README y los datos de la aplicación. `test/formato-abierto.test.js` falla si no están al día, si una columna exportada no tiene descripción o si un archivo exportado no cumple su esquema. `CITATION.cff` y `docs/datos/licencia-propuesta.md` quedan como propuesta: la licencia del código y el DOI los decide Luis.
 - **Investigación (`docs/investigacion/`).** `prerregistro-alerta-temprana.md` (idea 6: hipótesis, variables ya registradas, análisis de R13 recalculado solo con los ensayos previos a cada episodio y criterios de éxito, listo para OSF; nada se muestra durante el piloto, INV-9) y `consejo-asesor.md` (idea 8: papel, composición, qué revisa y cómo se reconoce la participación; sin datos personales).
 
-## Revisión de expertos (tanda 10)
+## Modelos del modo clínico (tanda 15)
 
-- **Formulario de opinión (`#opinion`; `src/opinion.js` y `src/opinion-datos.js`).** Separado del F3: el F3 mide la validez de contenido de las actividades; este, si la plataforma funciona como el experto espera en su práctica. Se abre desde el inicio («Revisión de expertos») y desde el menú, sin PIN y sin cuenta, y no pide datos personales más allá de las iniciales, la profesión y los años de experiencia. Por cada área (inicio y padrón, familiarización, sesión del niño en ACT-01, ACT-02 y ACT-07, menú del terapeuta, registros al cerrar, panel, sesiones e indicadores, modo sin conexión y PIN): «¿Funciona como esperaría en su práctica?» (sí, con problemas, no), «¿Qué cambiaría?» y la gravedad si hay problema (menor, importante, impide usarla). Al final: qué falta, qué sobra y si la usaría con sus pacientes y por qué. Lo escrito se guarda en el dispositivo del experto mientras lo llena y se descarga en un CSV con la versión y el commit en cada fila, como el F3.
-- **Unir las opiniones.** `node tools/unir-opinion.mjs opinion-*.csv` escribe `opinion-problemas.csv` (las áreas con problemas, ordenadas por la gravedad más alta y por el número de expertos que las señalan, con lo que cambiarían), `opinion-areas.csv` y `opinion-abiertas.csv`. Si un experto envió dos veces, cuenta la más reciente.
+Por decisión de Luis (8 dic 2026), los modelos del anexo M del Documento Maestro se calculan en la tableta, **solo fuera del modo de estudio** (Arquitectura 6.1 los dejaba al entorno de análisis; el estudio sigue usando solo los indicadores del Protocolo). Pantalla `#modelos?nino=…` (botón «Modelos del niño» en el panel). Todo sale del registro local, con semilla fija (el mismo registro da los mismos resultados). Cada resultado lleva su intervalo de 95 % y su n; por debajo de su mínimo dice «No disponible» y por qué. **Describen; no deciden ni cambian nada de la sesión** (como la alerta temprana, INV-9), y no diagnostican.
+
+| Modelo | Dónde | Qué da | Mínimo | Archivo |
+| --- | --- | --- | --- | --- |
+| Ex-Gaussiana (M2.1) | Cada actividad | μ, σ y τ (cola lenta) en ms, máxima verosimilitud e intervalo bootstrap | 150 tiempos válidos (τ depende de la cola) | `src/modelos/tiempos.js` |
+| Difusión EZ (M2.2; Wagenmakers et al., 2007) | Ensayos de dos opciones | Deriva v, separación a y tiempo no decisional; reproduce el ejemplo del artículo (v = .100, a = .140, Ter = .300) | 100 ensayos | `src/modelos/tiempos.js` |
+| Curva de adquisición (M4.1) | Cada actividad | Techo λ y ritmo α por presentación, con el azar g de cada ítem | 60 presentaciones | `src/modelos/aprendizaje.js` |
+| Refuerzo de dos tasas (M4.3) | ACT-12 | α⁺, α⁻ y β por máxima verosimilitud, intervalos por aproximación de Laplace | 40 elecciones | `src/modelos/aprendizaje.js` |
+| Retención (M4.5) | Reapariciones a 1, 3 y 7 sesiones | Aciertos por demora, R∞ y constante T | 3 demoras con 5 o más | `src/modelos/aprendizaje.js` |
+| Matriz de confusión (M7.3) | ACT-14 | Emoción del rostro → emoción elegida | 20 respuestas | `src/modelos/datos.js` |
+| Tendencia con filtro de Kalman (M8.1) y puntos de cambio (M8.4) | A1 a A5 por actividad | Nivel y pendiente con intervalo; sesiones donde empieza un tramo nuevo (segmentación binaria con BIC) | 4 sesiones | `src/modelos/longitudinal.js` |
+| Cambio fiable (M8.2) | A1 y A2 | RCI de Jacobson y Truax | Solo con la fiabilidad test-retest del piloto ≥ 0.75 (Modelo 6.3); hoy no disponible | `src/modelos/longitudinal.js` |
+| Red de indicadores (M13) | Entre sesiones | Correlaciones parciales con contracción; solo los pares con intervalo que deja fuera el 0. Exploratoria | 15 sesiones | `src/modelos/longitudinal.js` |
+| IRT (M14) | Cada actividad | Habilidad θ (EAP, 3PL con g = 1/opciones) | Banco calibrado fuera de la tableta (`node tools/calibrar-irt.mjs registro-*.csv` → `config/modelos.json (campo banco)`, Rasch); hoy no disponible | `src/modelos/irt.js` |
+| Red bayesiana de estado | Última sesión por actividad | Probabilidad de cansancio y de desregulación con cinco señales que ya se miden (enlentecimiento, sin respuesta, anticipatorias, variabilidad y señal de regulación), inferencia exacta. **Parámetros propuestos, sin validar**: se calibran con los episodios que marque el terapeuta | Una señal con datos | `src/modelos/estado.js` |
+| Predicción entrenada (M8.3) | Próxima sesión | Probabilidad de terminar antes, regresión logística. **La aplicación no trae modelo**: se entrena fuera con datos reales (`node tools/entrenar-prediccion.mjs --sesiones … --indicadores …` → `config/modelos.json (campo prediccion)`, validación cruzada agrupada por niño) y solo se usa con 200 sesiones o más y AUC ≥ 0.70 | — | `src/modelos/prediccion.js` |
+
+**Redactor con IA (`src/modelos/redactor.js`).** Apagado por defecto. Un administrador lo configura en «Personas y tableta» (dirección HTTPS del servicio, de preferencia un servidor del consultorio que haga de intermediario; modelo; clave, guardada cifrada). En `#modelos`, «Redactar un borrador» manda solo los números de los modelos, sin el código del niño, fechas ni texto libre (se puede ver antes lo que se manda), con instrucciones fijas: usar solo esos números, decir la incertidumbre, no diagnosticar, no calificar como progreso o retroceso ni decir «sin cambio» (R17) y no recomendar tratamientos. El borrador se muestra marcado como generado por IA, no se guarda en el registro y queda en la auditoría solo cuántos caracteres salieron y a qué servicio. Nunca en el modo de estudio. Para permitirlo, la política de seguridad del contenido acepta conexiones HTTPS (hallazgo H-10 de `docs/verificacion/masvs.md`).
+
+**Límites.** τ resume las respuestas muy lentas y se asocia con momentos de distracción, pero no mide un solo proceso; los parámetros de difusión dependen de la tarea. Con un solo niño y pocas sesiones, la red y los puntos de cambio son inestables. Un tramo nuevo puede venir de otra tableta, una pausa larga o un cambio de banda. Nada de esto se ha validado todavía con niños: se valida en el piloto.
+
+## Revisión de expertos (tanda 10; tanda 15)
+
+Desde la tanda 15 (decisión de Luis, 8 dic 2026) ya no hay formularios para los especialistas (el F3 y el de opinión se quitaron con sus herramientas): ellos ven la plataforma completa en vivo y dicen qué está bien, qué está mal y qué cambiar. Lo que decidan sobre cada ítem e imagen se registra con la revisión clínica (`#revision`, desde Ajustes → Personas y tableta).
+
+
 - **Niño de demostración.** «Crear niño de demostración» (inicio) siembra un niño ficticio (código `demo-nino`, ícono de estrella verde) con 12 sesiones del simulador con el motor real: familiarización, 5 de la fase 1 (la línea base), 2 de la fase 2 y 4 de la fase 3 (`config/demo-historia.json`, generado con `node tools/demo-historia.mjs`). Así el experto ve el panel con indicadores, comparación con la línea base y adaptaciones sin hacer 15 sesiones, y puede seguir haciendo sesiones con él. Sus sesiones son `DN-…`: tienen historia de niño, pero nunca salen en un lote y en modo de estudio se descargan como datos ficticios. «Borrar el niño de demostración» lo quita con sus sesiones y sus ensayos. Al cargar una configuración firmada se quita con toda su historia, y en modo de estudio no se puede crear: no convive con los niños del estudio.
-
-## Formulario F3 de validez de contenido
-
-`#formulario` es el formato F3 con el que el panel de expertos califica las tres actividades del piloto (Catálogo, sección 2.3). Cualquier persona con el enlace puede llenarlo, sin cuenta:
-
-1. El experto recorre cada actividad (con enlaces a su galería y al inicio para probarla) y la califica de 1 (nada) a 4 (mucho) en relevancia, claridad de la mecánica, claridad de los ítems de cada banda, progresión de dificultad, adecuación cultural y seguridad sensorial. Solo la relevancia decide si la actividad se mantiene.
-2. Puede señalar ítems por su código (por ejemplo, `ACT02-B3-07`); el formulario avisa si el código no existe.
-3. Califica el conjunto, deja comentarios y responde los criterios de exclusión (si participa en el piloto o tiene un familiar en él) y el consentimiento.
-4. Las respuestas se guardan en su navegador mientras llena el formulario. Al final descarga `f3-<nombre>-<fecha>.csv` y lo envía por correo al coordinador (nazariegosantomeluis@gmail.com; el mismo para el formulario de opinión, en `src/contacto.js`). Si no puede descargar, «Copiar mis respuestas» deja el texto listo para pegar en el correo. Nada se envía a ningún servidor.
-
-**Análisis.** Con los archivos de todos los expertos:
-
-```bash
-node tools/unir-f3.mjs f3-*.csv
-```
-
-Escribe `f3-indices.csv` (I-CVI, κ* y decisión de cada pregunta), `f3-items.csv` (ítems señalados y cuántas veces) y `f3-comentarios.csv`, e imprime un resumen con el S-CVI/Ave. Sigue a Polit, Beck y Owen (2007):
-
-- I-CVI = expertos que califican con 3 o 4 / expertos válidos. Criterio: 0.78 o más con 6 o más expertos; 1.00 con 3 a 5; con menos de 3 no se decide.
-- κ* = (I-CVI − Pc) / (1 − Pc), con Pc = C(N, A) × 0.5^N; excelente si es mayor de 0.74, bueno de 0.60 a 0.74, regular de 0.40 a 0.59.
-- S-CVI/Ave = promedio del I-CVI de relevancia de las tres actividades; criterio 0.90.
-- No entran en los índices quien participa en el piloto, quien tiene un familiar en él o quien no dio su consentimiento. Si un experto envía dos veces, cuenta la respuesta más reciente.
-- Un ítem señalado por 2 o más expertos se cambia o se retira.
-
-El botón «Calificar en el formulario F3» de la galería abre `#formulario` según `config/enlaces.json` (`"formularioF3": "#formulario"`). También acepta una dirección `https://` externa.
 
 ## Pruebas
 
@@ -433,7 +430,6 @@ src/ninos-pantalla.js         Pantalla #ninos y confirmación «¿Es este niño?
 src/ninos.css                 Estilos del padrón
 src/referencia.css            Estilos del objetivo de la referencia motora
 src/frecuencia.js             Aviso de frecuencia de pantalla baja antes de cada bloque
-src/enlaces.js                Botón del formulario F3 en la galería
 src/styles.css                Estilos: marca AutiPal en el adulto, pantalla del niño neutra, temas claro y oscuro, unidad --cm
 src/engine/trial.js           Máquina de estados del ensayo y ejecución del bloque
 src/engine/clock.js           Medición del tiempo: performance.now, cuadros, foco
@@ -451,11 +447,8 @@ src/activities/cambia-regla.js  Pantalla de tarjeta y cajas, y figuras SVG (ACT-
 src/activities/referencia.js  Pantalla del objetivo de la referencia motora
 src/activities/demora.js      Pantalla de ACT-09: muestra, pausa en blanco y opciones
 fichas/                       Ficha técnica de cada actividad (JSON), estructura de la sesión (sesion.json) y temas de imágenes (temas.json)
-config/enlaces.json           Enlaces externos opcionales (formulario F3)
 config/latencias.json         Latencia del toque a la pantalla por modelo de tableta (tools/latencia.mjs). Hoy, vacía
 config/investigador.json      Llaves públicas del investigador (cifrar lotes; comprobar recibos y configuración). Hoy, de prueba
-src/opinion.js                Formulario de opinión de expertos (#opinion)
-src/opinion-datos.js          Opinión de expertos: áreas, preguntas, faltantes y CSV
 src/demo.js                   Niño de demostración: crearlo con su historia y borrarlo
 config/demo-historia.json     Historia sembrada del niño de demostración (tools/demo-historia.mjs)
 src/transporte/               Salida y entrada de datos (D6): formato, cifrado y firmas, transportes «archivo» y «servidor», importación
@@ -470,7 +463,6 @@ tools/medir-escenas.mjs       Mide a tamaño real si las escenas de ACT-04 se di
 tools/sonidos.mjs             Mide y corrige la sonoridad y el inicio de los sonidos de ACT-05
 tools/unir-revisiones.mjs     Une las revisiones clínicas en revision-consolidada.csv
 tools/aplicar-revision.mjs    Aplica la revisión consolidada al banco y a las fichas
-tools/unir-opinion.mjs        Une las opiniones de los expertos y ordena los problemas
 tools/demo-historia.mjs       Genera config/demo-historia.json
 tools/llaves.mjs              Genera las llaves del investigador responsable
 tools/latencia.mjs            Une la prueba #latencia con el montaje y escribe config/latencias.json
@@ -861,7 +853,7 @@ Las sesiones de demostración y del modo experto no tienen historia de un niño:
 
 ## Imágenes, pictogramas y audio
 
-**Imágenes provisionales (tanda 11).** Los ejemplares 1 y 2 de cada concepto son dibujos provisionales hechos con IA (`assets/img/<concepto>/1.jpg` y `2.jpg`, de José Miguel Fausto Tapia), con estado «propuesta» y su procedencia en `items/licencias.csv`. El ejemplar 3, reservado para las sondas, sigue como marcador `.svg` (fondo gris con el nombre del concepto): los dibujos recoloreados no sirven para sondas. Donde se ven (galería, F3, formulario de opinión y preparación de bloques de demostración) un aviso dice «Imágenes provisionales hechas con IA; se reemplazarán por fotografías». En modo de estudio, una actividad no arranca con un niño real si su ficha no tiene revisión clínica o si alguna de sus imágenes, incluidas las de las sondas, está en «propuesta» o es un marcador (`src/compuerta.js`; Arquitectura 4.4). La decisión R11 (fotografías a color para ACT-02, ejemplar 3 de un objeto distinto) sigue vigente. Como un concepto puede tener ejemplares con extensiones distintas, `tools/build-items.mjs` escribe en cada opción de ACT-02 la ruta real del ejemplar de las sondas (`srcEjemplares`).
+**Imágenes provisionales (tanda 11).** Los ejemplares 1 y 2 de cada concepto son dibujos provisionales hechos con IA (`assets/img/<concepto>/1.jpg` y `2.jpg`, de José Miguel Fausto Tapia), con estado «propuesta» y su procedencia en `items/licencias.csv`. El ejemplar 3, reservado para las sondas, sigue como marcador `.svg` (fondo gris con el nombre del concepto): los dibujos recoloreados no sirven para sondas. Donde se ven (galería y preparación de bloques) un aviso dice «Imágenes provisionales hechas con IA; se reemplazarán por fotografías». En modo de estudio, una actividad no arranca con un niño real si su ficha no tiene revisión clínica o si alguna de sus imágenes, incluidas las de las sondas, está en «propuesta» o es un marcador (`src/compuerta.js`; Arquitectura 4.4). La decisión R11 (fotografías a color para ACT-02, ejemplar 3 de un objeto distinto) sigue vigente. Como un concepto puede tener ejemplares con extensiones distintas, `tools/build-items.mjs` escribe en cada opción de ACT-02 la ruta real del ejemplar de las sondas (`srcEjemplares`).
 
 **Fotografías.** Para reemplazar un ejemplar por una fotografía real con licencia libre:
 
@@ -915,25 +907,27 @@ No se usan fotografías inventadas ni generadas. Respeta las notas de cada conce
 
 ## Marca e interfaz
 
-**AutiPal** es la aplicación de Neuro-BlueMinds. La interfaz sigue el Manual de marca de AutiPal, y la marca solo va en un tipo de pantalla:
+**AutiPal** es la aplicación de Neuro-BlueMinds. Desde la tanda 15 (decisión de Luis, 8 dic 2026) la interfaz toma como referencia el diseño de Apple (iPadOS): la tipografía del sistema, superficies neutras como las listas agrupadas, un solo color de acción (el azul 7700 C de la marca), botones en píldora, controles segmentados y una barra de pestañas translúcida fija arriba. Lo distintivo va en un solo lugar: «Así lo verá el niño» se dibuja dentro de una tableta. La marca (isotipo, logotipo y azul) solo va en un tipo de pantalla:
 
-- **Pantallas del adulto** (inicio, galería, sesiones, revisión clínica, formulario F3, calibración, créditos, niños inscritos y resumen): llevan los colores, el isotipo, el logotipo y las tipografías de AutiPal. El encabezado de todas dice «Herramienta de apoyo y medición para el terapeuta» y muestra siempre el aviso «Prototipo para revisión de expertos. No es una herramienta diagnóstica.».
-- **Pantalla del niño** (la referencia motora, la sesión y la pantalla de «terminamos»): queda neutra. Fondo liso, sin logotipo, sin colores de la marca, sin texto y sin decoración. Lo único que cambió respecto a la versión anterior es el color del marco de retroalimentación.
+- **Pantallas del adulto** (inicio, niños inscritos, panel, modelos, sesiones, galería, ajustes, revisión clínica, calibración, créditos y resumen): llevan el isotipo, el logotipo y el azul de AutiPal. El encabezado de todas muestra el modo de uso de la tableta (demostración, modo clínico o modo de estudio), «Herramienta de apoyo y medición para el terapeuta» y siempre el aviso «No es una herramienta diagnóstica.». Pestañas: Inicio, Niños, Sesiones, Galería y Ajustes; la calibración y los créditos están en Ajustes.
+- **Pantalla del niño** (la referencia motora, la sesión y la pantalla de «terminamos»): queda neutra. Fondo liso, sin logotipo, sin colores de la marca, sin texto, sin premios y sin decoración. Respecto a la versión anterior cambiaron el color del marco de retroalimentación y, en la tanda 15, las esquinas de las opciones (más redondeadas) y una sombra muy suave que las separa del fondo; los colores y los tamaños no cambian.
 
 **Colores.** Todo el estilo vive en variables al inicio de [`src/styles.css`](src/styles.css), con valores para tema claro y oscuro.
 
 | Variable | Uso | Claro | Oscuro |
 |---|---|---|---|
-| `--acento` | Botones principales, enlaces, pestaña activa (Pantone 7700 C) | `#16587B` | `#8DBBD6` |
-| `--acento-texto` | Texto sobre el botón principal | `#FFFFFF` | `#0B1820` |
-| `--fondo` | Fondo de las pantallas del adulto (crema de la marca) | `#FBF5EA` | `#0E1B23` |
-| `--tarjeta` | Tarjetas y paneles | `#FFFFFF` | `#15262F` |
-| `--texto` | Texto principal | `#172A35` | `#E7EEF2` |
-| `--titulo` | Títulos | `#16587B` | `#BFDCEC` |
-| `--suave` | Texto secundario | `#4B5D68` | `#A6B7C1` |
-| `--borde-campo` | Contorno de campos y casillas (3 a 1 o más) | `#8A7E6C` | `#6A8392` |
-| `--problema` | Mensajes de error de los formularios y «Borrar registro» | `#8B2A1F` | `#F0A597` |
-| `--marca-2` | Solo decoración: franja del encabezado (Pantone 2169 C) | `#84B3CE` | `#5C93B5` |
+| `--acento` | Botones principales, enlaces, pestaña activa (Pantone 7700 C; en oscuro, 2169 C) | `#16587B` | `#84B3CE` |
+| `--acento-texto` | Texto sobre el botón principal | `#FFFFFF` | `#04141D` |
+| `--acento-suave` | Fondo de los botones secundarios y de la pestaña activa | `#E8F0F5` | `#16303E` |
+| `--fondo` | Fondo de las pantallas del adulto | `#F5F5F7` | `#000000` |
+| `--tarjeta` | Tarjetas y paneles | `#FFFFFF` | `#1C1C1E` |
+| `--texto` | Texto principal | `#1D1D1F` | `#F5F5F7` |
+| `--titulo` | Títulos | `#1D1D1F` | `#F5F5F7` |
+| `--suave` | Texto secundario | `#6E6E73` | `#A1A1A6` |
+| `--borde-campo` | Contorno de campos y casillas (3 a 1 o más) | `#86868B` | `#8E8E93` |
+| `--problema` | Mensajes de error de los formularios y «Borrar registro» | `#B3261E` | `#FF8F85` |
+| `--barra` | Barra de pestañas translúcida | `rgba(245,245,247,.78)` | `rgba(22,22,24,.78)` |
+| `--marca-2` | Solo decoración (Pantone 2169 C) | `#84B3CE` | `#5C93B5` |
 | `--marco` | Marco de retroalimentación en la pantalla del niño | `#1F2937` | `#F3F4F6` |
 
 - Todo texto tiene un contraste de al menos 4.5 a 1 con su fondo, en los dos temas (lo comprueba `test/estilo-autipal.test.js`).
@@ -945,10 +939,10 @@ No se usan fotografías inventadas ni generadas. Respeta las notas de cada conce
 
 | Dónde | Tipografía | Si no está instalada |
 |---|---|---|
-| Títulos (`--fuente-titulos`) | Roca Two Bold | Noto Serif |
+| Títulos (`--fuente-titulos`) | La del sistema: SF Pro Display en Apple, Segoe UI Variable en Windows, Roboto en Android | Noto Sans |
 | El nombre «AutiPal» dentro de un texto (`.nombre-marca`) | More Sugar | Noto Sans |
 | Encabezado | Logotipo oficial | — |
-| Texto, campos y botones (`--fuente-texto`) | Noto Sans | — |
+| Texto, campos y botones (`--fuente-texto`) | La del sistema (SF Pro Text, Segoe UI Variable, Roboto), a 17 px | Noto Sans |
 
 - **Noto Sans y Noto Serif** están en [`assets/fonts/`](assets/fonts/). Son de The Noto Project Authors, con licencia SIL Open Font License 1.1; el texto de la licencia está en [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt) y cada archivo tiene su fila en `items/licencias.csv`.
 - **Roca Two y More Sugar** son las del Manual de marca. No son de distribución libre, así que **no están en el repositorio**: la hoja de estilos solo las busca con `local()`, en la computadora donde se abre la aplicación. En el prototipo se usan solo para pruebas; antes de un uso comercial hay que comprar sus licencias para web y aplicación.
@@ -975,7 +969,7 @@ Notas:
 - Todas las rutas son relativas, así que el sitio funciona dentro de la subcarpeta del repositorio.
 - El registro se guarda en el navegador de cada dispositivo. Descárgalo antes de borrar los datos del navegador.
 - Después de publicar cambios, el navegador puede mostrar la versión anterior por unos minutos. Recarga la página sin caché para ver la nueva.
-- **Versión publicada.** El pie de cada pantalla del adulto dice «AutiPal 0.1.0 · commit abc1234»: la versión (`VERSION_APP`) y el commit publicado. GitHub Pages pasa `version.json` por Jekyll, que escribe ahí el commit (`site.github.build_revision`); por eso el repositorio no tiene `.nojekyll`. En una copia local el archivo queda sin llenar y el pie dice «copia local, sin commit publicado». Los CSV del formulario F3 y de la revisión clínica llevan `version_app` y `commit` en cada fila, para saber qué versión vio cada experto (`src/version.js`). La pantalla del niño no muestra el pie.
+- **Versión publicada.** El pie de cada pantalla del adulto dice «AutiPal 0.1.0 · commit abc1234»: la versión (`VERSION_APP`) y el commit publicado. GitHub Pages pasa `version.json` por Jekyll, que escribe ahí el commit (`site.github.build_revision`); por eso el repositorio no tiene `.nojekyll`. En una copia local el archivo queda sin llenar y el pie dice «copia local, sin commit publicado». El CSV de la revisión clínica lleva `version_app` y `commit` en cada fila, para saber qué versión vio cada experto (`src/version.js`). La pantalla del niño no muestra el pie.
 
 ## Pendientes
 
@@ -1000,7 +994,7 @@ Lo que falta ya no es código: depende de personas, de tabletas reales o de mate
 
 Equipo del prototipo:
 
-- **Luis Nazariego Santome**, fundador y CEO de Neuro-BlueMinds: Catálogo de actividades y fichas técnicas, motor de medición y registro, banco de ítems, revisión clínica y formulario F3.
+- **Luis Nazariego Santome**, fundador y CEO de Neuro-BlueMinds: Catálogo de actividades y fichas técnicas, motor de medición y registro, banco de ítems y revisión clínica.
 - **José Miguel Fausto Tapia**, cofundador y co-CEO de Neuro-BlueMinds: interfaz del terapeuta y del niño, y marca AutiPal en la aplicación.
 
 La marca AutiPal (isotipo, logotipo y Manual de marca) es propiedad de Neuro-BlueMinds. Las tipografías Noto conservan su licencia SIL Open Font License 1.1.

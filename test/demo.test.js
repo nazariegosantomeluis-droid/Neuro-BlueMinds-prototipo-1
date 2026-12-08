@@ -95,7 +95,7 @@ test('se borra con un botón: el niño, sus sesiones y sus ensayos', () => {
 
 test('el inicio tiene la sección «Revisión de expertos»: enlace al formulario de opinión y el niño de demostración', () => {
   const fuente = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
-  assert.match(fuente('src/app.js'), /href="#opinion"/);
+  assert.doesNotMatch(fuente('src/app.js'), /href="#opinion"/, 'los formularios de especialistas se quitaron (tanda 15)');
   assert.match(fuente('src/app.js'), /data-crear-demo/);
   assert.match(fuente('src/inicio.js'), /ctx\.expertosHTML\?\.\(\)/);
 });

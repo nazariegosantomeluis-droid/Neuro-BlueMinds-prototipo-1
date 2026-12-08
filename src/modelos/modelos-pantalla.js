@@ -1,0 +1,221 @@
+// Pantalla #modelos?nino=CÓDIGO (tanda 15): los modelos del niño, por actividad, cada uno con su
+// incertidumbre, su n y, si no está disponible, por qué. Solo fuera del modo de estudio. Describe; no
+// decide nada ni cambia la sesión. El redactor con IA, si está configurado, pide un borrador aparte.
+import { esc, navHTML } from '../paginas.js';
+import { modelosDelNino, INDICADORES_SERIE } from './datos.js';
+import { resumenParaRedactar, pedirBorrador, configuracionValida } from './redactor.js';
+import { PARAMETROS_RED, VERSION_RED } from './estado.js';
+
+export const NOMBRE_INDICADOR = { A1: 'precisión ajustada', A2: 'latencia', A3: 'variabilidad', A4: 'anticipatorias', A5: 'sin respuesta' };
+
+const num = (x, d = 1) => (x === null || x === undefined || !Number.isFinite(x) ? '—' : x.toLocaleString('es-MX', { maximumFractionDigits: d, minimumFractionDigits: 0 }));
+const ic = (v, d = 1, u = '') => (v?.ic ? `<span class="ic">IC 95 %: ${num(v.ic[0], d)} a ${num(v.ic[1], d)}${u}</span>` : '<span class="ic">sin intervalo</span>');
+const valor = (etiqueta, v, d = 1, u = '') => `<div class="dato"><span class="dato-etiqueta">${esc(etiqueta)}</span><span class="dato-valor">${num(v?.valor, d)}${u}</span>${ic(v, d, u)}</div>`;
+const noDisponible = (r) => `<p class="no-disponible" data-no-disponible>No disponible. ${esc(r?.motivo ?? '')}</p>`;
+// disponible = false: el modelo no tiene datos suficientes; va a la lista de «sin datos todavía».
+const tarjeta = (titulo, cuerpo, nota = '', id = '', disponible = true) =>
+  `<article class="modelo"${id ? ` data-modelo="${id}"` : ''}${disponible ? '' : ' data-vacio'}><h3>${esc(titulo)}</h3>${cuerpo}${nota ? `<p class="nota-modelo">${esc(nota)}</p>` : ''}</article>`;
+
+// Las tarjetas con datos van en la rejilla; las que no, en una lista breve con su motivo.
+function rejillaHTML(tarjetas) {
+  const con = tarjetas.filter((h) => !h.includes(' data-vacio>'));
+  const sin = tarjetas.filter((h) => h.includes(' data-vacio>'));
+  const motivo = (h) =>
+    [...h.matchAll(/<p class="no-disponible" data-no-disponible>No disponible\. ([^<]*)<\/p>/g)].map((m) => m[1]).join(' ') ||
+    (/class="no-disponible">([^<]*)</.exec(h)?.[1] ?? '');
+  const titulo = (h) => /<h3>([^<]*)<\/h3>/.exec(h)[1];
+  return `${con.length ? `<div class="modelos-rejilla">${con.join('')}</div>` : ''}${
+    sin.length
+      ? `<details class="sin-datos"${con.length ? '' : ' open'}><summary>Sin datos suficientes todavía (${sin.length})</summary><ul>${sin.map((h) => `<li data-vacio-modelo><strong>${titulo(h)}.</strong> ${motivo(h)}</li>`).join('')}</ul></details>`
+      : ''
+  }`;
+}
+const pct = (p) => `${num(100 * p, 0)} %`;
+
+function actividadHTML(act, r, ficha) {
+  const t = [];
+  t.push(
+    tarjeta(
+      'Forma de los tiempos de respuesta',
+      r.exgauss.disponible ? `<div class="datos">${valor('μ (parte central)', r.exgauss.mu, 0, ' ms')}${valor('σ', r.exgauss.sigma, 0, ' ms')}${valor('τ (cola lenta)', r.exgauss.tau, 0, ' ms')}</div><p class="n">${r.exgauss.n} tiempos válidos</p>` : noDisponible(r.exgauss),
+      'Ex-Gaussiana (anexo M2.1). τ resume las respuestas muy lentas; se asocia con momentos de distracción, pero no mide un solo proceso.',
+      'exgauss',
+      r.exgauss.disponible,
+    ),
+  );
+  t.push(
+    tarjeta(
+      'Decisión (difusión EZ)',
+      r.ez.disponible ? `<div class="datos">${valor('Deriva v', r.ez.v, 3)}${valor('Separación a', r.ez.a, 3)}${valor('Tiempo no decisional', r.ez.ter, 3, ' s')}</div><p class="n">${r.ez.n} ensayos de dos opciones</p>` : noDisponible(r.ez),
+      'Wagenmakers et al. (2007). v: rapidez para acumular evidencia; a: cautela; tiempo no decisional: percibir y mover la mano.',
+      'ez',
+      r.ez.disponible,
+    ),
+  );
+  t.push(
+    tarjeta(
+      'Curva de aprendizaje de los ítems',
+      r.curva.disponible ? `<div class="datos">${valor('Techo λ', r.curva.lambda, 2)}${valor('Ritmo α (por presentación)', r.curva.alfa, 2)}</div><p class="n">${r.curva.n} presentaciones de ${r.curva.items} ítems</p>` : noDisponible(r.curva),
+      'Anexo M4.1: P = g + (λ − g)(1 − e^(−α·t)), con g el azar de cada ítem.',
+      'curva',
+      r.curva.disponible,
+    ),
+  );
+  t.push(
+    tarjeta(
+      'Retención entre sesiones',
+      r.retencion.disponible
+        ? `<p>${Object.entries(r.retencion.porDemora)
+            .map(([d, x]) => `A ${d} ${Number(d) === 1 ? 'sesión' : 'sesiones'}: ${x.aciertos} de ${x.n}`)
+            .join(' · ')}</p><div class="datos">${valor('Nivel a largo plazo R∞', r.retencion.rinf, 2)}${valor('Constante T (sesiones)', r.retencion.T, 1)}</div>`
+        : noDisponible(r.retencion),
+      'Anexo M4.5, con las reapariciones a 1, 3 y 7 sesiones de los conceptos ya dominados.',
+      'retencion',
+      r.retencion.disponible,
+    ),
+  );
+  t.push(
+    tarjeta(
+      'Habilidad en la actividad (IRT)',
+      r.irt.disponible ? `<div class="datos"><div class="dato"><span class="dato-etiqueta">θ</span><span class="dato-valor">${num(r.irt.theta, 2)}</span><span class="ic">IC 95 %: ${num(r.irt.ic[0], 2)} a ${num(r.irt.ic[1], 2)}</span></div></div><p class="n">${r.irt.n} respuestas a ítems calibrados</p>` : noDisponible(r.irt),
+      'Anexo M14. θ está en la escala del banco calibrado (0 = ítem de dificultad media).',
+      'irt',
+      r.irt.disponible,
+    ),
+  );
+  if (r.refuerzo)
+    t.push(
+      tarjeta(
+        'Aprendizaje con la recompensa',
+        r.refuerzo.disponible
+          ? `<div class="datos">${valor('α⁺ (tras encontrar la estrella)', r.refuerzo.alfaMas, 2)}${valor('α⁻ (tras un cofre vacío)', r.refuerzo.alfaMenos, 2)}${valor('β (constancia al elegir)', r.refuerzo.beta, 2)}</div><p class="n">${r.refuerzo.n} elecciones · ajuste frente al azar (R² de McFadden): ${num(r.refuerzo.pseudoR2, 2)}</p>`
+          : noDisponible(r.refuerzo),
+        'Rescorla–Wagner con dos tasas (anexo M4.3). ACT-12 está en investigación: lectura exploratoria.',
+        'refuerzo',
+        r.refuerzo.disponible,
+      ),
+    );
+  if (r.emociones)
+    t.push(
+      tarjeta(
+        'Emociones: qué eligió ante cada una',
+        r.emociones.disponible
+          ? (() => {
+              const filas = Object.keys(r.emociones.matriz).sort();
+              const cols = [...new Set(filas.flatMap((f) => Object.keys(r.emociones.matriz[f])))].sort();
+              return `<table class="matriz"><thead><tr><th>Rostro</th>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map((f) => `<tr><th>${esc(f)}</th>${cols.map((c) => `<td>${r.emociones.matriz[f][c] ?? 0}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="n">${r.emociones.n} respuestas</p>`;
+            })()
+          : noDisponible(r.emociones),
+        'Matriz de confusión (anexo M7.3).',
+        'emociones',
+        r.emociones.disponible,
+      ),
+    );
+  const filasT = INDICADORES_SERIE.map((id) => {
+    const x = r.tendencias[id];
+    if (!x.disponible) return `<tr><th>${id} · ${esc(NOMBRE_INDICADOR[id])}</th><td colspan="3" class="no-disponible">${esc(x.motivo)}</td></tr>`;
+    const u = x.ultimo;
+    const d = id === 'A2' || id === 'A3' ? 0 : 3;
+    return `<tr><th>${id} · ${esc(NOMBRE_INDICADOR[id])}</th><td>${num(u.nivel, d)} <span class="ic">(${num(u.nivelIC[0], d)} a ${num(u.nivelIC[1], d)})</span></td><td>${num(u.pendiente, d)} <span class="ic">(${num(u.pendienteIC[0], d)} a ${num(u.pendienteIC[1], d)})</span></td><td>${x.cambios.length ? `en la sesión ${x.cambios.map((c) => c + 1).join(', ')}` : 'ninguno'}</td></tr>`;
+  }).join('');
+  t.push(
+    tarjeta(
+      'Trayectoria entre sesiones',
+      `<table class="tabla-modelo"><thead><tr><th>Indicador</th><th>Nivel actual</th><th>Pendiente por sesión</th><th>Tramo nuevo desde</th></tr></thead><tbody>${filasT}</tbody></table>`,
+      'Tendencia lineal local con filtro de Kalman (M8.1) y puntos de cambio (M8.4). Un tramo nuevo puede venir de otra tableta, una pausa larga o un cambio de banda: revísalo antes de leerlo como cambio del niño.',
+      'tendencia',
+      INDICADORES_SERIE.some((id) => r.tendencias[id].disponible),
+    ),
+  );
+  const cambio = ['A1', 'A2'].map((id) => (r.cambio[id].disponible ? `<p>${id}: RCI = ${num(r.cambio[id].rci, 2)}${r.cambio[id].fiable ? ' (supera el error de medición)' : ' (dentro del error de medición)'}</p>` : `<p class="no-disponible" data-no-disponible>No disponible. ${id}: ${esc(r.cambio[id].motivo)}</p>`)).join('');
+  t.push(tarjeta('Cambio fiable', cambio, 'Índice de cambio fiable (M8.2) entre la línea base y la última sesión.', 'rci', ['A1', 'A2'].some((id) => r.cambio[id].disponible)));
+  t.push(
+    tarjeta(
+      'Estado en la última sesión',
+      r.estado.disponible
+        ? `<div class="datos"><div class="dato"><span class="dato-etiqueta">Cansancio</span><span class="dato-valor">${pct(r.estado.cansancio)}</span></div><div class="dato"><span class="dato-etiqueta">Desregulación</span><span class="dato-valor">${pct(r.estado.desregulacion)}</span></div></div><ul class="senales">${Object.entries(r.estado.senales)
+            .map(([k, v]) => `<li>${v ? 'Sí' : 'No'}: ${esc(PARAMETROS_RED.senales[k].texto)}</li>`)
+            .join('')}</ul>`
+        : noDisponible(r.estado),
+      `Red bayesiana ${VERSION_RED}: parámetros propuestos, sin validar con datos. Probabilidades orientativas; no deciden nada.`,
+      'estado',
+      r.estado.disponible,
+    ),
+  );
+  return `<section class="modelos-actividad" aria-labelledby="mod-${act}"><h2 id="mod-${act}">${esc(act)} · ${esc(ficha?.nombre ?? '')}</h2>${rejillaHTML(t)}</section>`;
+}
+
+function globalHTML(m) {
+  const red = m.red.disponible
+    ? `<table class="tabla-modelo"><thead><tr><th>Par</th><th>Correlación parcial</th><th>IC 95 %</th></tr></thead><tbody>${m.red.aristas
+        .filter((a) => a.estable)
+        .map((a) => `<tr><td>${a.a} — ${a.b}</td><td>${num(a.peso, 2)}</td><td>${a.ic ? `${num(a.ic[0], 2)} a ${num(a.ic[1], 2)}` : '—'}</td></tr>`)
+        .join('') || '<tr><td colspan="3">Ningún par con intervalo que deje fuera el 0.</td></tr>'}</tbody></table><p class="n">${m.red.n} sesiones</p>`
+    : noDisponible(m.red);
+  const pred = m.prediccion.disponible
+    ? `<div class="datos"><div class="dato"><span class="dato-etiqueta">Probabilidad de terminar antes la próxima sesión</span><span class="dato-valor">${pct(m.prediccion.probabilidad)}</span><span class="ic">Modelo de ${esc(m.prediccion.fecha ?? '')}: AUC ${num(m.prediccion.auc, 2)}, Brier ${num(m.prediccion.brier, 3)}, ${m.prediccion.n} sesiones</span></div></div>`
+    : noDisponible(m.prediccion);
+  return `<section class="modelos-actividad" aria-labelledby="mod-global"><h2 id="mod-global">Entre actividades</h2>${rejillaHTML([
+    tarjeta('Red de indicadores', red, 'Correlaciones parciales con contracción (M13), solo los pares estables. Exploratoria: con un solo niño es inestable y no indica causa.', 'red', m.red.disponible),
+    tarjeta('Predicción entrenada', pred, 'Regresión logística entrenada fuera de la tableta con datos reales (M8.3). Orientativa.', 'prediccion', m.prediccion.disponible),
+  ])}</section>`;
+}
+
+// ctx: { state, nino, historial, modo, banco, modeloPrediccion, fiabilidad, redactor, auditar, fetch }
+export function renderModelos(app, ctx) {
+  const { nino, historial, modo } = ctx;
+  const cabecera = `${navHTML('ninos')}<h1>Modelos del niño</h1>`;
+  if (modo === 'estudio') {
+    app.innerHTML = `<div class="adulto ancho modelos">${cabecera}<p class="mensaje">En el modo de estudio los modelos no se muestran: el estudio usa solo los indicadores del Protocolo.</p></div>`;
+    return null;
+  }
+  if (!nino) {
+    app.innerHTML = `<div class="adulto ancho modelos">${cabecera}<p class="mensaje">Elige un niño desde «Niños inscritos».</p></div>`;
+    return null;
+  }
+  const m = modelosDelNino({ historial, items: ctx.state.items, banco: ctx.banco, modeloPrediccion: ctx.modeloPrediccion, fiabilidad: ctx.fiabilidad, semilla: nino.codigo });
+  const actividades = Object.keys(m.actividades).sort();
+  const redactor = configuracionValida(ctx.redactor);
+  app.innerHTML = `
+    <div class="adulto ancho modelos">
+      ${cabecera}
+      <p class="entradilla">Lo que describen los modelos del registro de este niño, con su incertidumbre. Describen; no diagnostican ni deciden nada. Los que dicen «propuesta» no están validados.</p>
+      <p class="meta">${m.sesiones} sesiones${m.resumidas ? ` (${m.resumidas} ya exportadas: de ellas solo queda el resumen, sin ensayos)` : ''}. <a href="#panel?nino=${encodeURIComponent(nino.codigo)}">Volver al panel</a></p>
+      ${actividades.length ? actividades.map((a) => actividadHTML(a, m.actividades[a], ctx.state.fichas[a])).join('') : '<p class="mensaje">Todavía no hay ensayos de este niño.</p>'}
+      ${globalHTML(m)}
+      <section class="modelos-actividad redactor" aria-labelledby="mod-ia">
+        <h2 id="mod-ia">Borrador con IA</h2>
+        ${
+          redactor
+            ? `<p class="ayuda">Manda a ${esc(new URL(ctx.redactor.url).host)} solo los números de arriba, sin el código del niño ni fechas, y muestra un borrador para que lo revises. No se guarda en el registro.</p>
+               <details><summary>Ver lo que se manda</summary><pre class="enviar" data-enviar>${esc(JSON.stringify(resumenParaRedactar({ edadMeses: nino.edad_meses, sesiones: m.sesiones, resultados: m.actividades }), null, 1))}</pre></details>
+               <div class="acciones"><button type="button" class="primario" data-redactar>Redactar un borrador</button></div>
+               <div class="borrador" data-borrador hidden></div>`
+            : '<p class="ayuda">Apagado. Un administrador lo configura en Ajustes → Personas y tableta.</p>'
+        }
+      </section>
+    </div>`;
+  ctx.auditar?.('modelos', { codigo_nino: nino.codigo, sesiones: m.sesiones });
+  const boton = app.querySelector('[data-redactar]');
+  if (boton)
+    boton.onclick = async () => {
+      const caja = app.querySelector('[data-borrador]');
+      boton.disabled = true;
+      caja.hidden = false;
+      caja.textContent = 'Redactando…';
+      const resumen = resumenParaRedactar({ edadMeses: nino.edad_meses, sesiones: m.sesiones, resultados: m.actividades });
+      try {
+        const { texto } = await pedirBorrador({ config: ctx.redactor, resumen, modo, fetch: ctx.fetch });
+        caja.innerHTML = `<p class="aviso">Borrador generado por IA a partir de estos resultados. Revísalo: puede equivocarse. No sustituye tu juicio clínico.</p>${texto
+          .split(/\n{2,}/)
+          .map((p) => `<p>${esc(p)}</p>`)
+          .join('')}`;
+        ctx.auditar?.('redactor', { codigo_nino: nino.codigo, caracteres_enviados: JSON.stringify(resumen).length, servicio: new URL(ctx.redactor.url).host });
+      } catch (e) {
+        caja.textContent = `No se pudo redactar: ${e.message}`;
+      } finally {
+        boton.disabled = false;
+      }
+    };
+  return m;
+}

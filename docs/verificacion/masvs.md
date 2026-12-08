@@ -17,7 +17,7 @@ Las comprobaciones automáticas están en `test/seguridad.test.js`, `test/almace
 | Control | En AutiPal | Estado | Evidencia |
 | --- | --- | --- | --- |
 | STORAGE-1: guarda los datos sensibles de forma segura | Ensayos, sesiones, padrón de niños y auditoría en IndexedDB, cifrados con AES-GCM de 256 bits; la llave sale del PIN del terapeuta (PBKDF2-SHA-256, 600,000 iteraciones). En `localStorage` solo quedan preferencias sin datos de niños (calibración, volumen, número de sesiones, modo experto) y, en el dispositivo del experto, sus respuestas del F3 y de la revisión clínica | Cumple | `test/almacen.test.js` (nada en claro en IndexedDB; sin el PIN no se lee); `test/seguridad.test.js` (qué guarda cada módulo) |
-| STORAGE-2: evita que los datos sensibles se filtren | Sin registros en la consola; el trabajador de servicio solo guarda archivos de la aplicación; la política de seguridad del contenido no permite conexiones a otros sitios. En modo de estudio, los datos de los niños solo salen en lotes cifrados; las descargas sin cifrar solo llevan datos ficticios (H-06, corregido con D6) | Cumple | `test/seguridad.test.js`; `test/instalable.test.js`; `test/transporte.test.js` |
+| STORAGE-2: evita que los datos sensibles se filtren | Sin registros en la consola; el trabajador de servicio solo guarda archivos de la aplicación; la política de seguridad del contenido solo permite conexiones propias y por HTTPS (desde la tanda 15, para el redactor con IA del modo clínico: apagado por defecto, lo configura el administrador, nunca en modo de estudio y solo manda números sin identificadores; ver H-10). En modo de estudio, los datos de los niños solo salen en lotes cifrados; las descargas sin cifrar solo llevan datos ficticios (H-06, corregido con D6) | Cumple | `test/seguridad.test.js`; `test/instalable.test.js`; `test/transporte.test.js` |
 
 ## MASVS-CRYPTO
 
@@ -77,6 +77,7 @@ Fuera del perfil básico (es del perfil MAS-R). No se evaluó.
 | --- | --- | --- | --- |
 | H-01 | El PIN se podía probar sin límite | Alta | Corregido: espera creciente después de 5 intentos fallidos, guardada en IndexedDB |
 | H-02 | Sin política de seguridad del contenido | Media | Corregido: `Content-Security-Policy` en `index.html` |
+| H-10 | `connect-src` abierto a HTTPS (tanda 15) para el redactor con IA | Media | Aceptado por decisión de Luis (8 dic 2026), con mitigaciones: apagado por defecto, solo el administrador lo configura, nunca en modo de estudio, se muestra lo que se manda antes de mandarlo y el resumen no lleva código, fechas ni texto libre. Si un consultorio no lo usa, puede volver a `connect-src 'self'` |
 | H-03 | La página se podía abrir dentro de un marco de otro sitio («clickjacking»); una página estática no puede declarar `frame-ancestors` | Media | Corregido en la aplicación: no arranca dentro de un marco. Si se aloja en un servidor propio (H7), agregar la cabecera `frame-ancestors 'none'` |
 | H-04 | La web no puede impedir capturas de pantalla del panel | Media | Documentado como desviación por D1. Lo reducen el bloqueo de la tableta, el bloqueo por inactividad y la capacitación |
 | H-05 | La llave sale del PIN, no del almacén seguro del sistema operativo | Media | Documentado como desviación por D1 |

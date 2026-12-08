@@ -356,8 +356,8 @@ test('en modo de estudio, ninguna descarga sin cifrar lleva datos de niños (Arq
   const ses = fuente('sesiones.js');
   assert.match(ses, /if \(!descargable\(id\)\) return;/);
   assert.match(ses, /const descargable = \(id\) => enRegistro\(id\)\.length > 0 && \(ctx\.puedeDescargar\?\.\(id\) \?\? true\);/);
-  // Las demás descargas de la aplicación no tienen datos de niños: F3 y revisión clínica.
-  for (const f of ['f3.js', 'revision.js']) assert.ok(!/log\.rows|sesiones\.rows/.test(fuente(f)), f);
+  // Las demás descargas de la aplicación no tienen datos de niños: la revisión clínica.
+  for (const f of ['revision.js']) assert.ok(!/log\.rows|sesiones\.rows/.test(fuente(f)), f);
 });
 
 test('tools/importar.mjs: base en archivos, recibos, rechazo de un archivo cortado e importación idempotente', async () => {

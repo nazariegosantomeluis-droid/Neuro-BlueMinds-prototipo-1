@@ -47,5 +47,5 @@ test('el aviso de imágenes provisionales es el texto decidido y aparece donde s
   assert.equal(AVISO_IMAGENES_PROVISIONALES, 'Imágenes provisionales hechas con IA; se reemplazarán por fotografías');
   const app = leer('src/app.js');
   assert.match(app, /const bloqueos = enEstudio\(\) && !esNinoDemo\(p\.nino\) \? bloqueosDeEstudio\(\{ plan, fichas: state\.fichas, items: state\.items, estados: state\.estadosArchivos \}\) : \[\];/);
-  for (const r of ['src/paginas.js', 'src/f3.js', 'src/opinion.js', 'src/inicio.js']) assert.match(leer(r), /avisoImagenesHTML\(/, r);
+  for (const r of ['src/paginas.js', 'src/inicio.js']) assert.match(leer(r), /avisoImagenesHTML\(/, r);
 });

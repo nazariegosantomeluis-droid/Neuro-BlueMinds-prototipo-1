@@ -252,5 +252,26 @@ test('decisión P14: sin configuración firmada no hay sesiones con niños reale
   const { readFileSync } = await import('node:fs');
   const pantalla = readFileSync(new URL('../src/ninos-pantalla.js', import.meta.url), 'utf8');
   assert.match(pantalla, /data-sin-configuracion>\$\{esc\(SIN_CONFIGURACION\)\}/);
-  assert.doesNotMatch(pantalla, /\$\{inscripcionHTML\(\)\}/, 'sin formulario para inscribir en la tableta');
+  // Tanda 15: el formulario de inscripción solo aparece en el modo clínico.
+  assert.match(pantalla, /: clinico\n\s+\? `<section><h2>Inscribir un niño<\/h2>\$\{inscripcionHTML\(\)\}<\/section>`/);
+});
+
+test('modo clínico (tanda 15): el administrador lo activa y permite pacientes reales fuera del estudio', async () => {
+  const { participante, crearNino } = await import('../src/ninos.js');
+  const { modoDeUso, leerModoClinico, modoUsoHTML, CLAVE_MODO_CLINICO } = await import('../src/modo-uso.js');
+  const real = crearNino({ edad_meses: 70 }, []);
+  assert.equal(participante(real.codigo, false, [real], { estudio: false, clinico: true }).tipo, 'nino');
+  assert.equal(modoDeUso({ estudio: true, clinico: true }), 'estudio', 'el estudio manda sobre el clínico');
+  assert.equal(modoDeUso({ clinico: true }), 'clinico');
+  assert.equal(modoDeUso({}), 'prototipo');
+  assert.equal(leerModoClinico({ get: (k, d) => (k === CLAVE_MODO_CLINICO ? '1' : d) }), true);
+  assert.equal(leerModoClinico({ get: (k, d) => d }), false);
+  assert.match(modoUsoHTML('prototipo', { admin: true }), /data-modo-clinico="1"/);
+  assert.match(modoUsoHTML('clinico', { admin: true }), /data-modo-clinico="0"/);
+  assert.doesNotMatch(modoUsoHTML('clinico', { admin: false }), /data-modo-clinico/, 'solo el administrador cambia el modo');
+  assert.doesNotMatch(modoUsoHTML('estudio', { admin: true }), /data-modo-clinico/, 'en el modo de estudio no se cambia');
+  const { readFileSync } = await import('node:fs');
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const enClinico = \(\) => !enEstudio\(\) && leerModoClinico\(prefs\);/);
+  assert.match(app, /auditar\('modo_uso', \{ modo: modoActual\(\) \}\)/);
 });
