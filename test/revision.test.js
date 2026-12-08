@@ -101,3 +101,30 @@ test('unir dos revisiones: una fila por ítem con el estado de cada revisor y la
 test('unir rechaza un archivo que no es de revisión clínica', () => {
   assert.throws(() => unirRevisiones(['a,b\r\n1,2\r\n', 'a,b\r\n1,2\r\n']), /no es un CSV de revisión/);
 });
+
+// Ronda 2 (tanda 14): el resto del banco, porque Arquitectura 13.4 pide revisar cada ítem.
+test('la ronda 2 trae los ítems de ACT-01 y ACT-02 fuera de la muestra, sin figuras ni decisiones', () => {
+  const r2 = itemsDeRevision(items, 2);
+  const deAct = items.filter((i) => i.actividad === 'ACT-01' || i.actividad === 'ACT-02');
+  assert.equal(r2.length + lista.length, deAct.length, 'las dos rondas cubren todo el banco de ACT-01 y ACT-02');
+  assert.ok(r2.every((i) => !i.muestraExpertos));
+  assert.equal(new Set([...r2, ...lista].map((i) => i.codigo)).size, deAct.length, 'sin ítems repetidos entre rondas');
+  const rev = nuevaRevision('AB', 'psicología');
+  assert.deepEqual(faltantes(rev, r2, 2).decisiones, []);
+  assert.equal(faltantes(rev, r2, 2).sinEstado.length, r2.length, 'sin la tarjeta de figuras');
+  for (const i of r2) rev.calificaciones[i.codigo] = { estado: 'Aprobado', problemas: [], comentario: '' };
+  assert.deepEqual(faltantes(rev, r2, 2).sinEstado, []);
+  const filas = leerCSV(revisionCSV(rev, r2, { fecha: '2026-12-10T00:00:00.000Z', version: 'x', ronda: 2 }));
+  assert.equal(filas.length, r2.length + 1);
+  assert.ok(!filas.some((f) => f.item.startsWith('DECISION-') || f.item === 'FIGURAS-ACT07'));
+  assert.equal(nombreArchivo('AB', '2026-12-10T00:00:00.000Z', 2), 'revision-clinica-ronda2-AB-2026-12-10.csv');
+  const unida = unirRevisiones([revisionCSV(rev, r2, { fecha: '2026-12-10T00:00:00.000Z', version: 'x', ronda: 2 })]);
+  assert.equal(unida.filas.filter((f) => f.decision === "Aprobado").length, r2.length);
+});
+
+test('#revision?ronda=2 abre la ronda 2 con su propio avance guardado', () => {
+  const fuente = readFileSync(new URL('../src/revision.js', import.meta.url), 'utf8');
+  assert.match(fuente, /params\.get\('ronda'\) === '2' \? 2 : 1/);
+  assert.match(fuente, /ronda === 2 \? 'nbm\.revision\.r2' : 'nbm\.revision'/);
+  assert.match(readFileSync(new URL('../src/app.js', import.meta.url), 'utf8'), /renderRevision\(app, state, new URLSearchParams\(query\)\)/);
+});

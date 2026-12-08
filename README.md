@@ -119,8 +119,8 @@ En Windows, el comando suele ser `python -m http.server 8000`. Después abre <ht
    - El consentimiento se comprueba al empezar cada bloque: si no está vigente, no se inicia.
 2. **Referencia motora.** Al empezar cada sesión, antes del primer bloque, aparece un círculo liso en una celda de la pantalla (4 columnas por 3 filas) de 6 a 8 veces, con esperas de 800 a 1,500 ms, y el niño lo toca. La mediana de esos tiempos queda en `sesiones.csv` (`referencia_motora_ms`) y se reporta junto a la latencia de las actividades: no se resta.
    - Se hace en las sesiones con niño y en la demostración; **no** en el modo experto.
-   - Si el niño no lo toca, el objetivo permanece 5 s y se registra como omisión. Ese tiempo es un valor de planeación, **por confirmar con los clínicos** (Arquitectura 4.6 no lo fija).
-   - Los toques de menos de 150 ms (anticipatorios, el mismo umbral del Modelo matemático 3.3) se registran con su marca, se cuentan aparte y no entran en la mediana ni en el mínimo.
+   - Si el niño no lo toca, el objetivo permanece 5 s y se registra como omisión (decisión R19, 8 dic 2026). En niños autistas de 3 a 6 años, el tiempo de respuesta a una luz que se toca fue de 1,551 ± 500 ms y a un estímulo visual, de 1,835 ± 758 ms (Yaseen et al., 2024); 5 s queda unas 4 desviaciones estándar por arriba de la media visual, así que casi ninguna respuesta lenta pero real se pierde como omisión. Se informa a los clínicos, que pueden objetar.
+   - Los toques de menos de 150 ms (anticipatorios, el mismo umbral del Modelo matemático 3.3; decisión R19) se registran con su marca, se cuentan aparte y no entran en la mediana ni en el mínimo. Con tiempos de respuesta de un segundo o más a esta edad (Yaseen et al., 2024), un toque de menos de 150 ms no puede ser respuesta al estímulo; además, la pantalla táctil y el navegador alargan el tiempo medido (Pronk et al., 2020), así que el umbral sobre el tiempo bruto es conservador. La mediana, y no la media, protege la referencia de los valores extremos (Ratcliff, 1993).
    - Con menos de 5 toques válidos la referencia queda «no disponible» (`referencia_motora_ms` vacía) y la sesión continúa.
    - La pausa del terapeuta funciona igual: descarta la aparición en curso, que no se repite. Si se termina desde ahí, la sesión termina sin bloques.
 3. **Sesión.** Es la pantalla del niño: fondo neutro y sin texto.
@@ -290,7 +290,7 @@ Efecto en la aplicación:
 
 - **Retirado:** el ítem no se usa en ninguna sesión, aunque siga en el banco y en la galería. Solo se retira ese ítem. Si el motivo apunta al concepto o a su imagen («Imagen poco reconocible», «No adecuado para niños de México», «Molesto o aversivo»), el resumen lo señala para decidir si se retira el concepto completo; eso se hace en `conceptos.json`.
 - **Por corregir:** sigue en las sesiones mientras se corrige (por ejemplo, otra fotografía). Una vez corregido, vuelve a revisarse en una ronda nueva.
-- **Sin revisión clínica:** los ítems fuera de la muestra (200 de 270). Arquitectura 13.4 pide revisar cada ítem antes del estudio; queda pendiente una ronda con el resto del banco.
+- **Sin revisión clínica:** los ítems fuera de la muestra (200 de 270). Arquitectura 13.4 pide revisar cada ítem antes del estudio: **ronda 2** (`#revision?ronda=2`, tanda 14; enlace en la pantalla del revisor) recorre esos 200 ítems igual que la ronda 1, sin figuras ni decisiones, con su propio avance guardado, y descarga `revision-clinica-ronda2-<iniciales>-<fecha>.csv`. Se une y se aplica con las mismas herramientas (`unir-revisiones.mjs` y `aplicar-revision.mjs`); la revisión de la ronda 1 se conserva.
 - **Figuras de ACT-07 y decisiones:** se registran, pero no cambian nada solas. Cambiar figuras, colores, conceptos o pictogramas es una decisión clínica y se hace aparte, en la ficha o en `conceptos.json`.
 - La galería muestra el estado de cada ítem, las notas de los clínicos y, en ACT-07, el estado de las figuras; se puede filtrar por estado (`#galeria?actividad=ACT-02&estado=retirado&todos=1`).
 - Mientras una ficha no tenga revisor y fecha, el inicio avisa que la actividad solo sirve para demostración. Arquitectura 4.4 pide que la aplicación se niegue a cargarla; ese bloqueo se activará con el modo de fase del estudio (hoja de ruta, H2.3), para no impedir las demostraciones.
@@ -299,6 +299,7 @@ Efecto en la aplicación:
 
 - **Personas con PIN propio (`src/almacen.js`; `#ajustes`).** Los registros se cifran con una llave de datos aleatoria de 256 bits, envuelta una vez por persona con la llave de su PIN (PBKDF2-SHA-256, 600,000 iteraciones, sal propia). **Los PIN los genera la tableta (tanda 14); nadie elige el suyo:** 8 dígitos con el generador criptográfico del navegador (cada dígito con la misma probabilidad; se descartan los triviales, como 11111111 o 12345678), mostrados una sola vez en dos grupos de 4 para anotarlos en papel; no se guardan ni entran a la auditoría. El primer PIN es del administrador, con su nombre o iniciales: la tableta lo muestra y pide escribirlo una vez para comprobar que quedó anotado. En «Personas y tableta» el administrador da de alta a cada terapeuta (con su PIN de administrador; la tableta genera el de la persona para entregárselo) o de baja (debe quedar al menos un administrador), genera un PIN nuevo para quien lo olvidó (el anterior deja de abrir), y cada quien puede pedir un PIN nuevo para sí con el actual. Con varias personas, la pantalla del PIN pide elegir quién es. Nombre y rol se guardan sin cifrar: no son datos de niños. La auditoría registra en cada entrada quién abrió la tableta, y la sesión, en `persona`. Una tableta de un solo PIN (versiones anteriores) se convierte al abrirla: su PIN pasa a ser el del administrador, sin volver a cifrar los registros.
 - **Autoprueba de la tableta (`src/autoprueba.js`).** El retraso del dedo a la pantalla se mide con hardware una vez por modelo de tableta (H8.2), no en cada tableta. En cada tableta, al iniciar una sesión si no hay una autoprueba vigente (cambia la versión de la aplicación, el navegador o el modelo), se miden en 3 s los cuadros de la pantalla (menos de 2 % perdidos, RNF-03; 50 Hz o más) y la resolución del reloj (1 ms o menos); el retraso del audio que reporta el navegador se guarda sin ser criterio. Si no pasa, el adulto puede seguir, pero las sesiones de esa tableta no tienen indicadores de tiempo (A2, A3, A6 y A7; plantilla IND-07); los aciertos, las omisiones y el dominio se calculan igual. Resultado en la sesión (`autoprueba`) y en «Personas y tableta», con el botón para repetirla.
+- **Latencia por modelo de tableta (tanda 14; H8.2; RNF-02; Arquitectura 5.3 y 13.2).** `#latencia` (enlace en «Personas y tableta») es la pantalla de la medición, que se hace una vez por modelo y nunca con niños. Modo **toque** (la medición oficial): pantalla negra; al tocar la mitad de abajo, el cuadro de arriba a la izquierda se pone blanco. Un montaje que no depende de la aplicación mide del toque al cambio: un Arduino con un piezo en el vidrio (el momento del toque) y un sensor de luz sobre el cuadro (`tools/hardware/latencia/latencia.ino`; los toques, con el dedo o con un servo y un lápiz capacitivo), o una cámara de 240 cuadros por segundo. Modo **audio**: el toque suena un clic y un micrófono sustituye al sensor de luz. Modo **aparicion** (comprobación): el cuadro aparece solo, con el mismo reloj que las actividades, y se mide lo que de verdad se le suma a `tr_bruto_ms`. Antes de los ensayos, la pantalla mide su frecuencia y sus cuadros perdidos (la autoprueba). La tableta descarga sus mediciones en un CSV; `node tools/latencia.mjs <tableta.csv> <arduino.csv o video.csv> [--fps 240] --responsable "Nombre"` las une ensayo por ensayo (al menos 100) y escribe en `config/latencias.json` lo que pide Arquitectura 5.3: modelo, versión de Android, frecuencia de pantalla, cuadros perdidos, media y desviación estándar del toque a la pantalla, si se admite (8 ms o menos), retraso del audio, método, fecha y responsable. Cada tableta toma la media de su modelo (`navigator.userAgentData`) como `latencia_dispositivo_ms`; un modelo sin medir, no admitido o medido con otra versión mayor de Android la deja vacía. «Personas y tableta» dice en cuál de esos casos está. Paso a paso en [`docs/pendientes-del-equipo.md`](docs/pendientes-del-equipo.md).
 - **Cambio de tableta.** La tableta es el modelo y la pantalla (no el navegador). Si la sesión anterior del niño fue en otra tableta, la sesión lo guarda (`cambio_tableta`), y el panel no compara sus tiempos con una línea base medida en otra tableta (plantilla PNL-10). Los aciertos se siguen comparando.
 
 ## Decisiones de la tanda 12
@@ -408,10 +409,11 @@ src/sesiones.js               Página #sesiones
 src/resumen.js                Líneas del resumen de un bloque
 src/html.js                   Utilidades para armar HTML (escape, miniaturas)
 src/paginas.js                Encabezado, galería, calibración y créditos
-src/revision.js               Revisión clínica de ítems (pantalla)
+src/revision.js               Revisión clínica de ítems (pantalla; ronda 1, la muestra, y ronda 2, el resto del banco)
 src/revision-datos.js         Revisión clínica: ítems, faltantes y CSV
 src/revision-estado.js        Estado de revisión clínica para el inicio y la galería
 src/revision.css              Estilos de la revisión clínica
+src/latencia.js               Prueba de latencia (#latencia) y latencia por modelo de tableta
 src/ninos.js                  Padrón de niños: código, ícono, color, edad, consentimiento, modo de fase y banda fija
 src/fases.js                  Modos de fase, plan de la sesión con un niño, fase 2 y límite de 15 minutos
 src/plan-pantalla.js          La sesión completa que el inicio muestra para un niño
@@ -450,6 +452,7 @@ src/activities/referencia.js  Pantalla del objetivo de la referencia motora
 src/activities/demora.js      Pantalla de ACT-09: muestra, pausa en blanco y opciones
 fichas/                       Ficha técnica de cada actividad (JSON), estructura de la sesión (sesion.json) y temas de imágenes (temas.json)
 config/enlaces.json           Enlaces externos opcionales (formulario F3)
+config/latencias.json         Latencia del toque a la pantalla por modelo de tableta (tools/latencia.mjs). Hoy, vacía
 config/investigador.json      Llaves públicas del investigador (cifrar lotes; comprobar recibos y configuración). Hoy, de prueba
 src/opinion.js                Formulario de opinión de expertos (#opinion)
 src/opinion-datos.js          Opinión de expertos: áreas, preguntas, faltantes y CSV
@@ -470,6 +473,8 @@ tools/aplicar-revision.mjs    Aplica la revisión consolidada al banco y a las f
 tools/unir-opinion.mjs        Une las opiniones de los expertos y ordena los problemas
 tools/demo-historia.mjs       Genera config/demo-historia.json
 tools/llaves.mjs              Genera las llaves del investigador responsable
+tools/latencia.mjs            Une la prueba #latencia con el montaje y escribe config/latencias.json
+tools/hardware/latencia/      Programa del Arduino para medir la latencia (piezo, sensor de luz o micrófono, servo opcional)
 tools/importar.mjs            Importa lotes cifrados y escribe los recibos firmados (computadora del investigador)
 tools/configuracion.mjs       Prepara y firma la configuración de las tabletas
 assets/                       Imágenes, pictogramas, audios, marca (assets/marca) y tipografías (assets/fonts)
@@ -570,7 +575,7 @@ Al exportar (CSV y JSON), los tiempos se redondean a 0.1 ms: las columnas `t_*` 
 | `codigo_nino` | Código seudónimo aleatorio de 128 bits (32 caracteres hexadecimales) del niño inscrito; `DEMO` en demostración y en modo experto. |
 | `dispositivo` | Modelo de la tableta (de `navigator.userAgentData`, porque Chrome para Android ya no lo trae en el userAgent; «desconocido» si el navegador no lo da), userAgent y tamaño de pantalla (`src/dispositivo.js`). |
 | `version_app`, `actividad`, `version_ficha` | Versiones y actividad. |
-| `version_parametros` | Versión de los umbrales del motor: anticipatoria (150 ms), toque repetido (100 ms), tope del audio (5 s), tope de la decodificación (1 s), periodo de cuadro máximo (20 ms) la regla de fuera de tarea (3 MAD escaladas, mínimo 10 ensayos) y los de la referencia motora (6 a 8 apariciones, esperas de 800 a 1,500 ms, permanencia de 5 s —valor de planeación, por confirmar con los clínicos—, anticipatoria de 150 ms y mínimo de 5 toques válidos). Vale `0.4.0` desde la tanda 11 (la anticipatoria se decide con el tiempo corregido cuando hay latencia del dispositivo; una consigna sin inicio ni fin es fallo técnico; los cuadros perdidos se cuentan uno por uno). |
+| `version_parametros` | Versión de los umbrales del motor: anticipatoria (150 ms), toque repetido (100 ms), tope del audio (5 s), tope de la decodificación (1 s), periodo de cuadro máximo (20 ms) la regla de fuera de tarea (3 MAD escaladas, mínimo 10 ensayos) y los de la referencia motora (6 a 8 apariciones, esperas de 800 a 1,500 ms, permanencia de 5 s (decisión R19), anticipatoria de 150 ms y mínimo de 5 toques válidos). Vale `0.4.0` desde la tanda 11 (la anticipatoria se decide con el tiempo corregido cuando hay latencia del dispositivo; una consigna sin inicio ni fin es fallo técnico; los cuadros perdidos se cuentan uno por uno). |
 | `item` | Código del ítem, por ejemplo `ACT01-B2-05`. En ACT-07 incluye la secuencia y el ensayo: `ACT07-B2-04-07`. |
 | `banda`, `modalidad` | Banda y modalidad (`V` o `AV`). |
 | `modo_fase` | En la sesión con un niño, su modo de fase: `familiarizacion`, `fase1`, `fase2`, `fase3` o `cierre` (Arquitectura 14). En los bloques sueltos de la demostración y del modo experto, `prototipo`. |
@@ -598,7 +603,7 @@ Al exportar (CSV y JSON), los tiempos se redondean a 0.1 ms: las columnas `t_*` 
 | `interrumpido` | `true` si el terapeuta pausó durante el ensayo. Ese ensayo no se repite. |
 | `fallo_tecnico` | `true` si el audio de la consigna AV no arrancó o falló, o si el navegador nunca confirmó que empezó a sonar y tampoco avisó el fin (llegó al tope de 5 s: no se sabe si el niño oyó la consigna). En las actividades que requieren la voz grabada (ACT-15), también si la consigna sonó con la voz del navegador (`audio_fuente = sintesis`): ese ensayo nunca queda como válido. |
 | `tr_bruto_ms` | `t_toque − t_opciones`. |
-| `latencia_dispositivo_ms` | Latencia táctil y de pantalla de la tableta. Vacía hasta medir cada tableta. |
+| `latencia_dispositivo_ms` | Latencia del toque a la pantalla del modelo de la tableta: la media de `config/latencias.json` (prueba `#latencia` con montaje externo; Arquitectura 5.3 y 13.2). Vacía si el modelo no está medido, no se admitió (desviación estándar de más de 8 ms, RNF-02) o se midió con otra versión mayor de Android. |
 | `tr_corregido_ms` | `tr_bruto_ms − latencia_dispositivo_ms`. Vacío si no hay latencia. |
 | `anticipatoria` | `true` si el tiempo de respuesta es menor de 150 ms: `tr_corregido_ms` si hay latencia del dispositivo y, si no, `tr_bruto_ms` (Modelo 3.3; Arquitectura 5.2). |
 | `fuera_de_tarea` | `true` si ln(RT) está a más de 3 MAD de la mediana, según el Modelo matemático (3.2 y 3.3). Detalles abajo. |
@@ -974,21 +979,20 @@ Notas:
 
 ## Pendientes
 
-- **Fotografías:** reemplazar los 180 marcadores por fotografías reales con licencia libre.
-- **Audio:** grabar los audios de las consignas (63 claves, ver `npm run check-items`).
-- **Revisión clínica:**
-  - aplicar la revisión de la muestra con `tools/aplicar-revision.mjs` (anota las fichas);
-  - revisar los 200 ítems fuera de la muestra (Arquitectura 13.4);
-  - los distractores de B4;
-  - el color típico de ACT-01 B1;
-  - los conceptos `short` y `camión`.
-- **Pictogramas por confirmar:** `tortilla` (ARASAAC la etiqueta «torta de maíz») y `camión` (por ahora, autobús urbano).
-- **Pruebas en tabletas reales:** Safari en iPad y Chrome en Android. Hasta ahora se probó en Chromium de escritorio con tamaños de tableta.
-- **Verificación pendiente (H8.6):** latencia y arranque en cada tableta (H8.2), usabilidad con 5 terapeutas (H8.4) e implementación en R (H3.7); ver el informe de verificación.
-- **Llaves reales del investigador:** reemplazar las de prueba de `config/investigador.json` antes de etiquetar la versión del estudio (`tools/llaves.mjs`).
-- **Latencia de cada tableta:** `latencia_dispositivo_ms` (y con ella `tr_corregido_ms`) quedan vacías hasta medirla. La referencia motora no se probó en tabletas reales.
-- **Referencia motora:** la permanencia del objetivo (5 s) y la exclusión de los toques anticipatorios son valores de planeación por confirmar con los clínicos y con la Dra. González Ureña.
-- **Frecuencia de pantalla:** con el ahorro de energía activo (por ejemplo, con poca batería), Chrome y Edge dibujan a 30 Hz en lugar de 60 Hz. Entonces `t_opciones − t_opciones_insercion` mide unos 33 a 66 ms (1 o 2 cuadros de 33 ms). La aplicación lo avisa antes de cada bloque; para las sesiones, conecta el dispositivo a la corriente o desactiva el ahorro de energía.
+Lo que falta ya no es código: depende de personas, de tabletas reales o de material grabado. La guía paso a paso, con cómo hacerlo y cómo se integra, está en [`docs/pendientes-del-equipo.md`](docs/pendientes-del-equipo.md). En resumen:
+
+- **Voz:** grabar las frases del piloto que faltan (`docs/voz/guion.md`; `node tools/voz.mjs`).
+- **Fotografías:** reemplazar los dibujos provisionales y los marcadores del banco por fotografías con licencia (decisión R11; `docs/imagenes/fotografias.csv`; `node tools/foto.mjs`). Mientras tanto, en modo de estudio ACT-01 y ACT-02 no arrancan con niños.
+- **Revisión clínica:** aplicar la de la muestra (`tools/aplicar-revision.mjs`), revisar los 200 ítems fuera de ella (`#revision?ronda=2`), los pictogramas de `tortilla` y `camión`, las listas cerradas de P13 y las plantillas MOD-01, MOD-02 y NVB-01 (P17).
+- **Tabletas reales:** medir la latencia de cada modelo con `#latencia` y el Arduino o la cámara lenta (H8.2; `tools/latencia.mjs`); con eso se llena `latencia_dispositivo_ms` y se confirma o replantea D1. La autoprueba corre sola en cada tableta.
+- **Verificación (H8.6):** usabilidad con 5 terapeutas (H8.4) e implementación independiente en R (H3.7).
+- **Llaves reales del investigador** (`tools/llaves.mjs`) antes de etiquetar la versión del estudio: con las de prueba la tableta no entra al modo de estudio.
+
+## Referencias citadas en este README
+
+- Pronk, T., Wiers, R. W., Molenkamp, B., y Murre, J. (2020). Mental chronometry in the pocket? Timing accuracy of web applications on touchscreen and keyboard devices. *Behavior Research Methods, 52*(3), 1371–1382. https://doi.org/10.3758/s13428-019-01321-2
+- Ratcliff, R. (1993). Methods for dealing with reaction time outliers. *Psychological Bulletin, 114*(3), 510–532. https://doi.org/10.1037/0033-2909.114.3.510
+- Yaseen, Y. A., Saleem, A. M. T., Bari, D. S., Nayef, R. T., y Yacoob Aldosky, H. Y. (2024, en línea). Evaluating mental chronometry as a quantitative measure of information processing in early childhood autism. *Applied Neuropsychology: Child, 15*(3), 271–277. https://doi.org/10.1080/21622965.2024.2394178
 
 ## Autoría y licencia
 

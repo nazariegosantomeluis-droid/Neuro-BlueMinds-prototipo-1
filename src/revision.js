@@ -9,8 +9,8 @@ import {
   itemsDeRevision, normalizarIniciales, nuevaRevision, calificado, faltantes, revisionCSV, nombreArchivo,
 } from './revision-datos.js';
 
-const ACTUAL = 'nbm.revision.actual';
-const clave = (iniciales) => `nbm.revision.${iniciales}`;
+// La ronda 2 guarda su avance aparte: el mismo revisor puede tener las dos rondas a medias.
+const prefijo = (ronda) => (ronda === 2 ? 'nbm.revision.r2' : 'nbm.revision');
 
 // localStorage puede estar bloqueado o lleno: entonces el avance solo vive en esta página.
 const almacen = {
@@ -31,9 +31,12 @@ const almacen = {
   },
 };
 
-export function renderRevision(app, { items, conceptos, fichas }) {
-  const lista = itemsDeRevision(items);
-  const paginas = [...lista.map((i) => i.codigo), FIGURAS, 'FINAL'];
+export function renderRevision(app, { items, conceptos, fichas }, params = new URLSearchParams()) {
+  const ronda = params.get('ronda') === '2' ? 2 : 1;
+  const ACTUAL = `${prefijo(ronda)}.actual`;
+  const clave = (iniciales) => `${prefijo(ronda)}.${iniciales}`;
+  const lista = itemsDeRevision(items, ronda);
+  const paginas = [...lista.map((i) => i.codigo), ...(ronda === 1 ? [FIGURAS] : []), 'FINAL'];
   const total = paginas.length - 1; // tarjetas que se califican
   const nombre = new Map(conceptos.map((c) => [c.id, c]));
   const formas = [...new Set((fichas['ACT-07']?.parejas ?? []).flat().map((c) => c.forma))];
@@ -53,9 +56,10 @@ export function renderRevision(app, { items, conceptos, fichas }) {
     app.innerHTML = `
       <div class="adulto rev">
         ${navHTML('revision')}
-        <h1>Revisión clínica de ítems</h1>
+        <h1>Revisión clínica de ítems${ronda === 2 ? ' · ronda 2' : ''}</h1>
+        <p class="meta" data-rondas>${ronda === 2 ? '<a href="#revision">Ronda 1: la muestra para expertos</a> · <strong>Ronda 2: el resto del banco</strong>' : '<strong>Ronda 1: la muestra para expertos</strong> · <a href="#revision?ronda=2">Ronda 2: el resto del banco</a>'}</p>
         <form class="panel" id="rev-entrar" novalidate>
-          <p>Califica uno por uno los ${lista.length} ítems de la muestra para expertos de ACT-01 y ACT-02, las figuras de ACT-07 y tres decisiones pendientes. El avance se guarda en este dispositivo para continuar después. Nada se envía a ningún servidor.</p>
+          <p>${ronda === 2 ? `Califica uno por uno los ${lista.length} ítems de ACT-01 y ACT-02 que no están en la muestra para expertos (Arquitectura 13.4 pide revisar cada ítem antes del estudio).` : `Califica uno por uno los ${lista.length} ítems de la muestra para expertos de ACT-01 y ACT-02, las figuras de ACT-07 y tres decisiones pendientes.`} El avance se guarda en este dispositivo para continuar después. Nada se envía a ningún servidor.</p>
           <label>Iniciales
             <input name="iniciales" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
             <span class="ayuda">Con las mismas iniciales se continúa una revisión empezada en este dispositivo.</span>
@@ -89,7 +93,7 @@ export function renderRevision(app, { items, conceptos, fichas }) {
   function encabezado() {
     return `
       ${navHTML('revision')}
-      <h1>Revisión clínica de ítems</h1>
+      <h1>Revisión clínica de ítems${ronda === 2 ? ' · ronda 2' : ''}</h1>
       <div class="rev-revisor">
         <p class="meta">Revisor: <strong>${esc(rev.revisor.iniciales)}</strong> · ${esc(rev.revisor.profesion)}</p>
         <button type="button" id="rev-cambiar">Cambiar de revisor</button>
@@ -103,7 +107,7 @@ export function renderRevision(app, { items, conceptos, fichas }) {
   }
 
   function cuenta() {
-    const lugar = rev.pos < total ? `${rev.pos + 1} de ${total}` : 'Decisiones finales';
+    const lugar = rev.pos < total ? `${rev.pos + 1} de ${total}` : ronda === 2 ? 'Comentario y descarga' : 'Decisiones finales';
     app.querySelector('#rev-cuenta').textContent = `${lugar} · ${hechas()} de ${total} calificados`;
     app.querySelector('.rev-avance progress').value = hechas();
   }
@@ -226,7 +230,7 @@ export function renderRevision(app, { items, conceptos, fichas }) {
       <div class="adulto rev">
         ${encabezado()}
         <form class="panel" id="rev-final">
-          <h2>Decisiones</h2>
+          ${ronda === 2 ? '' : `<h2>Decisiones</h2>
           ${DECISIONES.map(
             (x) => `
             <div class="rev-decision">
@@ -239,7 +243,7 @@ export function renderRevision(app, { items, conceptos, fichas }) {
           ).join('')}
           <label>¿Por cuál prenda cambiar el short?
             <input name="shortCual" maxlength="40" autocomplete="off" value="${esc(d.shortCual ?? '')}" ${d.short === CAMBIAR_SHORT ? '' : 'disabled'}>
-          </label>
+          </label>`}
           <label>Comentario general (opcional)
             <textarea name="comentarioGeneral" rows="4" maxlength="1000">${esc(rev.comentarioGeneral)}</textarea>
           </label>
@@ -254,14 +258,16 @@ export function renderRevision(app, { items, conceptos, fichas }) {
       </div>`;
     const form = app.querySelector('#rev-final');
     form.oninput = form.onchange = () => {
-      for (const x of DECISIONES) d[x.clave] = form[x.clave].value || undefined;
-      d.shortCual = form.shortCual.value.trim();
-      form.shortCual.disabled = d.short !== CAMBIAR_SHORT;
+      if (ronda === 1) {
+        for (const x of DECISIONES) d[x.clave] = form[x.clave].value || undefined;
+        d.shortCual = form.shortCual.value.trim();
+        form.shortCual.disabled = d.short !== CAMBIAR_SHORT;
+      }
       rev.comentarioGeneral = form.comentarioGeneral.value.trim();
       guardar();
     };
     app.querySelector('#rev-descargar').onclick = () => {
-      const f = faltantes(rev, lista);
+      const f = faltantes(rev, lista, ronda);
       const msg = app.querySelector('#rev-faltan');
       if (f.sinEstado.length || f.decisiones.length) {
         const partes = [
@@ -273,7 +279,7 @@ export function renderRevision(app, { items, conceptos, fichas }) {
       }
       msg.textContent = '';
       const fecha = new Date().toISOString();
-      download(nombreArchivo(rev.revisor.iniciales, fecha), revisionCSV(rev, lista, { fecha, version: VERSION_APP, commit: versionActual().commit }), 'text/csv;charset=utf-8');
+      download(nombreArchivo(rev.revisor.iniciales, fecha, ronda), revisionCSV(rev, lista, { fecha, version: VERSION_APP, commit: versionActual().commit, ronda }), 'text/csv;charset=utf-8');
     };
   }
 }

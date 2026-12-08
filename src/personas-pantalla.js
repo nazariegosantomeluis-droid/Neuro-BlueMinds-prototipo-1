@@ -1,6 +1,7 @@
 // Pantalla «Personas y tableta» (#ajustes; tanda 13). Cada persona que usa la tableta abre con su
 // propio PIN (src/almacen.js). El administrador da de alta y de baja; cada quien cambia su PIN. Abajo,
 // el resultado de la autoprueba de la tableta (src/autoprueba.js) y el botón para repetirla.
+import { latenciaHTML } from './latencia.js';
 import { esc, navHTML, tituloHTML } from './paginas.js';
 import { PIN_MINIMO, NOMBRE_MAXIMO, ROLES, generarPin } from './almacen.js';
 import { pinGeneradoHTML } from './bloqueo.js';
@@ -26,7 +27,7 @@ export function autopruebaHTML(registro) {
     <p class="meta">${esc(datos.join(' · '))}.</p>`;
 }
 
-// ctx: { almacen, autoprueba() (registro guardado o null), repetirAutoprueba(), auditar }.
+// ctx: { almacen, latencias (config/latencias.json), modelo, sistema, autoprueba() (registro guardado o null), repetirAutoprueba(), auditar }.
 // pinNuevo: { nombre, pin } para mostrar una sola vez el PIN que la tableta acaba de generar (tanda 14).
 export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
   const { almacen } = ctx;
@@ -74,9 +75,10 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
       </section>
       <section class="panel" aria-labelledby="tableta-titulo">
         <h2 id="tableta-titulo">Autoprueba de la tableta</h2>
-        <p class="ayuda">Mide cómo dibuja la pantalla (menos de 2 % de cuadros perdidos, 50 Hz o más) y la precisión del reloj. Se repite sola si cambia la versión de la aplicación o del navegador. El retraso del dedo a la pantalla se mide una vez por modelo de tableta, no aquí.</p>
+        <p class="ayuda">Mide cómo dibuja la pantalla (menos de 2 % de cuadros perdidos, 50 Hz o más) y la precisión del reloj. Se repite sola si cambia la versión de la aplicación o del navegador. El retraso del dedo a la pantalla se mide una vez por modelo de tableta con la prueba de latencia y una cámara lenta o un Arduino.</p>
         ${autopruebaHTML(ctx.autoprueba())}
-        <div class="acciones"><button type="button" data-repetir-autoprueba>Repetir la autoprueba</button></div>
+        ${latenciaHTML(ctx.latencias, ctx.modelo, ctx.sistema)}
+        <div class="acciones"><button type="button" data-repetir-autoprueba>Repetir la autoprueba</button> <a href="#latencia">Prueba de latencia</a></div>
       </section>
     </div>`;
   const decir = (m) => (app.querySelector('[data-personas-mensaje]').textContent = m);
