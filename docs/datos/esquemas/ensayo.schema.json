@@ -123,7 +123,7 @@
     "null",
     "string"
    ],
-   "description": "Versión de los umbrales del motor: anticipatoria (150 ms), toque repetido (100 ms), tope del audio (5 s), tope de la decodificación (1 s), periodo de cuadro máximo (20 ms) la regla de fuera de tarea (3 MAD escaladas, mínimo 10 ensayos) y los de la referencia motora (6 a 8 apariciones, esperas de 800 a 1,500 ms, permanencia de 5 s —valor de planeación, por confirmar con los clínicos—, anticipatoria de 150 ms y mínimo de 5 toques válidos). Vale `0.4.0` desde la tanda 11 (la anticipatoria se decide con el tiempo corregido cuando hay latencia del dispositivo; una consigna sin inicio ni fin es fallo técnico; los cuadros perdidos se cuentan uno por uno)."
+   "description": "Versión de los umbrales del motor: anticipatoria (150 ms), toque repetido (100 ms), tope del audio (5 s), tope de la decodificación (1 s), periodo de cuadro máximo (20 ms) la regla de fuera de tarea (3 MAD escaladas, mínimo 10 ensayos) y los de la referencia motora (6 a 8 apariciones, esperas de 800 a 1,500 ms, permanencia de 5 s (decisión R19), anticipatoria de 150 ms y mínimo de 5 toques válidos). Vale `0.4.0` desde la tanda 11 (la anticipatoria se decide con el tiempo corregido cuando hay latencia del dispositivo; una consigna sin inicio ni fin es fallo técnico; los cuadros perdidos se cuentan uno por uno)."
   },
   "item": {
    "type": [
@@ -385,7 +385,7 @@
   "latencia_dispositivo_ms": {
    "type": "null",
    "x-unidad": "ms",
-   "description": "Latencia táctil y de pantalla de la tableta. Vacía hasta medir cada tableta."
+   "description": "Latencia del toque a la pantalla del modelo de la tableta: la media de `config/latencias.json` (prueba `#latencia` con montaje externo; Arquitectura 5.3 y 13.2). Vacía si el modelo no está medido, no se admitió (desviación estándar de más de 8 ms, RNF-02) o se midió con otra versión mayor de Android."
   },
   "tr_corregido_ms": {
    "type": "null",

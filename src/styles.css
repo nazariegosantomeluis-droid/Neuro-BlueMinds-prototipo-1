@@ -2534,3 +2534,18 @@ body:has(#app > .nino) .pie-version {
 .apoyo-ensayo.marcado {
   opacity: 0.8;
 }
+
+/* PIN generado por la tableta (tanda 14): grande, en dos grupos, fácil de copiar a mano. */
+.pin-generado .pin {
+  font-family: ui-monospace, "Noto Sans Mono", monospace;
+  font-size: 2.25rem;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  margin: 0.5rem 0;
+}
+
+/* Prueba de latencia (#latencia; src/latencia.js): pantalla negra, el cuadro blanco siempre arriba a
+   la izquierda (donde va el sensor o la cámara) y el número del ensayo abajo a la derecha, para el video. */
+.latencia-escena { position: fixed; inset: 0; background: #000; touch-action: none; user-select: none; }
+.latencia-blanco { position: absolute; left: 24px; top: 24px; width: 160px; height: 160px; background: #fff; }
+.latencia-numero { position: absolute; right: 24px; bottom: 16px; margin: 0; color: #888; font: 700 2rem ui-monospace, "Noto Sans Mono", monospace; }

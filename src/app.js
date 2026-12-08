@@ -4,9 +4,10 @@ import { createLog, toCSV, toJSON, comoSeExporta, download, VERSION_APP, SESION_
 import { pickItems, pickComposed, rng, seedOf, shuffle, disponibleEnSesion } from './engine/selector.js';
 import { sesionesPreviasConActividad, ordenAlterno, parejaAlterna } from './alternancia.js';
 import { parsearCSV, estadosDeArchivos, bloqueosDeEstudio } from './compuerta.js';
-import { describirDispositivo, modeloDelDispositivo } from './dispositivo.js';
+import { describirDispositivo, modeloDelDispositivo, sistemaDelDispositivo } from './dispositivo.js';
 import { fichaDeCalidad, fichaHTML } from './clinico/ficha-calidad.js';
 import { activoEn } from './clinico/apoyo.js';
+import { renderLatencia, latenciaDelModelo } from './latencia.js';
 import { correrAutoprueba, firmaDeTableta, vigente, paraLaSesion, AUTOPRUEBA_KEY } from './autoprueba.js';
 import { tabletaDe } from './dispositivo.js';
 import { renderClinico, APOYO_PREF } from './clinico/clinico-pantalla.js';
@@ -263,8 +264,15 @@ async function init() {
     state.llaves = null;
     state.problemas.llaves = ['No se pudieron cargar las llaves públicas del investigador (config/investigador.json): no se puede exportar.'];
   }
-  // Modelo de la tableta para el registro (TIE-04).
+  // Modelo de la tableta para el registro (TIE-04) y su retraso del dedo a la pantalla, si ya se
+  // midió (config/latencias.json; H8.2, tanda 14).
   state.modelo = await modeloDelDispositivo(navigator);
+  state.sistema = await sistemaDelDispositivo(navigator);
+  try {
+    state.latencias = await (await fetch('config/latencias.json')).json();
+  } catch {
+    state.latencias = null;
+  }
   // Estado de cada archivo del banco (items/licencias.csv): en modo de estudio, una actividad con
   // imágenes provisionales o marcadores no arranca con un niño real (src/compuerta.js). Sin el
   // archivo, nada con imágenes del banco se considera apto.
@@ -422,7 +430,7 @@ function route() {
     agregarEnlaceF3(app);
   } else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
   else if (ruta === 'pausa' && state.pausa && modoExpertoActivo()) renderPausa();
-  else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state);
+  else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state, new URLSearchParams(query));
   else if (ruta === 'formulario' && !state.problemas.items) renderF3(app, state);
   else if (ruta === 'opinion') renderOpinion(app);
   else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null });
@@ -445,8 +453,9 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
   else if (ruta === 'creditos') renderCreditos(app, state);
+  else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {
     renderCalibracion(app, {
       estimated: cm.estimated(),
@@ -743,6 +752,13 @@ async function preloadImages(srcs) {
 }
 
 // ---------- Autoprueba de la tableta y quién trabaja (tanda 13) ----------
+
+// { latencia_dispositivo_ms } si el modelo de esta tableta está medido, admitido y con la misma versión
+// mayor de Android (Arquitectura 5.3); si no, nada.
+function latenciaDeEstaTableta() {
+  const ms = latenciaDelModelo(state.latencias, state.modelo, state.sistema);
+  return ms === null ? {} : { latencia_dispositivo_ms: ms };
+}
 
 const firmaActual = () => firmaDeTableta({ userAgent: navigator.userAgent, modelo: state.modelo, version: VERSION_APP });
 const leerAutoprueba = () => {
@@ -1424,9 +1440,10 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
     env,
     view,
     log,
-    // latencia_dispositivo_ms queda vacía hasta medir cada tableta.
+    // latencia_dispositivo_ms: la del modelo de esta tableta en config/latencias.json; si el modelo
+    // no está medido, la columna queda vacía, como antes.
     // modo_fase: el del niño en las sesiones con niño; «prototipo» en las de demostración y modo experto.
-    base: { sesion_id: s.id, bloque: s.bloque, codigo_nino: s.codigo, dispositivo: dispositivo(), banda, version_app: VERSION_APP, modo_fase: s.modo ?? 'prototipo', tema_imagenes: s.tema ?? 'general' },
+    base: { sesion_id: s.id, bloque: s.bloque, codigo_nino: s.codigo, dispositivo: dispositivo(), banda, version_app: VERSION_APP, modo_fase: s.modo ?? 'prototipo', tema_imagenes: s.tema ?? 'general', ...latenciaDeEstaTableta() },
     rand: rng(seedOf(`${s.id}:${s.bloque}:posiciones`)),
     onPause: () => atenderPausa(),
     alTerminarEnsayo: async (hechos) => {

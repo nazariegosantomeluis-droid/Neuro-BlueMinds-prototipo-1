@@ -1,8 +1,10 @@
 // Pantalla «Personas y tableta» (#ajustes; tanda 13). Cada persona que usa la tableta abre con su
 // propio PIN (src/almacen.js). El administrador da de alta y de baja; cada quien cambia su PIN. Abajo,
 // el resultado de la autoprueba de la tableta (src/autoprueba.js) y el botón para repetirla.
+import { latenciaHTML } from './latencia.js';
 import { esc, navHTML, tituloHTML } from './paginas.js';
-import { PIN_MINIMO, NOMBRE_MAXIMO, ROLES } from './almacen.js';
+import { PIN_MINIMO, NOMBRE_MAXIMO, ROLES, generarPin } from './almacen.js';
+import { pinGeneradoHTML } from './bloqueo.js';
 
 const NOMBRE_ROL = { administrador: 'Administrador', terapeuta: 'Terapeuta' };
 const fecha = (iso) => {
@@ -25,8 +27,9 @@ export function autopruebaHTML(registro) {
     <p class="meta">${esc(datos.join(' · '))}.</p>`;
 }
 
-// ctx: { almacen, autoprueba() (registro guardado o null), repetirAutoprueba(), auditar }.
-export async function renderPersonas(app, ctx, mensaje = '') {
+// ctx: { almacen, latencias (config/latencias.json), modelo, sistema, autoprueba() (registro guardado o null), repetirAutoprueba(), auditar }.
+// pinNuevo: { nombre, pin } para mostrar una sola vez el PIN que la tableta acaba de generar (tanda 14).
+export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
   const { almacen } = ctx;
   const yo = almacen.persona;
   const personas = await almacen.personas();
@@ -34,8 +37,9 @@ export async function renderPersonas(app, ctx, mensaje = '') {
   app.innerHTML = `
     <div class="adulto medio personas" id="contenido">
       ${navHTML('')}
-      ${tituloHTML('Personas y tableta', 'Cada persona abre la tableta con su propio PIN. El administrador da de alta y de baja; nadie puede ver el PIN de otra persona ni recuperarlo.')}
+      ${tituloHTML('Personas y tableta', 'Cada persona abre la tableta con su propio PIN, que genera la tableta. El administrador da de alta y de baja; nadie puede ver el PIN de otra persona ni recuperarlo.')}
       <p class="mensaje" role="status" data-personas-mensaje>${esc(mensaje)}</p>
+      ${pinNuevo ? `<section class="panel">${pinGeneradoHTML(pinNuevo.pin, pinNuevo.nombre)}<div class="acciones"><button type="button" class="primario" data-pin-entregado>Ya lo anoté</button></div></section>` : ''}
       <section class="panel" aria-labelledby="personas-titulo">
         <h2 id="personas-titulo">Personas registradas</h2>
         <p class="meta">Abriste la tableta como <strong>${esc(yo?.nombre ?? '—')}</strong> (${esc(NOMBRE_ROL[yo?.rol] ?? '—')}). La auditoría registra quién hace cada cosa.</p>
@@ -43,7 +47,7 @@ export async function renderPersonas(app, ctx, mensaje = '') {
           ${personas
             .map(
               (p) => `<li>${esc(p.nombre)} · ${esc(NOMBRE_ROL[p.rol])}${p.id === yo?.id ? ' (tú)' : ''}${
-                admin && p.id !== yo?.id ? ` <button type="button" class="peligro" data-quitar="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Dar de baja</button>` : ''
+                admin && p.id !== yo?.id ? ` <button type="button" data-restablecer="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Generar PIN nuevo</button> <button type="button" class="peligro" data-quitar="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Dar de baja</button>` : ''
               }</li>`,
             )
             .join('')}
@@ -52,11 +56,9 @@ export async function renderPersonas(app, ctx, mensaje = '') {
           admin
             ? `<form data-alta autocomplete="off">
                  <h3>Dar de alta a una persona</h3>
-                 <p class="ayuda">La persona escribe su PIN aquí mismo (${PIN_MINIMO} dígitos o más). Para confirmarlo, escribe también el tuyo.</p>
+                 <p class="ayuda">La tableta genera su PIN de ${PIN_MINIMO} dígitos y lo muestra una sola vez para que se lo entregues. Para confirmar, escribe el tuyo.</p>
                  <label>Nombre o iniciales <input name="nombre" maxlength="${NOMBRE_MAXIMO}" required autocomplete="off"></label>
                  <label>Rol <select name="rol">${ROLES.map((r) => `<option value="${r}" ${r === 'terapeuta' ? 'selected' : ''}>${NOMBRE_ROL[r]}</option>`).join('')}</select></label>
-                 ${campoPin('pin', 'PIN de la persona')}
-                 ${campoPin('pin2', 'Repite su PIN')}
                  ${campoPin('admin', 'Tu PIN (administrador)')}
                  <div class="acciones"><button type="submit" class="primario">Dar de alta</button></div>
                </form>`
@@ -66,17 +68,17 @@ export async function renderPersonas(app, ctx, mensaje = '') {
       <section class="panel" aria-labelledby="mi-pin-titulo">
         <h2 id="mi-pin-titulo">Cambiar mi PIN</h2>
         <form data-cambiar-pin autocomplete="off">
+          <p class="ayuda">La tableta genera un PIN nuevo y lo muestra una sola vez.</p>
           ${campoPin('actual', 'PIN actual')}
-          ${campoPin('nuevo', 'PIN nuevo')}
-          ${campoPin('nuevo2', 'Repite el PIN nuevo')}
-          <div class="acciones"><button type="submit">Cambiar mi PIN</button></div>
+          <div class="acciones"><button type="submit">Generar un PIN nuevo para mí</button></div>
         </form>
       </section>
       <section class="panel" aria-labelledby="tableta-titulo">
         <h2 id="tableta-titulo">Autoprueba de la tableta</h2>
-        <p class="ayuda">Mide cómo dibuja la pantalla (menos de 2 % de cuadros perdidos, 50 Hz o más) y la precisión del reloj. Se repite sola si cambia la versión de la aplicación o del navegador. El retraso del dedo a la pantalla se mide una vez por modelo de tableta, no aquí.</p>
+        <p class="ayuda">Mide cómo dibuja la pantalla (menos de 2 % de cuadros perdidos, 50 Hz o más) y la precisión del reloj. Se repite sola si cambia la versión de la aplicación o del navegador. El retraso del dedo a la pantalla se mide una vez por modelo de tableta con la prueba de latencia y una cámara lenta o un Arduino.</p>
         ${autopruebaHTML(ctx.autoprueba())}
-        <div class="acciones"><button type="button" data-repetir-autoprueba>Repetir la autoprueba</button></div>
+        ${latenciaHTML(ctx.latencias, ctx.modelo, ctx.sistema)}
+        <div class="acciones"><button type="button" data-repetir-autoprueba>Repetir la autoprueba</button> <a href="#latencia">Prueba de latencia</a></div>
       </section>
     </div>`;
   const decir = (m) => (app.querySelector('[data-personas-mensaje]').textContent = m);
@@ -86,15 +88,31 @@ export async function renderPersonas(app, ctx, mensaje = '') {
     alta.onsubmit = async (e) => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(alta));
-      if (f.pin !== f.pin2) return decir('Los dos PIN de la persona no coinciden.');
+      const pin = generarPin();
       ocupado(alta, true);
       decir('Un momento…');
       try {
-        const p = await almacen.agregarPersona({ nombre: f.nombre, rol: f.rol, pin: f.pin }, { pinAdministrador: f.admin });
+        const p = await almacen.agregarPersona({ nombre: f.nombre, rol: f.rol, pin }, { pinAdministrador: f.admin });
         ctx.auditar('persona', { accion: 'alta', id: p.id, nombre: p.nombre, rol: p.rol });
-        await renderPersonas(app, ctx, `${p.nombre} quedó dada de alta. Ya puede abrir la tableta con su PIN.`);
+        await renderPersonas(app, ctx, `${p.nombre} quedó dada de alta. Entrégale su PIN en persona.`, { nombre: p.nombre, pin });
       } catch (err) {
         ocupado(alta, false);
+        decir(err.message);
+      }
+    };
+  }
+  const entregado = app.querySelector('[data-pin-entregado]');
+  if (entregado) entregado.onclick = () => renderPersonas(app, ctx, 'Listo. El PIN ya no se muestra.');
+  for (const b of app.querySelectorAll('[data-restablecer]')) {
+    b.onclick = async () => {
+      const admin = globalThis.prompt?.(`Para generar un PIN nuevo para ${b.dataset.nombre}, escribe tu PIN de administrador. Su PIN anterior dejará de abrir la tableta.`);
+      if (!admin) return;
+      const pin = generarPin();
+      try {
+        await almacen.restablecerPin(b.dataset.restablecer, { pinAdministrador: admin, pin });
+        ctx.auditar('persona', { accion: 'pin_restablecido', id: b.dataset.restablecer });
+        await renderPersonas(app, ctx, `${b.dataset.nombre} tiene un PIN nuevo. Entrégaselo en persona.`, { nombre: b.dataset.nombre, pin });
+      } catch (err) {
         decir(err.message);
       }
     };
@@ -116,13 +134,13 @@ export async function renderPersonas(app, ctx, mensaje = '') {
   cambio.onsubmit = async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(cambio));
-    if (f.nuevo !== f.nuevo2) return decir('Los dos PIN nuevos no coinciden.');
+    const pin = generarPin();
     ocupado(cambio, true);
     decir('Un momento…');
     try {
-      await almacen.cambiarPin(f.actual, f.nuevo);
+      await almacen.cambiarPin(f.actual, pin);
       ctx.auditar('persona', { accion: 'cambio_pin', id: yo.id });
-      await renderPersonas(app, ctx, 'Tu PIN cambió. Desde ahora abres la tableta con el nuevo.');
+      await renderPersonas(app, ctx, 'Tu PIN cambió. Desde ahora abres la tableta con el nuevo.', { nombre: yo.nombre, pin });
     } catch (err) {
       ocupado(cambio, false);
       decir(err.message);

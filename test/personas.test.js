@@ -78,3 +78,54 @@ test('la auditoría registra quién abrió la tableta en cada entrada', () => {
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
   assert.match(app, /auditoria\.agregar\(tipo, almacen\.persona \? \{ \.\.\.datos, persona: almacen\.persona\.id \} : datos\)/);
 });
+
+// Tanda 14 (decisión de Luis, 7 dic 2026): los PIN se generan automáticamente por persona; nadie los
+// elige. 8 dígitos al azar con el generador criptográfico, sin PIN triviales.
+test('generarPin: 8 dígitos al azar, sin repetidos ni secuencias completas, distribución pareja', async () => {
+  const { generarPin, esPinTrivial, PIN_MINIMO } = await import('../src/almacen.js');
+  assert.equal(PIN_MINIMO, 8);
+  const cuenta = Array(10).fill(0);
+  const vistos = new Set();
+  for (let i = 0; i < 4000; i++) {
+    const p = generarPin();
+    assert.match(p, /^\d{8}$/);
+    assert.equal(esPinTrivial(p), false);
+    vistos.add(p);
+    for (const d of p) cuenta[d]++;
+  }
+  assert.ok(vistos.size > 3990, 'casi sin repetidos');
+  // 32,000 dígitos: cada uno cerca de 3,200 (más de 6 errores estándar de holgura: 3,200 ± 340).
+  for (const c of cuenta) assert.ok(Math.abs(c - 3200) < 340, `conteo ${c}`);
+  for (const t of ['11111111', '12345678', '87654321', '01234567']) assert.equal(esPinTrivial(t), true, t);
+});
+
+test('generarPin rechaza bytes de 250 a 255 (sin sesgo hacia los dígitos bajos)', async () => {
+  const { generarPin } = await import('../src/almacen.js');
+  const secuencia = [255, 250, 3, 14, 25, 36, 47, 58, 69, 71];
+  let i = 0;
+  const cripto = { getRandomValues: (a) => { for (let k = 0; k < a.length; k++) a[k] = secuencia[i++ % secuencia.length]; return a; } };
+  assert.equal(generarPin({ cripto }), '34567891');
+});
+
+test('el administrador restablece el PIN de otra persona: el viejo ya no abre y el nuevo sí', async () => {
+  const { generarPin } = await import('../src/almacen.js');
+  const { db, a } = await nuevo();
+  const p = await a.agregarPersona({ nombre: 'TP', pin: '28461937' }, { pinAdministrador: '11112222', iteraciones: 1000 });
+  const nuevoPin = generarPin();
+  await assert.rejects(a.restablecerPin(p.id, { pinAdministrador: '00000000', pin: nuevoPin, iteraciones: 1000 }), /PIN/);
+  await a.restablecerPin(p.id, { pinAdministrador: '11112222', pin: nuevoPin, iteraciones: 1000 });
+  const b = crearAlmacen({ db, claves: CLAVES });
+  assert.equal(await b.desbloquear('28461937', p.id), false);
+  assert.equal(await b.desbloquear(nuevoPin, p.id), true);
+});
+
+test('las pantallas no piden elegir un PIN: lo generan y lo muestran una vez', () => {
+  const pantalla = readFileSync(new URL('../src/personas-pantalla.js', import.meta.url), 'utf8');
+  const bloqueo = readFileSync(new URL('../src/bloqueo.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(pantalla, /campoPin\('pin', 'PIN de la persona'\)|campoPin\('nuevo', 'PIN nuevo'\)/);
+  assert.doesNotMatch(bloqueo, /name="pin2"/);
+  assert.match(pantalla, /generarPin\(\)/);
+  assert.match(bloqueo, /generarPin\(\)/);
+  assert.match(pantalla, /pinGeneradoHTML\(/);
+  assert.match(bloqueo, /data-pin-generado/);
+});

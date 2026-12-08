@@ -1,0 +1,4 @@
+{
+ "nota": "Retraso del dedo a la pantalla por modelo de tableta (H8.2). Lo escribe node tools/latencia.mjs; no editar a mano. Un modelo que no está aquí deja latencia_dispositivo_ms vacía.",
+ "modelos": {}
+}

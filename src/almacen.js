@@ -84,6 +84,26 @@ export async function descifrar(llave, clave, sobre, cripto = globalThis.crypto)
   return deTexto.decode(claro);
 }
 
+// PIN generados por la tableta (tanda 14, decisión de Luis del 7 de diciembre): nadie elige su PIN.
+// 8 dígitos con el generador criptográfico; cada byte de 250 a 255 se descarta para que los 10
+// dígitos salgan con la misma probabilidad. Se descartan los triviales (todos iguales o en secuencia).
+export function esPinTrivial(pin) {
+  const d = [...String(pin)].map(Number);
+  const paso = (k) => d.every((x, i) => i === 0 || x === (d[i - 1] + k + 10) % 10);
+  return paso(0) || paso(1) || paso(-1);
+}
+export function generarPin({ longitud = PIN_MINIMO, cripto = globalThis.crypto } = {}) {
+  for (;;) {
+    let pin = '';
+    const b = new Uint8Array(1);
+    while (pin.length < longitud) {
+      cripto.getRandomValues(b);
+      if (b[0] < 250) pin += String(b[0] % 10);
+    }
+    if (!esPinTrivial(pin)) return pin;
+  }
+}
+
 export const pinValido = (pin, { minimo = PIN_MINIMO } = {}) => /^\d+$/.test(String(pin ?? '')) && String(pin).length >= minimo;
 
 // IndexedDB con una sola tabla de pares clave → valor (lo cifrado y la sal).
@@ -283,6 +303,18 @@ export function crearAlmacen({ db, claves, cripto = globalThis.crypto, ahora = (
       if (!quedan.some((p) => p.rol === 'administrador')) throw new Error('Debe quedar al menos un administrador.');
       await this._bytesConPin(meta, pinAdministrador);
       await db.put(META, { ...meta, personas: quedan });
+      return true;
+    },
+    // PIN nuevo para otra persona (lo genera la tableta; el administrador confirma con el suyo). Sirve
+    // cuando alguien olvida su PIN: no hay forma de recuperarlo, pero sí de darle uno nuevo.
+    async restablecerPin(id, { pinAdministrador, pin, iteraciones = PBKDF2_ITERACIONES } = {}) {
+      const meta = await this._metaDeAdministrador();
+      if (!pinValido(pin)) throw new Error(`El PIN nuevo debe tener al menos ${PIN_MINIMO} dígitos.`);
+      const otra = meta.personas.find((p) => p.id === id);
+      if (!otra) throw new Error('Esa persona no está registrada.');
+      const bytes = await this._bytesConPin(meta, pinAdministrador);
+      const nueva = await envolver({ ...otra, pin, bytes, iteraciones, cripto });
+      await db.put(META, { ...meta, personas: meta.personas.map((p) => (p.id === id ? nueva : p)) });
       return true;
     },
     // Cambio del PIN de quien abrió la tableta.

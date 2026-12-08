@@ -4,7 +4,16 @@
 // se abren sin él. El modo del terapeuta se bloquea tras 5 minutos sin uso, pero nunca durante la
 // pantalla del niño: la sesión no se interrumpe y el bloqueo llega al volver al adulto.
 import { esc, marcaHTML, tituloHTML } from './paginas.js';
-import { PIN_MINIMO, PIN_MINIMO_ANTERIOR, pinValido, NOMBRE_MAXIMO, nombreValido } from './almacen.js';
+import { PIN_MINIMO, PIN_MINIMO_ANTERIOR, pinValido, NOMBRE_MAXIMO, nombreValido, generarPin } from './almacen.js';
+
+// PIN generado por la tableta (tanda 14): se muestra una sola vez, en dos grupos de 4 para leerlo y
+// anotarlo sin errores. No se guarda en ningún lado ni entra a la auditoría.
+export const pinAgrupado = (pin) => String(pin).replace(/(\d{4})(?=\d)/g, '$1 ');
+export const pinGeneradoHTML = (pin, nombre) => `<div class="pin-generado" role="status">
+    <p>PIN de <strong>${esc(nombre)}</strong>:</p>
+    <p class="pin" data-pin-generado>${esc(pinAgrupado(pin))}</p>
+    <p class="ayuda">Anótalo en papel y guárdalo aparte de la tableta. No se vuelve a mostrar y no se puede recuperar; si se pierde, un administrador genera uno nuevo.</p>
+  </div>`;
 
 export const INACTIVIDAD_MS = 5 * 60 * 1000;
 // Pantallas sin datos de niños: se abren sin PIN. Todas las demás lo piden.
@@ -47,11 +56,10 @@ export function renderBloqueo(app, { configurado, personas = [], alCrear, alDesb
               ? `<p class="meta">PIN de ${esc(personas[0].nombre)}</p>`
               : ''
         }
-        ${configurado ? '' : `<label>Tu nombre o iniciales <input name="nombre" maxlength="${NOMBRE_MAXIMO}" required autocomplete="off"></label>`}
-        <label>PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${configurado ? PIN_MINIMO_ANTERIOR : PIN_MINIMO}" required autocomplete="off"></label>
-        ${configurado ? '' : `<label>Repite el PIN <input name="pin2" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${PIN_MINIMO}" required autocomplete="off"></label>`}
+        ${configurado ? '' : `<label>Tu nombre o iniciales <input name="nombre" maxlength="${NOMBRE_MAXIMO}" required autocomplete="off"></label><p class="ayuda">La tableta genera tu PIN de ${PIN_MINIMO} dígitos; nadie lo elige.</p>`}
+        ${configurado ? `<label>PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${PIN_MINIMO_ANTERIOR}" required autocomplete="off"></label>` : ''}
         <p class="aviso" role="alert" id="pin-mensaje" ${mensaje ? '' : 'hidden'}>${esc(mensaje)}</p>
-        <div class="acciones"><button type="submit" class="primario">${configurado ? 'Desbloquear' : 'Crear el PIN'}</button></div>
+        <div class="acciones"><button type="submit" class="primario">${configurado ? 'Desbloquear' : 'Generar mi PIN'}</button></div>
         <p class="ayuda">Sin PIN puedes abrir la galería, la revisión clínica, el formulario F3, la opinión de expertos, los créditos y la calibración.</p>
       </form>
     </div>`;
@@ -61,13 +69,39 @@ export function renderBloqueo(app, { configurado, personas = [], alCrear, alDesb
     aviso.hidden = !m;
     aviso.textContent = m ?? '';
   };
+  // Primer uso: la tableta genera el PIN del administrador, lo muestra y pide escribirlo una vez para
+  // comprobar que quedó anotado; solo entonces lo crea.
+  if (!configurado) {
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      if (!nombreValido(form.nombre.value)) return mostrar(`Escribe tu nombre o iniciales (hasta ${NOMBRE_MAXIMO} caracteres).`);
+      const nombre = form.nombre.value.trim();
+      const pin = generarPin();
+      form.innerHTML = `${pinGeneradoHTML(pin, nombre)}
+        <label>Escribe el PIN que anotaste <input name="confirmar" type="password" inputmode="numeric" pattern="[0-9]*" required autocomplete="off"></label>
+        <p class="aviso" role="alert" id="pin-mensaje" hidden></p>
+        <div class="acciones"><button type="submit" class="primario">Ya lo anoté: crear el PIN</button></div>`;
+      const aviso2 = form.querySelector('#pin-mensaje');
+      const decir = (m) => ((aviso2.hidden = !m), (aviso2.textContent = m ?? ''));
+      form.confirmar.focus();
+      form.onsubmit = async (ev) => {
+        ev.preventDefault();
+        if (form.confirmar.value.replace(/\s/g, '') !== pin) return decir('No coincide con el PIN de arriba. Revisa lo que anotaste.');
+        form.querySelector('button').disabled = true;
+        decir('Un momento…');
+        const error = await alCrear(pin, nombre);
+        form.querySelector('button').disabled = false;
+        if (error) decir(error);
+      };
+    };
+    form.nombre.focus();
+    return;
+  }
   form.onsubmit = async (e) => {
     e.preventDefault();
     const pin = form.pin.value;
     // Al crear, 8 dígitos o más (decisión P12); al abrir, también sirve un PIN de 6 o 7 creado antes.
     if (!pinValido(pin, { minimo: configurado ? PIN_MINIMO_ANTERIOR : PIN_MINIMO })) return mostrar(`El PIN debe tener al menos ${configurado ? PIN_MINIMO_ANTERIOR : PIN_MINIMO} dígitos.`);
-    if (!configurado && pin !== form.pin2.value) return mostrar('Los dos PIN no coinciden.');
-    if (!configurado && !nombreValido(form.nombre.value)) return mostrar(`Escribe tu nombre o iniciales (hasta ${NOMBRE_MAXIMO} caracteres).`);
     if (elegir && !form.persona.value) return mostrar('Elige tu nombre.');
     form.querySelector('button').disabled = true;
     mostrar('Un momento…');
@@ -79,5 +113,5 @@ export function renderBloqueo(app, { configurado, personas = [], alCrear, alDesb
       form.pin.focus();
     }
   };
-  (elegir ? form.persona : configurado ? form.pin : form.nombre).focus();
+  (elegir ? form.persona : form.pin).focus();
 }

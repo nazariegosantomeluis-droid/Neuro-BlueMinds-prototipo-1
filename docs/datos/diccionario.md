@@ -16,7 +16,7 @@ Convenciones: los tiempos van en milisegundos desde el inicio de la página (`pe
 | `version_app` | string |  | Versiones y actividad. |
 | `actividad` | string |  | Versiones y actividad. |
 | `version_ficha` | string |  | Versiones y actividad. |
-| `version_parametros` | string |  | Versión de los umbrales del motor: anticipatoria (150 ms), toque repetido (100 ms), tope del audio (5 s), tope de la decodificación (1 s), periodo de cuadro máximo (20 ms) la regla de fuera de tarea (3 MAD escaladas, mínimo 10 ensayos) y los de la referencia motora (6 a 8 apariciones, esperas de 800 a 1,500 ms, permanencia de 5 s —valor de planeación, por confirmar con los clínicos—, anticipatoria de 150 ms y mínimo de 5 toques válidos). Vale `0.4.0` desde la tanda 11 (la anticipatoria se decide con el tiempo corregido cuando hay latencia del dispositivo; una consigna sin inicio ni fin es fallo técnico; los cuadros perdidos se cuentan uno por uno). |
+| `version_parametros` | string |  | Versión de los umbrales del motor: anticipatoria (150 ms), toque repetido (100 ms), tope del audio (5 s), tope de la decodificación (1 s), periodo de cuadro máximo (20 ms) la regla de fuera de tarea (3 MAD escaladas, mínimo 10 ensayos) y los de la referencia motora (6 a 8 apariciones, esperas de 800 a 1,500 ms, permanencia de 5 s (decisión R19), anticipatoria de 150 ms y mínimo de 5 toques válidos). Vale `0.4.0` desde la tanda 11 (la anticipatoria se decide con el tiempo corregido cuando hay latencia del dispositivo; una consigna sin inicio ni fin es fallo técnico; los cuadros perdidos se cuentan uno por uno). |
 | `item` | string |  | Código del ítem, por ejemplo `ACT01-B2-05`. En ACT-07 incluye la secuencia y el ensayo: `ACT07-B2-04-07`. |
 | `banda` | string |  | Banda y modalidad (`V` o `AV`). |
 | `modalidad` | string |  | Banda y modalidad (`V` o `AV`). |
@@ -52,7 +52,7 @@ Convenciones: los tiempos van en milisegundos desde el inicio de la página (`pe
 | `interrumpido` | boolean |  | `true` si el terapeuta pausó durante el ensayo. Ese ensayo no se repite. |
 | `fallo_tecnico` | boolean |  | `true` si el audio de la consigna AV no arrancó o falló, o si el navegador nunca confirmó que empezó a sonar y tampoco avisó el fin (llegó al tope de 5 s: no se sabe si el niño oyó la consigna). En las actividades que requieren la voz grabada (ACT-15), también si la consigna sonó con la voz del navegador (`audio_fuente = sintesis`): ese ensayo nunca queda como válido. |
 | `tr_bruto_ms` | number | ms | `t_toque − t_opciones`. |
-| `latencia_dispositivo_ms` | vacío en la muestra | ms | Latencia táctil y de pantalla de la tableta. Vacía hasta medir cada tableta. |
+| `latencia_dispositivo_ms` | vacío en la muestra | ms | Latencia del toque a la pantalla del modelo de la tableta: la media de `config/latencias.json` (prueba `#latencia` con montaje externo; Arquitectura 5.3 y 13.2). Vacía si el modelo no está medido, no se admitió (desviación estándar de más de 8 ms, RNF-02) o se midió con otra versión mayor de Android. |
 | `tr_corregido_ms` | vacío en la muestra | ms | `tr_bruto_ms − latencia_dispositivo_ms`. Vacío si no hay latencia. |
 | `anticipatoria` | boolean |  | `true` si el tiempo de respuesta es menor de 150 ms: `tr_corregido_ms` si hay latencia del dispositivo y, si no, `tr_bruto_ms` (Modelo 3.3; Arquitectura 5.2). |
 | `fuera_de_tarea` | boolean |  | `true` si ln(RT) está a más de 3 MAD de la mediana, según el Modelo matemático (3.2 y 3.3). Detalles abajo. |

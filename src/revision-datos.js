@@ -26,10 +26,13 @@ export const REVISION_COLUMNS = [
   'item', 'actividad', 'banda', 'concepto', 'estado', 'problemas', 'comentario',
 ];
 
-// Ítems de la muestra para expertos de ACT-01 y ACT-02, en orden de código.
-export const itemsDeRevision = (items) =>
+// Ítems de ACT-01 y ACT-02 de cada ronda, en orden de código. Ronda 1: la muestra para expertos
+// (Catálogo 5.4), con las figuras de ACT-07 y las decisiones. Ronda 2 (tanda 14): el resto del banco,
+// porque Arquitectura 13.4 pide revisar cada ítem antes del estudio; solo ítems.
+export const RONDAS = [1, 2];
+export const itemsDeRevision = (items, ronda = 1) =>
   items
-    .filter((i) => i.muestraExpertos && (i.actividad === 'ACT-01' || i.actividad === 'ACT-02'))
+    .filter((i) => (ronda === 2 ? !i.muestraExpertos : i.muestraExpertos) && (i.actividad === 'ACT-01' || i.actividad === 'ACT-02'))
     .sort((a, b) => a.codigo.localeCompare(b.codigo));
 
 // Iniciales para el archivo y el CSV: solo letras sin acento, en mayúsculas.
@@ -47,13 +50,13 @@ export const nuevaRevision = (iniciales, profesion) => ({
 
 export const calificado = (rev, codigo) => ESTADOS.includes(rev.calificaciones[codigo]?.estado);
 
-// Lo que falta para descargar: ítems y figuras sin estado, y decisiones sin elegir.
-export const faltantes = (rev, lista) => ({
-  sinEstado: [...lista.map((i) => i.codigo), FIGURAS].filter((c) => !calificado(rev, c)),
-  decisiones: DECISIONES.filter((d) => !d.opciones.includes(rev.decisiones[d.clave])),
+// Lo que falta para descargar: ítems y figuras sin estado, y decisiones sin elegir (ronda 1).
+export const faltantes = (rev, lista, ronda = 1) => ({
+  sinEstado: [...lista.map((i) => i.codigo), ...(ronda === 1 ? [FIGURAS] : [])].filter((c) => !calificado(rev, c)),
+  decisiones: ronda === 1 ? DECISIONES.filter((d) => !d.opciones.includes(rev.decisiones[d.clave])) : [],
 });
 
-export function revisionCSV(rev, lista, { fecha, version, commit = null }) {
+export function revisionCSV(rev, lista, { fecha, version, commit = null, ronda = 1 }) {
   const base = { revisor_iniciales: rev.revisor.iniciales, revisor_profesion: rev.revisor.profesion, fecha_utc: fecha, version_app: version, commit: commit ?? '' };
   const calif = (codigo) => {
     const c = rev.calificaciones[codigo] ?? {};
@@ -62,8 +65,10 @@ export function revisionCSV(rev, lista, { fecha, version, commit = null }) {
     return { estado: c.estado ?? '', problemas, comentario: c.comentario ?? '' };
   };
   const d = rev.decisiones;
+  const deItems = lista.map((i) => ({ ...base, item: i.codigo, actividad: i.actividad, banda: i.banda, concepto: i.concepto, ...calif(i.codigo) }));
+  if (ronda === 2) return toCSV([...deItems, { ...base, item: 'COMENTARIO-GENERAL', comentario: rev.comentarioGeneral }], REVISION_COLUMNS);
   const filas = [
-    ...lista.map((i) => ({ ...base, item: i.codigo, actividad: i.actividad, banda: i.banda, concepto: i.concepto, ...calif(i.codigo) })),
+    ...deItems,
     ...DECISIONES.map((x) => ({
       ...base,
       item: x.item,
@@ -77,4 +82,4 @@ export function revisionCSV(rev, lista, { fecha, version, commit = null }) {
   return toCSV(filas, REVISION_COLUMNS);
 }
 
-export const nombreArchivo = (iniciales, fechaISO) => `revision-clinica-${iniciales}-${fechaISO.slice(0, 10)}.csv`;
+export const nombreArchivo = (iniciales, fechaISO, ronda = 1) => `revision-clinica-${ronda === 2 ? 'ronda2-' : ''}${iniciales}-${fechaISO.slice(0, 10)}.csv`;
