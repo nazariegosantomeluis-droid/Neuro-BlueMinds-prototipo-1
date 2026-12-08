@@ -1,12 +1,13 @@
 // Entrena el modelo de predicción del modo clínico (tanda 15; src/modelos/prediccion.js) con datos
-// reales importados, fuera de la tableta, y escribe config/modelo-prediccion.json.
+// reales importados, fuera de la tableta.
 //
 //   node tools/entrenar-prediccion.mjs --sesiones sesiones.csv --indicadores indicadores.csv [--folds 5]
 //
 // Objetivo: que la SIGUIENTE sesión del mismo niño termine antes de tiempo (terminada_antes). Variables:
 // las de la última sesión (src/modelos/prediccion.js, VARIABLES). Valida con k pliegues agrupados
 // por niño (un niño nunca está a la vez en entrenamiento y en prueba) y guarda el AUC y el Brier de la
-// validación. La aplicación solo usa el modelo con 200 sesiones o más y AUC ≥ 0.70.
+// validación. La aplicación solo usa el modelo con 200 sesiones o más y AUC ≥ 0.70. Se guarda en el
+// campo «prediccion» de config/modelos.json.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parsearCSV } from '../src/compuerta.js';
@@ -58,6 +59,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const filas = armarFilas(parsearCSV(readFileSync(op('sesiones'), 'utf8')), parsearCSV(readFileSync(op('indicadores'), 'utf8')));
   const modelo = entrenar(filas, { folds: Number(op('folds') ?? 5) });
-  writeFileSync(new URL('../config/modelo-prediccion.json', import.meta.url), JSON.stringify(modelo, null, 1) + '\n');
-  console.log(`Modelo con ${modelo.n} sesiones de ${modelo.ninos} niños: AUC de validación ${modelo.auc_cv?.toFixed(3)}, Brier ${modelo.brier_cv.toFixed(3)}. Variables: ${VARIABLES.join(', ')}. Guardado en config/modelo-prediccion.json.`);
+  const ruta = new URL('../config/modelos.json', import.meta.url);
+  const config = JSON.parse(readFileSync(ruta, 'utf8'));
+  writeFileSync(ruta, JSON.stringify({ ...config, prediccion: modelo }, null, 1) + '\n');
+  console.log(`Modelo con ${modelo.n} sesiones de ${modelo.ninos} niños: AUC de validación ${modelo.auc_cv?.toFixed(3)}, Brier ${modelo.brier_cv.toFixed(3)}. Variables: ${VARIABLES.join(', ')}. Guardado en config/modelos.json.`);
 }

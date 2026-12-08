@@ -12,7 +12,24 @@ const num = (x, d = 1) => (x === null || x === undefined || !Number.isFinite(x) 
 const ic = (v, d = 1, u = '') => (v?.ic ? `<span class="ic">IC 95 %: ${num(v.ic[0], d)} a ${num(v.ic[1], d)}${u}</span>` : '<span class="ic">sin intervalo</span>');
 const valor = (etiqueta, v, d = 1, u = '') => `<div class="dato"><span class="dato-etiqueta">${esc(etiqueta)}</span><span class="dato-valor">${num(v?.valor, d)}${u}</span>${ic(v, d, u)}</div>`;
 const noDisponible = (r) => `<p class="no-disponible" data-no-disponible>No disponible. ${esc(r?.motivo ?? '')}</p>`;
-const tarjeta = (titulo, cuerpo, nota = '', id = '') => `<article class="modelo"${id ? ` data-modelo="${id}"` : ''}><h3>${esc(titulo)}</h3>${cuerpo}${nota ? `<p class="nota-modelo">${esc(nota)}</p>` : ''}</article>`;
+// disponible = false: el modelo no tiene datos suficientes; va a la lista de «sin datos todavía».
+const tarjeta = (titulo, cuerpo, nota = '', id = '', disponible = true) =>
+  `<article class="modelo"${id ? ` data-modelo="${id}"` : ''}${disponible ? '' : ' data-vacio'}><h3>${esc(titulo)}</h3>${cuerpo}${nota ? `<p class="nota-modelo">${esc(nota)}</p>` : ''}</article>`;
+
+// Las tarjetas con datos van en la rejilla; las que no, en una lista breve con su motivo.
+function rejillaHTML(tarjetas) {
+  const con = tarjetas.filter((h) => !h.includes(' data-vacio>'));
+  const sin = tarjetas.filter((h) => h.includes(' data-vacio>'));
+  const motivo = (h) =>
+    [...h.matchAll(/<p class="no-disponible" data-no-disponible>No disponible\. ([^<]*)<\/p>/g)].map((m) => m[1]).join(' ') ||
+    (/class="no-disponible">([^<]*)</.exec(h)?.[1] ?? '');
+  const titulo = (h) => /<h3>([^<]*)<\/h3>/.exec(h)[1];
+  return `${con.length ? `<div class="modelos-rejilla">${con.join('')}</div>` : ''}${
+    sin.length
+      ? `<details class="sin-datos"${con.length ? '' : ' open'}><summary>Sin datos suficientes todavía (${sin.length})</summary><ul>${sin.map((h) => `<li data-vacio-modelo><strong>${titulo(h)}.</strong> ${motivo(h)}</li>`).join('')}</ul></details>`
+      : ''
+  }`;
+}
 const pct = (p) => `${num(100 * p, 0)} %`;
 
 function actividadHTML(act, r, ficha) {
@@ -23,6 +40,7 @@ function actividadHTML(act, r, ficha) {
       r.exgauss.disponible ? `<div class="datos">${valor('μ (parte central)', r.exgauss.mu, 0, ' ms')}${valor('σ', r.exgauss.sigma, 0, ' ms')}${valor('τ (cola lenta)', r.exgauss.tau, 0, ' ms')}</div><p class="n">${r.exgauss.n} tiempos válidos</p>` : noDisponible(r.exgauss),
       'Ex-Gaussiana (anexo M2.1). τ resume las respuestas muy lentas; se asocia con momentos de distracción, pero no mide un solo proceso.',
       'exgauss',
+      r.exgauss.disponible,
     ),
   );
   t.push(
@@ -31,6 +49,7 @@ function actividadHTML(act, r, ficha) {
       r.ez.disponible ? `<div class="datos">${valor('Deriva v', r.ez.v, 3)}${valor('Separación a', r.ez.a, 3)}${valor('Tiempo no decisional', r.ez.ter, 3, ' s')}</div><p class="n">${r.ez.n} ensayos de dos opciones</p>` : noDisponible(r.ez),
       'Wagenmakers et al. (2007). v: rapidez para acumular evidencia; a: cautela; tiempo no decisional: percibir y mover la mano.',
       'ez',
+      r.ez.disponible,
     ),
   );
   t.push(
@@ -39,6 +58,7 @@ function actividadHTML(act, r, ficha) {
       r.curva.disponible ? `<div class="datos">${valor('Techo λ', r.curva.lambda, 2)}${valor('Ritmo α (por presentación)', r.curva.alfa, 2)}</div><p class="n">${r.curva.n} presentaciones de ${r.curva.items} ítems</p>` : noDisponible(r.curva),
       'Anexo M4.1: P = g + (λ − g)(1 − e^(−α·t)), con g el azar de cada ítem.',
       'curva',
+      r.curva.disponible,
     ),
   );
   t.push(
@@ -51,6 +71,7 @@ function actividadHTML(act, r, ficha) {
         : noDisponible(r.retencion),
       'Anexo M4.5, con las reapariciones a 1, 3 y 7 sesiones de los conceptos ya dominados.',
       'retencion',
+      r.retencion.disponible,
     ),
   );
   t.push(
@@ -59,6 +80,7 @@ function actividadHTML(act, r, ficha) {
       r.irt.disponible ? `<div class="datos"><div class="dato"><span class="dato-etiqueta">θ</span><span class="dato-valor">${num(r.irt.theta, 2)}</span><span class="ic">IC 95 %: ${num(r.irt.ic[0], 2)} a ${num(r.irt.ic[1], 2)}</span></div></div><p class="n">${r.irt.n} respuestas a ítems calibrados</p>` : noDisponible(r.irt),
       'Anexo M14. θ está en la escala del banco calibrado (0 = ítem de dificultad media).',
       'irt',
+      r.irt.disponible,
     ),
   );
   if (r.refuerzo)
@@ -70,6 +92,7 @@ function actividadHTML(act, r, ficha) {
           : noDisponible(r.refuerzo),
         'Rescorla–Wagner con dos tasas (anexo M4.3). ACT-12 está en investigación: lectura exploratoria.',
         'refuerzo',
+        r.refuerzo.disponible,
       ),
     );
   if (r.emociones)
@@ -85,6 +108,7 @@ function actividadHTML(act, r, ficha) {
           : noDisponible(r.emociones),
         'Matriz de confusión (anexo M7.3).',
         'emociones',
+        r.emociones.disponible,
       ),
     );
   const filasT = INDICADORES_SERIE.map((id) => {
@@ -100,10 +124,11 @@ function actividadHTML(act, r, ficha) {
       `<table class="tabla-modelo"><thead><tr><th>Indicador</th><th>Nivel actual</th><th>Pendiente por sesión</th><th>Tramo nuevo desde</th></tr></thead><tbody>${filasT}</tbody></table>`,
       'Tendencia lineal local con filtro de Kalman (M8.1) y puntos de cambio (M8.4). Un tramo nuevo puede venir de otra tableta, una pausa larga o un cambio de banda: revísalo antes de leerlo como cambio del niño.',
       'tendencia',
+      INDICADORES_SERIE.some((id) => r.tendencias[id].disponible),
     ),
   );
-  const cambio = ['A1', 'A2'].map((id) => (r.cambio[id].disponible ? `<p>${id}: RCI = ${num(r.cambio[id].rci, 2)}${r.cambio[id].fiable ? ' (supera el error de medición)' : ' (dentro del error de medición)'}</p>` : `<p>${id}: ${noDisponible(r.cambio[id])}</p>`)).join('');
-  t.push(tarjeta('Cambio fiable', cambio, 'Índice de cambio fiable (M8.2) entre la línea base y la última sesión.', 'rci'));
+  const cambio = ['A1', 'A2'].map((id) => (r.cambio[id].disponible ? `<p>${id}: RCI = ${num(r.cambio[id].rci, 2)}${r.cambio[id].fiable ? ' (supera el error de medición)' : ' (dentro del error de medición)'}</p>` : `<p class="no-disponible" data-no-disponible>No disponible. ${id}: ${esc(r.cambio[id].motivo)}</p>`)).join('');
+  t.push(tarjeta('Cambio fiable', cambio, 'Índice de cambio fiable (M8.2) entre la línea base y la última sesión.', 'rci', ['A1', 'A2'].some((id) => r.cambio[id].disponible)));
   t.push(
     tarjeta(
       'Estado en la última sesión',
@@ -114,9 +139,10 @@ function actividadHTML(act, r, ficha) {
         : noDisponible(r.estado),
       `Red bayesiana ${VERSION_RED}: parámetros propuestos, sin validar con datos. Probabilidades orientativas; no deciden nada.`,
       'estado',
+      r.estado.disponible,
     ),
   );
-  return `<section class="modelos-actividad" aria-labelledby="mod-${act}"><h2 id="mod-${act}">${esc(act)} · ${esc(ficha?.nombre ?? '')}</h2><div class="modelos-rejilla">${t.join('')}</div></section>`;
+  return `<section class="modelos-actividad" aria-labelledby="mod-${act}"><h2 id="mod-${act}">${esc(act)} · ${esc(ficha?.nombre ?? '')}</h2>${rejillaHTML(t)}</section>`;
 }
 
 function globalHTML(m) {
@@ -129,10 +155,10 @@ function globalHTML(m) {
   const pred = m.prediccion.disponible
     ? `<div class="datos"><div class="dato"><span class="dato-etiqueta">Probabilidad de terminar antes la próxima sesión</span><span class="dato-valor">${pct(m.prediccion.probabilidad)}</span><span class="ic">Modelo de ${esc(m.prediccion.fecha ?? '')}: AUC ${num(m.prediccion.auc, 2)}, Brier ${num(m.prediccion.brier, 3)}, ${m.prediccion.n} sesiones</span></div></div>`
     : noDisponible(m.prediccion);
-  return `<section class="modelos-actividad" aria-labelledby="mod-global"><h2 id="mod-global">Entre actividades</h2><div class="modelos-rejilla">
-    ${tarjeta('Red de indicadores', red, 'Correlaciones parciales con contracción (M13), solo los pares estables. Exploratoria: con un solo niño es inestable y no indica causa.', 'red')}
-    ${tarjeta('Predicción entrenada', pred, 'Regresión logística entrenada fuera de la tableta con datos reales (M8.3). Orientativa.', 'prediccion')}
-  </div></section>`;
+  return `<section class="modelos-actividad" aria-labelledby="mod-global"><h2 id="mod-global">Entre actividades</h2>${rejillaHTML([
+    tarjeta('Red de indicadores', red, 'Correlaciones parciales con contracción (M13), solo los pares estables. Exploratoria: con un solo niño es inestable y no indica causa.', 'red', m.red.disponible),
+    tarjeta('Predicción entrenada', pred, 'Regresión logística entrenada fuera de la tableta con datos reales (M8.3). Orientativa.', 'prediccion', m.prediccion.disponible),
+  ])}</section>`;
 }
 
 // ctx: { state, nino, historial, modo, banco, modeloPrediccion, fiabilidad, redactor, auditar, fetch }

@@ -26,7 +26,7 @@ import { comprobarFrecuencia } from './frecuencia.js';
 import { PANTALLAS, cargarCatalogo, requiereModoExperto, esPiloto } from './catalogo.js';
 import { juegoDeSesion } from './activities/categorias.js';
 import { elegirPorEmocion } from './activities/emociones.js';
-import { esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
+import { fijarModoVisible, esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
 import { renderInicio as dibujarInicio, maxEnsayos, avisoDeAjuste } from './inicio.js';
 import { muestraIndicadores, filasConIndicadoresVisibles, renderSesiones } from './sesiones.js';
 import { pausaGuiada } from './pausa-guiada.js';
@@ -279,16 +279,13 @@ async function init() {
   }
   // Modelos del modo clínico (tanda 15): el banco calibrado (IRT) y el modelo de predicción se
   // entrenan fuera de la tableta; si no existen, esos modelos dicen que no están disponibles.
-  const opcional = async (ruta) => {
-    try {
-      const r = await fetch(ruta);
-      return r.ok ? await r.json() : null;
-    } catch {
-      return null;
-    }
-  };
-  state.banco = await opcional('config/irt.json');
-  state.modeloPrediccion = await opcional('config/modelo-prediccion.json');
+  try {
+    const m = await (await fetch('config/modelos.json')).json();
+    state.banco = m.banco ?? null;
+    state.modeloPrediccion = m.prediccion ?? null;
+  } catch {
+    state.banco = state.modeloPrediccion = null;
+  }
   // Estado de cada archivo del banco (items/licencias.csv): en modo de estudio, una actividad con
   // imágenes provisionales o marcadores no arranca con un niño real (src/compuerta.js). Sin el
   // archivo, nada con imágenes del banco se considera apto.
@@ -442,6 +439,7 @@ function route() {
   // Las pantallas con registros de niños piden el PIN (H6.2).
   if (!almacen.desbloqueado && !RUTAS_SIN_DATOS.has(ruta)) return pedirPin();
   state.estudio = enEstudio();
+  fijarModoVisible(modoActual());
   if (ruta === 'galeria' && !state.problemas.items) renderGaleria(app, state, new URLSearchParams(query));
   else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
   else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() })) renderPausa();
@@ -470,7 +468,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify(c)); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: c?.url ? new URL(c.url).host : null }); } }, fijarModoClinico: (si) => { prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify(c)); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: c?.url ? new URL(c.url).host : null }); } }, fijarModoClinico: (si) => { prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {

@@ -1,4 +1,4 @@
-# AutiPal · Prototipo E13
+# AutiPal
 
 > **Actividades fuera del piloto ocultas por defecto.** El repositorio tiene las 14 actividades del Catálogo que no son del piloto (sección 6), como prototipos para que el equipo revise su mecánica. Con el **modo experto** apagado, que es el valor por defecto (también en GitHub Pages), la aplicación muestra solo ACT-01, ACT-02 y ACT-07.
 
@@ -6,7 +6,7 @@
 
 **AutiPal** es la aplicación de Neuro-BlueMinds: una herramienta de apoyo y medición para el terapeuta que trabaja con niñas y niños autistas de 4 a 10 años. Registra cada ensayo, con sus tiempos y su calidad, de lo que el niño hace en actividades breves de selección en una pantalla táctil (la precisión de los tiempos en cada tableta se medirá con H8.2).
 
-> **Prototipo para revisión de expertos. No es una herramienta diagnóstica.**
+> **Herramienta de apoyo y medición para el terapeuta. No es una herramienta diagnóstica.**
 > No es una intervención ni un instrumento de diagnóstico. No calcula puntajes, niveles ni perfiles del niño.
 
 Este prototipo sirve para que un panel de 6 a 9 expertos (terapia de lenguaje, terapia ocupacional, psicología y terapia conductual) juzgue si las actividades son relevantes y claras (validez de contenido). La aplicación del estudio será esta misma web, instalable (PWA) en tabletas Android; la decisión es provisional hasta medir la latencia de cada tableta (hoja de ruta, H8.2). Las fichas de las actividades y el formato del registro son archivos de datos independientes del código.
@@ -340,9 +340,9 @@ Por decisión de Luis (8 dic 2026), los modelos del anexo M del Documento Maestr
 | Tendencia con filtro de Kalman (M8.1) y puntos de cambio (M8.4) | A1 a A5 por actividad | Nivel y pendiente con intervalo; sesiones donde empieza un tramo nuevo (segmentación binaria con BIC) | 4 sesiones | `src/modelos/longitudinal.js` |
 | Cambio fiable (M8.2) | A1 y A2 | RCI de Jacobson y Truax | Solo con la fiabilidad test-retest del piloto ≥ 0.75 (Modelo 6.3); hoy no disponible | `src/modelos/longitudinal.js` |
 | Red de indicadores (M13) | Entre sesiones | Correlaciones parciales con contracción; solo los pares con intervalo que deja fuera el 0. Exploratoria | 15 sesiones | `src/modelos/longitudinal.js` |
-| IRT (M14) | Cada actividad | Habilidad θ (EAP, 3PL con g = 1/opciones) | Banco calibrado fuera de la tableta (`node tools/calibrar-irt.mjs registro-*.csv` → `config/irt.json`, Rasch); hoy no disponible | `src/modelos/irt.js` |
+| IRT (M14) | Cada actividad | Habilidad θ (EAP, 3PL con g = 1/opciones) | Banco calibrado fuera de la tableta (`node tools/calibrar-irt.mjs registro-*.csv` → `config/modelos.json (campo banco)`, Rasch); hoy no disponible | `src/modelos/irt.js` |
 | Red bayesiana de estado | Última sesión por actividad | Probabilidad de cansancio y de desregulación con cinco señales que ya se miden (enlentecimiento, sin respuesta, anticipatorias, variabilidad y señal de regulación), inferencia exacta. **Parámetros propuestos, sin validar**: se calibran con los episodios que marque el terapeuta | Una señal con datos | `src/modelos/estado.js` |
-| Predicción entrenada (M8.3) | Próxima sesión | Probabilidad de terminar antes, regresión logística. **La aplicación no trae modelo**: se entrena fuera con datos reales (`node tools/entrenar-prediccion.mjs --sesiones … --indicadores …` → `config/modelo-prediccion.json`, validación cruzada agrupada por niño) y solo se usa con 200 sesiones o más y AUC ≥ 0.70 | — | `src/modelos/prediccion.js` |
+| Predicción entrenada (M8.3) | Próxima sesión | Probabilidad de terminar antes, regresión logística. **La aplicación no trae modelo**: se entrena fuera con datos reales (`node tools/entrenar-prediccion.mjs --sesiones … --indicadores …` → `config/modelos.json (campo prediccion)`, validación cruzada agrupada por niño) y solo se usa con 200 sesiones o más y AUC ≥ 0.70 | — | `src/modelos/prediccion.js` |
 
 **Redactor con IA (`src/modelos/redactor.js`).** Apagado por defecto. Un administrador lo configura en «Personas y tableta» (dirección HTTPS del servicio, de preferencia un servidor del consultorio que haga de intermediario; modelo; clave, guardada cifrada). En `#modelos`, «Redactar un borrador» manda solo los números de los modelos, sin el código del niño, fechas ni texto libre (se puede ver antes lo que se manda), con instrucciones fijas: usar solo esos números, decir la incertidumbre, no diagnosticar, no calificar como progreso o retroceso ni decir «sin cambio» (R17) y no recomendar tratamientos. El borrador se muestra marcado como generado por IA, no se guarda en el registro y queda en la auditoría solo cuántos caracteres salieron y a qué servicio. Nunca en el modo de estudio. Para permitirlo, la política de seguridad del contenido acepta conexiones HTTPS (hallazgo H-10 de `docs/verificacion/masvs.md`).
 
@@ -907,25 +907,27 @@ No se usan fotografías inventadas ni generadas. Respeta las notas de cada conce
 
 ## Marca e interfaz
 
-**AutiPal** es la aplicación de Neuro-BlueMinds. La interfaz sigue el Manual de marca de AutiPal, y la marca solo va en un tipo de pantalla:
+**AutiPal** es la aplicación de Neuro-BlueMinds. Desde la tanda 15 (decisión de Luis, 8 dic 2026) la interfaz toma como referencia el diseño de Apple (iPadOS): la tipografía del sistema, superficies neutras como las listas agrupadas, un solo color de acción (el azul 7700 C de la marca), botones en píldora, controles segmentados y una barra de pestañas translúcida fija arriba. Lo distintivo va en un solo lugar: «Así lo verá el niño» se dibuja dentro de una tableta. La marca (isotipo, logotipo y azul) solo va en un tipo de pantalla:
 
-- **Pantallas del adulto** (inicio, galería, sesiones, revisión clínica, calibración, créditos, niños inscritos y resumen): llevan los colores, el isotipo, el logotipo y las tipografías de AutiPal. El encabezado de todas dice «Herramienta de apoyo y medición para el terapeuta» y muestra siempre el aviso «Prototipo para revisión de expertos. No es una herramienta diagnóstica.».
-- **Pantalla del niño** (la referencia motora, la sesión y la pantalla de «terminamos»): queda neutra. Fondo liso, sin logotipo, sin colores de la marca, sin texto y sin decoración. Lo único que cambió respecto a la versión anterior es el color del marco de retroalimentación.
+- **Pantallas del adulto** (inicio, niños inscritos, panel, modelos, sesiones, galería, ajustes, revisión clínica, calibración, créditos y resumen): llevan el isotipo, el logotipo y el azul de AutiPal. El encabezado de todas muestra el modo de uso de la tableta (demostración, modo clínico o modo de estudio), «Herramienta de apoyo y medición para el terapeuta» y siempre el aviso «No es una herramienta diagnóstica.». Pestañas: Inicio, Niños, Sesiones, Galería y Ajustes; la calibración y los créditos están en Ajustes.
+- **Pantalla del niño** (la referencia motora, la sesión y la pantalla de «terminamos»): queda neutra. Fondo liso, sin logotipo, sin colores de la marca, sin texto, sin premios y sin decoración. Respecto a la versión anterior cambiaron el color del marco de retroalimentación y, en la tanda 15, las esquinas de las opciones (más redondeadas) y una sombra muy suave que las separa del fondo; los colores y los tamaños no cambian.
 
 **Colores.** Todo el estilo vive en variables al inicio de [`src/styles.css`](src/styles.css), con valores para tema claro y oscuro.
 
 | Variable | Uso | Claro | Oscuro |
 |---|---|---|---|
-| `--acento` | Botones principales, enlaces, pestaña activa (Pantone 7700 C) | `#16587B` | `#8DBBD6` |
-| `--acento-texto` | Texto sobre el botón principal | `#FFFFFF` | `#0B1820` |
-| `--fondo` | Fondo de las pantallas del adulto (crema de la marca) | `#FBF5EA` | `#0E1B23` |
-| `--tarjeta` | Tarjetas y paneles | `#FFFFFF` | `#15262F` |
-| `--texto` | Texto principal | `#172A35` | `#E7EEF2` |
-| `--titulo` | Títulos | `#16587B` | `#BFDCEC` |
-| `--suave` | Texto secundario | `#4B5D68` | `#A6B7C1` |
-| `--borde-campo` | Contorno de campos y casillas (3 a 1 o más) | `#8A7E6C` | `#6A8392` |
-| `--problema` | Mensajes de error de los formularios y «Borrar registro» | `#8B2A1F` | `#F0A597` |
-| `--marca-2` | Solo decoración: franja del encabezado (Pantone 2169 C) | `#84B3CE` | `#5C93B5` |
+| `--acento` | Botones principales, enlaces, pestaña activa (Pantone 7700 C; en oscuro, 2169 C) | `#16587B` | `#84B3CE` |
+| `--acento-texto` | Texto sobre el botón principal | `#FFFFFF` | `#04141D` |
+| `--acento-suave` | Fondo de los botones secundarios y de la pestaña activa | `#E8F0F5` | `#16303E` |
+| `--fondo` | Fondo de las pantallas del adulto | `#F5F5F7` | `#000000` |
+| `--tarjeta` | Tarjetas y paneles | `#FFFFFF` | `#1C1C1E` |
+| `--texto` | Texto principal | `#1D1D1F` | `#F5F5F7` |
+| `--titulo` | Títulos | `#1D1D1F` | `#F5F5F7` |
+| `--suave` | Texto secundario | `#6E6E73` | `#A1A1A6` |
+| `--borde-campo` | Contorno de campos y casillas (3 a 1 o más) | `#86868B` | `#8E8E93` |
+| `--problema` | Mensajes de error de los formularios y «Borrar registro» | `#B3261E` | `#FF8F85` |
+| `--barra` | Barra de pestañas translúcida | `rgba(245,245,247,.78)` | `rgba(22,22,24,.78)` |
+| `--marca-2` | Solo decoración (Pantone 2169 C) | `#84B3CE` | `#5C93B5` |
 | `--marco` | Marco de retroalimentación en la pantalla del niño | `#1F2937` | `#F3F4F6` |
 
 - Todo texto tiene un contraste de al menos 4.5 a 1 con su fondo, en los dos temas (lo comprueba `test/estilo-autipal.test.js`).
@@ -937,10 +939,10 @@ No se usan fotografías inventadas ni generadas. Respeta las notas de cada conce
 
 | Dónde | Tipografía | Si no está instalada |
 |---|---|---|
-| Títulos (`--fuente-titulos`) | Roca Two Bold | Noto Serif |
+| Títulos (`--fuente-titulos`) | La del sistema: SF Pro Display en Apple, Segoe UI Variable en Windows, Roboto en Android | Noto Sans |
 | El nombre «AutiPal» dentro de un texto (`.nombre-marca`) | More Sugar | Noto Sans |
 | Encabezado | Logotipo oficial | — |
-| Texto, campos y botones (`--fuente-texto`) | Noto Sans | — |
+| Texto, campos y botones (`--fuente-texto`) | La del sistema (SF Pro Text, Segoe UI Variable, Roboto), a 17 px | Noto Sans |
 
 - **Noto Sans y Noto Serif** están en [`assets/fonts/`](assets/fonts/). Son de The Noto Project Authors, con licencia SIL Open Font License 1.1; el texto de la licencia está en [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt) y cada archivo tiene su fila en `items/licencias.csv`.
 - **Roca Two y More Sugar** son las del Manual de marca. No son de distribución libre, así que **no están en el repositorio**: la hoja de estilos solo las busca con `local()`, en la computadora donde se abre la aplicación. En el prototipo se usan solo para pruebas; antes de un uso comercial hay que comprar sus licencias para web y aplicación.

@@ -200,5 +200,7 @@ test('modelos del niño con el motor real: las actividades con datos, y nada de 
   const app = leer('src/app.js');
   assert.match(app, /renderModelos\(app, \{ state, nino, historial: historia, modo: modoActual\(\)/);
   assert.match(leer('index.html'), /connect-src 'self' https:;/);
-  for (const ruta of ['config/irt.json', 'config/modelo-prediccion.json']) assert.throws(() => leer(ruta), /ENOENT/, `${ruta}: no se incluye un modelo sin datos reales`);
+  const config = JSON.parse(leer('config/modelos.json'));
+  assert.equal(config.banco, null, 'no se incluye un banco calibrado sin datos reales');
+  assert.equal(config.prediccion, null, 'no se incluye un modelo entrenado sin datos reales');
 });

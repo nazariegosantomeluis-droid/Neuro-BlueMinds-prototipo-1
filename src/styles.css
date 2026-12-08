@@ -64,28 +64,33 @@
   /* Un centímetro físico en px. app.js lo estima al cargar y la página de Calibración lo ajusta. */
   --cm: 37.8px;
 
-  /* Pantallas del adulto: paleta AutiPal (Pantone 7700 C, 2169 C y 9224 C del manual).
-     Todo texto tiene un contraste de al menos 4.5 a 1 con su fondo. */
-  --fondo: #fbf5ea; /* crema de la marca, más claro */
+  /* Pantallas del adulto (tanda 15: diseño con Apple como referencia). Superficies neutras, como
+     las listas agrupadas de iPadOS: fondo gris muy claro, tarjetas blancas sin sombra y un solo color
+     de acción, el azul 7700 C de la marca. Los títulos van en negro, no en azul: el color queda para
+     lo que se toca. Todo texto tiene un contraste de al menos 4.5 a 1 con su fondo. */
+  --fondo: #f5f5f7;
   --tarjeta: #ffffff;
-  --texto: #172a35;
-  --titulo: #16587b; /* azul 7700 C */
-  --suave: #4b5d68;
-  --borde: #e5dbca;
-  --borde-campo: #8a7e6c; /* contorno de campos y casillas: 3 a 1 o más */
+  --texto: #1d1d1f;
+  --titulo: #1d1d1f;
+  --suave: #6e6e73;
+  --borde: #e5e5ea;
+  --borde-campo: #86868b; /* contorno de campos y casillas: 3 a 1 o más */
   --acento: #16587b; /* azul 7700 C: botones principales, enlaces, pestaña activa */
   --acento-fuerte: #0f4561;
   --acento-texto: #ffffff;
-  --acento-suave: #e2eef5;
-  --acento-presionado: #cfe2ee;
-  /* Solo decoración (franja del encabezado, íconos): no se usa para texto ni botones. */
+  --acento-suave: #e8f0f5;
+  --acento-presionado: #d3e4ee;
+  /* Solo decoración (íconos): no se usa para texto ni botones. */
   --marca-2: #84b3ce; /* azul claro 2169 C */
-  --aviso: #fcefd2;
-  --aviso-borde: #e0a526;
-  --problema: #8b2a1f;
-  --problema-suave: #f8e6e2;
-  --fuente-texto: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fuente-titulos: 'Roca Two', 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --aviso: #fff4dc;
+  --aviso-borde: #d89a1c;
+  --problema: #b3261e;
+  --problema-suave: #fdeceb;
+  --barra: rgba(245, 245, 247, 0.78); /* barra superior translúcida */
+  --separador: rgba(60, 60, 67, 0.18);
+  --relleno-control: #e9e9ee; /* riel de los controles segmentados */
+  --fuente-texto: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', system-ui, Roboto, 'Noto Sans', sans-serif;
+  --fuente-titulos: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', system-ui, Roboto, 'Noto Sans', sans-serif;
   /* More Sugar solo para el nombre «AutiPal» dentro de un texto, como en el manual. */
   --fuente-nombre: 'More Sugar', var(--fuente-texto);
 
@@ -102,11 +107,11 @@
   --letra-chica: 0.875rem;
   --letra-subtitulo: 1.125rem;
   --letra-titulo-2: 1.25rem;
-  --letra-titulo-1: clamp(1.625rem, 1.35rem + 1vw, 2rem);
+  --letra-titulo-1: clamp(1.875rem, 1.5rem + 1.2vw, 2.375rem);
   --toque: 2.75rem;
   --medida: 60ch; /* unos 75 caracteres de texto corrido */
-  --radio: 14px;
-  --radio-control: 10px;
+  --radio: 18px;
+  --radio-control: 12px;
   --icono-tam: 1.25rem;
   /* Íconos de Phosphor Icons (estilo regular), https://phosphoricons.com. Su licencia:
 
@@ -161,23 +166,26 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #0e1b23;
-    --tarjeta: #15262f;
-    --texto: #e7eef2;
-    --titulo: #bfdcec;
-    --suave: #a6b7c1;
-    --borde: #263943;
-    --borde-campo: #6a8392;
-    --acento: #8dbbd6;
+    --fondo: #000000;
+    --tarjeta: #1c1c1e;
+    --texto: #f5f5f7;
+    --titulo: #f5f5f7;
+    --suave: #a1a1a6;
+    --borde: #2c2c2e;
+    --borde-campo: #8e8e93;
+    --acento: #84b3ce; /* azul claro 2169 C: en oscuro, el azul de la marca que se lee */
     --acento-fuerte: #a9cde3;
-    --acento-texto: #0b1820;
-    --acento-suave: #1b3746;
-    --acento-presionado: #24485c;
+    --acento-texto: #04141d;
+    --acento-suave: #16303e;
+    --acento-presionado: #1f4253;
     --marca-2: #5c93b5;
-    --aviso: #3a3016;
-    --aviso-borde: #c9962a;
-    --problema: #f0a597;
-    --problema-suave: #3a211d;
+    --aviso: #2e2512;
+    --aviso-borde: #d29a2c;
+    --problema: #ff8f85;
+    --problema-suave: #3a1b18;
+    --barra: rgba(22, 22, 24, 0.78);
+    --separador: rgba(84, 84, 88, 0.6);
+    --relleno-control: #2c2c2e;
     --fondo-nino: #1e2023;
     /* Los pictogramas tienen trazo negro: su fondo es claro también en tema oscuro. */
     --opcion-fondo: #e4e4e1;
@@ -2549,3 +2557,561 @@ body:has(#app > .nino) .pie-version {
 .latencia-escena { position: fixed; inset: 0; background: #000; touch-action: none; user-select: none; }
 .latencia-blanco { position: absolute; left: 24px; top: 24px; width: 160px; height: 160px; background: #fff; }
 .latencia-numero { position: absolute; right: 24px; bottom: 16px; margin: 0; color: #888; font: 700 2rem ui-monospace, "Noto Sans Mono", monospace; }
+
+/* =====================================================================================
+   Tanda 15: capa de diseño con Apple como referencia (iPadOS y su guía de interfaz).
+   - Una sola familia: la del sistema (SF Pro en Apple, Roboto en Android, Noto Sans de respaldo).
+     Títulos grandes y apretados; el texto, a 17 px.
+   - Superficies neutras: fondo gris muy claro (negro puro en oscuro), tarjetas sin borde ni
+     sombra y separadores finos dentro de ellas, como las listas agrupadas.
+   - Un solo color de acción, el azul de la marca: botones en píldora, enlaces y la pestaña activa.
+   - La barra de pestañas es translúcida y queda fija arriba al desplazarse.
+   - Lo memorable va en un solo lugar: «Así lo verá el niño» es una tableta dibujada, con su marco.
+   - Movimiento solo en respuesta a lo que hace la persona; nada se mueve solo.
+   La pantalla del niño conserva sus colores neutros; solo se suavizan esquinas y profundidad.
+   ===================================================================================== */
+
+:root {
+  --icono-ninos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.2'/%3E%3Cpath d='M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5'/%3E%3Ccircle cx='17' cy='9' r='2.4'/%3E%3Cpath d='M15.8 14.2c2.4-.3 4.3 1.2 4.8 4'/%3E%3C/svg%3E");
+  --icono-ajustes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2'/%3E%3Ccircle cx='9' cy='17' r='2'/%3E%3C/svg%3E");
+  --icono-sesiones: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='3'/%3E%3Cpath d='M4 10h16M9 3v4M15 3v4'/%3E%3C/svg%3E");
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'kern';
+}
+
+.adulto {
+  font-size: 1.0625rem; /* 17 px, el cuerpo de texto de iPadOS */
+  line-height: 1.47;
+  letter-spacing: -0.01em;
+  padding-top: 0;
+}
+
+.adulto.medio,
+.adulto.ancho {
+  max-width: 64rem;
+}
+
+/* ---------- Encabezado y barra de pestañas ---------- */
+
+.marca {
+  padding: var(--esp-4) 0 var(--esp-2);
+  margin: 0;
+  gap: var(--esp-2) var(--esp-3);
+}
+
+.marca:not(:has(+ .nav)) {
+  border-bottom: 0;
+}
+
+.marca-etiqueta {
+  border: 0;
+  background: var(--relleno-control);
+  color: var(--texto);
+  font-weight: 600;
+  letter-spacing: 0;
+  padding: 0.2rem 0.7rem;
+}
+
+.marca-etiqueta[data-modo-uso-etiqueta='clinico'],
+.marca-etiqueta[data-modo-uso-etiqueta='estudio'] {
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+
+.adulto .marca-linea,
+.adulto .marca-aviso {
+  flex-basis: auto;
+  font-size: var(--letra-chica);
+  color: var(--suave);
+}
+
+.adulto .marca-linea {
+  order: 5;
+}
+
+/* El aviso de que no diagnostica sigue a la vista, pero como nota al pie del encabezado. */
+.adulto .aviso.marca-aviso {
+  order: 6;
+  display: inline;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-weight: 400;
+}
+
+.adulto .aviso.marca-aviso::before {
+  content: none;
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex-wrap: nowrap;
+  gap: var(--esp-1);
+  margin: 0 calc(50% - 50vw) var(--esp-6);
+  padding: var(--esp-2) max(var(--esp-4), calc(50vw - 50% + var(--esp-4)));
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 0.5px solid var(--separador);
+  background: var(--barra);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.nav a {
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  color: var(--texto);
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+
+.nav a[aria-current='page'] {
+  background: var(--acento-suave);
+  color: var(--acento);
+  font-weight: 600;
+}
+
+.nav a[aria-current='page']::after {
+  content: none;
+}
+
+.nav a[href='#ninos'] { --icono: var(--icono-ninos); }
+.nav a[href='#sesiones'] { --icono: var(--icono-sesiones); }
+.nav a[href='#ajustes'] { --icono: var(--icono-ajustes); }
+
+/* ---------- Títulos ---------- */
+
+.adulto h1 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--titulo);
+}
+
+.adulto h2 {
+  font-weight: 700;
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+  color: var(--titulo);
+}
+
+.adulto h3 {
+  font-family: var(--fuente-titulos);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--esp-2);
+}
+
+.adulto .subtitulo {
+  font-size: 1.1875rem;
+  letter-spacing: -0.015em;
+}
+
+/* ---------- Superficies ---------- */
+
+.panel {
+  border: 0;
+  border-radius: var(--radio);
+  padding: var(--esp-5);
+}
+
+@media (min-width: 600px) {
+  .panel {
+    padding: var(--esp-5) var(--esp-6);
+  }
+}
+
+.grupo + .grupo {
+  border-top: 0.5px solid var(--separador);
+}
+
+.aviso {
+  border-left: 0;
+  border-radius: var(--radio-control);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aviso-borde) 35%, transparent);
+}
+
+.adulto hr,
+.adulto table th,
+.adulto table td {
+  border-color: var(--separador);
+}
+
+/* ---------- Controles ---------- */
+
+.adulto button,
+.adulto a.boton {
+  border-radius: 999px;
+  border: 0;
+  background: var(--acento-suave);
+  color: var(--acento);
+  font-weight: 600;
+  padding: 0.55rem 1.25rem;
+  transition: background-color 200ms ease-out, transform 200ms ease-out;
+}
+
+.adulto button:hover:not(:disabled),
+.adulto a.boton:hover {
+  background: var(--acento-presionado);
+}
+
+.adulto button:active:not(:disabled),
+.adulto a.boton:active {
+  transform: scale(0.98);
+}
+
+.adulto button.primario,
+.adulto a.boton.primario {
+  background: var(--acento);
+  color: var(--acento-texto);
+}
+
+.adulto button.primario:hover:not(:disabled),
+.adulto a.boton.primario:hover {
+  background: var(--acento-fuerte);
+}
+
+.adulto button.peligro {
+  background: var(--problema-suave);
+  color: var(--problema);
+}
+
+.adulto button:disabled {
+  opacity: 0.45;
+}
+
+.adulto select,
+.adulto input:not([type='radio']):not([type='range']):not([type='checkbox']) {
+  border-radius: var(--radio-control);
+  min-height: 2.875rem;
+  padding: 0.5rem 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adulto button,
+  .adulto a.boton {
+    transition: none;
+  }
+  .adulto button:active:not(:disabled),
+  .adulto a.boton:active {
+    transform: none;
+  }
+}
+
+/* ---------- Lo memorable: la tableta de «Así lo verá el niño» ---------- */
+
+.previa-pantalla {
+  border: 0.85rem solid #1d1d1f;
+  border-radius: 2rem;
+  padding: 6%;
+  box-shadow: 0 0 0 1px #3a3a3c, 0 24px 48px -24px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  .previa-pantalla {
+    border-color: #2c2c2e;
+    box-shadow: 0 0 0 1px #48484a;
+  }
+}
+
+/* ---------- Modelos del niño ---------- */
+
+.modelos .entradilla {
+  font-size: 1.1875rem;
+  color: var(--suave);
+  margin: 0 0 var(--esp-2);
+}
+
+.modelos-actividad {
+  margin-top: var(--esp-7);
+}
+
+.modelos-actividad > h2 {
+  margin: 0 0 var(--esp-4);
+}
+
+.modelos-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+  gap: var(--esp-4);
+}
+
+.modelo {
+  background: var(--tarjeta);
+  border-radius: var(--radio);
+  padding: var(--esp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.modelo[data-modelo='tendencia'],
+.modelo[data-modelo='red'],
+.modelo[data-modelo='emociones'] {
+  grid-column: 1 / -1;
+}
+
+.modelo .datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-4) var(--esp-6);
+}
+
+.modelo .dato {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.dato-etiqueta {
+  font-size: var(--letra-chica);
+  color: var(--suave);
+}
+
+.dato-valor {
+  font-family: var(--fuente-titulos);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.modelo .ic,
+.modelo .n,
+.nota-modelo {
+  font-size: 0.8125rem;
+  color: var(--suave);
+  margin: 0;
+}
+
+.nota-modelo {
+  margin-top: auto;
+  padding-top: var(--esp-3);
+  border-top: 0.5px solid var(--separador);
+}
+
+.no-disponible {
+  color: var(--suave);
+  margin: 0;
+}
+
+.tabla-modelo,
+.matriz {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla-modelo th,
+.tabla-modelo td,
+.matriz th,
+.matriz td {
+  text-align: left;
+  padding: 0.55rem 0.5rem;
+  border-bottom: 0.5px solid var(--separador);
+  vertical-align: top;
+}
+
+.tabla-modelo thead th,
+.matriz thead th {
+  font-size: var(--letra-chica);
+  font-weight: 600;
+  color: var(--suave);
+}
+
+.senales {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9375rem;
+}
+
+.redactor .borrador {
+  background: var(--tarjeta);
+  border-radius: var(--radio);
+  padding: var(--esp-5);
+}
+
+.redactor pre.enviar {
+  max-height: 16rem;
+  overflow: auto;
+  font-size: 0.8125rem;
+  background: var(--tarjeta);
+  border-radius: var(--radio-control);
+  padding: var(--esp-4);
+}
+
+@media (max-width: 599px) {
+  .modelo .datos {
+    gap: var(--esp-3) var(--esp-5);
+  }
+  .dato-valor {
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------- Pantalla del niño: mismas superficies, esquinas continuas y profundidad suave ---------- */
+
+.nino .opcion {
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 18px -8px rgba(0, 0, 0, 0.18);
+}
+
+/* Tarjetas de elección (actividad y banda): superficie gris dentro de la tarjeta blanca, sin
+   contorno; la elegida, con el anillo y el fondo del color de acción. El círculo de la derecha
+   conserva el contorno de 3 a 1 que identifica el control. */
+.act-cuerpo,
+.banda-cuerpo {
+  border: 0;
+  background: var(--fondo);
+  border-radius: 14px;
+}
+
+.actividad-tarjeta:hover .act-cuerpo,
+.banda-tarjeta:hover .banda-cuerpo {
+  background: var(--relleno-control);
+}
+
+.actividad-tarjeta input:checked + .act-cuerpo,
+.banda-tarjeta input:checked + .banda-cuerpo {
+  background: var(--acento-suave);
+  box-shadow: inset 0 0 0 2px var(--acento);
+}
+
+.act-codigo {
+  letter-spacing: 0;
+}
+
+/* Pastillas de opción como control segmentado: cada opción es un tramo del riel gris; la elegida,
+   una píldora blanca levantada dentro del riel. */
+.adulto .chips {
+  gap: 0;
+  border: 0;
+}
+
+.adulto .chip span {
+  min-height: 2.5rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--relleno-control);
+  font-weight: 500;
+  color: var(--texto);
+}
+
+.adulto .chip:first-of-type span {
+  border-radius: 999px 0 0 999px;
+}
+
+.adulto .chip:last-of-type span {
+  border-radius: 0 999px 999px 0;
+}
+
+.adulto .chip:only-of-type span {
+  border-radius: 999px;
+}
+
+.adulto .chip span:hover {
+  background: var(--relleno-control);
+  color: var(--acento);
+}
+
+.adulto .chip input:checked + span {
+  border-radius: 999px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 3px var(--relleno-control), 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  .adulto .chip input:checked + span {
+    background: #636366;
+    color: #ffffff;
+  }
+}
+
+/* Descargas del registro: una lista de acciones, como en Ajustes de iPadOS. */
+.adulto [data-descargar] {
+  justify-content: flex-start;
+  width: 100%;
+  border-radius: var(--radio-control);
+  text-align: left;
+}
+
+/* Modelos sin datos todavía: una lista breve, plegada. */
+.sin-datos {
+  margin-top: var(--esp-4);
+  background: var(--tarjeta);
+  border-radius: var(--radio);
+  padding: var(--esp-3) var(--esp-5);
+}
+
+.sin-datos summary {
+  min-height: var(--toque);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.sin-datos ul {
+  margin: 0 0 var(--esp-3);
+  padding-left: 1.1rem;
+  font-size: 0.9375rem;
+  color: var(--suave);
+}
+
+.sin-datos li + li {
+  margin-top: var(--esp-2);
+}
+
+.sin-datos strong {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.adulto .aviso.marca-aviso {
+  box-shadow: none;
+}
+
+/* Panel del terapeuta: las sesiones como una rejilla de tarjetas grises dentro de la blanca. */
+.adulto.panel-terapeuta .panel-sesiones {
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+.adulto.panel-terapeuta .panel-sesiones > li,
+.adulto.panel-terapeuta .panel-indicador {
+  border: 0;
+  border-radius: 14px;
+  background: var(--fondo);
+  padding: var(--esp-4);
+}
+
+.adulto.panel-terapeuta .panel-seccion {
+  border-top: 0.5px solid var(--separador);
+}
+
+.adulto .estado-ok {
+  margin: 0;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.adulto .estado-ok:empty {
+  display: none;
+}

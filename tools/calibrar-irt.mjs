@@ -1,5 +1,6 @@
 // Calibra el banco de ítems con el modelo de Rasch (tanda 15; Documento Maestro M14.2), fuera de la
-// tableta, con los registros por ensayo de muchos niños, y escribe config/irt.json.
+// tableta, con los registros por ensayo de muchos niños, y lo guarda en el campo «banco» de
+// config/modelos.json.
 //
 //   node tools/calibrar-irt.mjs registro-*.csv [--minimo-ninos 30]
 //
@@ -36,6 +37,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   const banco = calibrar(archivos.flatMap((a) => parsearCSV(readFileSync(a, 'utf8'))), { minimoNinos });
-  writeFileSync(new URL('../config/irt.json', import.meta.url), JSON.stringify(banco, null, 1) + '\n');
-  console.log(`Actividades calibradas: ${Object.keys(banco.actividades).join(', ') || 'ninguna (faltan niños)'}. Guardado en config/irt.json.`);
+  const ruta = new URL('../config/modelos.json', import.meta.url);
+  const config = JSON.parse(readFileSync(ruta, 'utf8'));
+  writeFileSync(ruta, JSON.stringify({ ...config, banco }, null, 1) + '\n');
+  console.log(`Actividades calibradas: ${Object.keys(banco.actividades).join(', ') || 'ninguna (faltan niños)'}. Guardado en config/modelos.json.`);
 }

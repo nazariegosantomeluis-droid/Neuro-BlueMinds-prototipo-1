@@ -4,6 +4,7 @@ import { PANTALLAS, esPiloto, INVESTIGACION } from './catalogo.js';
 import { esc } from './html.js';
 import { avisoImagenesHTML } from './compuerta.js';
 import { actividadesVisibles, interruptorHTML } from './modo-experto.js';
+import { NOMBRE_MODO } from './modo-uso.js';
 import { ETIQUETAS_REVISION, revisadaClinicamente, filtrarPorEstado, notasDe, textoFiguras } from './revision-estado.js';
 
 export { esc };
@@ -23,14 +24,18 @@ const FIRMA = `
     </picture>
   </span>`;
 
-// Encabezado de todas las pantallas del adulto: isotipo y logotipo de AutiPal, la etiqueta del
-// prototipo, la línea que describe la herramienta y el aviso de que no diagnostica, siempre visible.
+// Encabezado de todas las pantallas del adulto (tanda 15): una barra translúcida con el isotipo y el
+// logotipo de AutiPal, el modo de uso de la tableta (demostración, clínico o estudio) y el interruptor
+// del modo experto. Debajo, la línea que describe la herramienta y el aviso de que no diagnostica,
+// siempre visibles.
 export const LINEA_HERRAMIENTA = 'Herramienta de apoyo y medición para el terapeuta';
-export const AVISO_PROTOTIPO = 'Prototipo para revisión de expertos. No es una herramienta diagnóstica.';
+export const AVISO_PROTOTIPO = 'No es una herramienta diagnóstica.';
+let modoVisible = 'prototipo';
+export const fijarModoVisible = (modo) => (modoVisible = NOMBRE_MODO[modo] ? modo : 'prototipo');
 export const marcaHTML = () => `
   <header class="marca">
     ${FIRMA}
-    <span class="marca-etiqueta">Prototipo E13</span>
+    <span class="marca-etiqueta" data-modo-uso-etiqueta="${modoVisible}">${NOMBRE_MODO[modoVisible]}</span>
     ${interruptorHTML()}
     <p class="marca-linea">${LINEA_HERRAMIENTA}</p>
     <p class="aviso marca-aviso">${AVISO_PROTOTIPO}</p>
@@ -48,7 +53,7 @@ export const navHTML = (actual) => `
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   ${marcaHTML()}
   <nav class="nav" aria-label="Secciones">
-    ${[['inicio', 'Inicio'], ['galeria', 'Galería'], ['sesiones', 'Sesiones'], ['calibracion', 'Calibración'], ['creditos', 'Créditos']]
+    ${[['inicio', 'Inicio'], ['ninos', 'Niños'], ['sesiones', 'Sesiones'], ['galeria', 'Galería'], ['ajustes', 'Ajustes']]
       .map(([id, label]) => `<a href="#${id}" ${id === actual ? 'aria-current="page"' : ''}>${label}</a>`)
       .join('')}
   </nav>`;

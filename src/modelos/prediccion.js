@@ -4,7 +4,7 @@
 // partir de los indicadores de la última. La aplicación NO trae un modelo: todavía no hay datos para
 // entrenarlo. Se entrena fuera de la tableta con `node tools/entrenar-prediccion.mjs` sobre datos
 // importados del estudio o de consultorios con consentimiento, y se publica en
-// config/modelo-prediccion.json. La aplicación solo lo usa si su validación cruzada lo respalda
+// config/modelos.json (campo prediccion). La aplicación solo lo usa si su validación cruzada lo respalda
 // (AUC ≥ 0.70 con 200 sesiones o más) y siempre muestra esas cifras junto a la probabilidad. Nunca
 // decide nada.
 export const VARIABLES = ['A1', 'A3', 'A4', 'A5', 'duracion_min', 'participacion'];
@@ -26,7 +26,7 @@ export function variablesDeSesion({ indicadores = [], sesion = {} }) {
 // modelo: el JSON de tools/entrenar-prediccion.mjs. Variables faltantes se imputan con la media de
 // entrenamiento (z = 0) y se dicen.
 export function predecir(modelo, x) {
-  if (!modelo) return { disponible: false, motivo: 'No hay un modelo entrenado (config/modelo-prediccion.json). Se entrena con datos reales, fuera de la tableta.' };
+  if (!modelo) return { disponible: false, motivo: 'No hay un modelo entrenado. Se entrena con datos reales, fuera de la tableta.' };
   if (!(modelo.n >= REQUISITOS.sesiones && modelo.auc_cv >= REQUISITOS.auc))
     return { disponible: false, motivo: `El modelo no cumple los requisitos (${REQUISITOS.sesiones} sesiones y AUC de validación cruzada ≥ ${REQUISITOS.auc}).` };
   let z = modelo.intercepto;

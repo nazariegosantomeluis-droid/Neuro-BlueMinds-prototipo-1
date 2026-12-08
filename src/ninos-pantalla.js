@@ -12,7 +12,7 @@ export const CON_BANDA = ['ACT-02', 'ACT-07'];
 export const LINEA_SIN_IDENTIDAD =
   'Esta tableta no guarda quién es cada niño: el investigador lleva la relación entre el código y el niño fuera de la aplicación (Arquitectura 9.1).';
 const AVISO_PADRON =
-  'Padrón local del prototipo. En el estudio lo entrega la configuración firmada por el investigador responsable y el terapeuta no cambia el consentimiento ni el modo de fase (Arquitectura 9.6; decisión D6). Inscribe solo a niños cuya familia ya firmó el consentimiento.';
+  'Padrón de esta tableta. En el estudio lo entrega la configuración firmada por el investigador responsable y el terapeuta no cambia el consentimiento ni el modo de fase (Arquitectura 9.6; decisión D6). Inscribe solo a niños cuya familia ya firmó el consentimiento.';
 
 const FORMAS = {
   circulo: '<circle cx="12" cy="12" r="9"/>',
@@ -100,7 +100,7 @@ export function renderNinos(app, { ninos, fichas = {}, estudio = null, clinico =
     const filas = ninos.rows();
     app.innerHTML = `
       <div class="adulto ancho ninos">
-        ${navHTML('inicio')}
+        ${navHTML('ninos')}
         <h1>Niños inscritos</h1>
         <p class="aviso" id="sin-identidad">${esc(LINEA_SIN_IDENTIDAD)}</p>
         <p class="meta" data-aviso-padron>${esc(estudio ? AVISO_ESTUDIO(estudio.numero) : AVISO_PADRON)}</p>

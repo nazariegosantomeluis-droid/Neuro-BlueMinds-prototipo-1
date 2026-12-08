@@ -66,7 +66,7 @@ const ofrecioRegulacion = (sesion, actividad) => {
   return deAct.length ? deAct.some((p) => p.accion === 'pausa_y_bajar' || Boolean(p.senal)) : null;
 };
 
-// ctx: { historial (historialDelNino), items, banco (config/irt.json), modeloPrediccion, fiabilidad,
+// ctx: { historial (historialDelNino), items, banco (config/modelos.json), modeloPrediccion, fiabilidad,
 // edadMeses }. Devuelve los resultados por actividad y los del niño.
 export function modelosDelNino({ historial, items = [], banco = null, modeloPrediccion = null, fiabilidad = null, semilla = 'modelos' }) {
   const ensayos = historial.flatMap((h) => h.ensayos);

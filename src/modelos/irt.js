@@ -2,7 +2,7 @@
 // Habilidad θ del niño en una actividad, por la media posterior (EAP) con previa N(0, 1) y el modelo
 // 3PL: P = g + (1 − g)·σ(a(θ − b)), con g = 1/opciones (M14.1). Los parámetros a y b de cada ítem se
 // calibran FUERA de la tableta con muchos niños (M14.2; `node tools/calibrar-irt.mjs`) y se publican
-// en config/irt.json. Sin banco calibrado, θ no está disponible.
+// en config/modelos.json (campo banco). Sin banco calibrado, θ no está disponible.
 const NODOS = Array.from({ length: 61 }, (_, i) => -4 + (8 * i) / 60);
 const previa = NODOS.map((t) => Math.exp(-(t * t) / 2));
 
@@ -10,7 +10,7 @@ export const MINIMO_IRT = 20;
 
 // respuestas: [{ item, acierto, opciones }]. banco: { items: { codigo: { a, b } } }.
 export function habilidad(respuestas, banco) {
-  if (!banco?.items || !Object.keys(banco.items).length) return { disponible: false, motivo: 'El banco de ítems no está calibrado (config/irt.json). Se calibra con los datos de muchos niños, fuera de la tableta.' };
+  if (!banco?.items || !Object.keys(banco.items).length) return { disponible: false, motivo: 'El banco de ítems no está calibrado. Se calibra con los datos de muchos niños, fuera de la tableta.' };
   const conParametros = respuestas.filter((r) => banco.items[r.item]);
   if (conParametros.length < MINIMO_IRT) return { disponible: false, n: conParametros.length, motivo: `Hacen falta ${MINIMO_IRT} respuestas a ítems calibrados; hay ${conParametros.length}.` };
   const post = NODOS.map((t, k) => {
