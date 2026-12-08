@@ -2534,3 +2534,12 @@ body:has(#app > .nino) .pie-version {
 .apoyo-ensayo.marcado {
   opacity: 0.8;
 }
+
+/* PIN generado por la tableta (tanda 14): grande, en dos grupos, fácil de copiar a mano. */
+.pin-generado .pin {
+  font-family: ui-monospace, "Noto Sans Mono", monospace;
+  font-size: 2.25rem;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  margin: 0.5rem 0;
+}
