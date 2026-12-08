@@ -71,11 +71,11 @@ test('tools/latencia.mjs guarda lo que pide Arquitectura 5.3 y agrega audio y co
   const ruta = join(dir, 'latencias.json');
   writeFileSync(ruta, JSON.stringify({ nota: 'x', modelos: {} }));
   assert.throws(() => guardarLatencia({ tableta: tableta('toque', 110), anotaciones: arduino(110), ruta }), /--responsable/);
-  guardarLatencia({ tableta: tableta('toque', 110), anotaciones: arduino(110, (i) => 68 + (i % 5)), responsable: 'Victor', fabricante: 'Samsung', fecha: '2026-12-10', ruta });
+  guardarLatencia({ tableta: tableta('toque', 110), anotaciones: arduino(110, (i) => 68 + (i % 5)), responsable: 'Nombre Apellido', fabricante: 'Samsung', fecha: '2026-12-10', ruta });
   let e = JSON.parse(readFileSync(ruta, 'utf8')).modelos['SM-X200'];
   assert.deepEqual(
     { fabricante: e.fabricante, sistema: e.sistema, hz: e.hz, cuadros_perdidos_pct: e.cuadros_perdidos_pct, latencia_ms: e.latencia_ms, n: e.n, admitido: e.admitido, fecha: e.fecha, responsable: e.responsable },
-    { fabricante: 'Samsung', sistema: '13', hz: 60, cuadros_perdidos_pct: 0.4, latencia_ms: 70, n: 110, admitido: true, fecha: '2026-12-10', responsable: 'Victor' },
+    { fabricante: 'Samsung', sistema: '13', hz: 60, cuadros_perdidos_pct: 0.4, latencia_ms: 70, n: 110, admitido: true, fecha: '2026-12-10', responsable: 'Nombre Apellido' },
   );
   assert.ok(e.de_ms <= 8);
   guardarLatencia({ tableta: tableta('audio', 100), anotaciones: arduino(100, () => 120), fecha: '2026-12-11', ruta });

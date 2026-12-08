@@ -8,7 +8,7 @@ Al terminar cualquier paso que cambie archivos del repositorio: `npm test`, `npm
 
 | # | Qué | Quién | Bloquea | Sección |
 | --- | --- | --- | --- | --- |
-| 1 | Medir la latencia de cada modelo de tableta del estudio | Victor y Diego (H8.2) | Los tiempos corregidos y la admisión de cada modelo (RNF-02) | [Latencia](#1-latencia-de-las-tabletas-h82) |
+| 1 | Medir la latencia de cada modelo de tableta del estudio | Luis o quien arme el montaje (H8.2) | Los tiempos corregidos y la admisión de cada modelo (RNF-02) | [Latencia](#1-latencia-de-las-tabletas-h82) |
 | 2 | Grabar las 63 frases del piloto | Quien preste la voz; Luis integra | La modalidad AV con voz grabada (H1.2) | [Voz](#2-voz-grabada-h12) |
 | 3 | Reemplazar dibujos y marcadores por fotografías | Miguel; revisión clínica | ACT-01 y ACT-02 con niños en modo de estudio (R11; P18) | [Fotografías](#3-fotografías-r11-p18) |
 | 4 | Revisión clínica: aplicar la ronda 1, hacer la ronda 2, pictogramas, listas de P13, plantillas de P17 | Dos clínicos; Luis | El estudio (Arquitectura 4.4 y 13.4) | [Revisión clínica](#4-revisión-clínica) |
@@ -17,6 +17,7 @@ Al terminar cualquier paso que cambie archivos del repositorio: `npm test`, `npm
 | 7 | Implementación independiente en R | Angel | H3.7; publicar resultados | [R](#7-implementación-en-r-h37) |
 | 8 | Llaves reales, configuración firmada e importación | Investigador responsable | Entrar al modo de estudio | [Llaves](#8-llaves-reales-configuración-firmada-e-importación) |
 | 9 | GitHub: proteger `main` y comprobar la versión publicada | Luis | P5 | [GitHub](#9-github) |
+| 10 | Decidir D7 (autoprueba por tableta y latencia por modelo; recomendación: aprobarla) y, con las primeras mediciones, P19 | Luis | Corregir Arquitectura 2.2 y 13.2 | `claude/Pendientes_clinicos_y_del_Modelo.md` del proyecto |
 
 ## 1. Latencia de las tabletas (H8.2)
 
@@ -59,7 +60,7 @@ Al terminar cualquier paso que cambie archivos del repositorio: `npm test`, `npm
 6. En la carpeta del repositorio:
 
    ```bash
-   node tools/latencia.mjs latencia-toque-SM-X200-2026-12-10.csv arduino.csv --responsable "Victor Apellido" --fabricante "Samsung"
+   node tools/latencia.mjs latencia-toque-SM-X200-2026-12-10.csv arduino.csv --responsable "Nombre Apellido" --fabricante "Samsung"
    ```
 
    Dice la media, la desviación estándar y si el modelo se admite, y lo guarda en `config/latencias.json`. Si dice «NO admitido», revisa el montaje (cinta, piezo, ahorro de energía) y repite; si sigue igual, ese modelo no sirve para el estudio.
