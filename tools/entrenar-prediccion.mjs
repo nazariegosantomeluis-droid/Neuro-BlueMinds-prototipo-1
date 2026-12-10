@@ -6,12 +6,12 @@
 // Objetivo: que la SIGUIENTE sesión del mismo niño termine antes de tiempo (terminada_antes). Variables:
 // las de la última sesión (src/modelos/prediccion.js, VARIABLES). Valida con k pliegues agrupados
 // por niño (un niño nunca está a la vez en entrenamiento y en prueba) y guarda el AUC y el Brier de la
-// validación. La aplicación solo usa el modelo con 200 sesiones o más y AUC ≥ 0.70. Se guarda en el
+// validación, y su calibración (pendiente e intercepto de la recalibración logística, etapa 4). La aplicación solo usa el modelo con 200 sesiones o más y AUC ≥ 0.70. Se guarda en el
 // campo «prediccion» de config/modelos.json.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parsearCSV } from '../src/compuerta.js';
-import { entrenarLogistica, auc, sigmoide, variablesDeSesion, VARIABLES } from '../src/modelos/prediccion.js';
+import { entrenarLogistica, auc, sigmoide, variablesDeSesion, VARIABLES, calibracion } from '../src/modelos/prediccion.js';
 
 export function armarFilas(sesiones, indicadores) {
   const porSesion = new Map();
@@ -47,7 +47,8 @@ export function entrenar(filas, { folds = 5, fecha = new Date().toISOString().sl
   const y = filas.map((f) => f.y);
   const brier = filas.reduce((s, f, i) => s + (puntajes[i] - f.y) ** 2, 0) / filas.length;
   const final = entrenarLogistica(filas);
-  return { version: '1', fecha, objetivo: 'terminada_antes en la sesión siguiente', n: filas.length, ninos: ninos.length, auc_cv: auc(puntajes, y), brier_cv: brier, ...final };
+  const cal = calibracion(puntajes, y);
+  return { version: '1', fecha, objetivo: 'terminada_antes en la sesión siguiente', n: filas.length, ninos: ninos.length, auc_cv: auc(puntajes, y), brier_cv: brier, calibracion_cv: cal ? { pendiente: cal.pendiente, intercepto: cal.intercepto, diferencia_media: cal.diferenciaMedia } : null, ...final };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
