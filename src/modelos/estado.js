@@ -9,24 +9,25 @@
 // calibrarla. Se calibran con los episodios de desregulación que marque el terapeuta (validación de
 // criterio). Nada de esto decide ni propone acciones: solo se muestra en el modo clínico, como la
 // alerta temprana (INV-9).
-export const VERSION_RED = '0.1.0-propuesta';
+export const VERSION_RED = '0.2.0-propuesta';
 
 export const PARAMETROS_RED = {
   previa: { C: 0.2, D: 0.1 },
   // señal: { fuga, C: probabilidad de producirla si hay cansancio, D: si hay desregulación }
   senales: {
     enlentecimiento: { fuga: 0.1, C: 0.6, D: 0.2, texto: 'Se fue haciendo más lento dentro de la sesión (pendiente de A6 con intervalo sobre 0)' },
-    omisiones: { fuga: 0.05, C: 0.35, D: 0.45, texto: 'Más ensayos sin respuesta que en sus sesiones anteriores' },
-    prematuras: { fuga: 0.05, C: 0.1, D: 0.5, texto: 'Más respuestas anticipatorias que en sus sesiones anteriores' },
-    variabilidad: { fuga: 0.1, C: 0.3, D: 0.35, texto: 'Tiempos más variables que en sus sesiones anteriores' },
+    omisiones: { fuga: 0.05, C: 0.35, D: 0.45, texto: 'Ensayos sin respuesta (A5) por arriba de su variación habitual' },
+    prematuras: { fuga: 0.05, C: 0.1, D: 0.5, texto: 'Respuestas anticipatorias (A4) por arriba de su variación habitual' },
+    variabilidad: { fuga: 0.1, C: 0.3, D: 0.35, texto: 'Variabilidad de los tiempos (A3) por arriba de su variación habitual' },
     regulacion: { fuga: 0.03, C: 0.1, D: 0.7, texto: 'La tableta ofreció la pausa por la señal de regulación' },
   },
 };
 
-// evidencia: { senal: true | false | null }. Devuelve P(C), P(D) dadas las señales, y cuáles usó.
-export function inferirEstado(evidencia, p = PARAMETROS_RED) {
-  const usadas = Object.entries(evidencia).filter(([k, v]) => p.senales[k] && (v === true || v === false));
-  if (!usadas.length) return { disponible: false, motivo: 'Ninguna señal tiene datos suficientes en esta sesión.' };
+// Calidad mínima de la sesión para leer sus señales (Modelo 3.4: la misma que pide un indicador).
+export const CALIDAD_MINIMA = 0.8;
+
+// Posterior exacta de C y D con las señales dadas (solo las que tienen dato).
+function posterior(usadas, p) {
   let total = 0;
   let pC = 0;
   let pD = 0;
@@ -42,22 +43,37 @@ export function inferirEstado(evidencia, p = PARAMETROS_RED) {
       if (c) pC += w;
       if (d) pD += w;
     }
-  return { disponible: true, cansancio: pC / total, desregulacion: pD / total, senales: Object.fromEntries(usadas), version: VERSION_RED };
+  return { cansancio: pC / total, desregulacion: pD / total };
 }
 
-// Señales de una actividad en una sesión, a partir de sus indicadores y de los de sus sesiones
-// anteriores (misma actividad). Una señal es verdadera si el valor supera la mediana + 2 MAD de las
-// anteriores (con 3 o más); sin anteriores suficientes queda sin dato (null).
-export function senalesDeSesion({ indicadores, anteriores = [], ofrecioRegulacion = null }) {
-  const valor = (lista, id) => lista.find((x) => x.indicador === id && x.disponible)?.valor ?? null;
+// evidencia: { senal: true | false | null }; calidad: la de la sesión (0 a 1) o null. Devuelve P(C),
+// P(D) dadas las señales, cuáles usó y cuánto movió cada una la probabilidad (lo que cambia si se
+// quita esa señal, en puntos de 0 a 1).
+export function inferirEstado(evidencia, p = PARAMETROS_RED, { calidad = null } = {}) {
+  if (calidad !== null && calidad < CALIDAD_MINIMA) return { disponible: false, motivo: `La calidad de la sesión (${calidad.toFixed(2)}) es menor de ${CALIDAD_MINIMA}: sus señales no se leen.` };
+  const usadas = Object.entries(evidencia).filter(([k, v]) => p.senales[k] && (v === true || v === false));
+  if (!usadas.length) return { disponible: false, motivo: 'Ninguna señal tiene datos suficientes en esta sesión (las de A3 a A5 necesitan la línea base de la fase 1).' };
+  const todo = posterior(usadas, p);
+  const contribuciones = Object.fromEntries(
+    usadas.map(([k]) => {
+      const sin = posterior(usadas.filter(([j]) => j !== k), p);
+      return [k, { cansancio: todo.cansancio - sin.cansancio, desregulacion: todo.desregulacion - sin.desregulacion }];
+    }),
+  );
+  return { disponible: true, ...todo, senales: Object.fromEntries(usadas), contribuciones, version: VERSION_RED };
+}
+
+// Señales de una actividad en una sesión (etapa 1, E-07): A3, A4 y A5 se juzgan con la MISMA banda
+// de línea base que usa el panel (D3, R12, P7; `ladoFuera`): la señal es verdadera si el valor queda
+// por arriba de su variación habitual, falsa si no, y sin dato (null) si no hay línea base o el
+// indicador no está disponible. bandas: Map de `bandasDeLineaBase`; ladoFuera: la del panel.
+export function senalesDeSesion({ indicadores, bandas = null, ladoFuera = null, actividad = null, ofrecioRegulacion = null }) {
+  const de = (id) => indicadores.find((x) => x.indicador === id && x.disponible) ?? null;
   const sobreSuHistoria = (id) => {
-    const v = valor(indicadores, id);
-    const prev = anteriores.map((a) => valor(a, id)).filter((x) => x !== null);
-    if (v === null || prev.length < 3) return null;
-    const o = [...prev].sort((a, b) => a - b);
-    const med = o[Math.floor(o.length / 2)];
-    const mad = 1.4826 * [...o.map((x) => Math.abs(x - med))].sort((a, b) => a - b)[Math.floor(o.length / 2)];
-    return v > med + 2 * Math.max(mad, 1e-9);
+    const x = de(id);
+    const banda = bandas?.get(`${actividad}|${id}`) ?? null;
+    if (!x || !banda || !ladoFuera) return null;
+    return ladoFuera(x.valor, banda, x.n ?? null) === 'arriba';
   };
   const a6 = indicadores.find((x) => x.indicador === 'A6' && x.disponible);
   return {

@@ -9,9 +9,22 @@ import { tendencia, puntosDeCambio, redDeIndicadores, cambioFiable } from './lon
 import { inferirEstado, senalesDeSesion } from './estado.js';
 import { habilidad } from './irt.js';
 import { predecir, variablesDeSesion } from './prediccion.js';
+import { sesionesDeLineaBase, bandasDeLineaBase, ladoFuera, calidadDe } from '../panel/panel.js';
 
 export const INDICADORES_SERIE = ['A1', 'A2', 'A3', 'A4', 'A5'];
 const conRespuesta = (r) => utilizable(r) && !r.sonda && !r.omision && r.opcion_elegida_id;
+// Doble canal (etapa 1, E-04): los modelos de lo que hace el niño usan solo ensayos sin apoyo del
+// terapeuta. Un ensayo sin marcar (null) cuenta como sin apoyo: el apoyo por ensayo es opcional y el
+// del bloque va en sesiones.csv. Los ensayos con apoyo se cuentan y se dicen.
+export const sinApoyo = (r) => !r.apoyo || r.apoyo === 'ninguno';
+
+// Etapa 1, E-05: una distribución de tiempos por condición. Se usa la banda con más ensayos válidos
+// y se dice cuál; mezclar bandas de distinta dificultad deforma la distribución.
+export function bandaPrincipal(filas) {
+  const n = new Map();
+  for (const r of filas) n.set(r.banda, (n.get(r.banda) ?? 0) + 1);
+  return [...n.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))[0]?.[0] ?? null;
+}
 
 // Ensayos del niño por actividad, en orden de sesión, bloque y ensayo.
 function porActividad(ensayos) {
@@ -73,9 +86,17 @@ export function modelosDelNino({ historial, items = [], banco = null, modeloPred
   const actividades = porActividad(ensayos);
   const resumidas = historial.filter((h) => h.resumen).length;
   const porAct = {};
-  for (const [act, filas] of actividades) {
-    const tiempos = filas.filter((r) => validoLatencia(r) && !r.sonda).map(rtDe);
-    const dosOpciones = filas.filter((r) => utilizable(r) && !r.sonda && !r.omision && !r.anticipatoria && rtDe(r) > 0 && Number(r.n_opciones) === 2);
+  const base = sesionesDeLineaBase(historial);
+  const bandas = bandasDeLineaBase(historial);
+  for (const [act, todas] of actividades) {
+    const filas = todas.filter(sinApoyo);
+    const conApoyo = todas.length - filas.length;
+    const validas = filas.filter((r) => validoLatencia(r) && !r.sonda);
+    const bandaT = bandaPrincipal(validas);
+    const tiempos = validas.filter((r) => r.banda === bandaT).map(rtDe);
+    const decisiones = filas.filter((r) => utilizable(r) && !r.sonda && !r.omision && !r.anticipatoria && rtDe(r) > 0 && Number(r.n_opciones) === 2);
+    const bandaEZ = bandaPrincipal(decisiones);
+    const dosOpciones = decisiones.filter((r) => r.banda === bandaEZ);
     const reap = filas.filter((r) => utilizable(r) && !r.omision && Number(r.reaparicion) > 0).map((r) => ({ demora: Number(r.reaparicion), acierto: Boolean(r.acierto) }));
     const serie = (id) => historial.map((h) => valorDe(h, act, id));
     const tendencias = Object.fromEntries(
@@ -85,30 +106,39 @@ export function modelosDelNino({ historial, items = [], banco = null, modeloPred
         return [id, t.disponible ? { ...t, cambios: puntosDeCambio(ys.filter((y) => y !== null)) } : t];
       }),
     );
-    // Cambio fiable de A1 y A2: primera mitad frente a la última sesión, solo con la fiabilidad del piloto.
+    // Cambio fiable de A1 y A2 (etapa 1, E-06): la línea base del Protocolo (D3: las 5 primeras
+    // sesiones válidas de la fase 1) frente a la última sesión fuera de ella, solo con la fiabilidad
+    // test-retest del piloto.
     const cambio = Object.fromEntries(
       ['A1', 'A2'].map((id) => {
-        const ys = serie(id).filter((y) => y !== null);
-        if (ys.length < 6) return [id, { disponible: false, motivo: 'Hacen falta 6 sesiones con el indicador.' }];
-        const base = ys.slice(0, 5);
-        const m = base.reduce((s, y) => s + y, 0) / 5;
-        const sd = Math.sqrt(base.reduce((s, y) => s + (y - m) ** 2, 0) / 4);
-        return [id, cambioFiable({ pre: m, post: ys[ys.length - 1], sd, fiabilidad: fiabilidad?.[act]?.[id] ?? null })];
+        if (!base) return [id, { disponible: false, motivo: 'Todavía no hay línea base (5 sesiones válidas de la fase 1).' }];
+        const ys = base.map((h) => valorDe(h, act, id)).filter((y) => y !== null);
+        const ultimaFuera = [...historial].reverse().find((h) => !base.includes(h) && valorDe(h, act, id) !== null);
+        if (ys.length < base.length || !ultimaFuera) return [id, { disponible: false, motivo: 'Faltan valores del indicador en la línea base o una sesión después de ella.' }];
+        const m = ys.reduce((s, y) => s + y, 0) / ys.length;
+        const sd = Math.sqrt(ys.reduce((s, y) => s + (y - m) ** 2, 0) / (ys.length - 1));
+        return [id, cambioFiable({ pre: m, post: valorDe(ultimaFuera, act, id), sd, fiabilidad: fiabilidad?.[act]?.[id] ?? null })];
       }),
     );
     const ultima = [...historial].reverse().find((h) => h.indicadores.some((x) => x.actividad === act));
-    const idx = ultima ? historial.indexOf(ultima) : -1;
     const estado = ultima
       ? inferirEstado(
           senalesDeSesion({
             indicadores: ultima.indicadores.filter((x) => x.actividad === act),
-            anteriores: historial.slice(0, idx).map((h) => h.indicadores.filter((x) => x.actividad === act)).filter((l) => l.length),
+            bandas,
+            ladoFuera,
+            actividad: act,
             ofrecioRegulacion: ofrecioRegulacion(ultima.sesion, act),
           }),
+          undefined,
+          { calidad: calidadDe(ultima) ?? null },
         )
       : { disponible: false, motivo: 'Sin sesiones con esta actividad.' };
     porAct[act] = {
       ensayos: filas.length,
+      conApoyo,
+      bandaTiempos: bandaT,
+      bandaDecision: bandaEZ,
       exgauss: exGaussiana(tiempos, { semilla: `${semilla}:${act}:exg` }),
       ez: difusion(dosOpciones.map((r) => ({ acierto: Boolean(r.acierto), tiempo_ms: rtDe(r) })), { semilla: `${semilla}:${act}:ez` }),
       curva: curvaDeAdquisicion(presentacionesPorItem(filas), { semilla: `${semilla}:${act}:curva` }),

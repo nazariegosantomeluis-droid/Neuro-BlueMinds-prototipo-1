@@ -2,8 +2,9 @@
 // incertidumbre, su n y, si no está disponible, por qué. Solo fuera del modo de estudio. Describe; no
 // decide nada ni cambia la sesión. El redactor con IA, si está configurado, pide un borrador aparte.
 import { esc, navHTML } from '../paginas.js';
-import { modelosDelNino, INDICADORES_SERIE } from './datos.js';
+import { INDICADORES_SERIE } from './datos.js';
 import { resumenParaRedactar, pedirBorrador, configuracionValida } from './redactor.js';
+import { modelosDelNino as calcularEnEsteHilo } from './datos.js';
 import { PARAMETROS_RED, VERSION_RED } from './estado.js';
 
 export const NOMBRE_INDICADOR = { A1: 'precisión ajustada', A2: 'latencia', A3: 'variabilidad', A4: 'anticipatorias', A5: 'sin respuesta' };
@@ -31,13 +32,16 @@ function rejillaHTML(tarjetas) {
   }`;
 }
 const pct = (p) => `${num(100 * p, 0)} %`;
+// Cuánto movió una señal cada probabilidad (lo que cambia si se quita), en puntos porcentuales.
+const puntos = (x) => `${x >= 0 ? '+' : '−'}${num(Math.abs(100 * x), 0)}`;
+const contribucion = (c) => (c ? `Cansancio ${puntos(c.cansancio)} y desregulación ${puntos(c.desregulacion)} puntos.` : '');
 
 function actividadHTML(act, r, ficha) {
   const t = [];
   t.push(
     tarjeta(
       'Forma de los tiempos de respuesta',
-      r.exgauss.disponible ? `<div class="datos">${valor('μ (parte central)', r.exgauss.mu, 0, ' ms')}${valor('σ', r.exgauss.sigma, 0, ' ms')}${valor('τ (cola lenta)', r.exgauss.tau, 0, ' ms')}</div><p class="n">${r.exgauss.n} tiempos válidos</p>` : noDisponible(r.exgauss),
+      r.exgauss.disponible ? `<div class="datos">${valor('μ (parte central)', r.exgauss.mu, 0, ' ms')}${valor('σ', r.exgauss.sigma, 0, ' ms')}${valor('τ (cola lenta)', r.exgauss.tau, 0, ' ms')}</div><p class="n">${r.exgauss.n} tiempos válidos de la banda ${esc(r.bandaTiempos ?? '')}</p>` : noDisponible(r.exgauss),
       'Ex-Gaussiana (anexo M2.1). τ resume las respuestas muy lentas; se asocia con momentos de distracción, pero no mide un solo proceso.',
       'exgauss',
       r.exgauss.disponible,
@@ -46,7 +50,7 @@ function actividadHTML(act, r, ficha) {
   t.push(
     tarjeta(
       'Decisión (difusión EZ)',
-      r.ez.disponible ? `<div class="datos">${valor('Deriva v', r.ez.v, 3)}${valor('Separación a', r.ez.a, 3)}${valor('Tiempo no decisional', r.ez.ter, 3, ' s')}</div><p class="n">${r.ez.n} ensayos de dos opciones</p>` : noDisponible(r.ez),
+      r.ez.disponible ? `<div class="datos">${valor('Deriva v', r.ez.v, 3)}${valor('Separación a', r.ez.a, 3)}${valor('Tiempo no decisional', r.ez.ter, 3, ' s')}</div><p class="n">${r.ez.n} ensayos de dos opciones de la banda ${esc(r.bandaDecision ?? '')}</p>` : noDisponible(r.ez),
       'Wagenmakers et al. (2007). v: rapidez para acumular evidencia; a: cautela; tiempo no decisional: percibir y mover la mano.',
       'ez',
       r.ez.disponible,
@@ -134,7 +138,7 @@ function actividadHTML(act, r, ficha) {
       'Estado en la última sesión',
       r.estado.disponible
         ? `<div class="datos"><div class="dato"><span class="dato-etiqueta">Cansancio</span><span class="dato-valor">${pct(r.estado.cansancio)}</span></div><div class="dato"><span class="dato-etiqueta">Desregulación</span><span class="dato-valor">${pct(r.estado.desregulacion)}</span></div></div><ul class="senales">${Object.entries(r.estado.senales)
-            .map(([k, v]) => `<li>${v ? 'Sí' : 'No'}: ${esc(PARAMETROS_RED.senales[k].texto)}</li>`)
+            .map(([k, v]) => `<li data-senal="${k}">${v ? 'Sí' : 'No'}: ${esc(PARAMETROS_RED.senales[k].texto)}. <span class="contribucion">${contribucion(r.estado.contribuciones?.[k])}</span></li>`)
             .join('')}</ul>`
         : noDisponible(r.estado),
       `Red bayesiana ${VERSION_RED}: parámetros propuestos, sin validar con datos. Probabilidades orientativas; no deciden nada.`,
@@ -142,7 +146,8 @@ function actividadHTML(act, r, ficha) {
       r.estado.disponible,
     ),
   );
-  return `<section class="modelos-actividad" aria-labelledby="mod-${act}"><h2 id="mod-${act}">${esc(act)} · ${esc(ficha?.nombre ?? '')}</h2>${rejillaHTML(t)}</section>`;
+  const apoyo = r.conApoyo ? `<p class="meta" data-con-apoyo>${r.conApoyo} ensayos con apoyo del terapeuta no entran en estos modelos: describen lo que el niño hizo sin ayuda.</p>` : '';
+  return `<section class="modelos-actividad" aria-labelledby="mod-${act}"><h2 id="mod-${act}">${esc(act)} · ${esc(ficha?.nombre ?? '')}</h2>${apoyo}${rejillaHTML(t)}</section>`;
 }
 
 function globalHTML(m) {
@@ -161,8 +166,10 @@ function globalHTML(m) {
   ])}</section>`;
 }
 
-// ctx: { state, nino, historial, modo, banco, modeloPrediccion, fiabilidad, redactor, auditar, fetch }
-export function renderModelos(app, ctx) {
+// ctx: { state, nino, historial, modo, banco, modeloPrediccion, fiabilidad, servicio (config/redactor.json),
+// redactor ({ activo, codigo } del almacén), calcular (en un Web Worker; etapa 1, E-03), vigente()
+// (si la pantalla sigue abierta al terminar el cálculo), auditar, fetch }
+export async function renderModelos(app, ctx) {
   const { nino, historial, modo } = ctx;
   const cabecera = `${navHTML('ninos')}<h1>Modelos del niño</h1>`;
   if (modo === 'estudio') {
@@ -173,9 +180,19 @@ export function renderModelos(app, ctx) {
     app.innerHTML = `<div class="adulto ancho modelos">${cabecera}<p class="mensaje">Elige un niño desde «Niños inscritos».</p></div>`;
     return null;
   }
-  const m = modelosDelNino({ historial, items: ctx.state.items, banco: ctx.banco, modeloPrediccion: ctx.modeloPrediccion, fiabilidad: ctx.fiabilidad, semilla: nino.codigo });
+  app.innerHTML = `<div class="adulto ancho modelos">${cabecera}<p class="cargando" role="status" data-calculando>Calculando los modelos de ${historial.length} sesiones…</p></div>`;
+  const calcular = ctx.calcular ?? (async (args) => calcularEnEsteHilo(args));
+  let m;
+  try {
+    m = await calcular({ historial, items: ctx.state.items, banco: ctx.banco, modeloPrediccion: ctx.modeloPrediccion, fiabilidad: ctx.fiabilidad, semilla: nino.codigo });
+  } catch (e) {
+    app.querySelector('[data-calculando]').textContent = `No se pudieron calcular los modelos: ${e.message}`;
+    return null;
+  }
+  if (ctx.vigente && !ctx.vigente()) return null;
   const actividades = Object.keys(m.actividades).sort();
-  const redactor = configuracionValida(ctx.redactor);
+  const redactor = configuracionValida(ctx.servicio, ctx.redactor);
+  const host = redactor ? new URL(ctx.servicio).host : '';
   app.innerHTML = `
     <div class="adulto ancho modelos">
       ${cabecera}
@@ -183,17 +200,21 @@ export function renderModelos(app, ctx) {
       <p class="meta">${m.sesiones} sesiones${m.resumidas ? ` (${m.resumidas} ya exportadas: de ellas solo queda el resumen, sin ensayos)` : ''}. <a href="#panel?nino=${encodeURIComponent(nino.codigo)}">Volver al panel</a></p>
       ${actividades.length ? actividades.map((a) => actividadHTML(a, m.actividades[a], ctx.state.fichas[a])).join('') : '<p class="mensaje">Todavía no hay ensayos de este niño.</p>'}
       ${globalHTML(m)}
-      <section class="modelos-actividad redactor" aria-labelledby="mod-ia">
-        <h2 id="mod-ia">Borrador con IA</h2>
+      ${
+        ctx.servicio
+          ? `<section class="modelos-actividad redactor" aria-labelledby="mod-ia">
+        <h2 id="mod-ia">Borrador asistido por IA</h2>
         ${
           redactor
-            ? `<p class="ayuda">Manda a ${esc(new URL(ctx.redactor.url).host)} solo los números de arriba, sin el código del niño ni fechas, y muestra un borrador para que lo revises. No se guarda en el registro.</p>
+            ? `<p class="ayuda">Manda al servidor de tu consultorio (${esc(host)}) solo los números de arriba, sin el código del niño, fechas ni notas, y muestra un borrador para que lo revises. No se guarda en el registro.</p>
                <details><summary>Ver lo que se manda</summary><pre class="enviar" data-enviar>${esc(JSON.stringify(resumenParaRedactar({ edadMeses: nino.edad_meses, sesiones: m.sesiones, resultados: m.actividades }), null, 1))}</pre></details>
                <div class="acciones"><button type="button" class="primario" data-redactar>Redactar un borrador</button></div>
                <div class="borrador" data-borrador hidden></div>`
-            : '<p class="ayuda">Apagado. Un administrador lo configura en Ajustes → Personas y tableta.</p>'
+            : '<p class="ayuda">Apagado. Un administrador lo activa en Ajustes → Personas y tableta.</p>'
         }
-      </section>
+      </section>`
+          : ''
+      }
     </div>`;
   ctx.auditar?.('modelos', { codigo_nino: nino.codigo, sesiones: m.sesiones });
   const boton = app.querySelector('[data-redactar]');
@@ -205,12 +226,12 @@ export function renderModelos(app, ctx) {
       caja.textContent = 'Redactando…';
       const resumen = resumenParaRedactar({ edadMeses: nino.edad_meses, sesiones: m.sesiones, resultados: m.actividades });
       try {
-        const { texto } = await pedirBorrador({ config: ctx.redactor, resumen, modo, fetch: ctx.fetch });
-        caja.innerHTML = `<p class="aviso">Borrador generado por IA a partir de estos resultados. Revísalo: puede equivocarse. No sustituye tu juicio clínico.</p>${texto
+        const { texto } = await pedirBorrador({ servicio: ctx.servicio, local: ctx.redactor, resumen, modo, fetch: ctx.fetch });
+        caja.innerHTML = `<p class="aviso">Borrador asistido por IA a partir de estos resultados. Revísalo: puede equivocarse. No sustituye tu juicio clínico.</p>${texto
           .split(/\n{2,}/)
           .map((p) => `<p>${esc(p)}</p>`)
           .join('')}`;
-        ctx.auditar?.('redactor', { codigo_nino: nino.codigo, caracteres_enviados: JSON.stringify(resumen).length, servicio: new URL(ctx.redactor.url).host });
+        ctx.auditar?.('redactor', { codigo_nino: nino.codigo, caracteres_enviados: JSON.stringify(resumen).length, servicio: host });
       } catch (e) {
         caja.textContent = `No se pudo redactar: ${e.message}`;
       } finally {
