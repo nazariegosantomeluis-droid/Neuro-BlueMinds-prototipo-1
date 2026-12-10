@@ -1,0 +1,9 @@
+# Configuración del intermediario del redactor en Cloudflare Workers (plan gratuito).
+# No pongas aquí la clave ni los códigos: van como secretos (`npx wrangler secret put …`).
+name = "autipal-redactor"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+REDACTOR_ORIGEN = "https://nazariegosantomeluis-droid.github.io"
