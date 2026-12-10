@@ -4,10 +4,22 @@
 import { esc, navHTML } from '../paginas.js';
 import { iconoSVG } from '../ninos-pantalla.js';
 import { nombreNino, abreviar } from '../ninos.js';
-import { historialDelNino, historialHTML, sesionHTML, texto, marcaRegistro } from './panel.js';
+import { historialDelNino, historialHTML, sesionHTML, evolucionHTML, texto, marcaRegistro } from './panel.js';
+import { fichaDeCalidad, fichaHTML } from '../clinico/ficha-calidad.js';
 
 // Código del ensayo de ACT-07 → regla (para las lecturas de la ficha).
 const reglasDe = (items) => new Map(items.filter((i) => i.actividad === 'ACT-07' && i.ensayos).flatMap((i) => i.ensayos.map((e) => [e.codigo, e.regla])));
+
+// Ficha de confiabilidad del dato de una sesión (etapa 3; modo clínico y demostración, nunca en el
+// estudio): la misma de la tanda 11, comparada con las sesiones anteriores del niño. Las sesiones
+// que ya salieron con recibo solo guardan sus medidas, así que su ficha no se rehace.
+function fichaDeLaSesion(historial, k, state) {
+  const h = historial[k];
+  if (!state.plantillasClinico || !h.ensayos.length) return '';
+  const previas = historial.slice(0, k).filter((p) => p.ensayos.length).map((p) => p.ensayos);
+  const medidasPrevias = historial.slice(0, k).filter((p) => !p.ensayos.length && p.resumen?.medidas).map((p) => p.resumen.medidas);
+  return fichaHTML(fichaDeCalidad(h.ensayos, previas, { medidasPrevias }), state.plantillasClinico, esc);
+}
 
 // ctx: { state, ensayos, resumenes, clinico, sesiones, ninos, editSesion, params, auditar, resultados }.
 // ensayos(): los del registro; resumenes(): el historial resumido de las sesiones que ya salieron en
@@ -26,9 +38,9 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
   const enSesion = params.has('sesion') && Number.isInteger(k) && k >= 0 && k < historial.length;
   const base = `#panel?nino=${encodeURIComponent(nino.codigo)}`;
   const cuerpo = enSesion
-    ? `${sesionHTML(plantillas, historial, k, { config: state.sesion, fichas: state.fichas, reglas: reglasDe(state.items), resultados: resultados(nino.codigo) })}
+    ? `${clinico ? fichaDeLaSesion(historial, k, state) : ''}${sesionHTML(plantillas, historial, k, { config: state.sesion, fichas: state.fichas, reglas: reglasDe(state.items), resultados: resultados(nino.codigo), graficas: clinico })}
        <div class="acciones"><a class="boton" href="${esc(base)}" data-plantilla="ETQ-17">${esc(texto(plantillas, 'ETQ-17'))}</a></div>`
-    : `${historialHTML(plantillas, historial, { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${i}` })}${
+    : `${clinico ? evolucionHTML(historial, { config: state.sesion, fichas: state.fichas }) : ''}${historialHTML(plantillas, historial, { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${i}` })}${
         // Modo clínico (tanda 12): comparación n-de-1 y apoyo por ensayo; nunca en modo de estudio.
         clinico ? `<div class="acciones"><a class="boton primario" href="#modelos?nino=${encodeURIComponent(nino.codigo)}" data-enlace-modelos>Modelos del niño</a><a class="boton" href="#clinico?nino=${encodeURIComponent(nino.codigo)}" data-enlace-clinico>Modo clínico: n-de-1 y apoyo</a></div>` : ''
       }`;

@@ -102,8 +102,12 @@ Sin hallazgos nuevos en el almacén cifrado, la auditoría, los lotes, los recib
 | 5 | Redactor: tareas fijas (informe, periodo, preguntas para la reunión) sobre el intermediario | Pruebas de que nada identificable sale |
 | 6 | Verificación: integración, reproducción, seguridad, rendimiento en tableta real | Informe de verificación actualizado |
 
+### Etapa 1b: decisión (10 dic 2026)
+
+Se evaluó dividir `src/app.js` y **se conserva como está**. 50 archivos de prueba verifican el contrato de la sesión leyendo `app.js` (por ejemplo, que cada propuesta de adaptación pase por la envolvente, que la referencia motora corra una vez por sesión o que el resumen del bloque se ejecute con dobles); `test/resumen-bloque.test.js` y `test/app-ejecucion.test.js` extraen funciones de ese archivo y las ejecutan. Dividirlo obligaría a reescribir esas comprobaciones sin ganar nada en el comportamiento, y tocaría el camino del ensayo, que el plan pide no mover junto con la interfaz. En su lugar, el código nuevo vive en módulos propios (`src/panel/graficas.js`, `docs/servidor/redactor/nucleo.mjs`) y `app.js` no crece. Se revisará si `app.js` pasa de 2,200 líneas o si una prueba de reproducción cubre el camino del ensayo de punta a punta.
+
 ## 9. Decisiones que necesitan a Luis
 
-1. **Dónde vive el intermediario del redactor.** GitHub Pages no puede guardar una clave. Hace falta un servidor del consultorio o de Neuro-BlueMinds (el de referencia está en `docs/servidor/redactor/`). Sin él, el redactor queda apagado.
-2. **Nombrar el servicio de IA en el código.** La regla de no nombrar herramientas de IA se pensó para la autoría. El intermediario de referencia necesita la dirección de la API que use; quedó configurable y nombrada solo en su documentación.
-3. **Validez de contenido sin el F3** (D10, sigue pendiente).
+1. **Dónde vive el intermediario del redactor.** Resuelto (10 dic): Cloudflare Workers, plan gratuito (`docs/servidor/redactor/worker.mjs`, guía en su README). El servicio de IA se paga por uso.
+2. **Nombrar el servicio de IA en el código.** Aprobado por Luis (10 dic), solo en el intermediario y su guía.
+3. **Validez de contenido sin el F3.** Resuelto (10 dic): se fundamenta con la literatura ya investigada, sin I-CVI (`docs/validez/contenido.md`).

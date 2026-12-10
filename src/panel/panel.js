@@ -27,6 +27,7 @@ import { motivoDeBloqueo } from '../envolvente.js';
 import { conHistoria } from '../ninos.js';
 import { tabletaDe } from '../dispositivo.js';
 import { INDICADORES_DE_TIEMPO } from '../autoprueba.js';
+import { intervaloSVG, evolucionSVG, histogramaSVG } from './graficas.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -284,6 +285,11 @@ const conIndicadores = (modo, config) => config?.modos?.[modo]?.panel === 'compl
 
 const ORDEN_NUCLEO = ['A1', 'A5', 'A2', 'A3', 'A4', 'A6', 'A7', 'A8', 'A10'];
 
+// Indicadores que son proporciones (eje de 0 a 1 en las gráficas).
+const PROPORCIONES = new Set(['A1', 'A4', 'A5', 'A8']);
+// Límites de la banda de un indicador con n ensayos en la sesión (la binomial depende de n).
+const limitesDeBanda = (banda, n) => (!banda ? null : banda.tipo === 'binomial' ? (n ? rangoBinomial(banda, n) : null) : banda);
+
 // Marca «coincide / no coincide» de un indicador (H5.5).
 function marcaHTML(plantillas, { sesion_id, actividad, indicador }, marcas) {
   const m = (marcas ?? []).filter((x) => x.actividad === actividad && x.indicador === indicador).at(-1);
@@ -295,7 +301,7 @@ function marcaHTML(plantillas, { sesion_id, actividad, indicador }, marcas) {
 }
 
 // Un indicador del núcleo: valor e intervalo, comparación con la línea base y lecturas permitidas.
-function indicadorHTML(plantillas, x, { banda, calidad, marcas, hayBase, persistente = null }) {
+function indicadorHTML(plantillas, x, { banda, calidad, marcas, hayBase, persistente = null, graficas = false }) {
   const indicador = NOMBRES[x.indicador] ?? x.indicador;
   const unidad = UNIDAD[x.indicador] ?? '';
   const partes = [];
@@ -336,8 +342,10 @@ function indicadorHTML(plantillas, x, { banda, calidad, marcas, hayBase, persist
     if (x.indicador === 'A4' && x.valor > 0) partes.push(frase(plantillas, 'LEC-03', { porcentaje: Math.round(x.valor * 100) }));
     if (x.indicador === 'A10' && x.valor > 0) partes.push(frase(plantillas, 'LEC-04', { veces: x.detalle?.perseverativos ?? 0, oportunidades: x.n }));
   }
+  // Etapa 3: el valor, su intervalo y la banda dibujados (fuera del modo de estudio).
+  const grafica = graficas && x.disponible ? intervaloSVG({ nombre: indicador, unidad, valor: x.valor, inferior: x.ic_inferior ?? null, superior: x.ic_superior ?? null, n: x.n, banda: hayBase && banda ? limitesDeBanda(banda, x.n) : null, proporcion: PROPORCIONES.has(x.indicador) }) : '';
   // La marca «coincide / no coincide» solo tiene sentido con un valor que mostrar.
-  return `<li class="panel-indicador">${partes.join('')}${x.disponible ? marcaHTML(plantillas, x, marcas) : ''}</li>`;
+  return `<li class="panel-indicador">${partes.join('')}${grafica}${x.disponible ? marcaHTML(plantillas, x, marcas) : ''}</li>`;
 }
 
 // Resumen de una sesión (siempre). completo: con bandas recorridas y pausas (Arquitectura 8.2);
@@ -368,7 +376,7 @@ function adaptacionesHTML(plantillas, sesion) {
 
 // Panel de una sesión del historial. k: su índice. config: fichas/sesion.json. reglas: código del
 // ensayo de ACT-07 → regla. resultados: los del niño en la configuración firmada (nivel B y modalidad).
-export function sesionHTML(plantillas, historial, k, { config, fichas = {}, reglas = new Map(), resultados = null }) {
+export function sesionHTML(plantillas, historial, k, { config, fichas = {}, reglas = new Map(), resultados = null, graficas = false }) {
   const h = historial[k];
   const modo = h.sesion.modo_fase;
   const completo = conIndicadores(modo, config);
@@ -403,8 +411,10 @@ export function sesionHTML(plantillas, historial, k, { config, fichas = {}, regl
         const pares = fase3.flatMap((hh) => (hh.resumen ? (hh.resumen.por_actividad?.[a]?.pares ?? []) : paresACT07(hh.ensayos.filter((x) => x.actividad === a), reglas)));
         for (const l of lecturasDePares(pares)) lecturas.push(frase(plantillas, l.id, l.valores));
       }
-      return `<h4 data-plantilla="ETQ-12">${esc(texto(plantillas, 'ETQ-12', { actividad: fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a }))}</h4>${lecturas.join('')}
-        <ul class="panel-indicadores">${xs.map((x) => indicadorHTML(plantillas, x, { banda: bandaDe(a, x.indicador), calidad, marcas: h.sesion.marcas_observacion, hayBase: Boolean(bandas), persistente: persisteAqui(a, x.indicador) })).join('')}</ul>`;
+      // Etapa 3: distribución de los tiempos de la actividad (solo con los ensayos a la mano).
+      const histograma = graficas && h.ensayos.length ? histogramaSVG({ titulo: 'Distribución de los tiempos de respuesta', tiempos: h.ensayos.filter((r) => r.actividad === a && validoLatencia(r)).map(rtDe) }) : '';
+      return `<h4 data-plantilla="ETQ-12">${esc(texto(plantillas, 'ETQ-12', { actividad: fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a }))}</h4>${lecturas.join('')}${histograma}
+        <ul class="panel-indicadores">${xs.map((x) => indicadorHTML(plantillas, x, { banda: bandaDe(a, x.indicador), calidad, marcas: h.sesion.marcas_observacion, hayBase: Boolean(bandas), persistente: persisteAqui(a, x.indicador), graficas })).join('')}</ul>`;
     });
     partes.push(`<section class="panel-seccion"><h3 data-plantilla="ETQ-04">${esc(texto(plantillas, 'ETQ-04'))}</h3>${bandas ? '' : frase(plantillas, 'PNL-05')}${bandas && otra ? frase(plantillas, 'PNL-10') : ''}${frase(plantillas, 'PNL-07')}${bloques.join('')}</section>`);
     // Cambios que persisten (Modelo 6.4).
@@ -457,6 +467,33 @@ export function historialHTML(plantillas, historial, { config, fichas = {}, enla
           <a class="boton" href="${esc(enlace(k))}" data-plantilla="ETQ-16">${esc(texto(plantillas, 'ETQ-16'))}</a></li>`;
       })
       .join('')}</ul>`;
+}
+
+// Evolución de los indicadores del niño (etapa 3; fuera del modo de estudio). Solo las sesiones con
+// panel completo (en el estudio, la fase 3: R16), con su intervalo y la banda de la línea base.
+// Describe la serie; no dice si mejoró o empeoró (R17).
+export const EVOLUCION = ['A1', 'A5', 'A2', 'A4'];
+export function evolucionHTML(historial, { config, fichas = {} }) {
+  const bandas = bandasDeLineaBase(historial);
+  const visibles = historial.filter((h) => conIndicadores(h.sesion.modo_fase, config) && !calidadBaja(calidadDe(h) ?? 0));
+  if (!visibles.length) return '';
+  const actividades = [...new Set(visibles.flatMap((h) => h.indicadores.filter((x) => x.actividad && x.ambito === 'sesion').map((x) => x.actividad)))].sort();
+  const bloques = actividades.map((a) => {
+    const figuras = EVOLUCION.map((id) => {
+      const puntos = visibles.map((h) => {
+        const x = h.indicadores.find((i) => i.actividad === a && i.indicador === id && i.disponible);
+        const otra = TIEMPO.has(id) && enOtraTableta(historial, h);
+        return { sesion: h.numero, valor: x?.valor ?? null, inferior: x?.ic_inferior ?? null, superior: x?.ic_superior ?? null, n: x?.n ?? null, banda: otra ? null : limitesDeBanda(bandas?.get(`${a}|${id}`), x?.n) };
+      });
+      if (!puntos.some((p) => p.valor !== null)) return '';
+      return evolucionSVG({ titulo: NOMBRES[id], unidad: (UNIDAD[id] ?? '').trim(), puntos, proporcion: PROPORCIONES.has(id) });
+    }).join('');
+    return figuras ? `<section class="evolucion-actividad"><h3>${esc(fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a)}</h3><div class="graficas">${figuras}</div></section>` : '';
+  }).join('');
+  if (!bloques) return '';
+  return `<section class="panel-evolucion" data-evolucion><h2>Evolución de los indicadores</h2>
+    <p class="ayuda">Un punto por sesión con indicadores, con su intervalo de 95 %. ${bandas ? 'La franja gris es su variación habitual en la línea base (las 5 primeras sesiones válidas de la fase 1).' : 'Todavía no hay línea base: sin franja de variación habitual.'} Una variación dentro de la franja no indica cambio; un punto fuera no basta para hablar de cambio (se necesitan 2 sesiones seguidas del mismo lado).</p>
+    ${bloques}</section>`;
 }
 
 // Marca del terapeuta lista para guardar (H5.5): solo datos; nunca cambia parámetros.

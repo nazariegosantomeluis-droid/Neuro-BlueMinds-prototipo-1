@@ -7,7 +7,7 @@
       "fuente": "Idea 1"
     },
     "CAL-02": {
-      "texto": "Ensayos válidos: {n} de {total}",
+      "texto": "Ensayos válidos para medir tiempos: {n} de {total}",
       "fuente": "Idea 1; Modelo 3.3"
     },
     "CAL-03": {
