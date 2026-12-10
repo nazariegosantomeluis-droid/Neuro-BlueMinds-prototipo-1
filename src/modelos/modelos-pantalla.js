@@ -3,7 +3,9 @@
 // decide nada ni cambia la sesión. El redactor con IA, si está configurado, pide un borrador aparte.
 import { esc, navHTML } from '../paginas.js';
 import { INDICADORES_SERIE } from './datos.js';
-import { resumenParaRedactar, pedirBorrador, configuracionValida } from './redactor.js';
+import { resumenParaRedactar, pedirBorrador, configuracionValida, DEFINICION_TAREAS, tareasDisponibles, condicionesParaRedactar } from './redactor.js';
+import { seriesDelNino } from '../panel/panel.js';
+import { PREGUNTAS, resultadoDelPlan } from '../clinico/n-de-1.js';
 import { modelosDelNino as calcularEnEsteHilo } from './datos.js';
 import { PARAMETROS_RED, VERSION_RED } from './estado.js';
 
@@ -193,6 +195,13 @@ export async function renderModelos(app, ctx) {
   const actividades = Object.keys(m.actividades).sort();
   const redactor = configuracionValida(ctx.servicio, ctx.redactor);
   const host = redactor ? new URL(ctx.servicio).host : '';
+  // Etapa 5: fuentes del redactor y sus tareas fijas. Solo salen las partes que la tarea usa.
+  const fuentes = redactor
+    ? { resultados: m.actividades, series: seriesDelNino(historial, { config: ctx.state.sesion }), condiciones: condicionesParaRedactar(ctx.planes ?? [], { preguntas: PREGUNTAS, resultadoDe: resultadoDelPlan }) }
+    : null;
+  const disponibles = fuentes ? tareasDisponibles(fuentes) : {};
+  const primera = Object.keys(DEFINICION_TAREAS).find((k) => disponibles[k]?.disponible) ?? 'informe';
+  const resumenDe = (tarea) => resumenParaRedactar({ edadMeses: nino.edad_meses, sesiones: m.sesiones, ...fuentes, tarea });
   app.innerHTML = `
     <div class="adulto ancho modelos">
       ${cabecera}
@@ -206,8 +215,12 @@ export async function renderModelos(app, ctx) {
         <h2 id="mod-ia">Borrador asistido por IA</h2>
         ${
           redactor
-            ? `<p class="ayuda">Manda al servidor de tu consultorio (${esc(host)}) solo los números de arriba, sin el código del niño, fechas ni notas, y muestra un borrador para que lo revises. No se guarda en el registro.</p>
-               <details><summary>Ver lo que se manda</summary><pre class="enviar" data-enviar>${esc(JSON.stringify(resumenParaRedactar({ edadMeses: nino.edad_meses, sesiones: m.sesiones, resultados: m.actividades }), null, 1))}</pre></details>
+            ? `<p class="ayuda">Manda al servidor de tu consultorio (${esc(host)}) solo los números que la tarea necesita, sin el código del niño, fechas ni notas, y muestra un borrador para que lo revises. No se guarda en el registro y no cambia nada de las sesiones.</p>
+               <label class="campo">Qué redactar
+                 <select data-tarea>${Object.entries(DEFINICION_TAREAS)
+                   .map(([k, t]) => `<option value="${k}"${disponibles[k]?.disponible ? '' : ' disabled'}${k === primera ? ' selected' : ''}>${esc(t.nombre)}${disponibles[k]?.disponible ? '' : ` (${esc(disponibles[k]?.motivo ?? '')})`}</option>`)
+                   .join('')}</select></label>
+               <details><summary>Ver lo que se manda</summary><pre class="enviar" data-enviar>${esc(JSON.stringify(resumenDe(primera), null, 1))}</pre></details>
                <div class="acciones"><button type="button" class="primario" data-redactar>Redactar un borrador</button></div>
                <div class="borrador" data-borrador hidden></div>`
             : '<p class="ayuda">Apagado. Un administrador lo activa en Ajustes → Personas y tableta.</p>'
@@ -218,20 +231,23 @@ export async function renderModelos(app, ctx) {
     </div>`;
   ctx.auditar?.('modelos', { codigo_nino: nino.codigo, sesiones: m.sesiones });
   const boton = app.querySelector('[data-redactar]');
+  const selector = app.querySelector('[data-tarea]');
+  if (selector) selector.onchange = () => (app.querySelector('[data-enviar]').textContent = JSON.stringify(resumenDe(selector.value), null, 1));
   if (boton)
     boton.onclick = async () => {
       const caja = app.querySelector('[data-borrador]');
       boton.disabled = true;
       caja.hidden = false;
       caja.textContent = 'Redactando…';
-      const resumen = resumenParaRedactar({ edadMeses: nino.edad_meses, sesiones: m.sesiones, resultados: m.actividades });
+      const tarea = selector?.value ?? 'informe';
+      const resumen = resumenDe(tarea);
       try {
-        const { texto } = await pedirBorrador({ servicio: ctx.servicio, local: ctx.redactor, resumen, modo, fetch: ctx.fetch });
-        caja.innerHTML = `<p class="aviso">Borrador asistido por IA a partir de estos resultados. Revísalo: puede equivocarse. No sustituye tu juicio clínico.</p>${texto
+        const { texto } = await pedirBorrador({ servicio: ctx.servicio, local: ctx.redactor, resumen, tarea, modo, fetch: ctx.fetch });
+        caja.innerHTML = `<p class="aviso">Borrador asistido por IA (${esc(DEFINICION_TAREAS[tarea].nombre.toLowerCase())}) a partir de estos resultados. Revísalo: puede equivocarse. No sustituye tu juicio clínico.</p>${texto
           .split(/\n{2,}/)
           .map((p) => `<p>${esc(p)}</p>`)
           .join('')}`;
-        ctx.auditar?.('redactor', { codigo_nino: nino.codigo, caracteres_enviados: JSON.stringify(resumen).length, servicio: host });
+        ctx.auditar?.('redactor', { codigo_nino: nino.codigo, tarea, caracteres_enviados: JSON.stringify(resumen).length, servicio: host });
       } catch (e) {
         caja.textContent = `No se pudo redactar: ${e.message}`;
       } finally {

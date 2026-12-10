@@ -473,26 +473,42 @@ export function historialHTML(plantillas, historial, { config, fichas = {}, enla
 // panel completo (en el estudio, la fase 3: R16), con su intervalo y la banda de la línea base.
 // Describe la serie; no dice si mejoró o empeoró (R17).
 export const EVOLUCION = ['A1', 'A5', 'A2', 'A4'];
-export function evolucionHTML(historial, { config, fichas = {} }) {
+
+// Series de los indicadores del niño: por actividad e indicador, un punto por sesión visible (panel
+// completo y calidad suficiente) con su valor, intervalo, n, la banda de la línea base y el lado
+// fuera de ella. La usan la gráfica de evolución y el redactor (etapa 5).
+export function seriesDelNino(historial, { config, indicadores = EVOLUCION }) {
   const bandas = bandasDeLineaBase(historial);
   const visibles = historial.filter((h) => conIndicadores(h.sesion.modo_fase, config) && !calidadBaja(calidadDe(h) ?? 0));
-  if (!visibles.length) return '';
   const actividades = [...new Set(visibles.flatMap((h) => h.indicadores.filter((x) => x.actividad && x.ambito === 'sesion').map((x) => x.actividad)))].sort();
-  const bloques = actividades.map((a) => {
-    const figuras = EVOLUCION.map((id) => {
+  const out = {};
+  for (const a of actividades) {
+    for (const id of indicadores) {
       const puntos = visibles.map((h) => {
         const x = h.indicadores.find((i) => i.actividad === a && i.indicador === id && i.disponible);
         const otra = TIEMPO.has(id) && enOtraTableta(historial, h);
-        return { sesion: h.numero, valor: x?.valor ?? null, inferior: x?.ic_inferior ?? null, superior: x?.ic_superior ?? null, n: x?.n ?? null, banda: otra ? null : limitesDeBanda(bandas?.get(`${a}|${id}`), x?.n) };
+        const bruta = otra ? null : bandas?.get(`${a}|${id}`);
+        const banda = limitesDeBanda(bruta, x?.n);
+        return { sesion: h.numero, valor: x?.valor ?? null, inferior: x?.ic_inferior ?? null, superior: x?.ic_superior ?? null, n: x?.n ?? null, banda, fuera: x ? ladoFuera(x.valor, bruta, x.n) : null };
       });
-      if (!puntos.some((p) => p.valor !== null)) return '';
-      return evolucionSVG({ titulo: NOMBRES[id], unidad: (UNIDAD[id] ?? '').trim(), puntos, proporcion: PROPORCIONES.has(id) });
-    }).join('');
-    return figuras ? `<section class="evolucion-actividad"><h3>${esc(fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a)}</h3><div class="graficas">${figuras}</div></section>` : '';
+      if (puntos.some((p) => p.valor !== null)) (out[a] ??= {})[id] = puntos;
+    }
+  }
+  return { lineaBase: Boolean(bandas), visibles: visibles.length, actividades: out };
+}
+
+// Evolución de los indicadores del niño (etapa 3; fuera del modo de estudio). Solo las sesiones con
+// panel completo (en el estudio, la fase 3: R16), con su intervalo y la banda de la línea base.
+// Describe la serie; no dice si mejoró o empeoró (R17).
+export function evolucionHTML(historial, { config, fichas = {} }) {
+  const series = seriesDelNino(historial, { config });
+  const bloques = Object.entries(series.actividades).map(([a, porId]) => {
+    const figuras = EVOLUCION.filter((id) => porId[id]).map((id) => evolucionSVG({ titulo: NOMBRES[id], unidad: (UNIDAD[id] ?? '').trim(), puntos: porId[id], proporcion: PROPORCIONES.has(id) })).join('');
+    return `<section class="evolucion-actividad"><h3>${esc(fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a)}</h3><div class="graficas">${figuras}</div></section>`;
   }).join('');
   if (!bloques) return '';
   return `<section class="panel-evolucion" data-evolucion><h2>Evolución de los indicadores</h2>
-    <p class="ayuda">Un punto por sesión con indicadores, con su intervalo de 95 %. ${bandas ? 'La franja gris es su variación habitual en la línea base (las 5 primeras sesiones válidas de la fase 1).' : 'Todavía no hay línea base: sin franja de variación habitual.'} Una variación dentro de la franja no indica cambio; un punto fuera no basta para hablar de cambio (se necesitan 2 sesiones seguidas del mismo lado).</p>
+    <p class="ayuda">Un punto por sesión con indicadores, con su intervalo de 95 %. ${series.lineaBase ? 'La franja gris es su variación habitual en la línea base (las 5 primeras sesiones válidas de la fase 1).' : 'Todavía no hay línea base: sin franja de variación habitual.'} Una variación dentro de la franja no indica cambio; un punto fuera no basta para hablar de cambio (se necesitan 2 sesiones seguidas del mismo lado).</p>
     ${bloques}</section>`;
 }
 
