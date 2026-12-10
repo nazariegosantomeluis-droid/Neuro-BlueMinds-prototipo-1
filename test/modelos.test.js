@@ -175,7 +175,7 @@ test('redactor con IA: nunca en el modo de estudio, apagado por defecto, sin ide
   const local = { activo: true, codigo: 'c-1' };
   await assert.rejects(pedirBorrador({ servicio, local, resumen: {}, modo: 'estudio', fetch: async () => assert.fail('no debe llamar') }), /modo de estudio/);
   const r = resumenParaRedactar({ edadMeses: 70, sesiones: 3, resultados: { 'ACT-02': { codigo_nino: 'abc', sesion_id: 'S-1', fecha: 'x', nota: 'Juan', exgauss: { tau: { valor: 300.123456 } } } } });
-  assert.deepEqual(r, { edad_meses: 70, sesiones: 3, resultados: { 'ACT-02': { exgauss: { tau: { valor: 300.123 } } } } });
+  assert.deepEqual(r, { tarea_titulo: 'Informe descriptivo', edad_meses: 70, sesiones: 3, resultados: { 'ACT-02': { exgauss: { tau: { valor: 300.123 } } } } }, 'el informe solo manda los modelos (etapa 5)');
   let enviado = null;
   const fetch = async (url, op) => {
     enviado = { url, op };

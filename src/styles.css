@@ -3089,12 +3089,53 @@ body {
   box-shadow: none;
 }
 
-/* Panel del terapeuta: las sesiones como una rejilla de tarjetas grises dentro de la blanca. */
+/* Panel del terapeuta: las sesiones como lista agrupada (una fila por sesión, estilo iPadOS) y los
+   indicadores como tarjetas grises dentro de la blanca. */
 .adulto.panel-terapeuta .panel-sesiones {
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: 1fr;
+  max-width: none;
+  gap: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--fondo);
 }
 
-.adulto.panel-terapeuta .panel-sesiones > li,
+.adulto.panel-terapeuta .panel-sesiones > li {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1.8fr) repeat(3, minmax(8rem, 1fr)) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: var(--esp-3) var(--esp-4);
+}
+
+.adulto.panel-terapeuta .panel-sesiones > li + li {
+  border-top: 0.5px solid var(--separador);
+}
+
+.adulto.panel-terapeuta .panel-sesiones > li > span {
+  font-weight: 600;
+}
+
+.adulto.panel-terapeuta .panel-sesiones > li p {
+  margin: 0;
+  color: var(--suave);
+  font-size: var(--letra-chica);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .adulto.panel-terapeuta .panel-sesiones > li {
+    grid-template-columns: 1fr auto;
+  }
+  .adulto.panel-terapeuta .panel-sesiones > li > :not(.boton) {
+    grid-column: 1;
+  }
+  .adulto.panel-terapeuta .panel-sesiones > li .boton {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+}
+
 .adulto.panel-terapeuta .panel-indicador {
   border: 0;
   border-radius: 14px;

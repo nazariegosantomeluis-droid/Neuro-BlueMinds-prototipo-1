@@ -14,6 +14,7 @@ import { inferirEstado } from '../src/modelos/estado.js';
 import { conectarA, publicar } from '../tools/redactor-origen.mjs';
 import { crearServidor, POR_MINUTO } from '../docs/servidor/redactor/servidor.mjs';
 import { INSTRUCCIONES } from '../src/modelos/redactor.js';
+import worker from '../docs/servidor/redactor/worker.mjs';
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
 const items = JSON.parse(leer('items/items.json')).items;
@@ -67,7 +68,7 @@ test('E-01: el intermediario guarda la clave, vuelve a limpiar, limita y no regi
     assert.equal(ll.op.headers['x-api-key'], 'clave-secreta');
     assert.equal(ll.cuerpo.model, 'modelo-x');
     assert.equal(ll.cuerpo.system, INSTRUCCIONES, 'instrucciones fijas del servidor');
-    assert.deepEqual(JSON.parse(ll.cuerpo.messages[0].content), { tau: 300.123 }, 'sin código, fecha ni nota');
+    assert.deepEqual(JSON.parse(ll.cuerpo.messages[0].content).resumen, { tau: 300.123 }, 'sin código, fecha ni nota');
     assert.ok(registro.every((x) => !JSON.stringify(x).includes('300.123') && !JSON.stringify(x).includes('Juan')), 'el registro no guarda el contenido');
     let estado = 200;
     for (let k = 0; k < POR_MINUTO + 1 && estado !== 429; k++) estado = (await pedir({ tarea: 'informe', resumen: {} })).status;
@@ -125,4 +126,33 @@ test('E-07: la red bayesiana no lee sesiones de calidad baja y dice cuánto pes�
   assert.ok(r.disponible && r.contribuciones.regulacion.desregulacion > 0 && r.contribuciones.omisiones.desregulacion < 0);
   const solo = inferirEstado({ omisiones: false });
   assert.ok(Math.abs(r.desregulacion - r.contribuciones.regulacion.desregulacion - solo.desregulacion) < 1e-12, 'contribución = lo que cambia al quitar la señal');
+});
+
+test('E-01b: la versión para Cloudflare Workers usa el mismo núcleo y exige sus variables', async () => {
+  const sinConfig = await worker.fetch(new Request('https://w.dev/', { method: 'POST', body: '{}' }), {});
+  assert.equal(sinConfig.status, 500);
+  assert.match((await sinConfig.json()).error, /REDACTOR_API_CLAVE/);
+  const original = globalThis.fetch;
+  const llamadas = [];
+  globalThis.fetch = async (url, op) => {
+    llamadas.push({ url, op });
+    return new Response(JSON.stringify({ content: [{ type: 'text', text: 'Texto.' }] }), { status: 200 });
+  };
+  try {
+    const env = { REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'm', REDACTOR_ORIGEN: 'https://app.mx' };
+    const pedir = (o = {}) => worker.fetch(new Request('https://w.dev/', { method: 'POST', headers: { Origin: o.origen ?? 'https://app.mx', 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.2.3.4' }, body: JSON.stringify({ tarea: 'informe', resumen: { codigo_nino: 'x', a: 1 } }) }), env);
+    assert.equal((await pedir({ origen: 'https://otro.mx' })).status, 403);
+    const r = await pedir();
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('access-control-allow-origin'), 'https://app.mx');
+    assert.deepEqual(await r.json(), { texto: 'Texto.' });
+    assert.deepEqual(JSON.parse(JSON.parse(llamadas.at(-1).op.body).messages[0].content).resumen, { a: 1 });
+    const pre = await worker.fetch(new Request('https://w.dev/', { method: 'OPTIONS', headers: { Origin: 'https://app.mx' } }), env);
+    assert.equal(pre.status, 204);
+  } finally {
+    globalThis.fetch = original;
+  }
+  const toml = leer('docs/servidor/redactor/wrangler.toml');
+  assert.match(toml, /main = "worker\.mjs"/);
+  assert.doesNotMatch(toml, /REDACTOR_API_CLAVE\s*=/, 'la clave nunca va en el archivo');
 });

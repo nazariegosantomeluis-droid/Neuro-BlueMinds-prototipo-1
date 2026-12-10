@@ -22,7 +22,21 @@
 export const CLAVE_REDACTOR = 'nbm.redactor';
 
 // Tareas que el intermediario sabe hacer (las instrucciones de cada una viven en el intermediario).
-export const TAREAS = { informe: 'Borrador descriptivo de los resultados' };
+// Etapa 5: tareas fijas. Cada una dice qué datos necesita (`usa`); solo esos salen de la tableta.
+//   resultados: los modelos de cada actividad; series: indicadores por sesión con intervalo y banda;
+//   periodos: medianas de la primera y la segunda mitad de las sesiones; condiciones: comparaciones
+//   n-de-1 cerradas (diferencia, intervalo, p y bloques).
+export const DEFINICION_TAREAS = {
+  informe: { nombre: 'Informe descriptivo', texto: 'Redacta un informe descriptivo breve de los resultados de los modelos.', usa: ['resultados'] },
+  tendencias: { nombre: 'Resumen de lo observado en las sesiones', texto: 'Resume cómo se movió cada indicador a lo largo de las sesiones, con sus intervalos y su posición frente a la variación habitual. Un punto fuera de la banda en una sola sesión no es un cambio.', usa: ['series'] },
+  indicadores: { nombre: 'Qué mide cada indicador', texto: 'Explica en lenguaje sencillo qué mide cada indicador presente y cómo leer su valor, sin interpretar al niño.', usa: ['series'] },
+  incertidumbre: { nombre: 'Explicar la incertidumbre', texto: 'Explica qué tan seguros son estos números: los intervalos, cuántos datos hay y qué no está disponible y por qué.', usa: ['resultados', 'series'] },
+  periodos: { nombre: 'Comparar periodos', texto: 'Compara la primera y la segunda mitad de las sesiones con las medianas dadas, sin decir que hubo mejoría o deterioro; di cuántas sesiones tiene cada periodo.', usa: ['periodos'] },
+  condiciones: { nombre: 'Diferencias entre condiciones', texto: 'Describe las diferencias entre condiciones de la tarea (n-de-1) con su intervalo y valor p. Aclara que comparar condiciones de una tarea no prueba que una intervención funcione.', usa: ['condiciones'] },
+  reunion: { nombre: 'Hallazgos para la reunión clínica', texto: 'Organiza los hallazgos en una lista breve para una reunión clínica: qué se midió, qué se observó con su incertidumbre y qué no se puede decir todavía.', usa: ['resultados', 'series', 'condiciones'] },
+  preguntas: { nombre: 'Preguntas para el terapeuta', texto: 'Propón de 3 a 5 preguntas que el terapeuta podría considerar al observar las próximas sesiones. No son recomendaciones ni cambios de intervención.', usa: ['series', 'condiciones'] },
+};
+export const TAREAS = Object.fromEntries(Object.entries(DEFINICION_TAREAS).map(([k, t]) => [k, t.texto]));
 
 // Instrucciones fijas del intermediario de referencia. Se exportan para que el intermediario y las
 // pruebas usen el mismo texto; la tableta no las manda.
@@ -35,6 +49,8 @@ export const INSTRUCCIONES = [
   '4. No recomiendes tratamientos ni cambios de intervención. Puedes sugerir qué observar en la próxima sesión.',
   '5. Los modelos son descriptivos y algunos son propuestas sin validar (dilo cuando lo indique el resumen). Una correlación no es una causa.',
   '6. Máximo 180 palabras, en párrafos cortos, sin títulos.',
+  '7. Recibes una tarea y un resumen. Haz solo esa tarea. Si el resumen no trae los datos que la tarea necesita, dilo en una oración y no los inventes.',
+  '8. Cuando la tarea pide preguntas o una lista, puedes usar una lista corta; cada pregunta es para observar, no para cambiar la intervención.',
 ].join('\n');
 
 const PROHIBIDAS = /codigo|sesion_id|fecha|nota|comentario|dispositivo|persona|nombre|descripcion|inicio|fin$/i;
@@ -51,8 +67,86 @@ export function limpiar(v) {
   return typeof v === 'boolean' ? v : null;
 }
 
-export function resumenParaRedactar({ edadMeses = null, sesiones = 0, resultados = {} }) {
-  return { edad_meses: edadMeses, sesiones, resultados: limpiar(resultados) };
+// Medianas de la primera y la segunda mitad de las sesiones de cada serie (con 4 o más sesiones con
+// dato). Solo números: el intermediario y el servicio de IA no calculan nada.
+export function periodosDeSeries(series) {
+  const med = (xs) => {
+    const o = [...xs].sort((a, b) => a - b);
+    const k = Math.floor(o.length / 2);
+    return o.length % 2 ? o[k] : (o[k - 1] + o[k]) / 2;
+  };
+  const out = {};
+  for (const [a, porId] of Object.entries(series?.actividades ?? {})) {
+    for (const [id, puntos] of Object.entries(porId)) {
+      const con = puntos.filter((p) => Number.isFinite(p.valor));
+      if (con.length < 4) continue;
+      const mitad = Math.floor(con.length / 2);
+      const [p1, p2] = [con.slice(0, mitad), con.slice(mitad)];
+      (out[a] ??= {})[id] = {
+        primera: { sesiones: [p1[0].sesion, p1.at(-1).sesion], n_sesiones: p1.length, mediana: med(p1.map((p) => p.valor)) },
+        segunda: { sesiones: [p2[0].sesion, p2.at(-1).sesion], n_sesiones: p2.length, mediana: med(p2.map((p) => p.valor)) },
+      };
+    }
+  }
+  return out;
+}
+
+// Series compactas para el redactor: sesión, valor, intervalo, n y lado fuera de la banda.
+const seriesCompactas = (series) =>
+  Object.fromEntries(
+    Object.entries(series?.actividades ?? {}).map(([a, porId]) => [
+      a,
+      Object.fromEntries(
+        Object.entries(porId).map(([id, puntos]) => [
+          id,
+          puntos.filter((p) => Number.isFinite(p.valor)).map((p) => ({ sesion: p.sesion, valor: p.valor, ic: [p.inferior, p.superior], n: p.n, banda: p.banda ? [p.banda.minimo, p.banda.maximo] : null, fuera_de_banda: p.fuera ?? null })),
+        ]),
+      ),
+    ]),
+  );
+
+// Resumen de lo que sale de la tableta para una tarea: solo las partes que la tarea usa.
+// fuentes: { resultados, series, condiciones }.
+export function resumenParaRedactar({ edadMeses = null, sesiones = 0, resultados = {}, series = null, condiciones = null, tarea = 'informe' }) {
+  const usa = new Set(DEFINICION_TAREAS[tarea]?.usa ?? ['resultados']);
+  const r = { tarea_titulo: DEFINICION_TAREAS[tarea]?.nombre ?? tarea, edad_meses: edadMeses, sesiones };
+  if (usa.has('resultados')) r.resultados = limpiar(resultados);
+  if (usa.has('series')) r.indicadores_por_sesion = limpiar(seriesCompactas(series));
+  if (usa.has('periodos')) r.periodos = limpiar(periodosDeSeries(series));
+  if (usa.has('condiciones')) r.condiciones = limpiar(condiciones ?? []);
+  return r;
+}
+
+// Tareas con datos para hacerse (las demás se muestran deshabilitadas, con el motivo).
+export function tareasDisponibles({ series = null, condiciones = null, resultados = {} } = {}) {
+  const hay = {
+    resultados: Object.keys(resultados ?? {}).length > 0,
+    series: Object.keys(series?.actividades ?? {}).length > 0,
+    periodos: Object.keys(periodosDeSeries(series)).length > 0,
+    condiciones: (condiciones ?? []).length > 0,
+  };
+  const motivo = { resultados: 'todavía no hay modelos calculados', series: 'todavía no hay sesiones con indicadores', periodos: 'hacen falta 4 sesiones con indicadores', condiciones: 'no hay comparaciones n-de-1 cerradas' };
+  return Object.fromEntries(
+    Object.entries(DEFINICION_TAREAS).map(([k, t]) => {
+      const falta = t.usa.find((u) => !hay[u]);
+      // reunion y preguntas sirven con lo que haya; las demás necesitan todo lo que usan.
+      const parcial = k === 'reunion' || k === 'preguntas';
+      const ok = parcial ? t.usa.some((u) => hay[u]) : !falta;
+      return [k, ok ? { disponible: true } : { disponible: false, motivo: motivo[falta ?? t.usa[0]] }];
+    }),
+  );
+}
+
+// Resultados de los planes n-de-1 cerrados de un niño, sin identificadores: pregunta, condiciones,
+// actividad, diferencia, intervalo, p y bloques. resultadoDe: resultadoDelPlan (src/clinico/n-de-1.js).
+export function condicionesParaRedactar(planes, { preguntas = [], resultadoDe }) {
+  return (planes ?? [])
+    .map((p) => ({ p, r: resultadoDe(p) }))
+    .filter(({ r }) => r?.disponible)
+    .map(({ p, r }) => {
+      const q = preguntas.find((x) => x.id === p.pregunta);
+      return { pregunta: q?.texto ?? p.pregunta, condiciones: q?.condiciones ?? null, actividad: p.actividad, diferencia: r.diferencia, ic: r.ic, p: r.p, bloques: r.bloques, aviso: 'Comparación de condiciones de la tarea, no prueba de un tratamiento' };
+    });
 }
 
 // servicio: la dirección publicada en config/redactor.json; local: { activo, codigo } del almacén.

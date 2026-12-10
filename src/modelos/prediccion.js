@@ -80,3 +80,46 @@ export function auc(puntajes, y) {
   for (const p of pos) for (const q of neg) s += p > q ? 1 : p === q ? 0.5 : 0;
   return s / (pos.length * neg.length);
 }
+
+// Calibración (etapa 4 de la evolución). Recalibración logística y = a + b·logit(p) por máxima
+// verosimilitud (Newton): b es la pendiente (1 = bien calibrado; menor de 1, probabilidades
+// demasiado extremas) y a el intercepto con b libre. También la diferencia media (predicho menos
+// observado) y el Brier. Se calcula con los puntajes de la validación cruzada, nunca con los de
+// entrenamiento. Con menos de 2 casos de cada clase no hay calibración.
+export function calibracion(puntajes, y) {
+  const pares = puntajes.map((p, i) => [p, y[i]]).filter(([p, v]) => Number.isFinite(p) && (v === 0 || v === 1));
+  const unos = pares.filter(([, v]) => v === 1).length;
+  if (unos < 2 || pares.length - unos < 2) return null;
+  const eps = 1e-6;
+  const x = pares.map(([p]) => Math.log(Math.min(1 - eps, Math.max(eps, p)) / (1 - Math.min(1 - eps, Math.max(eps, p)))));
+  const v = pares.map(([, t]) => t);
+  let a = 0;
+  let b = 1;
+  for (let it = 0; it < 50; it++) {
+    let g0 = 0, g1 = 0, h00 = 0, h01 = 0, h11 = 0;
+    for (let k = 0; k < x.length; k++) {
+      const q = sigmoide(a + b * x[k]);
+      const w = q * (1 - q);
+      g0 += v[k] - q;
+      g1 += (v[k] - q) * x[k];
+      h00 += w;
+      h01 += w * x[k];
+      h11 += w * x[k] * x[k];
+    }
+    const det = h00 * h11 - h01 * h01;
+    if (!(Math.abs(det) > 1e-12)) break;
+    const da = (h11 * g0 - h01 * g1) / det;
+    const db = (h00 * g1 - h01 * g0) / det;
+    a += da;
+    b += db;
+    if (Math.abs(da) + Math.abs(db) < 1e-9) break;
+  }
+  const n = pares.length;
+  return {
+    n,
+    pendiente: b,
+    intercepto: a,
+    diferenciaMedia: pares.reduce((s, [p]) => s + p, 0) / n - unos / n,
+    brier: pares.reduce((s, [p, t]) => s + (p - t) ** 2, 0) / n,
+  };
+}

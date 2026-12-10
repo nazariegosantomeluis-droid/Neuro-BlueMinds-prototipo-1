@@ -408,6 +408,7 @@
   "src/ninos.css",
   "src/ninos.js",
   "src/paginas.js",
+  "src/panel/graficas.js",
   "src/panel/panel-pantalla.js",
   "src/panel/panel.css",
   "src/panel/panel.js",

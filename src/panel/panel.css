@@ -21,8 +21,7 @@
   gap: 0.75rem;
 }
 
-.panel-terapeuta .panel-indicador,
-.panel-terapeuta .panel-sesiones > li {
+.panel-terapeuta .panel-indicador {
   border: 1px solid var(--borde);
   border-radius: var(--radio-control);
   padding: 0.6rem 0.8rem;
@@ -50,4 +49,124 @@
 .panel-comentario {
   flex: 1 1 16rem;
   font-size: var(--letra-chica);
+}
+
+/* ---------- Gráficas (etapa 3). Un solo color de dato (el azul de la marca) y grises neutros para
+   la variación habitual. Fuera del modo de estudio. ---------- */
+.grafica {
+  margin: 0.5rem 0 0;
+  color: var(--texto);
+}
+.grafica svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.grafica-intervalo svg {
+  max-width: 22rem;
+}
+.grafica figcaption {
+  font-size: var(--letra-chica);
+  margin-bottom: 0.25rem;
+}
+.grafica .g-unidad,
+.grafica .g-n {
+  color: var(--suave);
+}
+.grafica .g-banda {
+  fill: var(--suave);
+  opacity: 0.16;
+}
+.grafica .g-eje,
+.grafica .g-rejilla {
+  stroke: var(--borde);
+  stroke-width: 1;
+}
+.grafica .g-ic {
+  stroke: var(--acento);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.grafica .g-linea {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.grafica .g-punto {
+  fill: var(--acento);
+  stroke: var(--tarjeta);
+  stroke-width: 2;
+}
+.grafica .g-punto.g-base {
+  fill: var(--tarjeta);
+  stroke: var(--acento);
+}
+.grafica .g-golpe {
+  fill: transparent;
+}
+.grafica .g-marca:hover .g-punto {
+  r: 6.5;
+}
+.grafica .g-barra {
+  fill: var(--acento);
+  opacity: 0.85;
+}
+.grafica .g-mediana {
+  stroke: var(--texto);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.grafica .g-tick,
+.grafica .g-sin {
+  fill: var(--suave);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.grafica .g-vacio,
+.grafica .g-nota {
+  color: var(--suave);
+  font-size: var(--letra-chica);
+  margin: 0.25rem 0 0;
+  max-width: var(--medida);
+}
+.grafica .g-tabla {
+  margin-top: 0.35rem;
+  font-size: var(--letra-chica);
+}
+.grafica .g-tabla table {
+  border-collapse: collapse;
+  margin-top: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.grafica .g-tabla th,
+.grafica .g-tabla td {
+  padding: 0.15rem 0.6rem 0.15rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+}
+
+.panel-evolucion {
+  margin-bottom: 1.5rem;
+}
+.panel-evolucion .ayuda {
+  color: var(--suave);
+  max-width: var(--medida);
+  margin-bottom: 1rem;
+}
+.panel-evolucion .graficas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem 1.5rem;
+}
+.panel-evolucion .evolucion-actividad + .evolucion-actividad {
+  border-top: 1px solid var(--borde);
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+}
+.panel-terapeuta .grafica-histograma {
+  max-width: 26rem;
+  margin: 0.5rem 0 0.75rem;
 }
