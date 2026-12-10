@@ -1,0 +1,4 @@
+{
+ "nota": "Dirección HTTPS del servidor intermediario del redactor con IA (docs/servidor/redactor/). La escribe node tools/redactor-origen.mjs, que también autoriza su origen en la política de seguridad de index.html. Vacía: el redactor no existe en esta publicación.",
+ "servicio": null
+}

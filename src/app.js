@@ -10,7 +10,32 @@ import { activoEn } from './clinico/apoyo.js';
 import { renderLatencia, latenciaDelModelo } from './latencia.js';
 import { CLAVE_MODO_CLINICO, leerModoClinico, modoDeUso } from './modo-uso.js';
 import { renderModelos } from './modelos/modelos-pantalla.js';
-import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor } from './modelos/redactor.js';
+import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor, servicioValido } from './modelos/redactor.js';
+import { modelosDelNino } from './modelos/datos.js';
+
+// Modelos del niño en un Web Worker (etapa 1, E-03): los cálculos no bloquean la interfaz. Si el
+// navegador no permite workers de módulo, se calculan aquí.
+function calcularModelos(args) {
+  return new Promise((resolve, reject) => {
+    let w;
+    try {
+      w = new Worker(new URL('./modelos/trabajador.js', import.meta.url), { type: 'module' });
+    } catch {
+      resolve(modelosDelNino(args));
+      return;
+    }
+    w.onmessage = (e) => {
+      w.terminate();
+      if (e.data?.ok) resolve(e.data.m);
+      else reject(new Error(e.data?.error ?? 'error desconocido'));
+    };
+    w.onerror = (e) => {
+      w.terminate();
+      reject(new Error(e.message || 'el cálculo falló'));
+    };
+    w.postMessage(args);
+  });
+}
 import { historialDelNino } from './panel/panel.js';
 import { correrAutoprueba, firmaDeTableta, vigente, paraLaSesion, AUTOPRUEBA_KEY } from './autoprueba.js';
 import { tabletaDe } from './dispositivo.js';
@@ -286,6 +311,13 @@ async function init() {
   } catch {
     state.banco = state.modeloPrediccion = null;
   }
+  // Redactor con IA (etapa 1, E-01 y E-02): solo el servidor intermediario publicado con la aplicación.
+  try {
+    const r = await (await fetch('config/redactor.json')).json();
+    state.redactorServicio = servicioValido(r.servicio) ? r.servicio : null;
+  } catch {
+    state.redactorServicio = null;
+  }
   // Estado de cada archivo del banco (items/licencias.csv): en modo de estudio, una actividad con
   // imágenes provisionales o marcadores no arranca con un niño real (src/compuerta.js). Sin el
   // archivo, nada con imágenes del banco se considera apto.
@@ -448,7 +480,10 @@ function route() {
   else if (ruta === 'modelos') {
     const nino = ninos.rows().find((n) => n.codigo === new URLSearchParams(query).get('nino'));
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
-    leerRedactor(almacen.storage).then((redactor) => renderModelos(app, { state, nino, historial: historia, modo: modoActual(), banco: state.banco, modeloPrediccion: state.modeloPrediccion, fiabilidad: null, redactor, auditar }));
+    const hash = location.hash;
+    leerRedactor(almacen.storage).then((redactor) =>
+      renderModelos(app, { state, nino, historial: historia, modo: modoActual(), banco: state.banco, modeloPrediccion: state.modeloPrediccion, fiabilidad: null, servicio: state.redactorServicio, redactor, calcular: calcularModelos, vigente: () => location.hash === hash, auditar }),
+    );
   } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
   else if (ruta === 'clinico')
     renderClinico(app, {
@@ -468,7 +503,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify(c)); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: c?.url ? new URL(c.url).host : null }); } }, fijarModoClinico: (si) => { prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio).host : null }); } }, fijarModoClinico: (si) => { prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {

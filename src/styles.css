@@ -3115,3 +3115,14 @@ body {
 .adulto .estado-ok:empty {
   display: none;
 }
+
+/* Etapa 1: mientras el worker calcula los modelos, y el peso de cada señal de la red bayesiana. */
+.modelos .cargando {
+  color: var(--suave);
+  font-size: 1.1875rem;
+}
+
+.senales .contribucion {
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+}

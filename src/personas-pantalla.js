@@ -4,28 +4,28 @@
 import { latenciaHTML } from './latencia.js';
 import { modoUsoHTML } from './modo-uso.js';
 
-// Redactor con IA (tanda 15; src/modelos/redactor.js): apagado por defecto, solo lo configura el
-// administrador y nunca en el modo de estudio. La clave no se vuelve a mostrar.
-function redactorHTML(c, admin) {
+// Redactor con IA (tanda 15; etapa 1, E-01): solo aparece si la publicación trae un servidor
+// intermediario (config/redactor.json). La tableta no guarda la clave del servicio de IA: el
+// administrador solo lo activa y, si el servidor lo pide, escribe el código de acceso del consultorio.
+function redactorHTML(servicio, c, admin) {
   const activo = Boolean(c?.activo);
   return `
       <section class="panel" aria-labelledby="redactor-titulo">
         <h2 id="redactor-titulo">Redactor con IA</h2>
-        <p class="ayuda">Redacta un borrador de los modelos de un niño para que lo revises. Manda solo números, sin el código del niño ni fechas, al servicio que indiques (de preferencia, un servidor de tu consultorio). Nunca se usa en el modo de estudio.</p>
-        <p data-redactor-estado><strong>${activo ? 'Activado' : 'Apagado'}.</strong>${activo ? ` Servicio: ${esc(new URL(c.url).host)} · modelo ${esc(c.modelo)}.` : ''}</p>
+        <p class="ayuda">Redacta un borrador de los modelos de un niño para que lo revises. Pasa por el servidor de tu consultorio (${esc(new URL(servicio).host)}), que guarda la clave del servicio de IA; la tableta manda solo números, sin el código del niño, fechas ni notas. Nunca se usa en el modo de estudio, y AutiPal funciona igual sin él.</p>
+        <p data-redactor-estado><strong>${activo ? 'Activado' : 'Apagado'}.</strong></p>
         ${
           admin
             ? `<form data-redactor novalidate>
                  <label class="casilla"><input type="checkbox" name="activo" value="1" ${activo ? 'checked' : ''}> Activar el redactor</label>
-                 <label>Dirección del servicio (https://…)<input name="url" inputmode="url" autocomplete="off" value="${esc(c?.url ?? '')}"></label>
-                 <label>Modelo<input name="modelo" autocomplete="off" value="${esc(c?.modelo ?? '')}"></label>
-                 <label>Clave de acceso<input name="clave" type="password" autocomplete="off" placeholder="${c?.clave ? 'Guardada (escribe otra para cambiarla)' : ''}"></label>
+                 <label>Código de acceso del consultorio (si el servidor lo pide; no es la clave del servicio de IA)<input name="codigo" type="password" autocomplete="off" placeholder="${c?.codigo ? 'Guardado (escribe otro para cambiarlo)' : ''}"></label>
                  <div class="acciones"><button type="submit">Guardar</button></div>
                </form>`
-            : '<p class="meta">Solo un administrador lo configura.</p>'
+            : '<p class="meta">Solo un administrador lo activa.</p>'
         }
       </section>`;
 }
+
 import { esc, navHTML, tituloHTML } from './paginas.js';
 import { PIN_MINIMO, NOMBRE_MAXIMO, ROLES, generarPin } from './almacen.js';
 import { pinGeneradoHTML } from './bloqueo.js';
@@ -99,7 +99,7 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
         </form>
       </section>
       ${ctx.modo ? modoUsoHTML(ctx.modo, { admin }, esc) : ''}
-      ${ctx.redactor && ctx.modo !== 'estudio' ? redactorHTML(redactorActual, admin) : ''}
+      ${ctx.redactor?.servicio && ctx.modo !== 'estudio' ? redactorHTML(ctx.redactor.servicio, redactorActual, admin) : ''}
       <section class="panel" aria-labelledby="tableta-titulo">
         <h2 id="tableta-titulo">Autoprueba de la tableta</h2>
         <p class="ayuda">Mide cómo dibuja la pantalla (menos de 2 % de cuadros perdidos, 50 Hz o más) y la precisión del reloj. Se repite sola si cambia la versión de la aplicación o del navegador. El retraso del dedo a la pantalla se mide una vez por modelo de tableta con la prueba de latencia y una cámara lenta o un Arduino.</p>
@@ -194,10 +194,8 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(formRedactor));
       const activo = f.activo === '1';
-      if (activo && !/^https:\/\/[^\s]+$/.test(f.url ?? '')) return decir('La dirección del servicio debe empezar con https://.');
-      if (activo && !f.modelo) return decir('Falta el nombre del modelo.');
-      if (activo && !globalThis.confirm?.('Al pedir un borrador, se mandarán a ese servicio los números de los modelos del niño (sin su código ni fechas). ¿Activar el redactor con IA?')) return;
-      ctx.redactor.guardar({ activo, url: f.url.trim(), modelo: f.modelo.trim(), clave: f.clave ? f.clave : (redactorActual?.clave ?? '') });
+      if (activo && !globalThis.confirm?.('Al pedir un borrador, se mandarán al servidor de tu consultorio los números de los modelos del niño (sin su código, fechas ni notas). ¿Activar el redactor con IA?')) return;
+      ctx.redactor.guardar({ activo, codigo: f.codigo ? f.codigo : (redactorActual?.codigo ?? '') });
       await renderPersonas(app, ctx, activo ? 'Redactor con IA activado.' : 'Redactor con IA apagado.');
     };
   }

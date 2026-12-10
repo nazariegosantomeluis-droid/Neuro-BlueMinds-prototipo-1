@@ -9,9 +9,10 @@ import { ez, ajustarExGauss, exGaussiana, difusion, MINIMO_EXGAUSS } from '../sr
 import { refuerzo, curvaDeAdquisicion, retencion } from '../src/modelos/aprendizaje.js';
 import { tendencia, cambioFiable, puntosDeCambio, redDeIndicadores } from '../src/modelos/longitudinal.js';
 import { inferirEstado, senalesDeSesion, PARAMETROS_RED } from '../src/modelos/estado.js';
+import { ladoFuera } from '../src/panel/panel.js';
 import { predecir, entrenarLogistica, auc, REQUISITOS } from '../src/modelos/prediccion.js';
 import { habilidad, calibrarRasch } from '../src/modelos/irt.js';
-import { resumenParaRedactar, pedirBorrador, configuracionValida, INSTRUCCIONES } from '../src/modelos/redactor.js';
+import { resumenParaRedactar, pedirBorrador, configuracionValida, INSTRUCCIONES, leerConfiguracion } from '../src/modelos/redactor.js';
 import { modelosDelNino } from '../src/modelos/datos.js';
 import { simularSesiones } from '../tools/simular-sesiones.mjs';
 import { historialDelNino } from '../src/panel/panel.js';
@@ -125,8 +126,9 @@ test('red bayesiana: inferencia exacta, una señal de regulación sube la desreg
       if (c) c1 += w;
     }
   assert.ok(Math.abs(inferirEstado({ enlentecimiento: true }).cansancio - c1 / tot) < 1e-12);
-  const sen = senalesDeSesion({ indicadores: [{ indicador: 'A5', disponible: true, valor: 0.5 }], anteriores: [[{ indicador: 'A5', disponible: true, valor: 0.05 }], [{ indicador: 'A5', disponible: true, valor: 0.06 }], [{ indicador: 'A5', disponible: true, valor: 0.04 }]] });
-  assert.equal(sen.omisiones, true);
+  const bandas = new Map([['ACT-02|A5', { tipo: 'binomial', p0: 0.05, alfa: 0.2 }]]);
+  const sen = senalesDeSesion({ indicadores: [{ indicador: 'A5', disponible: true, valor: 0.5, n: 30 }], bandas, ladoFuera, actividad: 'ACT-02' });
+  assert.equal(sen.omisiones, true, 'la misma banda binomial del panel (E-07)');
   assert.equal(sen.prematuras, null, 'sin datos, la señal no entra');
 });
 
@@ -165,24 +167,32 @@ test('IRT: sin banco calibrado no hay θ; Rasch ordena los ítems por dificultad
   assert.ok(Object.keys(calibrarRasch({ a: [{ item: 'x', acierto: true }, { item: 'y', acierto: false }] })).length === 2);
 });
 
-test('redactor con IA: nunca en el modo de estudio, apagado por defecto y sin identificadores', async () => {
-  assert.equal(configuracionValida(null), false);
-  assert.equal(configuracionValida({ activo: true, url: 'http://x', modelo: 'm' }), false, 'solo https');
-  const c = { activo: true, url: 'https://servidor.consultorio.mx/v1/chat', modelo: 'm', clave: 'k' };
-  await assert.rejects(pedirBorrador({ config: c, resumen: {}, modo: 'estudio', fetch: async () => assert.fail('no debe llamar') }), /modo de estudio/);
+test('redactor con IA: nunca en el modo de estudio, apagado por defecto, sin identificadores y sin clave en la tableta (E-01)', async () => {
+  const servicio = 'https://ia.consultorio.mx/borrador';
+  assert.equal(configuracionValida(null, { activo: true }), false, 'sin servidor publicado no existe');
+  assert.equal(configuracionValida('http://x.mx/b', { activo: true }), false, 'solo https');
+  assert.equal(configuracionValida(servicio, { activo: false }), false, 'apagado por defecto');
+  const local = { activo: true, codigo: 'c-1' };
+  await assert.rejects(pedirBorrador({ servicio, local, resumen: {}, modo: 'estudio', fetch: async () => assert.fail('no debe llamar') }), /modo de estudio/);
   const r = resumenParaRedactar({ edadMeses: 70, sesiones: 3, resultados: { 'ACT-02': { codigo_nino: 'abc', sesion_id: 'S-1', fecha: 'x', nota: 'Juan', exgauss: { tau: { valor: 300.123456 } } } } });
   assert.deepEqual(r, { edad_meses: 70, sesiones: 3, resultados: { 'ACT-02': { exgauss: { tau: { valor: 300.123 } } } } });
   let enviado = null;
   const fetch = async (url, op) => {
     enviado = { url, op };
-    return { ok: true, json: async () => ({ choices: [{ message: { content: ' Borrador.\n\nOtro párrafo. ' } }] }) };
+    return { ok: true, json: async () => ({ texto: ' Borrador.\n\nOtro párrafo. ' }) };
   };
-  const b = await pedirBorrador({ config: c, resumen: r, modo: 'clinico', fetch });
+  const b = await pedirBorrador({ servicio, local, resumen: r, modo: 'clinico', fetch });
   assert.equal(b.texto, 'Borrador.\n\nOtro párrafo.');
-  assert.equal(enviado.op.headers.Authorization, 'Bearer k');
+  assert.equal(enviado.url, servicio);
+  assert.deepEqual(Object.keys(enviado.op.headers).sort(), ['Content-Type', 'X-Codigo-Consultorio'], 'sin cabecera de autorización del servicio de IA');
   assert.equal(enviado.op.credentials, 'omit');
-  assert.match(JSON.parse(enviado.op.body).messages[0].content, /No diagnostiques/);
+  assert.deepEqual(JSON.parse(enviado.op.body), { tarea: 'informe', resumen: r }, 'la tableta no manda instrucciones ni modelo');
   assert.match(INSTRUCCIONES, /«sin cambio»/, 'R17: nunca «sin cambio»');
+  // Configuraciones de la tanda 15 (dirección, modelo y clave) no se conservan.
+  const viejo = { getItem: () => JSON.stringify({ activo: true, url: 'https://x', modelo: 'm', clave: 'secreta' }) };
+  assert.deepEqual(await leerConfiguracion(viejo), { activo: true, codigo: '' });
+  // Ningún archivo de la aplicación manda una clave del servicio de IA.
+  for (const f of ['src/modelos/redactor.js', 'src/personas-pantalla.js', 'src/app.js', 'src/modelos/modelos-pantalla.js']) assert.doesNotMatch(leer(f), /Authorization|x-api-key|name="clave"/, f);
 });
 
 test('modelos del niño con el motor real: las actividades con datos, y nada de esto en el modo de estudio', async () => {
@@ -191,6 +201,7 @@ test('modelos del niño con el motor real: las actividades con datos, y nada de 
   const codigo = h.sesiones[0].codigo_nino;
   const hist = historialDelNino({ codigo, sesiones: h.sesiones, ensayos: comoSeExporta(h.ensayos), fichas: {}, items });
   const m = modelosDelNino({ historial: hist, items });
+  assert.equal(m.actividades['ACT-02'].bandaTiempos !== null, true);
   assert.deepEqual(Object.keys(m.actividades).sort(), ['ACT-01', 'ACT-02', 'ACT-07']);
   assert.equal(m.actividades['ACT-02'].exgauss.disponible, true);
   assert.equal(m.actividades['ACT-01'].exgauss.disponible, false);
@@ -199,7 +210,6 @@ test('modelos del niño con el motor real: las actividades con datos, y nada de 
   assert.match(pantalla, /if \(modo === 'estudio'\) \{/);
   const app = leer('src/app.js');
   assert.match(app, /renderModelos\(app, \{ state, nino, historial: historia, modo: modoActual\(\)/);
-  assert.match(leer('index.html'), /connect-src 'self' https:;/);
   const config = JSON.parse(leer('config/modelos.json'));
   assert.equal(config.banco, null, 'no se incluye un banco calibrado sin datos reales');
   assert.equal(config.prediccion, null, 'no se incluye un modelo entrenado sin datos reales');

@@ -77,7 +77,7 @@ export function historialDelNino({ codigo, sesiones, ensayos, resumenes = [], fi
 }
 
 // Calidad de una sesión del historial: la del resumen o la de sus ensayos.
-const calidadDe = (h) => (h.resumen ? h.resumen.calidad : calidadDeSesion(h.ensayos));
+export const calidadDe = (h) => (h.resumen ? h.resumen.calidad : calidadDeSesion(h.ensayos));
 
 // Respuestas de una actividad en una sesión del historial (utilizables, sin sondas ni omisiones):
 // aciertos y total.
