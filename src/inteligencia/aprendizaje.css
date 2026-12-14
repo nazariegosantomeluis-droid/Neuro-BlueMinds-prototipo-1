@@ -807,3 +807,44 @@
   min-height: var(--toque);
   font-size: var(--letra-chica);
 }
+
+/* Asistente (etapa 8C). */
+.aprendizaje .asistente-tareas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.aprendizaje .asistente-tareas h3 {
+  margin: 0 0 var(--esp-1);
+}
+
+.aprendizaje .asistente-tareas .acciones {
+  margin: var(--esp-2) 0;
+}
+
+.aprendizaje .asistente-tareas pre {
+  white-space: pre-wrap;
+  font-size: var(--letra-chica);
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.aprendizaje .asistente-bloques ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.aprendizaje .asistente-avisos {
+  color: var(--nb-atencion);
+  font-size: var(--letra-chica);
+}
+
+.aprendizaje .asistente-seleccion {
+  margin: var(--esp-3) 0;
+}
