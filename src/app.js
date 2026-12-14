@@ -14,6 +14,7 @@ import { renderAprendizaje } from './inteligencia/aprendizaje-pantalla.js';
 import { borrarDelNino as borrarAprendizaje } from './inteligencia/almacen-aprendizaje.js';
 import { renderBiblioteca } from './biblioteca/biblioteca-pantalla.js';
 import { renderPrototipo } from './biblioteca/prototipo-pantalla.js';
+import { pedirTarea } from './ia/asistente.js';
 import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor, servicioValido } from './modelos/redactor.js';
 import { modelosDelNino } from './modelos/datos.js';
 
@@ -468,6 +469,12 @@ function enfocarTitulo() {
 // Rutas: #inicio, #galeria (con filtros: #galeria?actividad=ACT-02&banda=B3), #sesiones, #revision,
 // #ninos (padrón), #panel?nino=CÓDIGO&sesion=k (panel del terapeuta), #creditos, #calibracion y #pausa (la pausa guiada).
 // Cambiar un filtro de la galería no es cambiar de pantalla: ahí el foco se queda en el filtro.
+// Etapa 8C: el constructor de variantes de la biblioteca pide propuestas al asistente (sin datos de niños).
+async function asistenteBiblioteca(tarea, datos) {
+  const r = await pedirTarea(tarea, { actividad: datos.actividad, recursos: datos.recursos, objetivoVariante: datos.objetivo }, { modo: modoActual(), servicio: state.redactorServicio, local: await leerRedactor(almacen.storage), storage: almacen.storage });
+  return r.ok ? { ok: true, propuestas: r.propuestas ?? [], proveedor: r.proveedor } : { ok: false, motivo: r.motivo };
+}
+
 let rutaAnterior = null;
 function route() {
   if (state.running) return; // durante un bloque solo se sale con la pausa
@@ -493,9 +500,9 @@ function route() {
     const params = new URLSearchParams(query);
     const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
-    renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio'; }, descargar: (nombre, texto, tipo = 'application/json') => download(nombre, texto, tipo) });
+    renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio'; }, descargar: (nombre, texto, tipo = 'application/json') => download(nombre, texto, tipo), servicio: state.redactorServicio, leerRedactor: () => leerRedactor(almacen.storage) });
   } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
-  else if (ruta === 'biblioteca') renderBiblioteca(app, { modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params: new URLSearchParams(query), asistente: null });
+  else if (ruta === 'biblioteca') renderBiblioteca(app, { modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params: new URLSearchParams(query), asistente: state.redactorServicio ? asistenteBiblioteca : null });
   else if (ruta === 'prototipo') renderPrototipo(app, { modo: modoActual(), storage: almacen.storage, auditar, params: new URLSearchParams(query) });
   else if (ruta === 'clinico')
     renderClinico(app, {

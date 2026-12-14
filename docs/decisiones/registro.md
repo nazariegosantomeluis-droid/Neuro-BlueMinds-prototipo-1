@@ -56,3 +56,14 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | 8F-01 | Biblioteca derivada de `items/licencias.csv` | Una sola fuente de licencias | Duplicar metadatos |
 | 8F-02 | Variantes con contrato de medición inviolable y verificación automática | La IA no puede cambiar en silencio lo que se mide | Revisión solo humana |
 | 8F-03 | Modificar una variante crea una versión nueva sin aprobación | Trazabilidad de qué versión se usó | Editar en sitio |
+
+## 2026-12-14 · Etapa 8C: asistente educativo con IA
+
+| # | Decisión | Por qué | Alternativa descartada |
+| --- | --- | --- | --- |
+| 8C-01 | Evolucionar el redactor y su intermediario | No duplicar; conserva E-01 y E-02 | Un segundo cliente de IA |
+| 8C-02 | Proveedor elegido en el intermediario (anthropic u openai compatible) | Intercambiar modelos sin tocar la tableta | SDK del proveedor en la tableta |
+| 8C-03 | Salida en bloques tipados y verificación de números | Distinguir hechos de interpretaciones e impedir resultados inventados | Texto libre |
+| 8C-04 | Consentimiento por niño solo para tareas con sus datos | Minimizar fricción sin bajar la protección | Consentimiento global |
+| 8C-05 | Versión local sin IA para 6 de 10 tareas | La plataforma funciona sin proveedor | Depender de la IA |
+| 8C-06 | Nunca texto libre del profesional ni fechas en la entrada | Pueden contener datos identificables | Filtrar nombres con heurística |
