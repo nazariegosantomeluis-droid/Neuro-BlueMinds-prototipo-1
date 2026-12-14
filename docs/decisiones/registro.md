@@ -43,3 +43,16 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | 8E-01 | Retención solo tras 7 días o más; repeticiones inmediatas aparte | No confundir repetición con retención | Cualquier sesión posterior |
 | 8E-02 | Generalización solo con variación en una dimensión | Repetir la misma tarea no generaliza (prueba encontró y corrigió un error que contaba actividad y modalidad de la misma tarea como dos fuentes) | Contar fuentes sin mirar la dimensión |
 | 8E-03 | Informe con cada línea marcada hecho o interpretación | Separar lo observado de lo inferido | Texto corrido |
+
+## 2026-12-14 · Etapas 8B y 8F: actividades nuevas, biblioteca y variantes
+
+| # | Decisión | Por qué | Alternativa descartada |
+| --- | --- | --- | --- |
+| 8B-01 | ACT-18 y ACT-19 con ejecutor propio, fuera del motor de ensayos | No tocar el Protocolo ni su registro; ACT-19 no tiene respuesta correcta | Fichas en el motor de ensayos |
+| 8B-02 | Compuerta: prototipos solo en la demostración hasta la aprobación de los dos revisores | No activar funciones clínicas sin revisión | Habilitarlas con aviso |
+| 8B-03 | Sin temporizadores en ACT-18 y ACT-19; detenerse no es error | Sin presión ni penalización (sección 5 del plan) | Límite de respuesta |
+| 8B-04 | Dos interruptores sin barrido automático | El barrido impone un ritmo | Barrido con temporizador |
+| 8B-05 | ACT-20 como registro con fuente y tipo de evidencia; reporte familiar ≠ observación directa | No presentar un reporte como medición | Escala de puntuación |
+| 8F-01 | Biblioteca derivada de `items/licencias.csv` | Una sola fuente de licencias | Duplicar metadatos |
+| 8F-02 | Variantes con contrato de medición inviolable y verificación automática | La IA no puede cambiar en silencio lo que se mide | Revisión solo humana |
+| 8F-03 | Modificar una variante crea una versión nueva sin aprobación | Trazabilidad de qué versión se usó | Editar en sitio |

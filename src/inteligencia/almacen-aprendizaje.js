@@ -132,3 +132,30 @@ export function borrarDelNino(storage, codigo) {
   escribir(storage, CLAVES.plan, sinClave(leer(storage, CLAVES.plan, {})));
   escribir(storage, CLAVES.contexto, sinClave(leer(storage, CLAVES.contexto, {})));
 }
+
+// ---------- ACT-20 «Lo uso en mi día» (etapa 8B): oportunidades de generalización ----------
+// Observaciones fuera de la tableta, con su fuente. No son mediciones estandarizadas: el seguimiento
+// longitudinal las muestra como «contexto» con su fuente, nunca como una precisión.
+export const CONTEXTOS = { casa: 'Casa', aula: 'Aula', comunidad: 'Comunidad', terapia: 'Terapia (fuera de la tableta)', otro: 'Otro' };
+export const APOYOS = { ninguno: 'Sin apoyo', visual: 'Apoyo visual', gestual: 'Gestual', verbal: 'Verbal', fisico: 'Físico' };
+export const FUENTES = { profesional: 'Observado por el profesional', familia: 'Reportado por la familia', docente: 'Reportado por el docente' };
+export const EVIDENCIAS = { directa: 'Observación directa', reporte: 'Reporte de otra persona', producto: 'Producto o registro escrito (no se guarda el archivo)' };
+
+export function nuevaGeneralizacion({ codigo, habilidad, contexto, situacion, apoyo, observacion = '', fuente, fecha, evidencia, persona = null }, mapa, ahora = Date.now()) {
+  if (!codigo) throw new AprendizajeError('Falta el código del niño.');
+  if (!mapa.habilidades.some((h) => h.id === habilidad)) throw new AprendizajeError('Elige una habilidad del mapa.');
+  if (!CONTEXTOS[contexto]) throw new AprendizajeError('Elige el contexto.');
+  if (!APOYOS[apoyo]) throw new AprendizajeError('Elige el tipo de apoyo.');
+  if (!FUENTES[fuente]) throw new AprendizajeError('Elige la fuente de la información.');
+  if (!EVIDENCIAS[evidencia]) throw new AprendizajeError('Elige el tipo de evidencia.');
+  if (fuente !== 'profesional' && evidencia === 'directa') throw new AprendizajeError('Un reporte de la familia o del docente no es una observación directa del profesional: elige «Reporte de otra persona».');
+  const t = Date.parse(fecha ?? '');
+  if (!Number.isFinite(t) || t > ahora + 86400000) throw new AprendizajeError('Escribe una fecha válida que no esté en el futuro.');
+  if (!texto(situacion)) throw new AprendizajeError('Describe la situación en pocas palabras.');
+  return { id: `G-${ahora.toString(36)}`, tipo: 'generalizacion', actividad: 'ACT-20', codigo, habilidad, contexto: CONTEXTOS[contexto], situacion: texto(situacion), nivel: APOYOS[apoyo], apoyo, observacion: texto(observacion, 500), texto: texto(observacion, 500), fuente, evidencia, fecha: t, registrado: ahora, persona };
+}
+
+export function guardarGeneralizacion(storage, g) {
+  escribir(storage, CLAVES.registros, [...leer(storage, CLAVES.registros, []), g]);
+  return g;
+}
