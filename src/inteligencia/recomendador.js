@@ -36,13 +36,14 @@ export const REGLAS_RECOMENDACION = Object.freeze({
   'REC-10': { nombre: 'Revisar un objetivo', fundamento: 'Objetivo activo sin práctica reciente, o con su habilidad consolidada en la tarea.' },
   'REC-11': { nombre: 'Definir objetivos individualizados', fundamento: 'Sin objetivos, el motor solo describe. Los objetivos los fija el profesional según las fortalezas, necesidades y contexto del niño.' },
   'REC-12': { nombre: 'Registrar el contexto del niño', fundamento: 'La personalización usa lo que dicen o confirman quienes conocen al niño, nunca el diagnóstico.' },
+  'OPO-01': { nombre: 'Siguiente mejor oportunidad de aprendizaje', fundamento: 'Alternativas ordenadas por criterios explícitos (objetivo activo, calidad del dato, tipo de oportunidad, práctica reciente). No es un itinerario: el profesional elige o propone otra.' },
 });
 
 const DIA = 86400000;
 const pct = (x) => `${Math.round(100 * x)} %`;
 const incertidumbre = (nivel, detalle) => ({ nivel, detalle });
 
-function nueva(campos) {
+export function nueva(campos) {
   const base = { version: VERSION_MOTOR, huellaMotor: huellaDelMotor(), modelos: [], ...campos };
   const clave = JSON.stringify([base.regla, base.tipo, base.actividad ?? null, base.habilidad ?? null, base.banda ?? null, base.bandaPropuesta ?? null, base.ancla ?? null, VERSION_MOTOR]);
   return { id: `R-${sha256(clave).slice(0, 12)}`, ...base, fundamento: REGLAS_RECOMENDACION[base.regla]?.fundamento ?? '' };
@@ -139,12 +140,21 @@ function deContexto(contexto) {
   return [nueva({ regla: 'REC-12', tipo: 'datos', ancla: 'sin-contexto', que: 'Registrar en «Contexto» cómo se comunica el niño, sus intereses y sus preferencias sensoriales conocidas.', porque: 'No hay contexto registrado: la presentación no se puede personalizar.', datos: [dato('Contexto', 'Sin registrar', 'profesional', '')], evidencia: REGLAS_RECOMENDACION['REC-12'].fundamento, incertidumbre: incertidumbre('baja', 'Es un dato que falta, no una inferencia.'), esperado: 'Contexto registrado y confirmado por quien conoce al niño.', evaluacion: { criterio: 'Hay contexto registrado.', sesiones: 0, medida: 'contexto' } })];
 }
 
+// Etapa 8 (brecha de la etapa 7): solo se recomienda sobre actividades vigentes, es decir, practicadas
+// en las últimas 3 sesiones del niño o incluidas en un objetivo activo. Así ACT-01, que solo se usa en
+// la familiarización, no genera recomendaciones meses después.
+export function actividadVigente(actividad, perfil, objetivos = []) {
+  if (objetivos.some((o) => o.estado === 'activo' && (o.actividades ?? []).includes(actividad))) return true;
+  const ultimas = new Set((perfil.sesiones ?? []).slice(-M.reciente.sesiones).map((s) => s.sesion_id));
+  return perfil.observaciones.some((o) => o.actividad === actividad && ultimas.has(o.sesion_id));
+}
+
 // Todas las recomendaciones: candidatas → reglas de nivel 1 → orden por prioridad.
 export function recomendar({ perfil, mapa, fichas = {}, nino = null, contexto = null, objetivos = [], estudio = false, ahora = Date.now() }) {
   const ultimaSesion = perfil.sesiones.at(-1)?.sesion_id ?? null;
   const candidatas = [
     ...dePausas(perfil),
-    ...perfil.dificultad.flatMap((d) => deActividad(d, fichas[d.actividad], ultimaSesion)),
+    ...perfil.dificultad.filter((d) => actividadVigente(d.actividad, perfil, objetivos)).flatMap((d) => deActividad(d, fichas[d.actividad], ultimaSesion)),
     ...deHabilidades(perfil, mapa, fichas, contexto, ahora),
     ...deObjetivos(perfil, objetivos, mapa, ahora),
     ...deContexto(contexto),

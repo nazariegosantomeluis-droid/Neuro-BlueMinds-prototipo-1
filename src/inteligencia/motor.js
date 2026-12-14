@@ -12,6 +12,7 @@ import { construirPerfil } from './perfil.js';
 import { recomendar } from './recomendador.js';
 import { anomalias } from './calidad.js';
 import { evaluarDecision, resumenPorRegla } from './decisiones.js';
+import { siguientesOportunidades, panorama } from './oportunidades.js';
 
 export class MotorError extends Error {}
 
@@ -25,6 +26,7 @@ export function analizar({ historial = [], fichas = {}, mapa, nino = null, guard
   const { recomendaciones, bloqueadas, reglas } = recomendar({ perfil, mapa, fichas, nino, contexto, objetivos, estudio, ahora });
   const evaluaciones = Object.fromEntries(decisiones.map((d) => [d.id, evaluarDecision(d, perfil.observaciones)]));
   const decididas = new Set(decisiones.map((d) => d.recomendacion.id));
+  const oportunidades = siguientesOportunidades({ perfil, mapa, fichas, nino, contexto, objetivos, decisiones, estudio, ahora });
   return {
     version: VERSION_MOTOR,
     huella: huellaDelMotor(),
@@ -32,7 +34,9 @@ export function analizar({ historial = [], fichas = {}, mapa, nino = null, guard
     perfil,
     plan,
     recomendaciones: recomendaciones.map((r) => ({ ...r, decidida: decididas.has(r.id) })),
-    bloqueadas,
+    bloqueadas: [...bloqueadas, ...oportunidades.bloqueadas],
+    oportunidades: { ...oportunidades, alternativas: oportunidades.alternativas.map((a) => ({ ...a, decidida: decididas.has(a.id) })) },
+    panorama: panorama(perfil, objetivos),
     reglas,
     cobertura: cobertura(mapa),
     anomalias: anomalias(perfil.observaciones),

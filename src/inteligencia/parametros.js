@@ -11,7 +11,7 @@
 import { huellaDe } from '../huella.js';
 import { PARAMETROS as P_PROTOCOLO } from '../indicadores/parametros.js';
 
-export const VERSION_MOTOR = '0.1.0';
+export const VERSION_MOTOR = '0.2.0';
 
 // Procedencia de cada dato que el motor muestra o usa (sección 3.1 del plan). Ninguna inferencia se
 // muestra como si fuera una observación.

@@ -22,3 +22,13 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | 7-14 | ACT-18 a ACT-20 diseñadas, no implementadas | Requieren revisión clínica y fotos reales | Implementarlas con contenido sin revisar |
 | 7-15 | Pantalla con el sistema de diseño AutiPal existente (Apple como referencia, aprobado por Luis) | Coherencia con la marca aprobada | Un lenguaje visual nuevo solo para esta pantalla |
 | 7-16 | Borrar al niño de demostración borra también sus datos de aprendizaje | No dejar restos | — |
+
+## 2026-12-14 · Etapa 8A: siguiente mejor oportunidad (motor 0.2.0)
+
+| # | Decisión | Por qué | Alternativa descartada |
+| --- | --- | --- | --- |
+| 8A-01 | Alternativas (máximo 3) con ventaja y límite, no una sola recomendación | El plan pide proponer alternativas y explicar sus diferencias, sin itinerario universal | Una «mejor» actividad única |
+| 8A-02 | Orden lexicográfico con criterios declarados, sin puntuación numérica | Una puntuación sumada aparenta una precisión que no existe y esconde el porqué | Puntuación ponderada |
+| 8A-03 | «Consolidar» solo tras 7 días o más sin práctica | Repetir de inmediato no es retención | Repetir al día siguiente |
+| 8A-04 | Recomendaciones solo sobre actividades vigentes | Brecha encontrada al revisar #31 (ACT-01) | Mantenerlas todas |
+| 8A-05 | `VERSION_MOTOR` pasa a 0.2.0 | Cambian las recomendaciones y sus ids | — |
