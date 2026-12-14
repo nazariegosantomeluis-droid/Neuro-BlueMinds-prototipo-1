@@ -95,3 +95,17 @@ Con el niño de demostración (12 sesiones, 720 ensayos) el motor completo tarda
 ## Pruebas
 
 `test/inteligencia.test.js` (31 pruebas): mapa, BKT (fórmula y sensibilidad), dificultad (incluida la de que la velocidad no decide), perfil, cada regla R1 a R11, recomendaciones (siete campos, ids estables), decisiones, almacén, registro de modelos y catálogo, motor completo con el niño de demostración, aislamiento de C8/C9 y la pantalla (modo de estudio, vistas, escapado).
+
+## Siguiente mejor oportunidad (etapa 8A, motor 0.2.0)
+
+Código: `src/inteligencia/oportunidades.js` (regla OPO-01). Aparece primero en «Resumen».
+
+Propone de 1 a 3 alternativas para comparar, no un itinerario. Cada una tiene las siete respuestas más **qué aporta** y **qué limita**, y se decide como cualquier recomendación (aceptar, modificar, rechazar; queda en «Decisiones»). Tipos: **consolidar** (retención pendiente tras 7 días o más; repetir de inmediato no cuenta), **practicar** (banda adecuada o ajustable), **generalizar** (otra modalidad, ejemplar o actividad) y **observar más** (datos insuficientes).
+
+Orden lexicográfico declarado, sin puntuaciones opacas ni datos de otros niños: (0) propuesta parecida rechazada hace menos de 14 días va al final y lo dice; (1) objetivo activo; (2) calidad del dato suficiente; (3) tipo (consolidar, practicar, generalizar, observar); (4) habilidad principal de la actividad; (5) más días sin práctica. Una alternativa por actividad y tipo. Sin objetivos, solo habilidades que ya se trabajan y actividades vigentes; nunca actividades de investigación ni de solo audio si el contexto dice «evitar el audio». Pasa por las reglas R1 a R11.
+
+«Panorama» resume qué habilidades se trabajaron (con n y sesiones), cuáles tienen evidencia consistente en la tarea, cuáles necesitan más observación y qué objetivos están activos.
+
+### Brecha corregida de la etapa 7
+
+El recomendador generaba propuestas para actividades que el niño ya no practica (ACT-01, solo de familiarización). Ahora solo recomienda sobre actividades **vigentes**: practicadas en las 3 últimas sesiones o incluidas en un objetivo activo (`actividadVigente`). Pruebas en `test/oportunidades.test.js`.

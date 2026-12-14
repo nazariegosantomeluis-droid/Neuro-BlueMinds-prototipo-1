@@ -54,6 +54,7 @@ export function recomendacionHTML(r, { decision = null, evaluacion = null } = {}
     <p class="rec-tipo"><span>${esc(TIPOS[r.tipo] ?? r.tipo)}</span><span class="etiqueta">${esc(INCERTIDUMBRE[r.incertidumbre?.nivel] ?? '')}</span>${decision ? `<span class="etiqueta decidida">${esc(DECISIONES[decision.decision])} el ${fecha(decision.fecha)}</span>` : ''}</p>
     <h3>${esc(r.que)}</h3>
     <p class="rec-porque"><strong>Por qué.</strong> ${esc(r.porque)}</p>
+    ${r.ventaja ? `<dl class="rec-comparacion"><div><dt>Qué aporta</dt><dd>${esc(r.ventaja)}</dd></div><div><dt>Qué limita</dt><dd>${esc(r.limite)}</dd></div></dl>` : ''}
     <details class="rec-explicacion">
       <summary>Datos, evidencia e incertidumbre</summary>
       <h4>Datos que usó</h4>${datosHTML(r.datos)}
@@ -95,7 +96,22 @@ function resumenHTML(r, codigo, guardado) {
   const p = r.perfil;
   const cuenta = Object.fromEntries(Object.keys(ESTADOS_HABILIDAD).map((k) => [k, p.habilidades.filter((h) => h.estado === k).length]));
   const primeras = r.recomendaciones.filter((x) => !x.decidida).slice(0, 3);
+  const porRec = new Map(guardado.decisiones.map((d) => [d.recomendacion.id, d]));
+  const alt = r.oportunidades?.alternativas ?? [];
+  const pan = r.panorama;
+  const nombreHab = (id) => p.habilidades.find((h) => h.id === id)?.nombre ?? id;
   return `
+    <section class="oportunidad" aria-labelledby="ap-opo"><h2 id="ap-opo">Siguiente mejor oportunidad</h2>
+      <p class="ayuda">Alternativas para comparar, ordenadas por criterios explícitos: ${esc((r.oportunidades?.criterios ?? []).join(', '))}. No es un itinerario: puedes elegir otra cosa.</p>
+      ${alt.length ? `<div class="alternativas">${alt.map((a) => `<div class="alternativa" data-alternativa="${a.orden}"><p class="alt-orden">Opción ${a.orden} · ${esc(a.oportunidad === 'consolidar' ? 'Consolidar' : a.oportunidad === 'practicar' ? 'Practicar' : a.oportunidad === 'generalizar' ? 'Generalizar' : 'Observar más')}</p>${recomendacionHTML(a, { decision: porRec.get(a.id), evaluacion: porRec.get(a.id) ? r.evaluaciones[porRec.get(a.id).id] : null })}</div>`).join('')}</div>` : '<p class="mensaje">No hay alternativas con los datos de hoy. Define un objetivo en «Plan» o registra sesiones.</p>'}
+    </section>
+    ${pan ? `<section aria-labelledby="ap-pan"><h2 id="ap-pan">Panorama</h2>
+      <dl class="panorama">
+        <div><dt>Habilidades trabajadas</dt><dd>${pan.trabajadas.length ? pan.trabajadas.map((t) => `${esc(t.nombre)} (${t.n} respuestas, ${t.sesiones} sesiones)`).join('; ') : 'Ninguna todavía'}</dd></div>
+        <div><dt>Con evidencia consistente en la tarea</dt><dd>${pan.conEvidenciaConsistente.length ? pan.conEvidenciaConsistente.map((id) => esc(nombreHab(id))).join('; ') : 'Ninguna todavía'}</dd></div>
+        <div><dt>Necesitan más observación</dt><dd>${pan.necesitanObservacion.length ? pan.necesitanObservacion.map((id) => esc(nombreHab(id))).join('; ') : 'Ninguna'}</dd></div>
+        <div><dt>Objetivos activos</dt><dd>${guardado.objetivos.filter((o) => o.estado === 'activo').map((o) => esc(o.descripcion)).join('; ') || 'Ninguno'}</dd></div>
+      </dl></section>` : ''}
     <section aria-labelledby="ap-prox"><h2 id="ap-prox">Para la próxima sesión</h2>
       ${primeras.length ? `<ol class="lista-recs">${primeras.map((x) => `<li><a href="${hrefVista(codigo, 'recomendaciones')}#${esc(x.id)}">${esc(x.que)}</a> <span class="etiqueta">${esc(TIPOS[x.tipo])}</span></li>`).join('')}</ol>` : '<p class="mensaje">No hay recomendaciones pendientes.</p>'}
     </section>
@@ -296,7 +312,7 @@ function enlazar(app, { ctx, r, mapa, codigo, vista }) {
     }
   };
   for (const form of app.querySelectorAll('form[data-decidir]')) {
-    const rec = r.recomendaciones.find((x) => x.id === form.dataset.decidir);
+    const rec = [...r.recomendaciones, ...(r.oportunidades?.alternativas ?? [])].find((x) => x.id === form.dataset.decidir);
     const mod = form.querySelector('[data-solo="modificada"]');
     mod.hidden = true;
     form.addEventListener('change', () => (mod.hidden = form.decision.value !== 'modificada'));
