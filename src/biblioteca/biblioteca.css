@@ -1,0 +1,273 @@
+/* Biblioteca (#biblioteca) y prototipos (#prototipo), etapa 8B y 8F. Solo variables de styles.css y
+   del sistema de diseño. La pantalla del niño de los prototipos (.proto-nino) es neutra como la del
+   motor de ensayos: sin marca, sin animación, sin verde ni rojo y con opciones de 2 cm o más. */
+
+.nav a[href='#biblioteca'] {
+  --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h4v15H4zM10 5h4v15h-4z'/%3E%3Cpath d='m16 6 3.5-1 3 14.5-3.5 1z'/%3E%3C/svg%3E");
+}
+
+.biblioteca .bib-rejilla {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+.biblioteca .bib-actividad h3 {
+  margin: 0.125rem 0 var(--esp-1);
+}
+
+.biblioteca .bib-actividad .boton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+}
+
+.biblioteca .bib-filtros {
+  align-items: end;
+}
+
+.biblioteca .bib-filtros .campo {
+  display: grid;
+  gap: var(--esp-1);
+  font-weight: 600;
+}
+
+.biblioteca .bib-recursos {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+
+.biblioteca .bib-recurso {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--esp-3);
+  background: var(--nb-panel);
+  border-radius: var(--radio);
+  box-shadow: var(--nb-sombra-1);
+  padding: var(--esp-3);
+}
+
+.biblioteca .bib-recurso-media {
+  width: 4.5rem;
+  height: 4.5rem;
+  display: grid;
+  place-items: center;
+  background: var(--nb-panel-2);
+  border-radius: var(--radio-control);
+  color: var(--acento);
+}
+
+.biblioteca .bib-recurso-media img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.biblioteca .bib-recurso-nombre {
+  font-weight: 700;
+  margin: 0;
+}
+
+.biblioteca .bib-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.125rem var(--esp-2);
+  margin: var(--esp-1) 0 0;
+  font-size: var(--letra-chica);
+}
+
+.biblioteca .bib-meta div {
+  display: contents;
+}
+
+.biblioteca .bib-meta dt {
+  color: var(--suave);
+}
+
+.biblioteca .bib-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.biblioteca .bib-variantes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-3);
+}
+
+.biblioteca .bib-variantes pre {
+  white-space: pre-wrap;
+  font-size: var(--letra-chica);
+}
+
+.biblioteca .problemas {
+  color: var(--problema);
+}
+
+/* ---------- Pantalla del niño de los prototipos ---------- */
+
+.proto-nino {
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--fondo-nino);
+  color: var(--marco); /* oscuro en tema claro y claro en tema oscuro, como el marco del motor */
+  padding: calc(var(--cm) * 0.6);
+  display: grid;
+  align-content: start;
+  gap: calc(var(--cm) * 0.6);
+  font-size: 1.25rem;
+}
+
+.proto-consigna {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+.proto-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--cm) * 0.6);
+}
+
+.proto-tarjeta {
+  min-width: calc(var(--cm) * 3);
+  min-height: calc(var(--cm) * 3);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--cm) * 0.2);
+  padding: calc(var(--cm) * 0.3);
+  background: var(--opcion-fondo);
+  border: 2px solid var(--borde-nino, #c9ccd1);
+  border-radius: 16px;
+  color: #1f2937;
+  font: inherit;
+  cursor: pointer;
+}
+
+.proto-tarjeta img {
+  width: calc(var(--cm) * 2.4);
+  height: calc(var(--cm) * 2.4);
+  object-fit: contain;
+}
+
+.proto-tarjeta[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.proto-tarjeta[data-cursor] {
+  box-shadow: 0 0 0 5px var(--marco);
+}
+
+.proto-tarjeta[data-elegido] {
+  opacity: 1;
+  box-shadow: 0 0 0 5px var(--marco);
+}
+
+.proto-orden {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--cm) * 0.3);
+  margin: 0;
+}
+
+.proto-orden li {
+  min-width: calc(var(--cm) * 2.2);
+  min-height: calc(var(--cm) * 2.2);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  border: 2px dashed var(--control);
+  border-radius: 12px;
+  background: var(--opcion-fondo);
+  color: #1f2937;
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 4px;
+}
+
+.proto-orden img {
+  width: calc(var(--cm) * 1.4);
+  height: calc(var(--cm) * 1.4);
+  object-fit: contain;
+}
+
+.proto-hueco {
+  font-weight: 700;
+  color: var(--control);
+}
+
+.proto-quiero {
+  justify-self: center;
+  min-height: calc(var(--cm) * 1.6);
+  padding: 0 calc(var(--cm) * 0.8);
+  border-radius: 999px;
+  border: 2px solid var(--control);
+  background: var(--opcion-fondo);
+  font: inherit;
+  font-weight: 700;
+}
+
+.proto-quiero[aria-pressed='true'] {
+  box-shadow: 0 0 0 5px var(--marco);
+}
+
+.proto-peticion,
+.proto-apoyo {
+  text-align: center;
+  font-weight: 700;
+  margin: 0;
+}
+
+.proto-interruptores {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--cm) * 0.8);
+}
+
+.proto-interruptores button {
+  min-width: calc(var(--cm) * 4);
+  min-height: calc(var(--cm) * 2.5);
+  font: inherit;
+  font-weight: 700;
+  border-radius: 20px;
+  border: 2px solid var(--control);
+  background: var(--opcion-fondo);
+}
+
+/* Controles del adulto: discretos y abajo, fuera de la zona de las opciones. */
+.proto-adulto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: calc(var(--cm) * 0.6);
+  font-size: 0.9rem;
+}
+
+.proto-adulto button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--control);
+  background: transparent;
+  color: var(--marco);
+  font: inherit;
+}
+
+.proto-nota {
+  color: var(--suave-nino, var(--marco));
+}

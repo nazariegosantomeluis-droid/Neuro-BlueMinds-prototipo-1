@@ -19,6 +19,9 @@ import { mapaHTML, enlazarMapa } from './mapa-pantalla.js';
 import { evolucionHTML, informeHTML, informeDescargable } from './evolucion-pantalla.js';
 import { icono } from '../diseno/iconos.js';
 import { contar, dibujar, revelar } from '../diseno/movimiento.js';
+import { cargarBiblioteca } from '../biblioteca/biblioteca-pantalla.js';
+import { puedeUsarse, nivelDe, NOMBRE_NIVEL } from '../biblioteca/compuerta-prototipos.js';
+import { esNinoDemo } from '../ninos.js';
 
 export const VISTAS = [
   ['resumen', 'Perfil', 'oportunidad'],
@@ -26,6 +29,7 @@ export const VISTAS = [
   ['recomendaciones', 'Recomendaciones', 'ia'],
   ['evolucion', 'Evolución', 'evolucion'],
   ['plan', 'Plan', 'plan'],
+  ['generalizacion', 'Lo uso en mi día', 'oportunidad'],
   ['contexto', 'Contexto', 'recurso'],
   ['decisiones', 'Decisiones', 'lista'],
   ['informe', 'Informe', 'informe'],
@@ -270,6 +274,32 @@ function decisionesHTML(r, guardado) {
     <details class="componentes"><summary>Componentes analíticos (${Object.keys(ESTADOS_MODELO).length} estados)</summary><p>El catálogo completo está en docs/models/catalogo-ampliado.md. Solo los componentes «Implementado en el motor» pueden respaldar recomendaciones.</p></details>`;
 }
 
+// ---------- ACT-20 «Lo uso en mi día» ----------
+function generalizacionHTML(guardado, mapa, act20, gate) {
+  const registros = guardado.registros.filter((g) => g.tipo === 'generalizacion').sort((a, b) => b.fecha - a.fecha);
+  const nombre = (id) => mapa.habilidades.find((h) => h.id === id)?.nombre ?? id;
+  const opcion = (obj) => Object.entries(obj).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+  const hoy = new Date().toISOString().slice(0, 10);
+  return `
+    <p class="entradilla">Registra cuándo y dónde el niño usó fuera de la tableta una habilidad trabajada. Es una observación con su fuente, no una medición estandarizada.</p>
+    <div class="nb-compuerta"><strong>${esc(act20.id)} · ${esc(NOMBRE_NIVEL[nivelDe(act20)])}</strong><span>${esc(gate.permitido ? gate.motivo || 'Revisada por los especialistas.' : gate.motivo)}</span></div>
+    ${gate.permitido ? `<form class="formulario-motor" data-generalizacion>
+      <label class="campo">Habilidad<select name="habilidad" required>${mapa.dominios.map((d) => { const hs = mapa.habilidades.filter((h) => h.dominio === d.id && h.estadoValidacion !== 'fuera_de_alcance'); return hs.length ? `<optgroup label="${esc(d.nombre)}">${hs.map((h) => `<option value="${esc(h.id)}"${h.id === 'HAB-AF-01' ? ' selected' : ''}>${esc(h.nombre)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>
+      <label class="campo">Contexto<select name="contexto" required>${opcion(A.CONTEXTOS)}</select></label>
+      <label class="campo">Situación<input name="situacion" required maxlength="300" placeholder="Por ejemplo: pidió agua en la comida con su pictograma"></label>
+      <label class="campo">Apoyo<select name="apoyo" required>${opcion(A.APOYOS)}</select></label>
+      <label class="campo">Observación (opcional, sin datos que identifiquen)<textarea name="observacion" rows="2" maxlength="500"></textarea></label>
+      <label class="campo">Fuente<select name="fuente" required>${opcion(A.FUENTES)}</select></label>
+      <label class="campo">Evidencia<select name="evidencia" required>${opcion(A.EVIDENCIAS)}</select></label>
+      <label class="campo">Fecha<input type="date" name="fecha" required value="${hoy}" max="${hoy}"></label>
+      <p class="error-campo" role="alert" hidden></p>
+      <div class="acciones"><button type="submit" class="primario">Guardar el registro</button></div>
+    </form>` : ''}
+    <section aria-labelledby="ap-gen"><h2 id="ap-gen">Registros (${registros.length})</h2>
+      ${registros.length ? `<ul class="decisiones">${registros.map((g) => `<li><p><strong>${esc(nombre(g.habilidad))}</strong> · ${esc(g.contexto)} · <time>${new Date(g.fecha).toLocaleDateString('es-MX')}</time></p><p>${esc(g.situacion)}${g.observacion ? `. ${esc(g.observacion)}` : ''}</p><p class="meta">${esc(g.nivel)} · ${esc(A.FUENTES[g.fuente] ?? g.fuente)} · ${esc(A.EVIDENCIAS[g.evidencia] ?? g.evidencia)}${g.demostracion ? ' · demostración' : ''}</p></li>`).join('')}</ul>` : `<div class="nb-vacio">${icono('oportunidad')}<p>Todavía no hay registros. Aparecerán también en «Evolución», dentro de Generalización, como observaciones con su fuente.</p></div>`}
+    </section>`;
+}
+
 // ---------- Pantalla ----------
 // ctx: { nino, historial, modo, fichas, storage, persona, auditar, preparar, descargar, params, ahora, mapa? }
 export async function renderAprendizaje(app, ctx) {
@@ -293,6 +323,8 @@ export async function renderAprendizaje(app, ctx) {
     app.innerHTML = cab(`<p class="aviso" role="alert">No se pudo analizar: ${esc(e.message)}</p>`);
     return null;
   }
+  const act20 = (await (ctx.cargarBiblioteca ?? cargarBiblioteca)()).prototipos.actividades.find((a) => a.id === 'ACT-20');
+  const gate20 = puedeUsarse(act20, { modo: ctx.modo, conNino: !esNinoDemo(ctx.nino) });
   const total = ctx.historial.length;
   const periodo = Math.min(total, Math.max(1, Number(ctx.params?.get('hasta')) || total));
   const ahora = ctx.ahora?.() ?? Date.now();
@@ -304,6 +336,7 @@ export async function renderAprendizaje(app, ctx) {
     informe: () => informeHTML({ analisis: r, mapa, guardado, codigo, ahora }),
     habilidades: () => habilidadesHTML(r, mapa, codigo),
     plan: () => planHTML(r, mapa, guardado, ctx.params?.get('habilidad')),
+    generalizacion: () => generalizacionHTML(guardado, mapa, act20, gate20),
     contexto: () => contextoHTML(guardado),
     decisiones: () => decisionesHTML(r, guardado),
   }[vista]();
@@ -405,6 +438,15 @@ function enlazar(app, { ctx, r, mapa, codigo, vista }) {
       conError(f('form[data-contexto]'), (d) => {
         A.guardarContexto(ctx.storage, codigo, { comunicacion: d.getAll('comunicacion'), intereses: d.get('intereses'), materiales: d.get('materiales'), sensorial: { audio: d.get('audio'), animacion: d.get('animacion'), notas: d.get('notasSensoriales') }, accesibilidad: d.get('accesibilidad'), contextoEducativo: d.get('contextoEducativo'), apoyos: d.get('apoyos'), fuente: d.get('fuente') }, { persona, ahora: ctx.ahora?.() ?? Date.now() });
         auditar('aprendizaje_contexto', { codigo });
+      }),
+    );
+  if (f('form[data-generalizacion]'))
+    f('form[data-generalizacion]').addEventListener(
+      'submit',
+      conError(f('form[data-generalizacion]'), (d) => {
+        const g = A.nuevaGeneralizacion({ codigo, habilidad: d.get('habilidad'), contexto: d.get('contexto'), situacion: d.get('situacion'), apoyo: d.get('apoyo'), observacion: d.get('observacion') ?? '', fuente: d.get('fuente'), fecha: d.get('fecha'), evidencia: d.get('evidencia'), persona }, mapa, ctx.ahora?.() ?? Date.now());
+        A.guardarGeneralizacion(ctx.storage, { ...g, demostracion: esNinoDemo(ctx.nino) });
+        auditar('aprendizaje_generalizacion', { codigo, habilidad: g.habilidad, contexto: g.contexto, fuente: g.fuente });
       }),
     );
   if (f('form[data-registro]'))
