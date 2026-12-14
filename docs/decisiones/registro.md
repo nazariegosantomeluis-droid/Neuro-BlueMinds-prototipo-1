@@ -32,3 +32,14 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | 8A-03 | «Consolidar» solo tras 7 días o más sin práctica | Repetir de inmediato no es retención | Repetir al día siguiente |
 | 8A-04 | Recomendaciones solo sobre actividades vigentes | Brecha encontrada al revisar #31 (ACT-01) | Mantenerlas todas |
 | 8A-05 | `VERSION_MOTOR` pasa a 0.2.0 | Cambian las recomendaciones y sus ids | — |
+
+## 2026-12-14 · Etapas 8D y 8E: mapa interactivo y seguimiento longitudinal
+
+| # | Decisión | Por qué | Alternativa descartada |
+| --- | --- | --- | --- |
+| 8D-01 | Grafo SVG propio con disposición determinista | Sin dependencias, sin conexión, mismo dibujo siempre | Simulación de fuerzas (d3-force): dibujo distinto en cada visita |
+| 8D-02 | Siete estados visuales con forma propia | No transmitir información solo con color | Barras de progreso o semáforo |
+| 8D-03 | Panel de instrumento oscuro solo para el mapa | Contraste de nodos y relaciones; el resto conserva la superficie clara | Toda la aplicación oscura |
+| 8E-01 | Retención solo tras 7 días o más; repeticiones inmediatas aparte | No confundir repetición con retención | Cualquier sesión posterior |
+| 8E-02 | Generalización solo con variación en una dimensión | Repetir la misma tarea no generaliza (prueba encontró y corrigió un error que contaba actividad y modalidad de la misma tarea como dos fuentes) | Contar fuentes sin mirar la dimensión |
+| 8E-03 | Informe con cada línea marcada hecho o interpretación | Separar lo observado de lo inferido | Texto corrido |
