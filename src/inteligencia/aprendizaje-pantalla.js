@@ -14,17 +14,25 @@ import { TIPOS } from './recomendador.js';
 import { DECISIONES, nuevaDecision, DecisionError } from './decisiones.js';
 import { ESTADOS_MODELO, modeloPorId } from './registro-modelos.js';
 import * as A from './almacen-aprendizaje.js';
+import { ETIQUETA_PROCEDENCIA } from './aprendizaje-pantalla-comun.js';
+import { mapaHTML, enlazarMapa } from './mapa-pantalla.js';
+import { evolucionHTML, informeHTML, informeDescargable } from './evolucion-pantalla.js';
+import { icono } from '../diseno/iconos.js';
+import { contar, dibujar, revelar } from '../diseno/movimiento.js';
 
 export const VISTAS = [
-  ['resumen', 'Resumen'],
-  ['recomendaciones', 'Recomendaciones'],
-  ['habilidades', 'Habilidades'],
-  ['plan', 'Plan'],
-  ['contexto', 'Contexto'],
-  ['decisiones', 'Decisiones'],
+  ['resumen', 'Perfil', 'oportunidad'],
+  ['mapa', 'Mapa', 'mapa'],
+  ['recomendaciones', 'Recomendaciones', 'ia'],
+  ['evolucion', 'Evolución', 'evolucion'],
+  ['plan', 'Plan', 'plan'],
+  ['contexto', 'Contexto', 'recurso'],
+  ['decisiones', 'Decisiones', 'lista'],
+  ['informe', 'Informe', 'informe'],
+  ['habilidades', 'Lista', 'lista'],
 ];
 
-export const ETIQUETA_PROCEDENCIA = { observacion: 'Observado', medido: 'Medido', inferencia: 'Inferencia', hipotesis: 'Hipótesis', profesional: 'Profesional' };
+export { ETIQUETA_PROCEDENCIA };
 const INCERTIDUMBRE = { baja: 'Incertidumbre baja', media: 'Incertidumbre media', alta: 'Incertidumbre alta' };
 const ESTADO_COBERTURA = { cubierto: 'Con actividad', brecha: 'Sin actividad todavía', fuera_de_alcance: 'Fuera de la tableta', sin_habilidades: 'Sin habilidades' };
 
@@ -42,7 +50,7 @@ export const datoHTML = (d) =>
 const datosHTML = (ds) => (ds?.length ? `<ul class="datos-motor">${ds.map(datoHTML).join('')}</ul>` : '');
 
 function segmentosHTML(codigo, actual) {
-  return `<nav class="segmentos" aria-label="Vistas del plan de aprendizaje">${VISTAS.map(([id, l]) => `<a href="${hrefVista(codigo, id)}"${id === actual ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+  return `<nav class="segmentos" aria-label="Vistas del plan de aprendizaje">${VISTAS.map(([id, l, ic]) => `<a href="${hrefVista(codigo, id)}"${id === actual ? ' aria-current="page"' : ''}>${icono(ic)}<span>${l}</span></a>`).join('')}</nav>`;
 }
 
 // ---------- Recomendaciones ----------
@@ -177,7 +185,7 @@ function habilidadesHTML(r, mapa, codigo) {
     <p class="meta"><a href="${hrefVista(codigo, 'decisiones')}">Componentes analíticos y su estado</a></p>`;
 }
 
-function planHTML(r, mapa, guardado) {
+function planHTML(r, mapa, guardado, preseleccion = null) {
   const objetivos = guardado.objetivos;
   const nombre = (id) => mapa.habilidades.find((h) => h.id === id)?.nombre ?? id;
   const elegibles = mapa.habilidades.filter((h) => h.estadoValidacion !== 'fuera_de_alcance');
@@ -202,7 +210,7 @@ function planHTML(r, mapa, guardado) {
         <label class="campo">Habilidad<select name="habilidad" required><option value="">Elige…</option>${mapa.dominios
           .map((d) => {
             const hs = elegibles.filter((h) => h.dominio === d.id);
-            return hs.length ? `<optgroup label="${esc(d.nombre)}">${hs.map((h) => `<option value="${esc(h.id)}">${esc(h.nombre)}</option>`).join('')}</optgroup>` : '';
+            return hs.length ? `<optgroup label="${esc(d.nombre)}">${hs.map((h) => `<option value="${esc(h.id)}"${h.id === preseleccion ? ' selected' : ''}>${esc(h.nombre)}</option>`).join('')}</optgroup>` : '';
           })
           .join('')}</select></label>
         <label class="campo">Objetivo, con tus palabras<input name="descripcion" required maxlength="300"></label>
@@ -285,13 +293,47 @@ export async function renderAprendizaje(app, ctx) {
     app.innerHTML = cab(`<p class="aviso" role="alert">No se pudo analizar: ${esc(e.message)}</p>`);
     return null;
   }
-  const cuerpo = { resumen: () => resumenHTML(r, codigo, guardado), recomendaciones: () => recomendacionesHTML(r, guardado), habilidades: () => habilidadesHTML(r, mapa, codigo), plan: () => planHTML(r, mapa, guardado), contexto: () => contextoHTML(guardado), decisiones: () => decisionesHTML(r, guardado) }[vista]();
+  const total = ctx.historial.length;
+  const periodo = Math.min(total, Math.max(1, Number(ctx.params?.get('hasta')) || total));
+  const ahora = ctx.ahora?.() ?? Date.now();
+  const cuerpo = {
+    resumen: () => resumenHTML(r, codigo, guardado),
+    mapa: () => mapaHTML({ analisis: r, mapa, guardado, total, periodo: total }),
+    recomendaciones: () => recomendacionesHTML(r, guardado),
+    evolucion: () => evolucionHTML({ analisis: r, mapa, guardado, codigo, params: ctx.params }),
+    informe: () => informeHTML({ analisis: r, mapa, guardado, codigo, ahora }),
+    habilidades: () => habilidadesHTML(r, mapa, codigo),
+    plan: () => planHTML(r, mapa, guardado, ctx.params?.get('habilidad')),
+    contexto: () => contextoHTML(guardado),
+    decisiones: () => decisionesHTML(r, guardado),
+  }[vista]();
+  const pendientes = r.recomendaciones.filter((x) => !x.decidida).length + (r.oportunidades?.alternativas ?? []).filter((x) => !x.decidida).length;
   app.innerHTML = cab(`
-    <p class="meta">${esc(codigo)} · ${r.perfil.datos.sesiones} sesiones · ${r.recomendaciones.filter((x) => !x.decidida).length} recomendaciones pendientes · <a href="#panel?nino=${encodeURIComponent(codigo)}">Panel</a> · <a href="#modelos?nino=${encodeURIComponent(codigo)}">Modelos</a></p>
+    <div class="nb-cabecera"><p class="nb-supra">Perfil de aprendizaje · ${esc(codigo)}</p>
+    <ul class="nb-kpis resumen-kpis">
+      <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${r.perfil.datos.sesiones}">${r.perfil.datos.sesiones}</span><span class="nb-kpi-etiqueta">sesiones</span></li>
+      <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${r.panorama.trabajadas.length}">${r.panorama.trabajadas.length}</span><span class="nb-kpi-etiqueta">habilidades trabajadas</span></li>
+      <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${guardado.objetivos.filter((o) => o.estado === 'activo').length}">${guardado.objetivos.filter((o) => o.estado === 'activo').length}</span><span class="nb-kpi-etiqueta">objetivos activos</span></li>
+      <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${pendientes}">${pendientes}</span><span class="nb-kpi-etiqueta">propuestas por decidir</span></li>
+    </ul>
+    <p class="meta"><a href="#panel?nino=${encodeURIComponent(codigo)}">Panel</a> · <a href="#modelos?nino=${encodeURIComponent(codigo)}">Modelos</a></p></div>
     ${segmentosHTML(codigo, vista)}
     <div id="contenido" class="vista-motor" data-vista="${vista}">${cuerpo}</div>
     <p class="pie-motor">Motor adaptativo ${esc(r.version)} (propuesta, sin validar con niños). Describe y propone; no diagnostica ni decide.</p>`);
   enlazar(app, { ctx, r, mapa, codigo, vista });
+  // Movimiento con propósito: las cifras llegan a su valor, las trayectorias se dibujan en el sentido del
+  // tiempo y el contenido de la vista entra en orden de lectura (nada de esto si se pide menos movimiento).
+  for (const el of app.querySelectorAll('[data-contar]')) contar(el, Number(el.dataset.contar));
+  for (const el of app.querySelectorAll('[data-linea]')) dibujar(el);
+  revelar(app.querySelectorAll('.vista-motor > section, .vista-motor > .alternativas, .vista-motor > div'), { paso: 50 });
+  if (vista === 'mapa') enlazarMapa(app, { analisis: r, mapa, guardado, fichas: ctx.fichas, codigo, reanalizar: (k) => analizar({ historial: ctx.historial.slice(0, k), fichas: ctx.fichas, mapa, nino: ctx.nino, guardado, estudio: false, ahora }) });
+  if (vista === 'informe') {
+    app.querySelector('[data-imprimir]')?.addEventListener('click', () => globalThis.print?.());
+    app.querySelector('[data-descargar-informe]')?.addEventListener('click', () => {
+      ctx.auditar?.('aprendizaje_informe', { codigo });
+      ctx.descargar?.(`informe-${codigo}.html`, informeDescargable(app.querySelector('[data-informe]').outerHTML, `Informe longitudinal ${codigo}`), 'text/html');
+    });
+  }
   return r;
 }
 

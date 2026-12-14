@@ -302,7 +302,7 @@
   }
 
   .aprendizaje .segmentos a {
-    flex-basis: calc(50% - var(--esp-1));
+    flex-basis: auto;
   }
 }
 
@@ -365,4 +365,445 @@
 .aprendizaje .rec-comparacion dd,
 .aprendizaje .panorama dd {
   margin: 0;
+}
+
+/* ---------- Etapa 8: perfil, mapa interactivo, evolución e informe ---------- */
+
+.aprendizaje .nb-icono {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.aprendizaje .segmentos a {
+  gap: var(--esp-1);
+  transition: background-color var(--nb-rapido) var(--nb-curva), color var(--nb-rapido) var(--nb-curva);
+}
+
+.aprendizaje .resumen-kpis {
+  list-style: none;
+  padding: 0;
+}
+
+/* Mapa: lienzo oscuro de instrumento y ficha al lado (abajo en teléfonos). */
+.aprendizaje .mapa-cuerpo {
+  display: grid;
+  gap: var(--esp-3);
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  align-items: start;
+}
+
+@media (max-width: 56rem) {
+  .aprendizaje .mapa-cuerpo {
+    grid-template-columns: 1fr;
+  }
+}
+
+.aprendizaje .mapa-lienzo {
+  position: relative;
+  padding: var(--esp-2);
+  overflow: hidden;
+}
+
+.aprendizaje .grafo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 760;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.aprendizaje .grafo:active {
+  cursor: grabbing;
+}
+
+.aprendizaje .mapa-controles {
+  position: absolute;
+  right: var(--esp-3);
+  top: var(--esp-3);
+  display: grid;
+  gap: var(--esp-1);
+  z-index: 1;
+}
+
+.aprendizaje .mapa-controles button {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--nb-tinta-texto);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  padding: 0;
+}
+
+.aprendizaje .arista {
+  fill: none;
+  stroke: rgba(169, 195, 211, 0.28);
+  stroke-width: 1.2;
+  transition: stroke var(--nb-medio) var(--nb-curva), stroke-width var(--nb-medio) var(--nb-curva), opacity var(--nb-medio) var(--nb-curva);
+}
+
+.aprendizaje .arista-sugerido {
+  stroke-dasharray: 6 5;
+}
+
+.aprendizaje .arista-actividad {
+  stroke-dasharray: 1.5 4;
+}
+
+.aprendizaje .grafo[data-con-seleccion] .arista:not([data-activa]) {
+  opacity: 0.25;
+}
+
+.aprendizaje .arista[data-activa] {
+  stroke: #e8f0f5;
+  stroke-width: 2.2;
+}
+
+.aprendizaje .nodo-dominio {
+  cursor: pointer;
+}
+
+.aprendizaje .nodo-dominio circle {
+  fill: #84b3ce;
+}
+
+.aprendizaje .nodo-dominio text {
+  fill: var(--nb-tinta-suave);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.aprendizaje .nodo-dominio[data-abierto] text {
+  fill: #ffffff;
+}
+
+.aprendizaje .nodo {
+  cursor: pointer;
+  transition: opacity var(--nb-medio) var(--nb-curva);
+}
+
+.aprendizaje .nodo .g-borde {
+  fill: var(--nb-tinta);
+  stroke: #a9c3d3;
+  stroke-width: 2;
+}
+
+.aprendizaje .nodo .g-relleno {
+  fill: #84b3ce;
+}
+
+.aprendizaje .nodo .g-marca {
+  fill: none;
+  stroke: #e8f0f5;
+  stroke-width: 2;
+}
+
+.aprendizaje .halo-objetivo {
+  fill: none;
+  stroke: #f2b45c;
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.aprendizaje .etiqueta-nodo {
+  fill: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--nb-tinta);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity var(--nb-medio) var(--nb-curva);
+  pointer-events: none;
+}
+
+.aprendizaje .grafo[data-zoom='cerca'] .etiqueta-nodo,
+.aprendizaje .nodo:hover .etiqueta-nodo,
+.aprendizaje .nodo:focus-visible .etiqueta-nodo,
+.aprendizaje .nodo[data-seleccionado] .etiqueta-nodo,
+.aprendizaje .nodo[data-relacionado] .etiqueta-nodo {
+  opacity: 1;
+}
+
+.aprendizaje .nodo[data-seleccionado] .g-borde {
+  stroke: #ffffff;
+  stroke-width: 3.5;
+}
+
+.aprendizaje .nodo[data-relacionado] .g-borde {
+  stroke: #ffffff;
+}
+
+.aprendizaje .nodo[data-atenuado],
+.aprendizaje .grafo[data-con-seleccion] .nodo:not([data-seleccionado], [data-relacionado]) {
+  opacity: 0.3;
+}
+
+.aprendizaje .nodo:focus {
+  outline: none;
+}
+
+.aprendizaje .nodo:focus-visible .g-borde,
+.aprendizaje .nodo-dominio:focus-visible circle {
+  stroke: #ffffff;
+  stroke-width: 4;
+}
+
+.aprendizaje .mapa-periodo {
+  display: grid;
+  gap: var(--esp-1);
+  margin: var(--esp-2) var(--esp-2) 0;
+  color: var(--nb-tinta-texto);
+  font-weight: 600;
+}
+
+.aprendizaje .mapa-periodo input {
+  width: 100%;
+  min-height: var(--toque);
+  accent-color: #84b3ce;
+}
+
+.aprendizaje .mapa-aviso {
+  min-height: 1.5em;
+  margin: var(--esp-1) var(--esp-2) 0;
+  color: var(--nb-tinta-suave);
+  font-size: var(--letra-chica);
+}
+
+.aprendizaje .mapa-ficha {
+  max-height: min(80vh, 56rem);
+  position: sticky;
+  top: var(--esp-4);
+}
+
+.aprendizaje .ficha-cabecera {
+  position: relative;
+  padding-right: 3rem;
+}
+
+.aprendizaje .ficha-cabecera h2 {
+  margin: 0.125rem 0 var(--esp-1);
+}
+
+.aprendizaje .ficha-cerrar {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.aprendizaje .mapa-leyenda {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2) var(--esp-4);
+  margin: var(--esp-3) 0;
+  font-size: var(--letra-chica);
+}
+
+.aprendizaje .mapa-leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+}
+
+.aprendizaje .mapa-leyenda svg,
+.aprendizaje .nb-estado svg {
+  width: 22px;
+  height: 22px;
+}
+
+.aprendizaje .mapa-leyenda .g-borde,
+.aprendizaje .nb-estado .g-borde {
+  fill: none;
+  stroke: var(--nb-dato);
+  stroke-width: 2.5;
+}
+
+.aprendizaje .mapa-leyenda .g-relleno,
+.aprendizaje .nb-estado .g-relleno {
+  fill: var(--nb-dato);
+}
+
+.aprendizaje .mapa-leyenda .g-marca,
+.aprendizaje .nb-estado .g-marca {
+  fill: none;
+  stroke: var(--nb-dato);
+  stroke-width: 2.5;
+}
+
+.aprendizaje .nb-herramientas .cuenta {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.aprendizaje .historial {
+  padding-left: 1.25rem;
+}
+
+.aprendizaje .historial time {
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+  margin-right: var(--esp-1);
+}
+
+/* Evolución. */
+.aprendizaje .evo-habilidades {
+  display: flex;
+  gap: var(--esp-2);
+  overflow-x: auto;
+  padding-bottom: var(--esp-2);
+  scroll-snap-type: x proximity;
+}
+
+.aprendizaje .evo-habilidades a {
+  flex: 0 0 auto;
+  display: grid;
+  gap: var(--esp-1);
+  min-width: 12rem;
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio);
+  background: var(--nb-panel);
+  box-shadow: var(--nb-sombra-1);
+  color: var(--texto);
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+
+.aprendizaje .evo-habilidades a[aria-current] {
+  box-shadow: inset 0 0 0 2px var(--acento), var(--nb-sombra-2);
+}
+
+.aprendizaje .nb-chispa {
+  height: 40px;
+}
+
+.aprendizaje .evo-rejilla {
+  display: grid;
+  gap: var(--esp-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  margin: var(--esp-3) 0;
+}
+
+.aprendizaje .vista-motor .nb-panel {
+  margin-top: var(--esp-3);
+}
+
+.aprendizaje .vista-motor table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--letra-chica);
+}
+
+.aprendizaje .vista-motor th,
+.aprendizaje .vista-motor td {
+  text-align: left;
+  padding: var(--esp-1) var(--esp-2);
+  border-bottom: 1px solid var(--separador);
+  vertical-align: top;
+}
+
+.aprendizaje .nb-datos-tabla summary,
+.aprendizaje .evo-objetivo summary {
+  min-height: var(--toque);
+  display: flex;
+  align-items: center;
+  color: var(--acento);
+  font-weight: 600;
+}
+
+.aprendizaje .nb-leyenda {
+  font-size: var(--letra-chica);
+  color: var(--suave);
+}
+
+/* Informe: hechos con borde continuo, interpretaciones con borde punteado (y su palabra). */
+.aprendizaje .naturaleza {
+  display: inline-block;
+  font-size: var(--letra-chica);
+  font-weight: 600;
+  border: 1px solid var(--borde-campo);
+  border-radius: 999px;
+  padding: 0 var(--esp-2);
+  margin-right: var(--esp-1);
+}
+
+.aprendizaje .naturaleza[data-naturaleza='interpretacion'] {
+  border-style: dashed;
+}
+
+.aprendizaje .informe ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-2);
+}
+
+@media print {
+  .aprendizaje .segmentos,
+  .aprendizaje .nb-cabecera,
+  .aprendizaje .acciones,
+  .aprendizaje .pie-motor,
+  .nav,
+  .saltar {
+    display: none !important;
+  }
+}
+
+/* En la ficha (columna estrecha) el valor va debajo de su etiqueta. */
+.aprendizaje .mapa-ficha .dato-motor {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.aprendizaje .mapa-ficha .dato-valor {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.aprendizaje .mapa-periodo output {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.aprendizaje .nodo-dominio .dom-largo,
+.aprendizaje .grafo[data-zoom='cerca'] .nodo-dominio .dom-corto {
+  display: none;
+}
+
+.aprendizaje .grafo[data-zoom='cerca'] .nodo-dominio .dom-largo {
+  display: inline;
+}
+
+/* Cabecera compacta: cuatro cifras en una fila y vistas en una barra desplazable. */
+@media (min-width: 40rem) {
+  .aprendizaje .resumen-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.aprendizaje .nb-cabecera {
+  margin-bottom: var(--esp-2);
+}
+
+.aprendizaje .nb-cabecera .nb-kpis {
+  margin: var(--esp-1) 0;
+}
+
+.aprendizaje .segmentos {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.aprendizaje .segmentos a,
+.aprendizaje .segmentos a:nth-child(n) {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.aprendizaje .nb-herramientas .nb-filtro {
+  min-height: var(--toque);
+  font-size: var(--letra-chica);
 }
