@@ -42,7 +42,7 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
        <div class="acciones"><a class="boton" href="${esc(base)}" data-plantilla="ETQ-17">${esc(texto(plantillas, 'ETQ-17'))}</a></div>`
     : `${clinico ? evolucionHTML(historial, { config: state.sesion, fichas: state.fichas }) : ''}${historialHTML(plantillas, historial, { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${i}` })}${
         // Modo clínico (tanda 12): comparación n-de-1 y apoyo por ensayo; nunca en modo de estudio.
-        clinico ? `<div class="acciones"><a class="boton primario" href="#modelos?nino=${encodeURIComponent(nino.codigo)}" data-enlace-modelos>Modelos del niño</a><a class="boton" href="#clinico?nino=${encodeURIComponent(nino.codigo)}" data-enlace-clinico>Modo clínico: n-de-1 y apoyo</a></div>` : ''
+        clinico ? `<div class="acciones"><a class="boton primario" href="#aprendizaje?nino=${encodeURIComponent(nino.codigo)}" data-enlace-aprendizaje>Plan de aprendizaje</a><a class="boton" href="#modelos?nino=${encodeURIComponent(nino.codigo)}" data-enlace-modelos>Modelos del niño</a><a class="boton" href="#clinico?nino=${encodeURIComponent(nino.codigo)}" data-enlace-clinico>Modo clínico: n-de-1 y apoyo</a></div>` : ''
       }`;
   app.innerHTML = `
     <div class="adulto ancho panel-terapeuta">

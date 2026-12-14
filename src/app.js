@@ -10,6 +10,8 @@ import { activoEn } from './clinico/apoyo.js';
 import { renderLatencia, latenciaDelModelo } from './latencia.js';
 import { CLAVE_MODO_CLINICO, leerModoClinico, modoDeUso } from './modo-uso.js';
 import { renderModelos } from './modelos/modelos-pantalla.js';
+import { renderAprendizaje } from './inteligencia/aprendizaje-pantalla.js';
+import { borrarDelNino as borrarAprendizaje } from './inteligencia/almacen-aprendizaje.js';
 import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor, servicioValido } from './modelos/redactor.js';
 import { modelosDelNino } from './modelos/datos.js';
 
@@ -484,6 +486,12 @@ function route() {
     leerRedactor(almacen.storage).then((redactor) =>
       renderModelos(app, { state, nino, historial: historia, modo: modoActual(), banco: state.banco, modeloPrediccion: state.modeloPrediccion, fiabilidad: null, servicio: state.redactorServicio, redactor, planes: nino ? leerPlanes(almacen.storage).filter((p) => p.codigo === nino.codigo) : [], calcular: calcularModelos, vigente: () => location.hash === hash, auditar }),
     );
+  } else if (ruta === 'aprendizaje') {
+    // Etapa 7: motor de inteligencia adaptativa (src/inteligencia/). Fuera del modo de estudio.
+    const params = new URLSearchParams(query);
+    const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
+    const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
+    renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio'; }, descargar: (nombre, texto) => download(nombre, texto, 'application/json') });
   } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
   else if (ruta === 'clinico')
     renderClinico(app, {
@@ -640,6 +648,7 @@ function bindExpertos(root, rerender) {
     borrar.onclick = async () => {
       if (!confirm('¿Borrar el niño de demostración, sus sesiones y sus ensayos?')) return;
       const r = borrarDemo({ ninos, log, sesiones, historial });
+      borrarAprendizaje(almacen.storage, NINO_DEMO); // objetivos, contexto y decisiones del niño de demostración
       auditar('borrado', { ensayos: r.ensayos, sesiones: r.sesiones, nino_demostracion: true });
       await almacen.listo();
       rerender();
