@@ -353,6 +353,12 @@ El **catálogo de modelos** ([`docs/modelos/catalogo.md`](docs/modelos/catalogo.
 
 **Límites.** τ resume las respuestas muy lentas y se asocia con momentos de distracción, pero no mide un solo proceso; los parámetros de difusión dependen de la tarea. Con un solo niño y pocas sesiones, la red y los puntos de cambio son inestables. Un tramo nuevo puede venir de otra tableta, una pausa larga o un cambio de banda. Nada de esto se ha validado todavía con niños: se valida en el piloto.
 
+## Plan de aprendizaje: motor de inteligencia adaptativa (etapa 7)
+
+En el modo clínico y en la demostración, el panel de cada niño tiene **Plan de aprendizaje** (`#aprendizaje?nino=CÓDIGO`). El motor (`src/inteligencia/`) lee el historial del niño, estima el estado de cada habilidad del mapa (`config/mapa-habilidades.json`) y la dificultad de cada actividad, y propone para la sesión siguiente qué hacer, por qué, con qué datos, con qué incertidumbre y cómo se sabrá si sirvió. El profesional acepta, modifica o rechaza cada propuesta; la decisión queda registrada con lo que se observe después (descriptivo, no causal). Dentro de la sesión no cambia nada: la única adaptación automática sigue siendo la regla C8 con su envolvente. Apagado en el modo de estudio. Todo es propuesta sin validar con niños.
+
+Documentos: `docs/architecture/adaptive-learning-engine.md` (contratos y uso), `docs/architecture/skills-graph.md`, `docs/ai/recommendation-engine.md`, `docs/ai/guardrails.md`, `docs/models/catalogo-ampliado.md` (27 componentes; se genera con `node tools/catalogo-ampliado.mjs`), `docs/decisiones/registro.md` y los demás de `docs/vision`, `docs/education`, `docs/privacy`, `docs/validation` y `docs/launch`.
+
 ## Revisión de expertos (tanda 10; tanda 15)
 
 Desde la tanda 15 (decisión de Luis, 8 dic 2026) ya no hay formularios para los especialistas (el F3 y el de opinión se quitaron con sus herramientas): ellos ven la plataforma completa en vivo y dicen qué está bien, qué está mal y qué cambiar. Lo que decidan sobre cada ítem e imagen se registra con la revisión clínica (`#revision`, desde Ajustes → Personas y tableta). La validez de contenido se fundamenta con la literatura ya investigada, sin índice I-CVI (decisión de Luis, 10 dic 2026): [`docs/validez/contenido.md`](docs/validez/contenido.md).

@@ -1,0 +1,134 @@
+// Datos que guarda el profesional para el motor (etapa 7): objetivos, plan, contexto, registros de
+// habilidades que la tableta no mide y decisiones sobre las recomendaciones. Lógica pura.
+//
+// Viven en el almacén cifrado de la tableta (src/almacen.js: AES-GCM con la llave de la persona),
+// como los planes n-de-1. No salen en los lotes del estudio ni van a ningún servicio. Todo es por
+// niño (código) y se puede exportar y borrar por niño. Nada de un niño se usa para otro.
+import { DECISIONES } from './decisiones.js';
+
+export const CLAVES = Object.freeze({
+  objetivos: 'neuro-blueminds.aprendizaje.objetivos',
+  plan: 'neuro-blueminds.aprendizaje.plan',
+  contexto: 'neuro-blueminds.aprendizaje.contexto',
+  registros: 'neuro-blueminds.aprendizaje.registros',
+  decisiones: 'neuro-blueminds.aprendizaje.decisiones',
+});
+
+export const ESTADOS_OBJETIVO = { borrador: 'Borrador', activo: 'Activo', logrado: 'Logrado', pausado: 'En pausa', retirado: 'Retirado' };
+export const ESTADOS_PLAN = { borrador: 'Borrador', aprobado: 'Aprobado', en_curso: 'En curso', evaluado: 'Evaluado' };
+export const NIVELES_REGISTRO = { no_observado: 'No observado', con_apoyo: 'Con apoyo', independiente: 'Sin apoyo' };
+export const COMUNICACION = { habla: 'Habla', pictogramas: 'Pictogramas', dispositivo: 'Dispositivo generador de voz', senas: 'Señas', gestos: 'Gestos', otra: 'Otra' };
+export const PREFERENCIA_AUDIO = { sin_preferencia: 'Sin preferencia conocida', bajo: 'Volumen bajo', evitar: 'Evitar el audio' };
+export const PREFERENCIA_ANIMACION = { sin_preferencia: 'Sin preferencia conocida', reducida: 'Animación reducida' };
+
+export class AprendizajeError extends Error {}
+
+function leer(storage, clave, vacio) {
+  try {
+    const v = JSON.parse(storage.getItem(clave) ?? 'null');
+    return v ?? vacio;
+  } catch {
+    return vacio;
+  }
+}
+const escribir = (storage, clave, v) => storage.setItem(clave, JSON.stringify(v));
+const texto = (s, max = 300) => String(s ?? '').trim().slice(0, max);
+
+export const leerTodo = (storage, codigo) => ({
+  objetivos: leer(storage, CLAVES.objetivos, []).filter((o) => o.codigo === codigo),
+  plan: leer(storage, CLAVES.plan, {})[codigo] ?? null,
+  contexto: leer(storage, CLAVES.contexto, {})[codigo] ?? null,
+  registros: leer(storage, CLAVES.registros, []).filter((r) => r.codigo === codigo),
+  decisiones: leer(storage, CLAVES.decisiones, []).filter((d) => d.codigo === codigo),
+});
+
+// ---------- Objetivos ----------
+export function nuevoObjetivo({ codigo, habilidad, actividades = [], descripcion, criterio = '', apoyos = '', persona = null, origen = 'profesional' }, mapa, ahora = Date.now()) {
+  if (!codigo) throw new AprendizajeError('Falta el código del niño.');
+  const h = mapa.habilidades.find((x) => x.id === habilidad);
+  if (!h) throw new AprendizajeError('Elige una habilidad del mapa.');
+  if (!texto(descripcion)) throw new AprendizajeError('Describe el objetivo con tus palabras.');
+  const validas = new Set((h.actividades ?? []).map((a) => a.id));
+  const acts = actividades.filter((a) => validas.has(a));
+  return { id: `O-${ahora.toString(36)}`, codigo, habilidad, actividades: acts.length ? acts : [...validas], descripcion: texto(descripcion), criterio: texto(criterio), apoyos: texto(apoyos), estado: 'activo', creado: ahora, actualizado: ahora, persona, origen };
+}
+export function guardarObjetivo(storage, objetivo) {
+  const todos = leer(storage, CLAVES.objetivos, []).filter((o) => o.id !== objetivo.id);
+  escribir(storage, CLAVES.objetivos, [...todos, objetivo]);
+}
+export function cambiarEstadoObjetivo(storage, id, estado, ahora = Date.now()) {
+  if (!ESTADOS_OBJETIVO[estado]) throw new AprendizajeError(`Estado desconocido: ${estado}.`);
+  const todos = leer(storage, CLAVES.objetivos, []);
+  const o = todos.find((x) => x.id === id);
+  if (!o) throw new AprendizajeError('El objetivo no existe.');
+  o.estado = estado;
+  o.actualizado = ahora;
+  escribir(storage, CLAVES.objetivos, todos);
+  return o;
+}
+
+// ---------- Plan (aprobación del profesional) ----------
+export function cambiarPlan(storage, codigo, { estado, persona = null, notas = '' }, ahora = Date.now()) {
+  if (!ESTADOS_PLAN[estado]) throw new AprendizajeError(`Estado de plan desconocido: ${estado}.`);
+  const objetivos = leer(storage, CLAVES.objetivos, []).filter((o) => o.codigo === codigo && o.estado === 'activo');
+  if (estado === 'aprobado' && !objetivos.length) throw new AprendizajeError('Para aprobar el plan hace falta al menos un objetivo activo.');
+  const todos = leer(storage, CLAVES.plan, {});
+  const antes = todos[codigo] ?? { historial: [] };
+  todos[codigo] = { estado, persona, notas: texto(notas, 500), fecha: ahora, objetivos: objetivos.map((o) => o.id), historial: [...(antes.historial ?? []), { estado, persona, fecha: ahora }].slice(-50) };
+  escribir(storage, CLAVES.plan, todos);
+  return todos[codigo];
+}
+
+// ---------- Contexto (lo da o confirma quien conoce al niño) ----------
+export function normalizarContexto(c) {
+  const lista = (xs, valido) => [...new Set((Array.isArray(xs) ? xs : []).filter((x) => valido(x)))];
+  return {
+    comunicacion: lista(c.comunicacion, (x) => x in COMUNICACION),
+    intereses: texto(c.intereses),
+    materiales: texto(c.materiales),
+    sensorial: {
+      audio: c.sensorial?.audio in PREFERENCIA_AUDIO ? c.sensorial.audio : 'sin_preferencia',
+      animacion: c.sensorial?.animacion in PREFERENCIA_ANIMACION ? c.sensorial.animacion : 'sin_preferencia',
+      notas: texto(c.sensorial?.notas),
+    },
+    accesibilidad: texto(c.accesibilidad),
+    idioma: texto(c.idioma, 40) || 'es-MX',
+    contextoEducativo: texto(c.contextoEducativo),
+    apoyos: texto(c.apoyos),
+    fuente: ['profesional', 'familia_confirmada'].includes(c.fuente) ? c.fuente : 'profesional',
+  };
+}
+export function guardarContexto(storage, codigo, c, { persona = null, ahora = Date.now() } = {}) {
+  const todos = leer(storage, CLAVES.contexto, {});
+  todos[codigo] = { ...normalizarContexto(c), persona, fecha: ahora };
+  escribir(storage, CLAVES.contexto, todos);
+  return todos[codigo];
+}
+
+// ---------- Registros del profesional (habilidades que la tableta no mide) ----------
+export function guardarRegistro(storage, { codigo, habilidad, nivel, texto: t = '', persona = null }, mapa, ahora = Date.now()) {
+  if (!mapa.habilidades.some((h) => h.id === habilidad)) throw new AprendizajeError('Habilidad desconocida.');
+  if (!NIVELES_REGISTRO[nivel]) throw new AprendizajeError('Elige el nivel observado.');
+  const r = { id: `G-${ahora.toString(36)}`, codigo, habilidad, nivel: NIVELES_REGISTRO[nivel], texto: texto(t), persona, fecha: ahora };
+  escribir(storage, CLAVES.registros, [...leer(storage, CLAVES.registros, []), r]);
+  return r;
+}
+
+// ---------- Decisiones ----------
+export function guardarDecision(storage, d) {
+  if (!DECISIONES[d?.decision]) throw new AprendizajeError('Decisión desconocida.');
+  escribir(storage, CLAVES.decisiones, [...leer(storage, CLAVES.decisiones, []), d]);
+}
+
+// ---------- Exportar y borrar por niño ----------
+export const exportarDelNino = (storage, codigo) => JSON.stringify({ formato: 'autipal-aprendizaje', version: 1, codigo, ...leerTodo(storage, codigo) }, null, 2);
+
+export function borrarDelNino(storage, codigo) {
+  const sin = (xs) => xs.filter((x) => x.codigo !== codigo);
+  const sinClave = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== codigo));
+  escribir(storage, CLAVES.objetivos, sin(leer(storage, CLAVES.objetivos, [])));
+  escribir(storage, CLAVES.registros, sin(leer(storage, CLAVES.registros, [])));
+  escribir(storage, CLAVES.decisiones, sin(leer(storage, CLAVES.decisiones, [])));
+  escribir(storage, CLAVES.plan, sinClave(leer(storage, CLAVES.plan, {})));
+  escribir(storage, CLAVES.contexto, sinClave(leer(storage, CLAVES.contexto, {})));
+}
