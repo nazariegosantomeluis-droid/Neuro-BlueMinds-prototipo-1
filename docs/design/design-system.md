@@ -1,0 +1,52 @@
+# Sistema de diseño Neuro-BlueMinds 3 · «Sinapsis»
+
+Etapa 8. Archivos: `src/styles.css` (marca AutiPal: tokens base, tipografía, controles), `src/diseno/sistema.css` (capa Sinapsis: superficies, profundidad, datos, movimiento y componentes `nb-`), `src/diseno/iconos.js` (iconos SVG), `src/diseno/graficas.js` (gráficas accesibles), `src/diseno/movimiento.js` (movimiento).
+
+## Identidad
+
+Un instrumento científico tranquilo. La marca AutiPal aprobada (azul 7700 C y 2169 C, superficies neutras con Apple como referencia) se conserva; Sinapsis agrega profundidad (sombras azuladas en vez de bordes), un **panel de instrumento** oscuro reservado para la exploración de datos densos (el mapa de habilidades), y un motivo propio: **nodos y conexiones**, presente en el mapa, en los iconos y en los estados de evidencia. Transmite precisión y calma; no usa gradientes decorativos salvo el halo sutil del instrumento.
+
+La herramienta de diseño propuso modo oscuro OLED con acento naranja y un patrón de página de aterrizaje; se descartó porque es una herramienta clínica de uso diurno con marca aprobada. Se adoptó lo aplicable: tipografía de sistema (Noto Sans local; la política de seguridad no permite fuentes externas), escalonado de 300 a 450 ms, foco visible y movimiento reducido.
+
+## Tokens
+
+| Grupo | Tokens | Uso |
+| --- | --- | --- |
+| Marca y texto | `--acento`, `--acento-fuerte`, `--texto`, `--suave`, `--titulo` | De `styles.css` |
+| Superficies | `--nb-lienzo`, `--nb-panel`, `--nb-panel-2`, `--nb-tinta` (instrumento), `--nb-tinta-texto`, `--nb-tinta-suave` | Fondo, paneles, panel secundario, instrumento |
+| Líneas | `--nb-linea`, `--nb-linea-fuerte` | Ejes y separadores |
+| Profundidad | `--nb-sombra-1` (reposo), `--nb-sombra-2` (interacción), `--nb-sombra-3` (paneles flotantes) | Menos bordes en pantalla |
+| Datos | `--nb-dato`, `--nb-dato-banda` (incertidumbre), `--nb-dato-2`, `--nb-atencion`, `--nb-atencion-suave` | Nunca verde ni rojo: el panel describe, no califica |
+| Movimiento | `--nb-rapido` 150 ms, `--nb-medio` 240 ms, `--nb-lento` 360 ms, `--nb-curva` | 0 ms con movimiento reducido |
+| Espaciado, tipografía, radios, toque | `--esp-1`…`--esp-7`, `--letra-*`, `--radio`, `--radio-control`, `--toque` (44 px) | De `styles.css` |
+
+Tema oscuro: los tokens Sinapsis se redefinen con `prefers-color-scheme: dark`; el contraste de texto sigue el de `styles.css` (4.5 a 1, prueba existente).
+
+## Componentes
+
+| Componente | Clase | Reglas |
+| --- | --- | --- |
+| Cabecera de espacio | `.nb-cabecera`, `.nb-supra` | Supratítulo en mayúsculas pequeñas con el contexto; una sola columna fluida |
+| Panel | `.nb-panel`, `.nb-panel-interactivo` | Sombra en vez de borde; la sombra sube al interactuar |
+| Instrumento | `.nb-instrumento` | Solo para exploración de datos densos |
+| Cifras clave | `.nb-kpis`, `.nb-kpi`, `.nb-kpi-valor`, `.nb-kpi-etiqueta` | Números tabulares; cada cifra con su etiqueta (y su n donde aplica) |
+| Estado de evidencia | `.nb-estado` + glifo | Forma propia por estado, más su nombre escrito |
+| Panel contextual | `.nb-contexto` | A la derecha en pantallas anchas, debajo en teléfonos; se cierra con botón y Escape |
+| Barra de herramientas | `.nb-herramientas`, `.nb-filtro[aria-pressed]` | Filtros conmutables, 44 px de alto |
+| Estado vacío | `.nb-vacio` | Dice qué falta y cómo conseguirlo |
+| Compuerta | `.nb-compuerta` | Función bloqueada o en prototipo: qué y por qué |
+| Nivel de validación | `.nb-validacion[data-nivel]` | Discontinuo mientras no esté revisado |
+| Gráficas | `.nb-grafica`, `.nb-banda`, `.nb-linea`, `.nb-punto[data-calidad][data-apoyo]` | Título, descripción, n, intervalo y tabla de datos |
+| Navegación de vistas | `.segmentos` | Barra desplazable; la vista activa con `aria-current` y enlace profundo |
+| Procedencia y naturaleza | `.procedencia[data-procedencia]`, `.naturaleza[data-naturaleza]` | Inferencias e interpretaciones con borde punteado y su palabra |
+
+## Reglas
+
+- Ningún estado se comunica solo con color. Todo objetivo táctil mide 44 px o más.
+- Una sola acción principal por bloque.
+- La pantalla del niño no usa nada de esta capa: sigue neutra, sin marca, sin movimiento (`.proto-nino` y la del motor de ensayos).
+- Iconos: SVG con trazo de 1.75 px, `currentColor`, siempre decorativos; nunca emojis.
+
+## Estado de las pantallas
+
+Con Sinapsis: Plan de aprendizaje (perfil, mapa, recomendaciones, evolución, plan, contexto, decisiones, informe, asistente, «Lo uso en mi día»), Biblioteca, prototipos de ACT-18 y ACT-19. Con la base AutiPal compartida (misma barra, tokens y controles) pero sin rediseño profundo todavía: Inicio, Niños, Panel, Sesiones, Galería, Modelos, Ajustes. Llevarlas a Sinapsis es la siguiente entrega de diseño; se hará sin cambiar sus contratos probados.

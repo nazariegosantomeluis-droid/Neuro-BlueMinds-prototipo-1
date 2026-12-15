@@ -1,0 +1,129 @@
+// Escribe docs/validation/specialist-review-package.md desde la configuración y el código que corren
+// (mapa de habilidades, parámetros del motor, reglas, actividades prototipo y registro de modelos), así
+// los revisores ven exactamente lo que hace la plataforma. Uso: node tools/paquete-revision.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import { PARAMETROS_MOTOR as M, VERSION_MOTOR, umbralesDePrecision } from '../src/inteligencia/parametros.js';
+import { REGLAS } from '../src/inteligencia/reglas.js';
+import { REGLAS_RECOMENDACION } from '../src/inteligencia/recomendador.js';
+import { MODELOS } from '../src/inteligencia/registro-modelos.js';
+import { NIVELES } from '../src/biblioteca/compuerta-prototipos.js';
+import { ESTADOS_VISUALES } from '../src/inteligencia/grafo.js';
+
+const j = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
+const mapa = j('config/mapa-habilidades.json');
+const prot = j('config/actividades-prototipo.json');
+const c = (x) => String(x ?? '—').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const pct = (x) => `${Math.round(100 * x)} %`;
+const dom = new Map(mapa.dominios.map((d) => [d.id, d.nombre]));
+
+const habilidades = mapa.habilidades
+  .map((h) => `| ${h.id} | ${c(dom.get(h.dominio))} | ${c(h.nombre)} | ${c(h.definicionOperacional)} | ${c((h.actividades ?? []).map((a) => `${a.id} (${a.peso})`).join(', ') || h.sinActividad || 'Fuera de la tableta')} | ${c(h.estadoValidacion)} | | |`)
+  .join('\n');
+const reglasRec = Object.entries(REGLAS_RECOMENDACION).map(([k, r]) => `| ${k} | ${c(r.nombre)} | ${c(r.fundamento)} | | |`).join('\n');
+const reglas1 = Object.entries(REGLAS).map(([k, t]) => `| ${k} | ${c(t)} | | |`).join('\n');
+const umbrales = [2, 3, 4].map((o) => { const u = umbralesDePrecision(o); return `| ${o} | ${pct(u.azar)} | ${pct(u.bajo)} | ${pct(u.alto)} |`; }).join('\n');
+const actividades = prot.actividades.map((a) => `### ${a.id} «${a.nombre}» (versión ${a.version})\n\n- Objetivo: ${a.objetivo}\n- Respuesta: ${a.respuesta}\n- Corrección: ${a.correccion}\n- Bandas: ${a.bandas.map((b) => `${b.id} ${b.descripcion}`).join('; ') || 'no aplica'}\n- Registro: ${a.registro.join(', ')}\n- Indicadores: ${a.indicadores}\n- Documento: \`${a.referencias[0]}\`\n- Decisión de Cervantes-Saldaña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____\n- Decisión de González Ureña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____\n`).join('\n');
+const modelos = MODELOS.filter((m) => m.uso === 'recomendaciones').map((m) => `| ${m.id} | ${c(m.nombre)} | ${c(m.supuestos)} | ${c(m.minimo)} | ${c(m.limitaciones)} |`).join('\n');
+
+const doc = `# Paquete de revisión para especialistas
+
+**Generado por \`node tools/paquete-revision.mjs\` desde la configuración y el código vigentes (motor ${VERSION_MOTOR}, mapa ${mapa.version}, actividades nuevas ${prot.version}). No se edita a mano.**
+
+Para: **Alan Cervantes-Saldaña** (director de Psicología, Tec de Monterrey, Campus Guadalajara): contenido educativo y clínico. **Luz María González Ureña** (Tec de Monterrey): medición y modelo matemático. Ambos aceptaron por escrito revisar (noviembre de 2026).
+
+## Qué se pide
+
+Revisar lo que la plataforma hace hoy y decir qué está bien, qué está mal y qué cambiar. **Nada de lo que sigue está aprobado ni validado con niños.** Ninguna aprobación se da por supuesta: las actividades nuevas siguen bloqueadas para niños reales hasta que los dos registren su decisión.
+
+Puede revisarse en vivo en la demostración (niño de demostración, datos ficticios marcados como tales): Niños → panel del niño de demostración → Plan de aprendizaje; Biblioteca → Probar en demostración.
+
+## Niveles de validación
+
+${NIVELES.map(([k, l], i) => `${i + 1}. **${l}** (\`${k}\`)`).join('\n')}
+
+Hoy: el motor, el mapa y las actividades nuevas están en **técnicamente probada** (pruebas automáticas). Ninguna función está revisada, validada en contexto real, preparada para uso educativo ni autorizada para investigación.
+
+## 1. Mapa de habilidades (${mapa.habilidades.length} habilidades, ${mapa.dominios.length} dominios)
+
+No es un orden de desarrollo. Prerrequisitos solo sugeridos, con justificación, nunca obligatorios.
+
+| Id | Dominio | Habilidad | Definición operacional | Actividades | Estado | Observación del revisor | Cambio pedido |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+${habilidades}
+
+**Preguntas**: ¿Las definiciones son observables y correctas? ¿Falta o sobra alguna habilidad? ¿Los dominios fuera de la tableta (atención conjunta, imitación) deben quedarse fuera? ¿Algún prerrequisito sugerido es inadecuado?
+
+## 2. Criterios de dominio, consolidación, retención y generalización
+
+| Criterio | Valor | Fuente |
+| --- | --- | --- |
+| θ* (precisión mínima) | ${pct(M.dominio.thetaEstrella)} | A9 del Protocolo, decisión D5 |
+| Confianza P(θ > θ*) | ${pct(M.dominio.confianza)} | A9 |
+| Oportunidades mínimas | ${M.dominio.oportunidadesMinimas} respuestas sin apoyo | Motor |
+| Sesiones mínimas | ${M.dominio.sesionesMinimas} | Motor |
+| Seguimiento por ensayo (BKT) | P(L) ≥ ${pct(M.dominio.bktUmbral)} con L0 ${M.bkt.pL0}, T ${M.bkt.pT}, S ${M.bkt.pS} declarados; G = 1/opciones | Corbett y Anderson (1995) |
+| Retención | Precisión ≥ θ* en una sesión con 5 respuestas o más tras ${M.dominio.retencionDias} días o más sin práctica; repetir el mismo día o el siguiente no cuenta | Motor |
+| Generalización | Variación de al menos una dimensión: otra actividad, otra modalidad, sondas con ejemplar reservado o registro fuera de la tableta (ACT-20) | Motor y Catálogo 7.3 |
+| Consolidada | Dominio + retención + generalización (si la habilidad la admite) | Motor |
+
+Estados del mapa visual (no son niveles clínicos): ${Object.values(ESTADOS_VISUALES).map((e) => e.nombre).join(', ')}.
+
+**Preguntas (González Ureña)**: ¿θ* 70 % con 95 % y 20 respuestas en 2 sesiones es razonable para tareas de 2 a 4 opciones? ¿Los parámetros declarados de BKT son plausibles o conviene otro esquema hasta tener datos? ¿7 días es un intervalo adecuado para hablar de retención?
+
+## 3. Umbrales de dificultad
+
+Relativos al azar g = 1/opciones: bajo = g + ${M.precision.bajoSobreAzar}(1 − g), alto = g + ${M.precision.altoSobreAzar}(1 − g); se exige probabilidad posterior > ${pct(M.precision.certeza)}. Con menos de ${M.reciente.minimo} respuestas: «datos insuficientes». Omisiones ≥ ${pct(M.omisiones.dificultad)} → «parece difícil» (sin leerlo como falta de capacidad). Apoyo ≥ ${pct(M.apoyo.alto)} → no se propone subir. La velocidad nunca decide.
+
+| Opciones | Azar | Umbral bajo | Umbral alto |
+| --- | --- | --- | --- |
+${umbrales}
+
+**Preguntas**: ¿Los cortes son adecuados? ¿Debería existir un margen distinto por actividad?
+
+## 4. Reglas de recomendación
+
+| Regla | Qué propone | Fundamento | Observación | Cambio |
+| --- | --- | --- | --- | --- |
+${reglasRec}
+
+## 5. Reglas de seguridad (nivel 1)
+
+| Regla | Qué impide | Observación | Cambio |
+| --- | --- | --- | --- |
+${reglas1}
+
+**Preguntas (Cervantes-Saldaña)**: ¿Alguna recomendación podría causar daño o malestar? ¿Falta alguna regla de seguridad? ¿La regla de pausa (dos sesiones terminadas por malestar o cansancio) es sensible y específica?
+
+## 6. Componentes que respaldan recomendaciones
+
+| Id | Componente | Supuestos | Mínimo | Limitaciones |
+| --- | --- | --- | --- | --- |
+${modelos}
+
+Catálogo completo de 27 componentes: \`docs/models/catalogo-ampliado.md\`.
+
+## 7. Actividades nuevas
+
+${actividades}
+## 8. Asistente con IA
+
+Diez tareas; ninguna decide. Salida con bloques que separan observaciones, datos, interpretaciones, propuestas y contenido generado; verificación de números contra la entrada. Sin intermediario publicado hoy. **Pregunta**: ¿qué tareas consideran útiles y cuáles riesgosas para el uso con familias?
+
+## 9. Limitaciones conocidas
+
+- Nada está validado con niños; los datos de la demostración son simulados con el motor real y están marcados como ficticios.
+- Los umbrales y reglas son propuestas del equipo, no estimaciones.
+- Las comparaciones antes y después son descriptivas; la causalidad solo con planes n-de-1.
+- ACT-03 a ACT-17 siguen con contenido propuesto (D8).
+- Los registros de la familia (ACT-20) son observaciones, no mediciones.
+
+## 10. Registro de observaciones y cambios
+
+| Fecha | Revisor | Sección | Observación | Cambio acordado | Versión que lo incorpora |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |
+
+Cuando haya una decisión, se registra aquí y en \`config/actividades-prototipo.json\` (campo \`revision\` de cada actividad: \`{ "decision": "aprobada", "fecha": "AAAA-MM-DD", "revisor": "…" }\`), con su entrada en \`docs/decisiones/registro.md\`. Solo entonces la compuerta permite el uso con niños reales.
+`;
+writeFileSync(new URL('../docs/validation/specialist-review-package.md', import.meta.url), doc);
+console.log('docs/validation/specialist-review-package.md');

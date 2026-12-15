@@ -96,7 +96,7 @@ export function siguientesOportunidades({ perfil, mapa, fichas = {}, nino = null
     }[c.tipo];
     return nueva({
       regla: 'OPO-01',
-      tipo: c.objetivo ? 'siguiente_actividad' : 'objetivo',
+      tipo: 'siguiente_actividad',
       oportunidad: c.tipo,
       habilidad: c.h.id,
       actividad: c.act,
