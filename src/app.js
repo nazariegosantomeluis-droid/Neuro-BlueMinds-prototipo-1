@@ -15,6 +15,7 @@ import { borrarDelNino as borrarAprendizaje } from './inteligencia/almacen-apren
 import { renderBiblioteca } from './biblioteca/biblioteca-pantalla.js';
 import { renderPrototipo } from './biblioteca/prototipo-pantalla.js';
 import { pedirTarea } from './ia/asistente.js';
+import { aplicarPreferencia, CLAVE_MOVIMIENTO } from './diseno/movimiento.js';
 import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor, servicioValido } from './modelos/redactor.js';
 import { modelosDelNino } from './modelos/datos.js';
 
@@ -230,6 +231,7 @@ const volumen = () => Number(prefs.get('nbm.volumen', '80'));
 const sinTiempos = () => Object.values(state.fichas).filter((f) => f.unidadDelBloque === 'secuencia').map((f) => f.id);
 
 async function init() {
+  aplicarPreferencia(prefs.get(CLAVE_MOVIMIENTO, '')); // «Reducir el movimiento» de Ajustes (etapa 8G)
   // H8.5 (MASVS-PLATFORM-3): la aplicación no corre dentro de un marco de otra página (protege
   // contra el «clickjacking»; la cabecera frame-ancestors no se puede declarar en una página estática).
   if (window.top !== window.self) {
@@ -522,7 +524,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio).host : null }); } }, fijarModoClinico: (si) => { prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio).host : null }); } }, fijarModoClinico: (si) => { prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } } });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {

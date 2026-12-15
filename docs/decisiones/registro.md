@@ -67,3 +67,14 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | 8C-04 | Consentimiento por niño solo para tareas con sus datos | Minimizar fricción sin bajar la protección | Consentimiento global |
 | 8C-05 | Versión local sin IA para 6 de 10 tareas | La plataforma funciona sin proveedor | Depender de la IA |
 | 8C-06 | Nunca texto libre del profesional ni fechas en la entrada | Pueden contener datos identificables | Filtrar nombres con heurística |
+
+## 2026-12-14 · Etapas 8G y 8H: diseño, movimiento y preparación de lanzamiento
+
+| # | Decisión | Por qué | Alternativa descartada |
+| --- | --- | --- | --- |
+| 8G-01 | Ajuste «Reducir movimiento» en Personas, además de `prefers-reduced-motion` | Quien usa la tableta puede no controlar la configuración del sistema | Depender solo del sistema operativo |
+| 8G-02 | `app.js` solo aplica la preferencia; las animaciones viven en las pantallas | No mezclar movimiento con el motor de actividades ni con el registro de respuestas | Animar desde el enrutador |
+| 8G-03 | Experiencia 3D no implementada en esta entrega | Ninguna actividad revisada la necesita todavía; añade peso y riesgo sensorial; condiciones documentadas en `docs/design/3d-experiences.md` | Objeto 3D decorativo en el inicio |
+| 8G-04 | Las alternativas de «siguiente oportunidad» se rotulan siempre «Siguiente actividad» | El rótulo «Objetivos» aparecía sin objetivo asociado y confundía | Rótulo según exista objetivo |
+| 8H-01 | Paquete de revisión generado desde el código (`tools/paquete-revision.mjs`) | Lo que revisan los especialistas es exactamente lo que ejecuta la aplicación | Documento escrito a mano |
+| 8H-02 | Seis niveles de validación por función en `release-readiness.md`; ninguna marcada como revisada o validada | No inventar aprobaciones | Estado único «listo» |
