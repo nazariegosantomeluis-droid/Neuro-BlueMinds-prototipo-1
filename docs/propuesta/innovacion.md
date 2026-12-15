@@ -3,7 +3,7 @@
 **Estado:** pedida por Luis el 15 de diciembre de 2026.
 - **Lotes aprobados por Luis el mismo día:** L11, L12 y L13 (L13, sujeto a la revisión de especialistas y del comité de ética).
 - **Implementado:** L10.
-- **Esperan aprobación:** las propuestas de frontera de la sección 5.
+- **Propuestas de frontera (sección 5):** F1 y F4 aprobadas por Luis el 15 de diciembre para hacerse antes de la revisión de especialistas. F2, F3, F5 y F6 **quedan guardadas** para después, en el banco de ideas de la sección 6.
 **Regla que no cambia:** no se afirma que AutiPal sea superior a otra plataforma sin un estudio que lo muestre. Este documento dice **en qué** podría distinguirse y **cómo demostrarlo**.
 
 ## 1. Dónde está el hueco
@@ -97,4 +97,21 @@ Todas respetan la visión: medición confiable, el profesional decide, nada de i
 - **F2**, junto con L13.
 - **F3**, después del piloto.
 - **F5** y **F6**, como proyectos de investigación, con financiamiento y ética propios.
+
+## 6. Banco de ideas para después
+
+Aprobadas en principio por Luis el 15 de diciembre de 2026, para hacerse después. No se implementan todavía.
+
+| Idea | Cuándo retomarla | Qué la desbloquea |
+| --- | --- | --- |
+| F2 · Registro sellado y preregistro del caso único | Junto con L13 | Aprobación de L13 por especialistas y comité de ética |
+| F3 · Evaluación adaptativa: menos ensayos con la misma certeza | Después del piloto | Simulación que muestre menos ensayos sin sesgo; ítems calibrados (MOD-11) |
+| F5 · Red entre clínicas sin juntar datos, con privacidad diferencial | Proyecto de investigación propio | Revisión legal, comité de ética, consentimiento específico, financiamiento y servidor |
+| F6 · Responder con un pulsador, con su propio modelo de tiempo | Proyecto de investigación propio | Especialistas en terapia ocupacional y validación técnica de los tiempos |
+| L3b · Llave de cifrado por niño | Antes de usar el perfil de familia con datos reales | Revisión de seguridad aparte |
+| Certificado de medición por sesión (propuesta 1) | Después de L11 | Ninguno: casi todo existe |
+| «¿De dónde sale este número?» (propuesta 2) | Después de L6 | Ninguno |
+| Fiabilidad publicada (propuesta 3) | Piloto 2027 | Datos del piloto; preregistro |
+| Adaptación cultural verificable (propuesta 8) | Con la ronda 2 de revisión de ítems | Especialistas (CVI por ítem) |
+| Exportación para investigación (propuesta 10) | Con L13 | Ninguno |
 

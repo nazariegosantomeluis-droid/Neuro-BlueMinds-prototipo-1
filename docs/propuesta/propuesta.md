@@ -402,6 +402,8 @@ Cada lote es un commit (o dos) en `revision-especialistas`, con sus pruebas, la 
 | L11 · Calibración del motor (MOD-29) · **aprobado** | Comparar lo observado con el intervalo predicho | Proporción dentro del intervalo con datos sintéticos de calibración conocida | Bajo |
 | L12 · Concordancia de evidencia · **aprobado** | Lo que dicen MOD-03, 07, 08 y 12 junto a cada recomendación, sin cambiarla | Ningún modelo descriptivo entra en `modelos` (R7) | Medio |
 | L13 · Caso único · **aprobado, sujeto a especialistas y ética** | Fases A y B con inicio aleatorizado, prueba de aleatorización y Tau-U | Resultados contra ejemplos publicados; revisión de especialistas y ética | Alto |
+| F4 · Nivel de evidencia · **aprobado** | Origen de cada regla (práctica basada en evidencia, consenso de expertos o propuesta sin validar), con icono y texto | Cada regla tiene un nivel; ninguna dice «validada con niños» | Bajo |
+| F1 · Laboratorio de reglas · **aprobado** | En el entorno de revisión, mover umbrales sobre una copia del motor y ver cómo cambian las recomendaciones de los escenarios ficticios | El motor real no cambia; la copia no se guarda como parámetros del niño | Medio |
 | L9 · Movimiento y cierre | View Transitions, dibujo de gráficas, pase emulado completo (tabletas, computadoras, axe, sin conexión), medición contra la línea base y documentación | Las de la sección C, más la comparación de rendimiento | Bajo |
 
 Cada lote actualiza `issues.md`, `protocol.md` y `final-report.md` cuando corresponde, y separa lo verificado en emulación de lo que queda para la tableta.
