@@ -91,6 +91,22 @@ function fichaDeLaSesion(historial, k, state) {
 // un lote con recibo (decisión D6; src/historia.js).
 // resultados(codigo): los del entorno de análisis que trajo la configuración firmada.
 // resumenLongitudinal(nino, historial) → Promise<datos>: lo da app.js (carga el mapa y corre el motor).
+// DISP-20 (hallazgo en tableta física): las gráficas y las redes existían, pero no se encontraban.
+// Este bloque las reúne en el perfil del niño (el panel) y en la vista de cada sesión.
+export function graficasYRedesHTML(codigo, { enSesion = false } = {}) {
+  const c = encodeURIComponent(codigo);
+  const tesela = (href, titulo, linea, dato) => `<a class="nb-tesela" href="${href}" data-grafica="${dato}"><span class="nb-tesela-titulo">${titulo}</span><span class="nb-tesela-linea">${linea}</span></a>`;
+  return `<section class="nb-seccion graficas-redes" aria-labelledby="graficas-titulo" data-graficas-redes>
+    <header><h2 id="graficas-titulo">Gráficas y redes</h2></header>
+    <div class="nb-mosaico">
+      ${enSesion ? tesela(`#panel?nino=${c}`, 'Evolución de los indicadores', 'Las gráficas de todas las sesiones de este niño, en su panel.', 'indicadores') : ''}
+      ${tesela(`#aprendizaje?nino=${c}&vista=evolucion`, 'Evolución por habilidad', 'Tendencia, variabilidad e incertidumbre de cada habilidad a lo largo del tiempo.', 'evolucion')}
+      ${tesela(`#aprendizaje?nino=${c}&vista=mapa`, 'Red de habilidades', 'El mapa de habilidades y sus relaciones, con el estado de la evidencia de cada una.', 'mapa')}
+      ${tesela(`#modelos?nino=${c}&ir=red`, 'Red de indicadores', 'Qué indicadores varían juntos en este niño. Exploratoria: no indica causas.', 'red')}
+    </div>
+  </section>`;
+}
+
 export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null }) {
   const plantillas = state.plantillas;
   const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
@@ -122,14 +138,15 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
   const evolucion = !enSesion && (clinico ? evolucionHTML(historial, { config: state.sesion, fichas: state.fichas }) : '');
   const cuerpo = enSesion
     ? `${clinico ? fichaDeLaSesion(historial, k, state) : ''}${sesionHTML(plantillas, historial, k, { config: state.sesion, fichas: state.fichas, reglas: reglasDe(state.items), resultados: resultados(nino.codigo), graficas: clinico })}
-       <div class="acciones"><a class="boton" href="${esc(base)}" data-plantilla="ETQ-17">${esc(texto(plantillas, 'ETQ-17'))}</a></div>`
+       <div class="acciones"><a class="boton" href="${esc(base)}" data-plantilla="ETQ-17">${esc(texto(plantillas, 'ETQ-17'))}</a></div>
+       ${clinico ? graficasYRedesHTML(nino.codigo, { enSesion: true }) : ''}`
     : `${evolucion ? `<section class="nb-seccion panel-evolucion" aria-label="Evolución de los indicadores">${evolucion.replace('</p>', `</p>${LEYENDA_EVOLUCION}`)}</section>` : ''}
        <section class="nb-seccion panel-sesiones" aria-labelledby="panel-sesiones-titulo"><header><h2 id="panel-sesiones-titulo">Sesiones del periodo</h2>${historial.length > 4 ? periodoHTML : ''}</header>
        ${historialHTML(plantillas, historial.slice(desde), { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${desde + i}` })}</section>`;
   app.innerHTML = `
     <div class="adulto ancho panel-terapeuta">
       ${cabecera}
-      ${enSesion ? '' : `${kpis}${enlaces}${COMO_LEER}`}
+      ${enSesion ? '' : `${kpis}${enlaces}${clinico ? graficasYRedesHTML(nino.codigo) : ''}${COMO_LEER}`}
       ${!enSesion && clinico && resumenLongitudinal ? `<section class="nb-seccion" aria-labelledby="resumen-longitudinal-titulo"><header><h2 id="resumen-longitudinal-titulo">Resumen longitudinal</h2></header><div data-resumen-longitudinal aria-busy="true"><p class="nb-cargando" role="status">Calculando el resumen con el motor…</p></div></section>` : ''}
       <div class="panel" id="contenido">${cuerpo}</div>
       <p class="mensaje" role="status" data-panel-mensaje></p>

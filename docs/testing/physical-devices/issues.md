@@ -2,7 +2,7 @@
 
 Formato y gravedades: `protocol.md`, secciones 8 y 9.
 
-- **Origen:** E = encontrada en emulación (Chromium + Playwright); F = encontrada en un dispositivo físico. Todavía no hay ninguna física (`results.md`, sección 1).
+- **Origen:** E = encontrada en emulación (Chromium + Playwright); F = encontrada en un dispositivo físico. DISP-15 a DISP-20 son **hallazgos en tableta física**: los informó Luis el 2026-12-15 tras probar en una Galaxy Tab A9+ con Chrome conectado por USB. Sus correcciones se verificaron en emulación; falta repetirlas en esa tableta.
 - **Estados:** abierta · corregida (falta repetir la prueba) · verificada (repetida y superada) · requiere decisión (arreglarla toca una regla de medición o de inicio de sesión, así que no se corrigió).
 
 | Id | Gravedad | Origen | Paso | Resumen | Estado |
@@ -21,6 +21,12 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
 | DISP-12 | Media | E | P-04 | «Ir a → Nueva sesión» (`#inicio?ir=nueva-sesion`) no baja hasta la sección: el foco va al título, pero la página se queda arriba | Verificada (E) |
 | DISP-13 | Baja | E | P-20 | La primera carga pide 4,3 MB sin comprimir (186 peticiones); con un 4G lento emulado tarda unos 20 s | Abierta: medir en físico con compresión |
 | DISP-14 | Baja | E | P-04 | En una tableta en vertical (641 a 810 px) la barra de siete pestañas no cabe (851 px) y «Ajustes» queda cortada | Verificada (E) a 712 y 810 px; residuo a 641 px |
+| DISP-15 | Media | **F · hallazgo en tableta física** | P-02 | La ficha del dispositivo no muestra el modelo ni el sistema y no deja escribirlos | Corregida; verificada (E); falta F |
+| DISP-16 | Media | **F · hallazgo en tableta física** | P-08 | El constructor de variantes solo ofrece ACT-18 y ACT-19 | Corregida; verificada (E); falta F |
+| DISP-17 | Baja | **F · hallazgo en tableta física** | P-08 | «Generar con reglas (sin IA)» queda encimado sobre el aviso «asistente IA no configurado» | Corregida; verificada (E) en vertical y horizontal; falta F |
+| DISP-18 | **Alta** | **F · hallazgo en tableta física** | P-08 | No se pueden abrir las actividades desde Actividades | Corregida; verificada (E); falta F |
+| DISP-19 | Media | **F · hallazgo en tableta física** | P-08 | «Ver ítems» muestra todo el catálogo y el recuadro de las del piloto, no solo la actividad elegida | Corregida; verificada (E); falta F |
+| DISP-20 | Media | **F · hallazgo en tableta física** | P-05, P-13 | No se encuentran las gráficas de evolución ni las redes | Corregida (existían; ahora se ven desde el perfil y la sesión); verificada (E); falta F |
 
 ---
 
@@ -242,3 +248,74 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
   - Cabe a 641, 712, 810, 960 y 1080 px.
   - Con Modelos como página actual cabe a 712 px y más.
 - **Residuo:** a 641 px, con una pestaña secundaria activa, la barra todavía se desplaza de lado. No hay tabletas comunes con ese ancho en vertical.
+
+## DISP-15 · Ficha sin modelo ni sistema (Media · hallazgo en tableta física · P-02) · Corregida
+
+- **Obtenido (Galaxy Tab A9+, Chrome por USB):** «Modelo: no lo da el navegador» y sin sistema, sin forma de escribirlos.
+- **Causa:** la ficha solo leía `navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion'])`, que en esa tableta devolvió vacío. El agente de usuario de Chrome viene recortado («Linux; Android 10; K»): no trae el modelo y fija la versión en 10.
+- **Corrección:**
+  - Tres campos editables en Ajustes → Tableta y revisión → Ficha: modelo, sistema y navegador. Son de una línea y de hasta 80 caracteres.
+  - Se guardan en el dispositivo (`localStorage`, clave `nbm.ficha`) y entran en la ficha copiada como «(anotado a mano)», junto a lo que dé el navegador.
+  - No cambian la firma de la autoprueba, que sigue usando lo que detecta el navegador.
+  - La prueba de claves de almacenamiento (MASVS-STORAGE) sigue exigiendo la lista exacta, ahora con `nbm.ficha`. Son datos del dispositivo, no de personas.
+- **Prueba repetida (E, 1280 × 800 y 800 × 1280):** lo escrito se copia, sobrevive a la recarga y a pedir el PIN. Pruebas: `test/ficha-dispositivo.test.js`.
+
+## DISP-16 · Variantes solo de ACT-18 y ACT-19 (Media · hallazgo en tableta física · P-08) · Corregida
+
+- **Causa:** `variantesHTML` recibía solo `prototipos.actividades` y quitaba ACT-20. Las 16 fichas y ACT-17, que se carga aparte porque no tiene ensayos, nunca llegaban.
+- **Corrección:**
+  - El constructor lista las 20 actividades en dos grupos: Catálogo (17) y Nuevas (3).
+  - Solo ACT-18 y ACT-19 se prueban con una variante, y solo en la demostración.
+  - En las demás, la variante es un **borrador de revisión**: se genera, se verifica contra el contrato de medición y se puede retirar. No se aprueba, ni en la interfaz ni en la lógica (`aprobar` lo rechaza), y no entra en ninguna sesión.
+  - Para las actividades del Catálogo, el generador por reglas propone **contextos cotidianos de generalización** (casa, escuela y comunidad), sin tocar ítems ni medición. Se apoya en Stokes y Baer (1977), *An implicit technology of generalization*, J Appl Behav Anal 10:349-367.
+  - ACT-18, ACT-19 y ACT-20 siguen cerradas para niños reales.
+- **Prueba repetida (E):** 20 opciones; los borradores de ACT-05 salen sin «Aprobar» y con la nota. Pruebas: `test/biblioteca.test.js` (2 nuevas).
+
+## DISP-17 · Botón encimado sobre el aviso de IA (Baja · hallazgo en tableta física · P-08) · Corregida
+
+- **Causa:** la regla `.acciones + .ayuda { margin-top: calc(-1 * var(--esp-3)) }` (12 px hacia arriba) está pensada para la disposición normal. En el formulario en rejilla del constructor, con 8 px de separación, subía el aviso 4 px sobre los botones.
+- **Corrección:** el margen negativo se anula dentro de los formularios en rejilla (`.formulario-motor`, `[data-generar]`, `.ficha-manual`). La regla general no cambia.
+- **Prueba repetida (E):**
+  - 8 px de separación entre los botones y el aviso, en 1280 × 800 y en 800 × 1280.
+  - **Revisión de solapamientos** entre elementos de bloque en 18 rutas y en las dos orientaciones: ninguno. Las únicas coincidencias son piezas internas de las gráficas SVG y textos en línea que ocupan dos renglones, que no son solapamientos visibles.
+
+## DISP-18 · No se podían abrir las actividades (Alta · hallazgo en tableta física · P-08) · Corregida
+
+- **Causa (dos partes):**
+  1. **No era la compuerta ni un error.** «Ver sus ítems» sí cambiaba de actividad, pero los ítems estaban unos 5000 px más abajo, en la misma página. La galería hacía `scrollIntoView` y justo después `route()` hacía `scrollTo(0, 0)`, el mismo patrón que DISP-12. En la tableta parecía que el toque no hacía nada (medido en emulación: `scrollY` pasaba de 1600 a 0).
+  2. **No existía «abrir la actividad».** Solo había ítems sueltos debajo de un catálogo largo, y la pantalla del niño del prototipo (ACT-18 y ACT-19) no pasaba por la compuerta de calibración.
+- **Corrección:** se separan las dos cosas.
+  - **«Ver la actividad» (adulto, siempre permitido):** abre una vista propia, arriba de la página, con la ficha y los ítems (ver DISP-19). Para ACT-18 y ACT-19, su página muestra la actividad aunque el modo o la calibración bloqueen la pantalla del niño.
+  - **«Iniciar con un niño» (con compuerta):** lleva a Nueva sesión con la actividad ya elegida (`#inicio?ir=nueva-sesion&actividad=…`). Ahí siguen DISP-07 y DISP-08.
+  - En el prototipo, «Empezar» queda desactivado con el motivo si la pantalla no es apta. Al enviarlo se vuelve a comprobar con la decisión auditada.
+  - ACT-18, ACT-19 y ACT-20 no tienen «Iniciar con un niño».
+- **Prueba repetida (E, Tab A9+ en las dos orientaciones):**
+  - «Ver la actividad» abre ACT-05 con el título visible.
+  - «Iniciar con un niño» llega con ACT-05 elegida y «Empezar» desactivado (sin calibrar).
+  - El prototipo, sin calibrar, muestra la actividad con «Empezar» desactivado.
+  - Pruebas: `test/hallazgos-tableta.test.js`.
+
+## DISP-19 · «Ver ítems» mostraba todo (Media · hallazgo en tableta física · P-08) · Corregida
+
+- **Corrección:**
+  - Con `ver=items`, la galería muestra solo la actividad elegida: su cabecera, «← Volver a Actividades», «Iniciar con un niño», el filtro de banda, la ficha técnica y sus ítems.
+  - Desaparecen el catálogo, los chips de las demás actividades (el recuadro de las del piloto y los de uso posterior o investigación) y el recuadro de las 17 actividades.
+  - Cambiar la banda conserva la vista enfocada.
+  - La vista normal de `#galeria` no cambia.
+- **Prueba repetida (E):** sin catálogo ni recuadro del piloto, con «Volver», y la banda B2 conserva `ver=items`. Pruebas: `test/hallazgos-tableta.test.js`.
+
+## DISP-20 · Gráficas y redes difíciles de encontrar (Media · hallazgo en tableta física · P-05 y P-13) · Corregida
+
+- **Lo que existía y dónde estaba:**
+  - **Gráficas de evolución de los indicadores:** en el **panel** de cada niño (Niños → Panel), bajo «Evolución de los indicadores». Son 12 gráficas con el niño de demostración.
+  - **Evolución por habilidad:** en **Plan de aprendizaje → Evolución**, con 16 gráficas.
+  - **Red de habilidades:** en **Plan de aprendizaje → Mapa**, un grafo interactivo de 45 nodos.
+  - **Red de indicadores (modelo M13):** en **Modelos del niño → Entre actividades**. Es una **tabla** de correlaciones parciales, no un dibujo de red, y es exploratoria.
+  - Fuera del modo de estudio, como siempre. En el modo de estudio no se muestran.
+- **Causa:** nada las anunciaba. Desde Niños solo había «Panel», «Plan» y «Modelos». La vista de una sesión no enlazaba a ninguna gráfica, y la red de indicadores quedaba al final de Modelos.
+- **Corrección:**
+  - Un bloque **«Gráficas y redes»** en el perfil del niño (el panel), con Evolución por habilidad, Red de habilidades y Red de indicadores.
+  - El mismo bloque en la vista de cada sesión, que además enlaza a «Evolución de los indicadores».
+  - «Red de indicadores» lleva directo a su tarjeta (`#modelos?nino=…&ir=red`).
+- **Prueba repetida (E):** el bloque se ve en el panel (3 accesos) y en la sesión (4). La red de indicadores queda a la vista al llegar. Pruebas: `test/hallazgos-tableta.test.js`.
+- **Pendiente para la etapa 2:** dibujar la red de indicadores como red, con explicación en lenguaje claro.

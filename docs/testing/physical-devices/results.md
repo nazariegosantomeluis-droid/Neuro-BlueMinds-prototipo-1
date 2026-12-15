@@ -9,7 +9,7 @@ Fecha: 2026-12-15 · Rama `revision-especialistas` · Protocolo: `protocol.md` (
 | # | Tipo | Modelo | Sistema | Navegador y versión | Resolución (CSS · escala) | Orientación | Fecha | Tipo de prueba | Estado |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 | iPad o tableta equivalente | *por definir* | iPadOS | Safari | — | vertical y horizontal | — | **Física** | **Pendiente** |
-| F2 | Tableta Android | *por definir* | Android | Chrome | — | vertical y horizontal | — | **Física** | **Pendiente** |
+| F2 | Tableta Android | Samsung Galaxy Tab A9+ | Android (versión por anotar en la ficha) | Chrome, por USB | por anotar en la ficha | por anotar | 2026-12-15 | **Física (informada por Luis)** | **Parcial:** autoprueba superada (60 Hz, 0,5 % de cuadros perdidos, audio 4 ms) y calibración guardada. Hallazgos DISP-15 a DISP-20. Faltan P-01 a P-21 completos |
 | F3 | iPhone o equivalente | *por definir* | iOS | Safari | — | vertical y horizontal | — | **Física** | **Pendiente** |
 | F4 | Teléfono Android | *por definir* | Android | Chrome | — | vertical y horizontal | — | **Física** | **Pendiente** |
 | F5 | Portátil o escritorio | *por definir* | — | Chrome, Edge, Firefox; Safari si es Mac | — | — | — | **Física** | **Pendiente** |

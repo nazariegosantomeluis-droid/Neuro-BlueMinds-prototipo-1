@@ -24,6 +24,23 @@ Documentos de esta fase:
   - **Tres abiertas de gravedad baja u observación** (DISP-09, DISP-10 y DISP-13).
 - **Recomendación:** apto para que los especialistas lo revisen **en tableta calibrada** con datos ficticios. En teléfonos la pantalla del niño ya no se abre, y el espacio del adulto sigue disponible. Antes de cualquier uso con niños falta la prueba física de las tabletas (sección 7).
 
+## 1 bis. Hallazgos en la tableta física (Galaxy Tab A9+, 2026-12-15)
+
+Luis probó AutiPal en una Galaxy Tab A9+ real, con Chrome por USB:
+
+- La autoprueba pasó: 60 Hz, 0,5 % de cuadros perdidos y audio de 4 ms.
+- La calibración se guardó.
+- Encontró seis problemas, todos corregidos y verificados en emulación (falta repetirlos en esa tableta). El detalle está en `issues.md`.
+
+| Id | Hallazgo | Causa | Corrección |
+| --- | --- | --- | --- |
+| DISP-15 | La ficha no muestra el modelo ni el sistema | Chrome recorta el agente de usuario y no dio `userAgentData` | Campos editables (modelo, sistema y navegador) guardados en el dispositivo e incluidos al copiar |
+| DISP-16 | Variantes solo de ACT-18 y ACT-19 | El constructor recibía solo los prototipos | Las 20 actividades; solo ACT-18 y ACT-19 se prueban, y en la demostración; las demás son borradores de revisión que no se aprueban |
+| DISP-17 | Botón encimado sobre el aviso de IA | Un margen negativo pensado para la disposición en bloque, dentro de un formulario en rejilla | Margen anulado en formularios en rejilla; revisión sin solapamientos en 18 rutas y dos orientaciones |
+| DISP-18 | No se abren las actividades | No era la compuerta ni un error: la página volvía arriba después de bajar a los ítems (mismo patrón que DISP-12); y no existía «abrir la actividad» | «Ver la actividad» (adulto, siempre) separado de «Iniciar con un niño» (va a Nueva sesión, con la compuerta); el «Empezar» del prototipo también pasa por la compuerta |
+| DISP-19 | «Ver ítems» muestra todo | Los ítems vivían debajo del catálogo | Vista de una sola actividad con «Volver» |
+| DISP-20 | No se encuentran gráficas ni redes | Existían (panel, Plan → Evolución y Mapa, Modelos → Red de indicadores), pero nada las anunciaba | Bloque «Gráficas y redes» en el perfil del niño y en cada sesión |
+
 ## 2. Validación técnica frente a validación clínica o educativa
 
 Esta fase es **validación técnica**: comprueba si la aplicación funciona, si los estímulos miden lo que deben, si los datos persisten y si funciona sin red. **No** dice si AutiPal enseña o mide bien a un niño. Esa es la validación clínica y educativa, que hacen los especialistas y, después, el estudio. Ninguna función queda «validada con niños» por esta fase.
@@ -57,7 +74,7 @@ Las cifras vienen de `results.md`. Lo que se midió con instrumentos se distingu
 
 | Prueba | Resultado | Tipo |
 | --- | --- | --- |
-| Suite automática (`npm test`) | **816 de 816** (antes 781; 35 nuevas en la fase 4, de ellas 20 de DISP-07 y DISP-08). Ninguna prueba se borró ni se debilitó. Dos se ampliaron: `seguridad.test.js` admite la clave `nbm.calibracion` y sigue exigiendo el conjunto exacto; `ficha-dispositivo.test.js` comprueba la línea nueva. Las salvaguardas de la herramienta de construcción (`construirRevision('/')`, la marca `.autipal-revision`) siguen intactas | Instrumental |
+| Suite automática (`npm test`) | **824 de 824** (781 al empezar la fase 4; 43 nuevas: 20 de DISP-07 y DISP-08 y 8 de DISP-15 a DISP-20). Ninguna prueba se borró ni se debilitó. Tres se ampliaron con la misma exigencia: `seguridad.test.js` admite `nbm.calibracion` y `nbm.ficha` y sigue exigiendo el conjunto exacto; `ficha-dispositivo.test.js` cambia dos etiquetas y añade los campos manuales. Las salvaguardas de la herramienta de construcción siguen intactas | Instrumental |
 | Ítems y licencias (`npm run check-items`) | Sin errores | Instrumental |
 | 15 rutas × 10 perfiles (pase 2) | 0 errores de consola · 0 desbordamientos horizontales · pintado máximo de 160 ms | Instrumental (E) |
 | Toque y legibilidad (pase 3, después de corregir) | 0 controles entre 24 y 43 px y 0 campos de menos de 16 px fuera del mapa, en iPad, iPhone y escritorio | Instrumental (E) |

@@ -1039,3 +1039,27 @@ html[data-contraste='alto'] .adulto a {
 .adulto .pantalla-nino-bloqueada {
   margin: 0 0 var(--esp-3);
 }
+
+/* Fase 4 (DISP-15): campos de la ficha del dispositivo. */
+.adulto .ficha-manual {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0 0 var(--esp-3);
+  padding: var(--esp-3);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-control);
+}
+@media (min-width: 48rem) {
+  .adulto .ficha-manual {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .adulto .ficha-manual :is(legend, .ayuda) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Fase 4 (DISP-17): «.acciones + .ayuda» sube la ayuda con un margen negativo pensado para el flujo
+   normal. Dentro de un formulario en rejilla (con gap) ese margen la encimaba sobre los botones. */
+:is(.formulario-motor, [data-generar], .ficha-manual) > .acciones + .ayuda {
+  margin-top: 0;
+}

@@ -3,7 +3,7 @@
 // el resultado de la autoprueba de la tableta (src/autoprueba.js) y el botón para repetirla.
 import { latenciaHTML } from './latencia.js';
 import { modoUsoHTML } from './modo-uso.js';
-import { fichaDispositivo } from './ficha-dispositivo.js';
+import { fichaDispositivo, CAMPOS_MANUALES, limpiarManual } from './ficha-dispositivo.js';
 
 // Redactor con IA (tanda 15; etapa 1, E-01): solo aparece si la publicación trae un servidor
 // intermediario (config/redactor.json). La tableta no guarda la clave del servicio de IA: el
@@ -187,6 +187,11 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
       ${ctx.fichaDispositivo ? `<section class="panel" aria-labelledby="ficha-titulo" data-ficha>
         <h3 id="ficha-titulo">Ficha del dispositivo para pruebas</h3>
         <p class="ayuda">Para registrar las pruebas en dispositivos físicos: modelo, sistema, navegador, pantalla y calibración. Solo describe este equipo, sin personas ni niños, y no se envía a ningún lado.</p>
+        <fieldset class="ficha-manual" data-ficha-manual>
+          <legend>Anótalo a mano si el navegador no lo da</legend>
+          ${CAMPOS_MANUALES.map(([k, etiqueta, ejemplo]) => `<label class="campo">${etiqueta}<input name="${k}" maxlength="80" autocomplete="off" placeholder="${ejemplo}" value="${esc(ctx.fichaManual?.leer?.()[k] ?? '')}"></label>`).join('')}
+          <p class="ayuda">Se guarda solo en esta tableta y entra al copiar la ficha. Es del dispositivo, no de personas.</p>
+        </fieldset>
         <pre class="ficha-dispositivo" data-ficha-texto tabindex="0" aria-label="Ficha del dispositivo">Leyendo el dispositivo…</pre>
         <div class="acciones"><button type="button" data-ficha-copiar>Copiar la ficha</button> <span class="meta" data-ficha-estado role="status"></span></div>
       </section>` : ''}
@@ -202,13 +207,23 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
   // Ficha del dispositivo (fase 4): se lee después de dibujar, porque algunos datos tardan.
   const ficha = app.querySelector('[data-ficha-texto]');
   if (ficha) {
-    Promise.resolve(ctx.fichaDispositivo())
-      .then((e) => {
-        if (ficha.isConnected) ficha.textContent = fichaDispositivo(e);
-      })
-      .catch(() => {
-        if (ficha.isConnected) ficha.textContent = 'No se pudo leer el dispositivo. Anota los datos a mano.';
+    const pintar = () =>
+      Promise.resolve(ctx.fichaDispositivo())
+        .then((e) => {
+          if (ficha.isConnected) ficha.textContent = fichaDispositivo(e);
+        })
+        .catch(() => {
+          if (ficha.isConnected) ficha.textContent = 'No se pudo leer el dispositivo. Anota los datos a mano.';
+        });
+    pintar();
+    // DISP-15: lo que se escribe se guarda en el dispositivo y entra en la ficha al momento.
+    for (const campo of app.querySelectorAll('[data-ficha-manual] input')) {
+      campo.addEventListener('input', () => {
+        const datos = Object.fromEntries([...app.querySelectorAll('[data-ficha-manual] input')].map((c) => [c.name, limpiarManual(c.value)]));
+        ctx.fichaManual?.guardar?.(datos);
+        pintar();
       });
+    }
     app.querySelector('[data-ficha-copiar]').onclick = async () => {
       const estado = app.querySelector('[data-ficha-estado]');
       try {

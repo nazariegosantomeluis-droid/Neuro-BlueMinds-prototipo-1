@@ -293,6 +293,8 @@ export async function renderModelos(app, ctx) {
           : ''
       }
     </div>`;
+  // DISP-20: «Red de indicadores» desde el panel o la sesión lleva directo a esa tarjeta.
+  if (ctx.ir === 'red') (app.querySelector('[data-modelo="red"]') ?? app.querySelector('#mod-global'))?.scrollIntoView({ block: 'start' });
   ctx.auditar?.('modelos', { codigo_nino: nino.codigo, sesiones: m.sesiones });
   const boton = app.querySelector('[data-redactar]');
   const selector = app.querySelector('[data-tarea]');

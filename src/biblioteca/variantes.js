@@ -19,8 +19,43 @@ const PROHIBIDO = /diagn[oó]stic|trastorno|tratamiento|cura|terapia milagro|dé
 export const contratoDe = (act) => ({ id: act.id, version: act.version, objetivo: act.objetivo, tipo: act.tipo ?? act.tipoRespuesta, correccion: act.correccion ?? null, registro: act.registro ?? null, bandas: (act.bandas ?? []).map((b) => ({ ...b })) });
 const huellaContrato = (c) => sha256(JSON.stringify(c)).slice(0, 16);
 
+// Solo los prototipos se pueden probar con una variante, y solo en la demostración (DISP-16). Las
+// demás actividades usan el banco de ítems revisado: sus variantes son borradores de revisión que no
+// entran en ninguna sesión.
+export const EJECUTABLES_EN_DEMOSTRACION = ['ACT-18', 'ACT-19'];
+export const soloBorrador = (id) => !EJECUTABLES_EN_DEMOSTRACION.includes(id);
+
+// Las 20 actividades del constructor: las 17 del Catálogo (ACT-17, la pausa guiada, viene aparte
+// porque no tiene ensayos) y las 3 nuevas. Se usa la ficha tal cual: su contrato no se toca.
+export function actividadesParaVariantes({ fichas = {}, pausa = null, prototipos = [] } = {}) {
+  const catalogo = [...Object.values(fichas), ...(pausa ? [{ ...pausa, tipo: 'pausa', bandas: [] }] : [])]
+    .map((f) => ({ ...f, grupo: 'catalogo' }))
+    .sort((a, b) => a.id.localeCompare(b.id, 'es', { numeric: true }));
+  const nuevas = prototipos.map((a) => ({ ...a, grupo: 'nueva' }));
+  return [...catalogo, ...nuevas];
+}
+
+// Contextos cotidianos para programar la generalización (variar lugares, materiales y personas:
+// Stokes y Baer, 1977, J Appl Behav Anal 10:349-367). Solo cambian la presentación.
+const CONTEXTOS = [
+  ['Casa', 'Presentar los mismos estímulos con objetos y fotos de la casa (cocina, baño, su cuarto), con la misma consigna.'],
+  ['Escuela', 'Repasar lo trabajado con materiales del salón (útiles, mochila, rincones del aula), con la misma consigna.'],
+  ['Comunidad', 'Llevarlo a lugares de todos los días (tienda, parque, transporte) con fotos o materiales reales, con la misma consigna.'],
+];
+
 // Generador local por reglas (sin IA): nuevas combinaciones con recursos usables de la biblioteca.
 export function generarLocal(act, { recursos = [], categoria = null, cuantas = 3, semilla = 'v' } = {}) {
+  if (act.tipo !== 'eleccion' && act.tipo !== 'secuencia') {
+    return CONTEXTOS.slice(0, cuantas).map(([lugar, nota]) => ({
+      actividad: act.id,
+      origen: 'local',
+      titulo: `Contexto de generalización: ${lugar}`,
+      cambios: { contexto: { lugar, nota } },
+      justificacion: 'Variar el contexto ayuda a comprobar si lo aprendido se usa fuera de la tableta (Stokes y Baer, 1977). No cambia los ítems ni lo que se mide. Borrador para revisión de especialistas.',
+      semilla,
+      generadoPor: 'Generador local por reglas (sin IA)',
+    }));
+  }
   const usables = recursos.filter((r) => r.usable && r.tipo === 'pictograma' && (!categoria || r.categoria === categoria));
   const out = [];
   for (let k = 0; k < cuantas && usables.length >= 2; k++) {
@@ -86,6 +121,7 @@ export class VarianteError extends Error {}
 
 // El profesional aprueba (solo si pasó la verificación y el contrato no cambió desde entonces).
 export function aprobar(variante, act, { persona = null, ahora = Date.now(), recursos = [] } = {}) {
+  if (soloBorrador(variante.actividad)) throw new VarianteError(`Las variantes de ${variante.actividad} son borradores de revisión: no se aprueban para usarse.`);
   if (variante.estado !== 'verificada') throw new VarianteError('Solo se aprueba una variante que pasó la verificación.');
   if (variante.huellaContrato !== huellaContrato(contratoDe(act))) throw new VarianteError('El contrato de la actividad cambió desde que se generó: vuelve a verificarla.');
   if (verificarVariante(variante, act, { recursos }).length) throw new VarianteError('La variante ya no pasa la verificación.');

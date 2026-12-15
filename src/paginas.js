@@ -128,6 +128,10 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
         : itemHTML(it, nombre, todos, revision?.items?.[it.codigo]);
   const cuantos = (n) => (n === 1 ? '1 ítem' : `${n} ítems`);
   const conEseEstado = estado === 'todos' ? '' : ` con estado «${ETIQUETAS_REVISION[estado].toLowerCase()}»`;
+  // DISP-18 y DISP-19: «Ver la actividad» abre una vista solo de esa actividad (sin el catálogo ni las
+  // demás), siempre permitida porque es para el adulto. Iniciarla con un niño va al inicio, donde
+  // está la compuerta de la pantalla del niño (DISP-07 y DISP-08).
+  const enfocada = params.get('ver') === 'items';
   const bandaVacia = conEseEstado
     ? `No hay ítems${conEseEstado} en esta banda.`
     : 'No hay ítems de la muestra en esta banda. Marca «Mostrar todos los ítems» para ver el banco completo.';
@@ -135,22 +139,32 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
   app.innerHTML = `
     <div class="adulto ancho">
       ${navHTML('galeria')}
-      ${cabeceraHTML({ supra: 'Actividades', titulo: 'Biblioteca educativa', descripcion: 'Qué habilidad trabaja cada actividad, su complejidad, sus adaptaciones, sus materiales y su estado de revisión. Abajo, los ítems de la actividad elegida.' })}
+      ${
+        enfocada
+          ? `${cabeceraHTML({ supra: `Actividades · ${esc(ficha.id)}`, titulo: `${ficha.id} · ${ficha.nombre}`, descripcion: 'Vista para el adulto: la ficha y los ítems de esta actividad. No abre la pantalla del niño.' })}
+             <div class="acciones galeria-enfocada-acciones" data-galeria-enfocada>
+               <a class="boton" href="#galeria" data-volver-actividades>${'\u2190'} Volver a Actividades</a>
+               <a class="boton primario" href="#inicio?ir=nueva-sesion&amp;actividad=${encodeURIComponent(ficha.id)}" data-iniciar-con-nino>Iniciar con un niño</a>
+             </div>
+             <p class="ayuda">«Iniciar con un niño» lleva a Nueva sesión con esta actividad elegida. La pantalla del niño solo se abre en una tableta calibrada.</p>`
+          : `${cabeceraHTML({ supra: 'Actividades', titulo: 'Biblioteca educativa', descripcion: 'Qué habilidad trabaja cada actividad, su complejidad, sus adaptaciones, sus materiales y su estado de revisión. «Ver la actividad» muestra su ficha y sus ítems.' })}
       <section class="nb-seccion" aria-labelledby="catalogo-titulo">
         <header><h2 id="catalogo-titulo">Catálogo de actividades</h2><a class="nb-enlace" href="#biblioteca">Recursos, variantes y prototipos</a></header>
         ${catalogoEducativoHTML(actividadesDelCatalogo({ ids, fichas, items, mapa, prototipos: prototipos?.actividades ?? [], variantes: extra.variantes ?? [] }))}
-      </section>
+      </section>`
+      }
       <section class="nb-seccion galeria-items" data-ir="items" aria-labelledby="items-titulo">
       <header><h2 id="items-titulo">Ítems de ${esc(ficha.id)} · ${esc(ficha.nombre)}</h2></header>
       <p class="meta">Cada ítem con su código, la consigna, las opciones y la respuesta correcta marcada.</p>
       ${avisoImagenesHTML()}
       <form class="panel filtros" id="filtros">
-        <fieldset class="chips">
+        ${enfocada ? `<input type="hidden" name="actividad" value="${esc(ficha.id)}"><input type="hidden" name="ver" value="items">` : ''}
+        ${enfocada ? '' : `<fieldset class="chips">
           <legend>${posteriores.length || enInvestigacion.length ? 'Actividades del piloto' : 'Actividad'}</legend>
           ${ids.filter(esPiloto).map((id) => chipHTML('actividad', id, `${id} · ${fichas[id].nombre}`, id === actividad)).join('')}
-        </fieldset>
+        </fieldset>`}
         ${
-          posteriores.length
+          !enfocada && posteriores.length
             ? `<fieldset class="chips">
                 <legend>En preparación: uso posterior</legend>
                 ${posteriores.map((id) => chipHTML('actividad', id, `${id} · ${fichas[id].nombre}`, id === actividad)).join('')}
@@ -158,7 +172,7 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
             : ''
         }
         ${
-          enInvestigacion.length
+          !enfocada && enInvestigacion.length
             ? `<fieldset class="chips">
                 <legend>En investigación</legend>
                 ${enInvestigacion.map((id) => chipHTML('actividad', id, `${id} · ${fichas[id].nombre}`, id === actividad)).join('')}
@@ -201,7 +215,7 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
         <summary>Ficha técnica de ${esc(ficha.id)} (versión ${esc(ficha.version)}) · ${revisada ? `revisada por ${esc(ficha.revisionClinica.revisor)}, ${esc(ficha.revisionClinica.fecha)}` : 'sin revisión clínica'}</summary>
         ${fichaHTML(ficha)}
       </details>
-      ${catalogo.length > 3 ? catalogoHTML(catalogo) : ''}
+      ${catalogo.length > 3 && !enfocada ? catalogoHTML(catalogo) : ''}
       ${ficha.parejas ? `<p class="meta">${esc(textoFiguras(revision))}</p>` : ''}
       <p class="meta">Mostrando ${visibles.length} de ${deActividad.length} ítems${todos ? '' : ' (solo la muestra para expertos)'}${conEseEstado}.</p>
       ${bandas
@@ -217,14 +231,13 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
       </section>
     </div>`;
   enlazarCatalogo(app);
-  if (params.get('ver') === 'items') app.querySelector('[data-ir="items"]')?.scrollIntoView({ block: 'start' });
 
   const form = app.querySelector('#filtros');
   form.onchange = (e) => {
     focoFiltro = e.target.name;
     const p = new URLSearchParams();
     for (const [k, v] of new FormData(form)) p.set(k, v);
-    if (form.actividad.value !== actividad) p.delete('banda');
+    if (form.actividad?.value !== actividad) p.delete('banda');
     location.hash = `#galeria?${p}`;
   };
   if (focoFiltro) {

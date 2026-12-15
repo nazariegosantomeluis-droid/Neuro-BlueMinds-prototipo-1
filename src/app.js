@@ -49,7 +49,7 @@ import { historialDelNino } from './panel/panel.js';
 import { correrAutoprueba, firmaDeTableta, vigente, paraLaSesion, AUTOPRUEBA_KEY } from './autoprueba.js';
 import { tabletaDe } from './dispositivo.js';
 import { renderClinico, APOYO_PREF, leerPlanes } from './clinico/clinico-pantalla.js';
-import { leerEntorno } from './ficha-dispositivo.js';
+import { leerEntorno, leerManual } from './ficha-dispositivo.js';
 import { aptitudPantallaNino, crearCalibracion, huellaPantalla, leerCalibracion } from './aptitud-pantalla.js';
 import { renderPersonas, aplicarPreferenciasVisuales, CLAVE_CONTRASTE, CLAVE_TEXTO } from './personas-pantalla.js';
 import { PLANES_KEY } from './clinico/n-de-1.js';
@@ -602,7 +602,7 @@ function route() {
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
     const hash = location.hash;
     leerRedactor(almacen.storage).then((redactor) =>
-      renderModelos(app, { state, nino, historial: historia, modo: modoActual(), consentimientoIA: (codigo) => consentimientoIA(almacen.storage, codigo), banco: state.banco, modeloPrediccion: state.modeloPrediccion, fiabilidad: null, servicio: state.redactorServicio, redactor, planes: nino ? leerPlanes(almacen.storage).filter((p) => p.codigo === nino.codigo) : [], calcular: calcularModelos, vigente: () => location.hash === hash, auditar }),
+      renderModelos(app, { state, nino, historial: historia, modo: modoActual(), consentimientoIA: (codigo) => consentimientoIA(almacen.storage, codigo), banco: state.banco, modeloPrediccion: state.modeloPrediccion, fiabilidad: null, servicio: state.redactorServicio, redactor, planes: nino ? leerPlanes(almacen.storage).filter((p) => p.codigo === nino.codigo) : [], calcular: calcularModelos, vigente: () => location.hash === hash, auditar, ir: new URLSearchParams(query).get('ir') }),
     );
   } else if (ruta === 'aprendizaje') {
     // Etapa 7: motor de inteligencia adaptativa (src/inteligencia/). Fuera del modo de estudio.
@@ -611,8 +611,8 @@ function route() {
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
     renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio'; }, descargar: (nombre, texto, tipo = 'application/json') => download(nombre, texto, tipo), servicio: state.redactorServicio, leerRedactor: () => leerRedactor(almacen.storage) });
   } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null, resumenLongitudinal: enEstudio() ? null : async (nino, historial) => resumenLongitudinal({ historial, fichas: state.fichas, mapa: await cargarMapaHabilidades(), nino, storage: almacen.storage, estudio: enEstudio() }) });
-  else if (ruta === 'biblioteca') renderBiblioteca(app, { modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params: new URLSearchParams(query), asistente: state.redactorServicio ? asistenteBiblioteca : null });
-  else if (ruta === 'prototipo') renderPrototipo(app, { modo: modoActual(), storage: almacen.storage, auditar, params: new URLSearchParams(query) });
+  else if (ruta === 'biblioteca') renderBiblioteca(app, { modo: modoActual(), fichas: state.fichas, pausa: state.pausa, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params: new URLSearchParams(query), asistente: state.redactorServicio ? asistenteBiblioteca : null });
+  else if (ruta === 'prototipo') renderPrototipo(app, { modo: modoActual(), storage: almacen.storage, auditar, params: new URLSearchParams(query), motivoPantallaNino: () => (aptitudNino().apta ? null : aptitudNino().mensaje), pantallaNino: pantallaNinoBloqueada });
   else if (ruta === 'clinico')
     renderClinico(app, {
       estudio: enEstudio(),
@@ -631,7 +631,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion'), fichaDispositivo: () => leerEntorno({ version: VERSION_APP, modelo: state.modelo, sistema: state.sistema, cmPx: cm.saved() ?? cm.estimated(), calibrada: aptitudNino().calibracion.estado === 'valida', aptitud: aptitudNino(), persistente: state.persistente ?? null }) });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion'), fichaDispositivo: () => leerEntorno({ version: VERSION_APP, modelo: state.modelo, sistema: state.sistema, cmPx: cm.saved() ?? cm.estimated(), calibrada: aptitudNino().calibracion.estado === 'valida', aptitud: aptitudNino(), persistente: state.persistente ?? null, manual: leerManual(prefs.get('nbm.ficha', '')) }), fichaManual: { leer: () => leerManual(prefs.get('nbm.ficha', '')), guardar: (d) => prefs.set('nbm.ficha', JSON.stringify(d)) } });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {
@@ -656,6 +656,9 @@ function route() {
       },
     });
   } else {
+    // DISP-18: «Iniciar con un niño» desde Actividades llega con la actividad ya elegida.
+    const pedida = new URLSearchParams(query).get('actividad');
+    if (pedida && state.fichas[pedida] && !state.session) state.form = { ...state.form, actividad: pedida };
     renderInicio();
     irInicio = new URLSearchParams(query).get('ir');
   }

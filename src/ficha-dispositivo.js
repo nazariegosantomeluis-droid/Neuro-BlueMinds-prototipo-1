@@ -13,13 +13,33 @@ const pantallaNino = (a) => {
   return a.apta ? `disponible (${clase})` : `BLOQUEADA (${clase}; calibración: ${a.calibracion?.estado ?? '?'})`;
 };
 
+// Datos que escribe el adulto (DISP-15): Chrome recorta el agente de usuario («Android 10; K») y a veces
+// no da el modelo ni el sistema. Texto corto, de una línea; nunca datos de personas.
+export const CAMPOS_MANUALES = [
+  ['modelo', 'Modelo', 'Por ejemplo: Samsung Galaxy Tab A9+ (SM-X210)'],
+  ['sistema', 'Sistema y versión', 'Por ejemplo: Android 14, One UI 6.1'],
+  ['navegador', 'Navegador y versión', 'Por ejemplo: Chrome 131'],
+];
+export const limpiarManual = (v) => String(v ?? '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 80);
+export function leerManual(texto) {
+  try {
+    const o = JSON.parse(texto || '{}');
+    return Object.fromEntries(CAMPOS_MANUALES.map(([k]) => [k, limpiarManual(o?.[k])]));
+  } catch {
+    return Object.fromEntries(CAMPOS_MANUALES.map(([k]) => [k, '']));
+  }
+}
+
 // e: lo leído del navegador (leerEntorno). Devuelve el texto de la ficha, una línea por dato.
 export function fichaDispositivo(e) {
   const lineas = [
     ['Fecha', e.fecha],
     ['Versión de AutiPal', e.version],
-    ['Modelo (si el navegador lo da)', e.modelo || 'no lo da el navegador: anotarlo a mano'],
-    ['Sistema (versión mayor, si la da)', e.sistema || 'no la da el navegador: anotarla a mano'],
+    ['Modelo (anotado a mano)', e.manual?.modelo || 'sin anotar'],
+    ['Modelo (según el navegador)', e.modelo || 'no lo da'],
+    ['Sistema (anotado a mano)', e.manual?.sistema || 'sin anotar'],
+    ['Sistema, versión mayor (según el navegador)', e.sistema || 'no la da'],
+    ['Navegador (anotado a mano)', e.manual?.navegador || 'sin anotar'],
     ['Navegador (agente de usuario)', e.ua],
     ['Pantalla en píxeles CSS', `${e.pantalla.ancho} × ${e.pantalla.alto}`],
     ['Escala (devicePixelRatio)', e.escala],
@@ -64,6 +84,7 @@ export async function leerEntorno(extra, w = globalThis) {
     cmPx: extra.cmPx,
     calibrada: Boolean(extra.calibrada),
     aptitud: extra.aptitud ?? null,
+    manual: extra.manual ?? null,
     tactil: mm('(pointer: coarse)'),
     seguro: w.isSecureContext ?? null,
     trabajador: Boolean(w.navigator?.serviceWorker?.controller),

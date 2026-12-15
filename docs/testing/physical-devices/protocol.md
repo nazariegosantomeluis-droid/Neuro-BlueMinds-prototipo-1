@@ -1,6 +1,6 @@
 # Protocolo de prueba en dispositivos físicos (fase 4)
 
-Versión 2 · 2026-12-15 · Rama `revision-especialistas`. Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
+Versión 3 · 2026-12-15 · Rama `revision-especialistas`. Cambios de la versión 3: P-02 (campos de la ficha), P-08 (ver o iniciar, vista de una sola actividad, constructor con las 20) y P-13 (bloque «Gráficas y redes»). Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
 
 ## 1. Objetivo y alcance
 
@@ -106,7 +106,7 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
    - Batería por encima de 50 %, sin ahorro de energía y con el brillo a 75 %.
    - Navegador actualizado, en ventana normal, no privada.
    - Abrir la aplicación (sección 4), crear la persona y el PIN, y luego «Crear la demostración».
-2. **P-02 Ficha del dispositivo.** En Ajustes → Tableta y revisión → «Ficha del dispositivo para pruebas», tocar «Copiar» y pegar el texto en `results.md`.
+2. **P-02 Ficha del dispositivo.** En Ajustes → Tableta y revisión → «Ficha del dispositivo para pruebas», **escribir el modelo, el sistema y el navegador** si el navegador no los da (DISP-15), tocar «Copiar» y pegar el texto en `results.md`.
 3. **P-03 Calibración (obligatoria, DISP-07).**
    - Antes de calibrar, Inicio debe mostrar «La pantalla del niño está bloqueada en este dispositivo», con «Empezar» desactivado.
    - Abrir `#calibracion`. Poner una regla física sobre la regla de la pantalla, o una tarjeta estándar sobre el rectángulo, y ajustar hasta que coincidan.
@@ -126,6 +126,9 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
 7. **P-07 Sesiones.** Comprobar el indicador de 8 pasos, el resumen de cada sesión (qué midió, ensayos válidos, apoyo, registros) y «Más acciones».
 8. **P-08 Actividades.**
    - Filtrar por estado («Prototipo» debe mostrar ACT-18, ACT-19 y ACT-20), por dominio y por texto.
+   - En una actividad, tocar **«Ver la actividad»**. Debe abrirse arriba solo esa actividad, con su ficha y sus ítems, sin el catálogo ni el recuadro de las del piloto, y con «← Volver a Actividades». Cambiar la banda no debe sacar de esa vista (DISP-18 y DISP-19).
+   - Tocar **«Iniciar con un niño»**. Lleva a Nueva sesión con esa actividad elegida. Sin calibrar, «Empezar» queda desactivado con el motivo.
+   - En Biblioteca → Constructor de variantes deben aparecer las 20 actividades. Las que no son ACT-18 ni ACT-19 generan borradores sin «Aprobar» (DISP-16). El botón no se encima sobre el aviso de IA, ni en vertical ni en horizontal (DISP-17).
    - Abrir ACT-18 y ACT-19 y comprobar que dicen que son prototipos y que no hay forma de usarlas en una sesión clínica.
 9. **P-09 Modelos.** Filtrar por uso y por tipo. Cada ficha dice «No validado con niños».
 10. **P-10 Ajustes.**
@@ -146,7 +149,7 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
     - **Mantener pulsado** el botón de la esquina unos 0,8 s: se abre el menú del terapeuta, sin seleccionar texto, sin menú contextual del sistema y sin ampliar la página. Tocar «Reanudar».
     - Repetir con ACT-08 banda B4 (búsqueda 4 × 4). **Las opciones nunca deben dibujarse por debajo de 2 cm**: si no caben, debe aparecer el aviso antes de empezar.
     - Terminar desde el menú (motivo «Fallo técnico») y tocar dos veces la esquina para ver el resumen.
-13. **P-13 Gráficos y evolución.** En el plan de aprendizaje, abrir Mapa (arrastrar, pellizcar, tocar un nodo y un dominio) y Evolución.
+13. **P-13 Gráficos y evolución.** En el panel del niño y en la vista de una sesión, usar el bloque **«Gráficas y redes»** (DISP-20): Evolución por habilidad, Red de habilidades (arrastrar, pellizcar, tocar un nodo y un dominio) y Red de indicadores.
 14. **P-14 Persistencia.**
     - Cerrar la pestaña y el navegador. En Android, quitarlo de las aplicaciones recientes.
     - Reabrir: debe pedir el PIN y mostrar el mismo niño de demostración, las mismas sesiones y la misma calibración.

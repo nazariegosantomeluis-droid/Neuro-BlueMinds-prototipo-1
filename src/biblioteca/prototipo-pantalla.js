@@ -33,7 +33,16 @@ export async function renderPrototipo(app, ctx) {
   const cab = (h) => `<div class="adulto ancho aprendizaje">${navHTML('biblioteca')}${h}</div>`;
   if (!base) return (app.innerHTML = cab('<p class="mensaje">Elige una actividad prototipo en la biblioteca.</p>'));
   const gate = puedeUsarse(base, { modo: ctx.modo, conNino: false });
-  if (!gate.permitido) return (app.innerHTML = cab(`<h1>${esc(base.nombre)}</h1><div class="nb-compuerta"><strong>Bloqueada</strong><span>${esc(gate.motivo)}</span></div>`));
+  // DISP-18: ver la actividad como adulto siempre se puede; lo que se bloquea es abrir la pantalla.
+  const vistaAdulto = `<section class="nb-panel" aria-labelledby="proto-ver"><h2 id="proto-ver">La actividad</h2><dl class="proto-ficha">
+      <dt>Objetivo</dt><dd>${esc(base.objetivo)}</dd>
+      <dt>Instrucciones</dt><dd>${esc(Array.isArray(base.instrucciones) ? base.instrucciones.join(' ') : base.instrucciones ?? '')}</dd>
+      <dt>Bandas</dt><dd>${(base.bandas ?? []).map((b) => esc(`${b.id}: ${b.descripcion ?? b.nombre ?? ''}`)).join(' · ')}</dd>
+      <dt>Revisión</dt><dd>${esc(NOMBRE_NIVEL[nivelDe(base)])}: sin aprobación de los revisores. Cerrada para niños reales.</dd>
+    </dl><p class="acciones"><a class="boton" href="#galeria">${'\u2190'} Volver a Actividades</a></p></section>`;
+  if (!gate.permitido) return (app.innerHTML = cab(`<div class="nb-cabecera"><p class="nb-supra">${esc(base.id)}</p><h1>${esc(base.nombre)}</h1></div><div class="nb-compuerta"><strong>Pantalla del niño bloqueada</strong><span>${esc(gate.motivo)}</span></div>${vistaAdulto}`));
+  // La pantalla del prototipo es una pantalla para el niño: pasa por la misma compuerta (DISP-07 y DISP-08).
+  const bloqueo = ctx.motivoPantallaNino?.() ?? null;
   const variante = leerVariantes(ctx.storage).find((v) => v.id === ctx.params.get('variante') && v.estado === 'aprobada' && v.actividad === base.id) ?? null;
   const act = aplicar(base, variante);
   const items = act.tipo === 'secuencia' ? act.rutinas : act.conjuntos;
@@ -46,10 +55,13 @@ export async function renderPrototipo(app, ctx) {
       <label class="campo">Banda<select name="banda">${opciones(act.bandas)}</select></label>
       <label class="campo">Cómo responde el niño<select name="modalidad">${Object.entries(E.MODALIDADES_RESPUESTA).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
       ${act.tipo === 'eleccion' ? '<label class="chip"><input type="checkbox" name="voz" value="1"><span>Decir la petición en voz alta</span></label>' : ''}
-      <div class="acciones"><button type="submit" class="primario">Empezar</button></div>
-    </form>`);
+      ${bloqueo ? `<p class="nb-compuerta" role="note" id="proto-bloqueo" data-pantalla-nino-bloqueada><strong>La pantalla del niño está bloqueada en este dispositivo.</strong> ${esc(bloqueo)} <a href="#calibracion">Ir a la calibración</a></p>` : ''}
+      <div class="acciones"><button type="submit" class="primario"${bloqueo ? ' disabled aria-describedby="proto-bloqueo"' : ''}>Empezar</button></div>
+    </form>
+    ${vistaAdulto}`);
   app.querySelector('[data-configurar]').addEventListener('submit', (e) => {
     e.preventDefault();
+    if (ctx.pantallaNino?.()) return renderPrototipo(app, ctx); // vuelve a mostrar el motivo
     const f = new FormData(e.currentTarget);
     const item = items.find((x) => x.id === f.get('item'));
     const banda = act.bandas.find((b) => b.id === f.get('banda'));

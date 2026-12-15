@@ -50,8 +50,10 @@ export function actividadesDelCatalogo({ ids, fichas, items = [], mapa = null, p
       variantes: aprobadas(id),
       revision: revisadaClinicamente(f) ? `Revisada por ${f.revisionClinica.revisor} (${f.revisionClinica.fecha})` : 'Sin revisión clínica registrada',
       procedencia: `Ficha ${f.version} del Catálogo de actividades`,
+      // DISP-18: ver la actividad (adulto, siempre) e iniciarla con un niño (pasa por la compuerta).
       enlace: `#galeria?actividad=${encodeURIComponent(id)}&ver=items`,
-      accion: 'Ver sus ítems',
+      accion: 'Ver la actividad',
+      iniciar: `#inicio?ir=nueva-sesion&actividad=${encodeURIComponent(id)}`,
     };
   });
   const nuevas = prototipos.map((a) => {
@@ -71,7 +73,8 @@ export function actividadesDelCatalogo({ ids, fichas, items = [], mapa = null, p
       revision: `${NOMBRE_NIVEL[nivelDe(a)] ?? nivelDe(a)}: sin aprobación de los revisores`,
       procedencia: `Contrato ${a.version ?? ''} en config/actividades-prototipo.json`,
       enlace: a.tipo === 'registro' ? '#ninos' : `#prototipo?actividad=${encodeURIComponent(a.id)}`,
-      accion: a.tipo === 'registro' ? 'Se usa desde el plan de cada niño' : 'Probar en la demostración',
+      accion: a.tipo === 'registro' ? 'Se usa desde el plan de cada niño' : 'Ver la actividad',
+      iniciar: null,
     };
   });
   return [...delCatalogo, ...nuevas];
@@ -95,7 +98,7 @@ export function catalogoEducativoHTML(acts) {
         <dt>Procedencia</dt><dd>${esc(a.procedencia)}</dd>
       </dl>
       <p><span class="nb-tono" data-tono="${a.estado === 'piloto' ? 'ok' : 'atencion'}">${esc(ESTADOS_CATALOGO[a.estado])}</span></p>
-      <div class="acciones"><a class="boton" href="${esc(a.enlace)}">${esc(a.accion)}</a></div>
+      <div class="acciones"><a class="boton" href="${esc(a.enlace)}" data-ver-actividad>${esc(a.accion)}</a>${a.iniciar ? `<a class="boton" href="${esc(a.iniciar)}" data-iniciar-con-nino>Iniciar con un niño</a>` : ''}</div>
     </li>`;
   return `
     <form class="nb-filtros" data-filtros-catalogo role="search" aria-label="Filtrar actividades">

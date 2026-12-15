@@ -173,3 +173,41 @@ test('variantes: flujo verificada → aprobada → modificada (nueva versión si
   assert.equal(retirar(m).estado, 'retirada');
   assert.equal(contratoDe(a).bandas.length, 4);
 });
+
+// DISP-16 (hallazgo en tableta física): el constructor ofrece las 20 actividades; solo ACT-18 y
+// ACT-19 se prueban (en la demostración); las demás son borradores que no se aprueban para usarse.
+test('DISP-16: constructor con las 17 del Catálogo y las 3 nuevas; las demás solo como borrador', async () => {
+  const { actividadesParaVariantes, soloBorrador, EJECUTABLES_EN_DEMOSTRACION } = await import('../src/biblioteca/variantes.js');
+  const fichas = Object.fromEntries(Array.from({ length: 16 }, (_, k) => `ACT-${String(k + 1).padStart(2, '0')}`).map((id) => [id, j(`fichas/${id}.json`)]));
+  const lista = actividadesParaVariantes({ fichas, pausa: j('fichas/ACT-17.json'), prototipos: prot.actividades });
+  assert.deepEqual(lista.map((a) => a.id), [...Array.from({ length: 17 }, (_, k) => `ACT-${String(k + 1).padStart(2, '0')}`), 'ACT-18', 'ACT-19', 'ACT-20']);
+  assert.equal(lista.filter((a) => a.grupo === 'catalogo').length, 17);
+  assert.equal(lista.filter((a) => a.grupo === 'nueva').length, 3);
+  assert.deepEqual(EJECUTABLES_EN_DEMOSTRACION, ['ACT-18', 'ACT-19']);
+  for (const id of ['ACT-01', 'ACT-08', 'ACT-17', 'ACT-20']) assert.equal(soloBorrador(id), true, id);
+
+  // Una actividad del Catálogo: el generador por reglas propone contextos, no toca ítems ni medición.
+  const a01 = lista.find((a) => a.id === 'ACT-01');
+  const props = generarLocal(a01, { recursos });
+  assert.equal(props.length, 3);
+  for (const p of props) {
+    assert.deepEqual(Object.keys(p.cambios), ['contexto']);
+    assert.match(p.justificacion, /Stokes y Baer, 1977/);
+    assert.deepEqual(verificarVariante(p, a01, { recursos }), [], 'pasa la verificación del contrato');
+  }
+  const v = nuevaVariante(props[0], a01, { recursos, ahora: T });
+  assert.equal(v.estado, 'verificada');
+  assert.throws(() => aprobar(v, a01, { recursos }), /borradores de revisión: no se aprueban/);
+  // Cambiar el contrato de una ficha sigue prohibido.
+  assert.match(verificarVariante({ ...props[0], cambios: { bandas: [] } }, a01, { recursos }).join(' '), /contrato de medición/);
+  // ACT-17 (pausa, sin bandas) y ACT-20 (registro) también generan borradores sin error.
+  for (const id of ['ACT-17', 'ACT-20']) assert.equal(generarLocal(lista.find((a) => a.id === id), { recursos }).length, 3, id);
+});
+
+test('DISP-16: la pantalla del constructor lista las 20 y aprueba solo prototipos', () => {
+  const fuente = readFileSync(new URL('../src/biblioteca/biblioteca-pantalla.js', import.meta.url), 'utf8');
+  assert.match(fuente, /datos\.actividades = actividadesParaVariantes\(\{ fichas: ctx\.fichas, pausa: ctx\.pausa, prototipos: datos\.prototipos\.actividades \}\);/);
+  assert.match(fuente, /v\.estado === 'verificada' && !soloBorrador\(v\.actividad\) \? `<button type="button" class="primario" data-aprobar/);
+  assert.match(fuente, /v\.estado === 'aprobada' && !soloBorrador\(v\.actividad\) \? `<a class="boton" href="#prototipo/);
+  assert.doesNotMatch(fuente, /prototipos\.actividades\.filter\(\(a\) => a\.tipo !== 'registro'\)/);
+});
