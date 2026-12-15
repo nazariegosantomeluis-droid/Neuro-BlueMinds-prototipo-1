@@ -400,6 +400,7 @@
   "src/inteligencia/mapa.js",
   "src/inteligencia/motor.js",
   "src/inteligencia/observaciones.js",
+  "src/inteligencia/oportunidades.js",
   "src/inteligencia/parametros.js",
   "src/inteligencia/perfil.js",
   "src/inteligencia/recomendador.js",

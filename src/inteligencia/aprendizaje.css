@@ -326,3 +326,43 @@
 .aprendizaje [hidden] {
   display: none !important;
 }
+
+/* Siguiente mejor oportunidad (etapa 8A): alternativas lado a lado para comparar. */
+.aprendizaje .alternativas {
+  display: grid;
+  gap: var(--esp-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+}
+
+.aprendizaje .alt-orden {
+  font-size: var(--letra-chica);
+  font-weight: 700;
+  color: var(--acento);
+  margin: 0 0 var(--esp-1);
+}
+
+.aprendizaje .rec-comparacion,
+.aprendizaje .panorama {
+  display: grid;
+  gap: var(--esp-2);
+  margin: var(--esp-2) 0;
+}
+
+.aprendizaje .rec-comparacion div,
+.aprendizaje .panorama div {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.aprendizaje .rec-comparacion dt,
+.aprendizaje .panorama dt {
+  font-size: var(--letra-chica);
+  font-weight: 700;
+  color: var(--suave);
+}
+
+.aprendizaje .rec-comparacion dd,
+.aprendizaje .panorama dd {
+  margin: 0;
+}
