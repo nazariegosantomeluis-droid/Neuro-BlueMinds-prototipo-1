@@ -491,7 +491,7 @@ function route() {
     const params = new URLSearchParams(query);
     const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
-    renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio'; }, descargar: (nombre, texto) => download(nombre, texto, 'application/json') });
+    renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio'; }, descargar: (nombre, texto, tipo = 'application/json') => download(nombre, texto, tipo) });
   } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
   else if (ruta === 'clinico')
     renderClinico(app, {

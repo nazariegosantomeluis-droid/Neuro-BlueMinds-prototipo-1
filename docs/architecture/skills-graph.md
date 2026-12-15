@@ -58,3 +58,15 @@ La pantalla «Habilidades» muestra esta cobertura en vivo. Las brechas guían l
 ## Cambiar el mapa
 
 Editar `config/mapa-habilidades.json`, subir la versión, correr `npm test` y anotar el cambio en `docs/decisiones/registro.md`. Una habilidad pasa de «propuesta» a «revisada» solo con la revisión de los especialistas, y a «validada» solo con datos del estudio.
+
+## Mapa interactivo (etapa 8D)
+
+Vista «Mapa» de `#aprendizaje`. Código: `src/inteligencia/grafo.js` (disposición, estados, relaciones y filtros, lógica pura) y `src/inteligencia/mapa-pantalla.js` (SVG e interacción). Sin bibliotecas.
+
+- **Disposición determinista**: dominios en una elipse y sus habilidades en abanico hacia afuera. El mismo mapa da siempre el mismo dibujo (memoria espacial del profesional). Nombres cortos de dominio en la vista general; completos al acercar y en la etiqueta accesible.
+- **Relaciones**: pertenencia al dominio, prerrequisito sugerido (línea discontinua, «no se exige») y actividad compartida (línea punteada).
+- **Estados visuales** (no son niveles clínicos ni etiquetas): sin información suficiente, en observación, en práctica, evidencia emergente, evidencia consistente, retención observada y generalización observada. Cada uno tiene **forma propia** (trazo discontinuo o punteado, relleno creciente, arco o anillo exterior) además del color; una prueba comprueba que los siete glifos son distintos.
+- **Interacción** con ratón, teclado y tacto: cada habilidad y dominio es un botón con nombre y estado; arrastrar para mover, pellizcar o rueda para acercar, botones +/−/ver todo, teclas + − 0 y Escape. Abrir un dominio acerca y hace aparecer sus habilidades en secuencia. Seleccionar una habilidad ilumina sus relaciones y atenúa el resto.
+- **Ficha contextual** con las nueve partes: definición operacional, objetivos (o crear uno con la habilidad preseleccionada), actividades, datos observados con procedencia, evidencia con su estado de validación, evolución (trayectoria), incertidumbre (IC y sensibilidad de BKT), recomendaciones (con enlace para decidir) e historial.
+- **Filtros** por estado y «con objetivo activo» (atenúan, no ocultan) y **periodo** («hasta la sesión k»): el mapa se recalcula con las sesiones hasta k, los nodos que cambian de estado laten una vez y un aviso accesible dice cuántos cambiaron.
+- La «Lista» sigue disponible como alternativa textual completa.
