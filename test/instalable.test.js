@@ -32,7 +32,9 @@ test('el trabajador de servicio guarda todos los archivos de la aplicación (lis
 
 test('red primero, lo guardado sin red; solo archivos propios y nunca datos de niños', () => {
   const sw = leer('sw.js');
-  assert.match(sw, /await cache\.addAll\(archivos\)/);
+  // Lote L2: se guardan por lotes (para mostrar el avance real). Que se guarden TODOS y que la
+  // instalación falle entera si falla uno lo comprueba test/carga.test.js ejecutando sw.js.
+  assert.match(sw, /await cache\.addAll\(archivos\.slice\(i, i \+ LOTE\)\)/);
   assert.match(sw, /if \(req\.method !== 'GET' \|\| new URL\(req\.url\)\.origin !== self\.location\.origin\) return;/);
   assert.match(sw, /return \(await cache\.match\(req, \{ ignoreSearch: true \}\)\) \?\? Response\.error\(\);/);
   assert.doesNotMatch(sw.replace(/\/\/.*$/gm, ''), /indexedDB|localStorage/);

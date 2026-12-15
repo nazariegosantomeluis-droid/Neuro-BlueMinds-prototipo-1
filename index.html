@@ -28,7 +28,22 @@
     <script type="module" src="src/app.js"></script>
   </head>
   <body>
-    <main id="app"><p class="cargando">Cargando…</p></main>
+    <main id="app">
+      <!-- Pantalla de carga (lote L2): quieta, sin giros, sin animación y sin sonido. app.js la
+           reemplaza una sola vez, en cuanto la aplicación está lista. -->
+      <div class="carga-inicial" role="status" aria-live="polite" data-carga-inicial>
+        <img src="assets/marca/isotipo.svg" alt="" width="72" height="72" />
+        <picture>
+          <source srcset="assets/marca/logotipo-invertido.svg" media="(prefers-color-scheme: dark)" />
+          <img class="carga-logotipo" src="assets/marca/logotipo.svg" alt="AutiPal" width="160" height="48" />
+        </picture>
+        <p>Preparando AutiPal…</p>
+        <p class="carga-lema">Herramienta de apoyo y medición para el terapeuta. No es una herramienta diagnóstica.</p>
+      </div>
+    </main>
+    <!-- Preparación para usarse sin conexión (lote L2): avance real del service worker en la
+         primera instalación. Discreto, sin animación, fuera de la pantalla del niño. -->
+    <div class="estado-sin-conexion" id="estado-sin-conexion" role="status" aria-live="polite" hidden></div>
     <footer class="pie-version" id="pie-version"></footer>
     <noscript>Esta aplicación necesita JavaScript.</noscript>
   </body>

@@ -374,6 +374,7 @@
   "src/biblioteca/registros-prototipo.js",
   "src/biblioteca/variantes.js",
   "src/bloqueo.js",
+  "src/carga.js",
   "src/catalogo-educativo.js",
   "src/catalogo.js",
   "src/clinico/apoyo.js",

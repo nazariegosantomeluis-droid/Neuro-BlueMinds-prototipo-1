@@ -1,5 +1,6 @@
 // Aplicación: pantallas del adulto, sesión del niño y descarga del registro.
 // El motor (src/engine) ejecuta la ficha; aquí solo se arma la sesión y se dibuja.
+import { mostrarPreparacion } from './carga.js';
 import { createLog, toCSV, toJSON, comoSeExporta, download, VERSION_APP, SESION_COLUMNS, SESION_KEY, REGISTRO_KEY } from './engine/logger.js';
 import { pickItems, pickComposed, rng, seedOf, shuffle, disponibleEnSesion } from './engine/selector.js';
 import { sesionesPreviasConActividad, ordenAlterno, parejaAlterna } from './alternancia.js';
@@ -270,7 +271,10 @@ async function init() {
   }
   // Aplicación instalable que funciona sin conexión (H6.1): el trabajador de servicio guarda los
   // archivos de la aplicación (nunca datos de niños).
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.addEventListener('message', (e) => mostrarPreparacion(document.getElementById('estado-sin-conexion'), e.data));
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
   applyCm();
   audio.setVolume(volumen() / 100);
   // Versión y commit publicados: en el pie de las pantallas del adulto y en los CSV del F3 y de

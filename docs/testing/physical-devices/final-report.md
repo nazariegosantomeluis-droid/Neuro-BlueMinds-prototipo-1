@@ -202,3 +202,24 @@ A pedido de Luis («más modelos para robustecer cada decisión»), cada recomen
 
 Las propuestas de producto y los lotes L11 a L13 están en `docs/propuesta/innovacion.md`.
 
+## 11. Etapa 3, lote L2: pantalla de carga y preparación sin conexión con avance real
+
+**Qué cambió:**
+- **Pantalla de carga** con el isotipo, el logotipo (invertido en tema oscuro, con `<picture>`) y la línea «No es una herramienta diagnóstica». Quieta: sin giros, sin animación y sin sonido; la regla RNF-05 prohíbe animaciones en esa hoja.
+- **El service worker guarda los archivos en lotes de 25** y avisa el avance **real** («120 de 491 archivos»). Al terminar dice «Listo: AutiPal ya funciona sin conexión». Si un archivo falla, la instalación falla entera, como antes.
+- **El aviso no aparece encima de la pantalla del niño.** Para un lector de pantalla, solo se anuncian el inicio y el final.
+
+**Dos hallazgos propios, corregidos antes del commit:**
+- El estilo del aviso anulaba el atributo `hidden` y dejaba una caja vacía visible.
+- El aviso se habría anunciado unas 20 veces con un lector de pantalla.
+
+**Pruebas:**
+- `carga.test.js`, con 4 pruebas. Una de ellas **ejecuta `sw.js`** en un contexto aislado y comprueba que se guardan todos los archivos, el avance 25/50/61, «listo» solo al final, y que un fallo impide activar la versión.
+- En `instalable.test.js`, la línea literal `addAll(archivos)` pasa a ser la de los lotes. La garantía de guardarlo todo queda probada por comportamiento, que es más estricto.
+
+**En Chrome, emulado, con el service worker activo:** 20 avisos de avance y «Listo» al final, en claro y en oscuro, sin errores. axe sigue en 0 violaciones en las siete pantallas, con 0 errores y 0 desbordes en las 21 rutas.
+
+**Queda para la tableta física:** la primera instalación con red real, en la que el aviso debe verse, y TalkBack, que debe anunciar el inicio y el final.
+
+Suite: **855 de 855**.
+
