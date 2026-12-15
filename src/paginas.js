@@ -401,26 +401,41 @@ function secuenciaHTML(it, pareja, todos) {
 
 // Regla de 5 cm dibujada con --cm. El adulto la compara con una regla física y ajusta
 // los px por centímetro; el valor se guarda solo en este dispositivo.
-export function renderCalibracion(app, { estimated, saved, preview, save, reset }) {
+export function renderCalibracion(app, { estimated, saved, preview, save, reset, aptitud = null }) {
   let px = saved ?? estimated;
+  // DISP-07 y DISP-08 (fase 4): la calibración es obligatoria para la pantalla del niño y la usa para
+  // saber si el dispositivo es una tableta. Se confirma que se midió con algo físico.
   app.innerHTML = `
     <div class="adulto">
       ${navHTML('calibracion')}
-      ${tituloHTML('Calibración', 'Ajusta el tamaño real de las opciones en esta pantalla. Hazlo una vez en cada tableta.')}
+      ${tituloHTML('Calibración', 'Hace falta una vez en cada tableta, y otra vez si cambias el zoom del navegador o la resolución. Sin ella, la pantalla del niño no se abre.')}
+      <section class="panel" aria-labelledby="cal-estado-titulo">
+        <h2 id="cal-estado-titulo">Estado de este dispositivo</h2>
+        <p data-cal-estado role="status"></p>
+      </section>
       <div class="panel">
-        <p>En las tabletas, un centímetro de la pantalla no mide un centímetro real. Pon una regla física sobre la regla de abajo y ajusta hasta que las marcas de 0 y 5 cm coincidan. El ajuste se guarda solo en este dispositivo y se usa para el tamaño de las opciones.</p>
+        <h2>Cómo calibrar</h2>
+        <ol class="cal-pasos">
+          <li>Ten a la mano una <strong>regla</strong> o una <strong>tarjeta</strong> de tamaño estándar (bancaria, de transporte o credencial: 8,56 cm de ancho en todo el mundo).</li>
+          <li>Apóyala sobre la pantalla, encima de la regla o del rectángulo de abajo.</li>
+          <li>Mueve el ajuste hasta que coincidan: las marcas de 0 y 5 cm, o el ancho de la tarjeta.</li>
+          <li>Marca la casilla de confirmación y toca «Guardar».</li>
+        </ol>
+        <p>En las tabletas, un centímetro de la pantalla no mide un centímetro real. El ajuste se guarda solo en este dispositivo y se usa para el tamaño de las opciones.</p>
         <div class="regla" role="img" aria-label="Regla de 5 centímetros">
           ${[0, 1, 2, 3, 4, 5].map((i) => `<span style="left: calc(var(--cm) * ${i})">${i}</span>`).join('')}
         </div>
+        <div class="cal-tarjeta" role="img" aria-label="Rectángulo del tamaño de una tarjeta estándar, 8,56 por 5,4 centímetros"><span>8,56 cm</span></div>
         <label>Ajuste fino <input type="range" min="20" max="120" step="0.1" value="${px}" id="cm-ajuste"></label>
         <div class="acciones">
           <button type="button" data-paso="-0.1" aria-label="Restar 0.1 px por centímetro">− 0.1</button>
           <button type="button" data-paso="0.1" aria-label="Sumar 0.1 px por centímetro">+ 0.1</button>
         </div>
         <p class="meta" id="cm-valor"></p>
+        <label class="casilla cal-confirmar"><input type="checkbox" id="cm-confirmo"> Comprobé con una regla o una tarjeta real que la medida coincide</label>
         <div class="acciones">
           <button type="button" class="primario" id="cm-guardar">Guardar</button>
-          <button type="button" id="cm-estimado">Volver al valor estimado</button>
+          <button type="button" id="cm-estimado">Borrar la calibración</button>
         </div>
         <p class="meta" id="cm-estado" role="status"></p>
       </div>
@@ -433,6 +448,19 @@ export function renderCalibracion(app, { estimated, saved, preview, save, reset 
 
   const ajuste = app.querySelector('#cm-ajuste');
   const estado = app.querySelector('#cm-estado');
+  const confirmo = app.querySelector('#cm-confirmo');
+  const mostrarAptitud = () => {
+    const nodo = app.querySelector('[data-cal-estado]');
+    const a = aptitud?.();
+    if (!a) {
+      nodo.textContent = saved ? 'Hay una calibración guardada.' : 'Esta pantalla no está calibrada.';
+      return;
+    }
+    const d = a.clasificacion.diagonalPulgadas;
+    const diagonal = d ? ` Diagonal según la calibración: ${String(d).replace('.', ',')} pulgadas.` : '';
+    nodo.dataset.apta = a.apta ? 'si' : 'no';
+    nodo.textContent = a.apta ? `Calibrada. La pantalla del niño está disponible en este dispositivo.${diagonal}` : `${a.mensaje}${diagonal}`;
+  };
   const show = () => {
     app.querySelector('#cm-valor').textContent =
       `${px.toFixed(1)} px por centímetro · valor estimado para este dispositivo: ${estimated.toFixed(1)}` + (saved ? ' · hay un valor guardado' : '');
@@ -442,23 +470,34 @@ export function renderCalibracion(app, { estimated, saved, preview, save, reset 
     ajuste.value = px;
     preview(px);
     estado.textContent = '';
+    confirmo.checked = false; // cada ajuste nuevo hay que volver a comprobarlo
     show();
   };
   ajuste.oninput = () => set(Number(ajuste.value));
   for (const b of app.querySelectorAll('[data-paso]')) b.onclick = () => set(px + Number(b.dataset.paso));
   app.querySelector('#cm-guardar').onclick = () => {
-    save(px);
+    try {
+      save(px, confirmo.checked);
+    } catch (e) {
+      estado.textContent = `No se guardó. ${e.message}`;
+      estado.dataset.error = '';
+      return;
+    }
+    delete estado.dataset.error;
     saved = px;
     show();
+    mostrarAptitud();
     estado.textContent = 'Calibración guardada en este dispositivo.';
   };
   app.querySelector('#cm-estimado').onclick = () => {
     reset();
     saved = null;
     set(estimated);
-    estado.textContent = 'Se usa el valor estimado.';
+    mostrarAptitud();
+    estado.textContent = 'Calibración borrada. La pantalla del niño queda bloqueada hasta calibrar de nuevo.';
   };
   show();
+  mostrarAptitud();
 }
 
 // ---------- Créditos ----------

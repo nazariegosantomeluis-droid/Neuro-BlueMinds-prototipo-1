@@ -1001,3 +1001,41 @@ html[data-contraste='alto'] .adulto a {
     padding: 0 0.6rem;
   }
 }
+
+/* Fase 4 (DISP-07): calibración. Rectángulo de una tarjeta ID-1 (ISO/IEC 7810: 8,56 × 5,398 cm) para
+   calibrar sin regla; usa la misma variable --cm que los estímulos. */
+.adulto .cal-tarjeta {
+  position: relative;
+  width: calc(var(--cm) * 8.56);
+  height: calc(var(--cm) * 5.398);
+  max-width: 100%;
+  margin: var(--esp-4) 0 var(--esp-3) 0.75rem;
+  border: 2px solid var(--texto);
+  border-radius: calc(var(--cm) * 0.318);
+  background: var(--nb-panel-2);
+}
+.adulto .cal-tarjeta span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-variant-numeric: tabular-nums;
+}
+.adulto .cal-pasos {
+  margin: 0 0 var(--esp-3);
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}
+.adulto [data-cal-estado][data-apta='no'] {
+  padding: var(--esp-2) var(--esp-3);
+  border-left: 4px solid var(--nb-atencion);
+  background: var(--nb-atencion-suave);
+  border-radius: var(--radio-control);
+}
+.adulto #cm-estado[data-error] {
+  color: var(--problema);
+  font-weight: 600;
+}
+.adulto .pantalla-nino-bloqueada {
+  margin: 0 0 var(--esp-3);
+}

@@ -1,6 +1,6 @@
 # Protocolo de prueba en dispositivos físicos (fase 4)
 
-Versión 1 · 2026-12-14 · Rama `revision-especialistas`.
+Versión 2 · 2026-12-15 · Rama `revision-especialistas`. Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
 
 ## 1. Objetivo y alcance
 
@@ -107,9 +107,12 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
    - Navegador actualizado, en ventana normal, no privada.
    - Abrir la aplicación (sección 4), crear la persona y el PIN, y luego «Crear la demostración».
 2. **P-02 Ficha del dispositivo.** En Ajustes → Tableta y revisión → «Ficha del dispositivo para pruebas», tocar «Copiar» y pegar el texto en `results.md`.
-3. **P-03 Calibración.**
-   - Abrir `#calibracion` y poner una regla física sobre la regla de la pantalla. Ajustar hasta que 0 y 5 cm coincidan, y guardar.
-   - **Medir con la regla:** la regla de 5 cm debe medir 5 cm ± 1 mm.
+3. **P-03 Calibración (obligatoria, DISP-07).**
+   - Antes de calibrar, Inicio debe mostrar «La pantalla del niño está bloqueada en este dispositivo», con «Empezar» desactivado.
+   - Abrir `#calibracion`. Poner una regla física sobre la regla de la pantalla, o una tarjeta estándar sobre el rectángulo, y ajustar hasta que coincidan.
+   - Tocar «Guardar» **sin** marcar la casilla: debe decir «No se guardó…». Marcar «Comprobé con una regla o una tarjeta real…» y guardar.
+   - **Medir con la regla:** la regla de 5 cm debe medir 5 cm ± 1 mm, y el rectángulo, 8,56 cm ± 1 mm.
+   - Anotar el «Estado de este dispositivo» que muestra la página: disponible o bloqueado, y la diagonal calculada. Compararla con la diagonal de fábrica del modelo: ± 0,3".
 4. **P-04 Inicio y navegación.**
    - Recorrer los destinos de la barra (inferior en el teléfono) y los secundarios desde «Ir a».
    - Usar el botón Atrás del sistema y el gesto de deslizar desde el borde.
@@ -132,7 +135,7 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
     - Buscar en Actividades, escribir una nota en el menú del terapeuta y cambiar el número de ensayos.
     - Comprobar que el campo activo **no queda tapado** por el teclado.
     - En iPhone y iPad, comprobar que la página **no se amplía sola** al tocar un campo.
-12. **P-12 Pantalla del niño (demostración).** Con la calibración de P-03:
+12. **P-12 Pantalla del niño (demostración).** Solo en tabletas y computadoras: en un teléfono, este paso se sustituye por P-21. Con la calibración de P-03:
     - En Inicio elegir «Demostración (sin niño)», ACT-01 banda B3 y 3 ensayos, y tocar Empezar.
     - **Medir con la regla:**
       - El objetivo circular de la tarea de referencia: 2,5 cm.
@@ -141,7 +144,7 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
     - Tolerancia: ± 1 mm. Hay que anotar el valor medido, no «bien».
     - Tocar las opciones con el dedo y comprobar que cada toque se registra una sola vez.
     - **Mantener pulsado** el botón de la esquina unos 0,8 s: se abre el menú del terapeuta, sin seleccionar texto, sin menú contextual del sistema y sin ampliar la página. Tocar «Reanudar».
-    - Repetir con ACT-08 banda B4 (búsqueda 4 × 4). En un teléfono debe aparecer el aviso de que no cabe antes de empezar; **las opciones nunca deben dibujarse por debajo de 2 cm**.
+    - Repetir con ACT-08 banda B4 (búsqueda 4 × 4). **Las opciones nunca deben dibujarse por debajo de 2 cm**: si no caben, debe aparecer el aviso antes de empezar.
     - Terminar desde el menú (motivo «Fallo técnico») y tocar dos veces la esquina para ver el resumen.
 13. **P-13 Gráficos y evolución.** En el plan de aprendizaje, abrir Mapa (arrastrar, pellizcar, tocar un nodo y un dominio) y Evolución.
 14. **P-14 Persistencia.**
@@ -169,6 +172,17 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
     - El volumen respeta el ajuste.
 20. **P-20 Rendimiento y estabilidad** (sección 7).
 
+21. **P-21 Compuerta de la pantalla del niño (DISP-07 y DISP-08).** En **todos** los dispositivos, y en los modos de demostración y de estudio:
+    - **Sin calibrar:** «Empezar» desactivado, con el motivo y el enlace a la calibración.
+    - **Teléfono, ya calibrado y en las dos orientaciones:** «Empezar» desactivado, con el aviso «La pantalla del niño no se usa en teléfonos». El espacio del adulto debe seguir entero.
+    - **Tableta calibrada, al girarla:** «Empezar» sigue disponible, sin pedir otra calibración.
+    - **En la computadora, al cambiar el zoom del navegador (Ctrl + o Ctrl −):** «Empezar» se desactiva con el aviso «Cambió el zoom…». Al volver al 100 %, vuelve a estar disponible.
+    - **En el iPad, al ampliar con dos dedos:** el aviso «La página está ampliada…». Al volver al tamaño normal, se puede empezar.
+    - **Persistencia:** cerrar y reabrir el navegador mantiene la calibración. «Borrar la calibración» vuelve a bloquear.
+    - Anotar la línea «Pantalla del niño» de la ficha del dispositivo (P-02).
+
+**Umbrales provisionales:** 7" de diagonal calibrada y 500 px CSS de lado corto. Están pendientes de validación física y hay que anotar cualquier tableta bloqueada o teléfono no bloqueado como incidencia **Crítica**. Interesan sobre todo las tabletas de 7 a 8" y los teléfonos plegables.
+
 ## 7. Mediciones de rendimiento
 
 | Medida | Cómo | Tipo |
@@ -189,7 +203,7 @@ Un dispositivo **aprueba** si no tiene ninguna incidencia crítica ni alta abier
 
 | Gravedad | Definición | Ejemplos |
 | --- | --- | --- |
-| **Crítica** | Compromete la medición, los datos o la seguridad | Un estímulo fuera de 2 a 4 cm tras calibrar; un toque registrado dos veces o perdido; datos perdidos al cerrar; datos ficticios mezclados con otro perfil; la aplicación no arranca sin red tras haberla abierto una vez; ACT-18, ACT-19 o ACT-20 utilizables en una sesión clínica |
+| **Crítica** | Compromete la medición, los datos o la seguridad | Un estímulo fuera de 2 a 4 cm tras calibrar; la pantalla del niño abierta sin calibración válida o en un teléfono; una tableta de 8" o más bloqueada; un toque registrado dos veces o perdido; datos perdidos al cerrar; datos ficticios mezclados con otro perfil; la aplicación no arranca sin red tras haberla abierto una vez; ACT-18, ACT-19 o ACT-20 utilizables en una sesión clínica |
 | **Alta** | Impide completar una tarea principal | Un botón que no responde al dedo; el teclado tapa el campo sin forma de verlo; una pantalla en blanco; la barra tapa la última acción |
 | **Media** | La tarea se completa con esfuerzo o error probable | Objetivo táctil de menos de 44 px en una acción frecuente; texto cortado con el tamaño grande; ampliación automática al tocar un campo |
 | **Baja** | Pulido | Alineaciones y espacios |

@@ -20,9 +20,9 @@ Documentos de esta fase:
   - Pruebas de persistencia, sin conexión, red lenta, interrupción, preferencias, descargas, errores y estados vacíos.
 - **Catorce incidencias encontradas en emulación:**
   - **Nueve verificadas o corregidas** (DISP-01 a 06, 11, 12 y 14).
-  - **Dos requieren decisión** porque tocan la medición: DISP-07 y DISP-08, las dos solo en teléfonos.
+  - **DISP-07 y DISP-08 corregidas el 2026-12-15** por decisión de Luis: calibración obligatoria y pantalla del niño bloqueada en teléfonos. Verificadas en emulación; falta la prueba física y la validación de los umbrales provisionales (7" y 500 px CSS).
   - **Tres abiertas de gravedad baja u observación** (DISP-09, DISP-10 y DISP-13).
-- **Recomendación:** apto para que los especialistas lo revisen **en tableta** con datos ficticios. **No apto** todavía para la pantalla del niño en teléfonos. Falta la prueba física de las tabletas antes de cualquier uso con niños (sección 7).
+- **Recomendación:** apto para que los especialistas lo revisen **en tableta calibrada** con datos ficticios. En teléfonos la pantalla del niño ya no se abre, y el espacio del adulto sigue disponible. Antes de cualquier uso con niños falta la prueba física de las tabletas (sección 7).
 
 ## 2. Validación técnica frente a validación clínica o educativa
 
@@ -36,7 +36,11 @@ Esta fase es **validación técnica**: comprueba si la aplicación funciona, si 
 | `src/ficha-dispositivo.js` (nuevo) y Ajustes → Tableta y revisión | Ficha copiable con modelo, sistema, navegador, pantalla, escala, calibración, contexto seguro, trabajador de servicio y persistencia. No lee personas, niños ni sesiones | No |
 | `src/diseno/sistema.css`, `src/styles.css` | DISP-02, 04, 05, 11 y 14: letra de 16 px en los filtros y en el padrón; zonas de toque de 44 px (navegación, enlaces sueltos, pastillas, casillas y radios); margen al saltar a una sección; barra de tableta en vertical sin pestañas cortadas | No |
 | `src/inteligencia/mapa-pantalla.js`, `aprendizaje.css` | DISP-03 y 06: zona de toque invisible en los nodos del mapa; tarjetas de Evolución con ancho máximo | No |
-| `src/inicio.js`, `src/inicio-centro.js` | DISP-07: aviso «Pantalla sin calibrar» destacado y pendiente «Atender» (solo texto) | No |
+| `src/aptitud-pantalla.js` (nuevo) | DISP-07 y DISP-08: una sola decisión. Calibración válida con huella del dispositivo (resolución sin orientación y escala) y clasificación tableta, teléfono o sin confirmar: diagonal calibrada de 7" o más, lado corto de 500 px o más y navegador no móvil. Si no se confirma, bloquea | No: decide si se puede empezar; no cambia tamaños ni criterios |
+| `src/app.js` | Compuerta en `start()`, `empezarSesion()`, `montarNino()` y `#pausa`; guardado de la calibración con su huella y comprobación de escritura; el inicio se redibuja si cambia la aptitud (por zoom o pantalla), respetando el PIN | No |
+| `src/paginas.js` (calibración) | Pasos numerados, tarjeta estándar de 8,56 cm, confirmación física obligatoria, estado del dispositivo, «Borrar la calibración» en lugar de «Volver al valor estimado» | No |
+| `src/ficha-dispositivo.js` | La ficha incluye la decisión: disponible o bloqueada, la clase y la diagonal | No |
+| `src/inicio.js`, `src/inicio-centro.js` | DISP-07 y DISP-08: «Empezar» desactivado con el motivo y el enlace a la calibración; pendiente «Pantalla sin calibrar» o «La pantalla del niño no se usa en teléfonos» | No |
 | `src/app.js` | DISP-12: el salto a una sección del inicio va después de subir la página; la ficha del dispositivo se conecta a Ajustes | No |
 | `src/paginas.js`, `src/app.js`, `src/inicio-centro.js` | Clase `nb-enlace` en tres enlaces sueltos | No |
 | `sw-archivos.json`, `sw.js` | Lista regenerada (485 archivos) | No |
@@ -60,19 +64,21 @@ Las cifras vienen de `results.md`. Lo que se midió con instrumentos se distingu
 | Foco con teclado | 305 elementos por perfil: ninguno tapado y todos con indicador visible | Instrumental (E) |
 | axe-core, WCAG 2.1 AA (después de todas las correcciones) | 0 violaciones en las siete pantallas a 1440 y 390 px; 0 errores en 21 rutas | Instrumental (E) |
 | Estímulos en tabletas y computadoras (24 sesiones) | Objetivo de 2,50 a 2,63 cm y opciones de 2,19 a 4,21 cm (4,00 como máximo calibrado); todo dentro de la pantalla; menú con pulsación larga; 0 animaciones | Calculado (E) |
-| Estímulos en teléfonos | Sin calibrar, de 1,00 a 1,76 cm (**DISP-07**). Calibrado en horizontal, el objetivo se sale en parte (**DISP-08**). En vertical, calibrado, aparece el aviso de que no caben | Calculado (E) |
+| Estímulos en teléfonos | **Antes de la corrección:** sin calibrar, de 1,00 a 1,76 cm (DISP-07); calibrado en horizontal, el objetivo se salía en parte (DISP-08). **Ahora:** la pantalla del niño no se abre en teléfonos, ni en vertical ni en horizontal, ni con una calibración falseada (`results.md`, sección 9) | Calculado e instrumental (E) |
 | Persistencia al cerrar y reabrir | Supera: PIN, niño, 12 sesiones y contraste conservados | Instrumental (E) |
 | Sin conexión | Supera después de DISP-01: arranque, siete pantallas, sesión de demostración y vuelta de la red | Instrumental (E) |
 | Red lenta (sin compresión, CPU × 4) | Navegación por debajo de 0,4 s; primera carga de 20 s con 4G lento y 72 s con 3G (DISP-13) | Instrumental (E) |
 | Descargas, archivo inválido, estados vacíos y rutas inexistentes | Todo supera; mensajes claros, sin pantalla en blanco | Instrumental (E) |
 | Contraste alto, texto muy grande y movimiento reducido en el teléfono | Sin desplazamiento horizontal; 0 transiciones con movimiento reducido | Instrumental (E) |
 | Saltos a secciones | El título ya no queda tapado y «Nueva sesión» sí baja (DISP-11 y DISP-12) | Instrumental (E) |
+| Compuerta DISP-07 y DISP-08, de extremo a extremo (18 casos) | Tableta sin calibrar bloqueada; tableta calibrada abre; la rotación no exige recalibrar; el zoom invalida (y el botón se actualiza solo); registro roto o viejo bloqueado; teléfonos bloqueados en las dos orientaciones y con calibración falseada; navegación directa sin acceso; la calibración persiste; el modo de estudio decide igual | Instrumental (E) |
 | **Cualquier prueba física** | **Pendiente** | — |
 
 ## 5. Dispositivos pendientes
 
-Todos los físicos: F1 a F5 de `results.md`. En cada uno faltan P-01 a P-20. Son críticos para la decisión:
+Todos los físicos: F1 a F5 de `results.md`. En cada uno faltan P-01 a P-21. Son críticos para la decisión:
 
+- **P-03 y P-21** (calibración obligatoria y compuerta) en las dos tabletas, en un teléfono y en una computadora con zoom, para validar los umbrales provisionales.
 - **P-12 con regla** (tamaño real de los estímulos tras calibrar) en las dos tabletas.
 - **P-11** (teclado virtual y ampliación al tocar un campo) en Safari para iPad.
 - **P-18** con VoiceOver y TalkBack.
@@ -84,8 +90,8 @@ Todos los físicos: F1 a F5 de `results.md`. En cada uno faltan P-01 a P-20. Son
 | Riesgo | Por qué sigue | Qué lo reduce |
 | --- | --- | --- |
 | Safari (iPadOS e iOS) se comporta distinto de Chromium | Aquí solo hay Chromium; WebKit no está instalado | P-01 a P-20 en un iPad real |
-| Teléfonos sin calibrar: estímulos a la mitad (DISP-07) | Corregirlo cambia la medición | Decisión de Luis y los especialistas; mientras tanto, la pantalla del niño solo en tabletas y calibrada |
-| Referencia fuera de la pantalla en teléfonos en horizontal (DISP-08) | Corregirlo cambia la regla de inicio de sesión | Igual que DISP-07 |
+| Umbrales de la compuerta (7" de diagonal calibrada, 500 px CSS de lado corto) | Provisionales: no hay dispositivos físicos | P-21 con tabletas de 7 a 8", teléfonos grandes y plegables; cualquier error de clasificación es Crítico |
+| Calibración mal hecha por el adulto | La aplicación no puede verificar la medida física; solo exige la confirmación | P-03 mide la regla y la tarjeta con una regla real; la diagonal calculada se compara con la de fábrica (± 0,3"); la comprobación del lado corto impide que una calibración equivocada abra la pantalla en un teléfono |
 | Borrado de los datos del sitio por el sistema | Depende del navegador y de si la aplicación está instalada; el almacenamiento persistente se pide, pero el sistema puede negarlo | Instalarla (Añadir a pantalla de inicio), exportar a diario (ya avisado) y P-14 en físico |
 | Latencia del dedo a la pantalla | No se mide en emulación | `#latencia` con cámara lenta o Arduino (H8.2), una vez por modelo |
 | Red lenta medida con latencia artificial | La espera la mete el arnés; no es una red real | P-20 con datos móviles reales |
@@ -97,5 +103,5 @@ Todos los físicos: F1 a F5 de `results.md`. En cada uno faltan P-01 a P-20. Son
   - Los estímulos están dentro de 2 a 4 cm en las dos tabletas, en las dos orientaciones, calibradas o sin calibrar.
   - Funciona sin conexión y los datos persisten.
   - Antes de la reunión conviene hacer, como mínimo, P-01 a P-13 en una tableta física (unos 45 minutos) y anotarlo en `results.md`.
-- **Pantalla del niño en teléfonos: no**, hasta decidir DISP-07 y DISP-08.
+- **Pantalla del niño en teléfonos: no.** Ahora lo impide la aplicación (DISP-08). Los teléfonos sirven para el espacio del adulto.
 - **Uso con niños reales: no.** Esta fase no lo autoriza. Faltan la prueba física, la revisión de los especialistas, la revisión legal y las compuertas ya documentadas (ACT-18, ACT-19 y ACT-20 siguen bloqueadas).

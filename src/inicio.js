@@ -278,6 +278,10 @@ export function renderInicio(app, ctx, msg = '') {
   const deUsoPosterior = Boolean(ficha && requiereModoExperto(ficha, state.estudio));
   const problemas = [...(state.problemas[actividad] ?? []), ...(state.problemas.items ?? []), ...(deUsoPosterior ? (state.problemas.posteriores ?? []) : [])];
   const lista = Boolean(ficha && !problemas.length);
+  // DISP-07 y DISP-08: la decisión la toma app.js (aptitud-pantalla.js); aquí solo se muestra.
+  const bloqueoNino = ctx.aptitud && !ctx.aptitud.apta ? ctx.aptitud.mensaje : '';
+  // En un teléfono el título ya dice qué pasa; el texto dice por qué.
+  const detalleBloqueo = ctx.aptitud?.clasificacion?.clase === 'telefono' ? `${ctx.aptitud.clasificacion.motivo} El espacio del adulto sigue disponible.` : bloqueoNino;
   const forzado = lista && deUsoPosterior;
   const banda0 = lista ? (ficha.bandas.find((b) => b.id === f.banda) ?? ficha.bandas[0]) : null;
   const modalidad0 = lista ? (ficha.modalidades.includes(f.modalidad) ? f.modalidad : ficha.modalidades[0]) : null;
@@ -319,7 +323,8 @@ export function renderInicio(app, ctx, msg = '') {
             <strong>${lista ? `${esc(ficha.id)} · ${esc(ficha.nombre)}` : 'Elige una actividad'}</strong>
             <span id="resumen-ajustes">${lista ? esc(resumenAjustes(ficha, banda0, modalidad0, f.ensayos ?? ficha.ensayosPorBloque)) : ''}</span>
           </p>
-          <button type="submit" class="primario" ${lista ? '' : 'disabled'}>Empezar</button>
+          ${bloqueoNino ? `<p class="nb-compuerta pantalla-nino-bloqueada" role="note" id="pantalla-nino-motivo" data-pantalla-nino-bloqueada><strong>${ctx.aptitud.clasificacion?.clase === 'telefono' ? 'La pantalla del niño no se usa en teléfonos.' : 'La pantalla del niño está bloqueada en este dispositivo.'}</strong> ${esc(detalleBloqueo)} <a href="#calibracion">Ir a la calibración</a></p>` : ''}
+          <button type="submit" class="primario" ${lista && !bloqueoNino ? '' : 'disabled'}${bloqueoNino ? ' aria-describedby="pantalla-nino-motivo"' : ''}>Empezar</button>
         </div>
       </form>
       ${
@@ -330,7 +335,7 @@ export function renderInicio(app, ctx, msg = '') {
                  <div id="previa">${previaHTML({ ficha, banda: banda0, items: state.items, modalidad: modalidad0 })}</div>
                  <p class="meta" id="previa-pie">${esc(pieDePrevia(state, ficha, banda0, modalidad0))}</p>
                  <p class="nota-pantalla" id="previa-ajuste" role="status" ${avisoDeAjuste(ficha, banda0) ? '' : 'hidden'}>${esc(avisoDeAjuste(ficha, banda0))}</p>
-                 ${ctx.calibrada ? '' : '<p class="previa-calibracion nb-tono-aviso" role="note"><strong>Pantalla sin calibrar.</strong> Los tamaños en centímetros son una estimación pensada para una tableta de unas 10 pulgadas; en un teléfono o en otra tableta pueden quedar mucho más chicos o más grandes. <a href="#calibracion">Calibrarla</a> toma un minuto y hace falta antes de medir.</p>'}
+                 ${ctx.calibrada ? '' : '<p class="previa-calibracion nb-tono-aviso" role="note"><strong>Pantalla sin calibrar.</strong> Esta vista previa usa una estimación; la pantalla del niño no se abre con ella. <a href="#calibracion">Calibrarla</a> con una regla o una tarjeta toma un minuto y hace falta antes de medir.</p>'}
                </section>
              </div>`
           : ''

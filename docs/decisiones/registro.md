@@ -126,3 +126,16 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | F4-04 | El tamaño físico se calcula en emulación con la densidad de fábrica del modelo, y en físico se mide con regla | La emulación no tiene centímetros reales | Dar por bueno el valor sin calibrar |
 | F4-05 | DISP-07 y DISP-08 no se corrigen: se documentan con propuesta y el aviso de calibración se refuerza (solo texto) | Corregirlos cambia la estimación de tamaño o la regla de inicio de sesión, que el encargo protege | Cambiar `cm.estimated()` o `comprobarPantalla` sin revisión |
 | F4-06 | Los teléfonos quedan, por ahora, solo para la parte del adulto | DISP-07 y DISP-08 solo ocurren en teléfonos | Permitir la pantalla del niño en teléfonos con un aviso |
+
+## 2026-12-15 · Fase 4: DISP-07 y DISP-08 (decisión de Luis)
+
+| # | Decisión | Motivo | Alternativa descartada |
+| --- | --- | --- | --- |
+| F4-07 | La pantalla del niño exige una **calibración válida** en todos los modos (demostración, clínico y estudio) | Sin calibrar, la estimación de 10" deja los estímulos a la mitad en un teléfono (DISP-07); Luis pidió bloquear cualquier sesión infantil sin calibración | Exigirla solo en los modos clínico y de estudio |
+| F4-08 | La calibración se guarda con una **huella** (lado corto y lado largo en px CSS, y escala) y deja de valer si cambian; rotar no la invalida | El zoom del navegador y cambiar de pantalla alteran el tamaño físico de los estímulos | Guardar solo los px por cm (versión anterior) |
+| F4-09 | La calibración anterior (solo `nbm.cm`) se trata como inválida: hay que volver a calibrar una vez | No registraba el dispositivo; no se usan dimensiones supuestas | Migrarla en silencio |
+| F4-10 | Para guardar hay que marcar «Comprobé con una regla o una tarjeta real»; la casilla se desmarca si se mueve el ajuste | La aplicación no puede verificar la medida física; la confirmación la hace explícita y queda en la auditoría | Guardar sin confirmación |
+| F4-11 | Clasificación del dispositivo: «tableta» solo si la diagonal calibrada es de 7" o más **y** el lado corto es de 500 px CSS o más **y** el navegador no se declara móvil; si no, bloqueo | La calibración es el único dato físico; las otras dos señales evitan que una calibración equivocada o falseada abra la pantalla en un teléfono | Clasificar por agente de usuario o por píxeles CSS solos |
+| F4-12 | Umbrales de 7" y 500 px **provisionales**, pendientes de validación física (P-21) | No hay dispositivos físicos en esta fase | Darlos por definitivos |
+| F4-13 | Una sola decisión (`aptitud-pantalla.js`) en `start()`, `empezarSesion()`, `montarNino()` y la ruta `#pausa`; la interfaz solo la muestra | Sin atajos por la dirección ni por el formulario | Desactivar solo el botón |
+| F4-14 | `nbm.calibracion` entra en la lista exacta de claves de `localStorage` de la prueba MASVS-STORAGE | Son datos del dispositivo, no de niños; la prueba sigue exigiendo el conjunto exacto | Guardar la calibración en el almacén cifrado (se necesita antes del PIN) |

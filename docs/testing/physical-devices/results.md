@@ -200,3 +200,64 @@ La latencia y el ancho de banda los mete el arnés, petición por petición, **s
   - `test/dispositivos.test.js`: las correcciones DISP-02 a DISP-14 y la preservación de los tamaños de los estímulos.
   - `test/servir-local.test.js`.
   - `test/ficha-dispositivo.test.js`.
+
+## 9. Compuerta de la pantalla del niño: DISP-07 y DISP-08 (E · de extremo a extremo · 2026-12-15)
+
+Arnés: `herramientas/compuerta.py`. Para cada caso se mira:
+
+- **Botón:** el estado del botón «Empezar» del inicio.
+- **Forzado:** el resultado de **forzar** el inicio, es decir, quitar el `disabled` y enviar el formulario a mano. Así se comprueba que la compuerta de `start()` decide aunque la interfaz se salte.
+
+La calibración se hace desde la página, como un adulto, con el valor de fábrica del modelo y la casilla de confirmación.
+
+| Caso | Dispositivo (emulado) | Modo | Botón | Forzado | Mensaje |
+| --- | --- | --- | --- | --- | --- |
+| Tableta sin calibrar | Galaxy Tab S4, horizontal | Demostración | Desactivado | **No** abre | «Antes de empezar hay que calibrar… Esta pantalla no está calibrada.» |
+| Guardar sin confirmar la medida | Galaxy Tab S4 | Demostración | — | — | «No se guardó. Marca la casilla cuando hayas comprobado la medida…» |
+| Tableta calibrada | Galaxy Tab S4, horizontal | Demostración | Activo | **Abre** la pantalla del niño | — |
+| Cambio de orientación (sin recalibrar) | Galaxy Tab S4, vertical (712 × 1138) | Demostración | Activo | **Abre** | — |
+| Zoom del navegador del 125 % | Galaxy Tab S4 (910 × 570 · 2,81) | Demostración | Desactivado **sin navegar** (el inicio se redibuja) | **No** abre | «…Cambió la resolución de la pantalla desde que se calibró…» |
+| Zoom de vuelta al 100 % | Galaxy Tab S4 | Demostración | Activo | — | — |
+| Registro roto (`{roto`) | Galaxy Tab S4 | Demostración | Desactivado | — | «…Esta pantalla no está calibrada.» |
+| Calibración de la versión anterior (solo `nbm.cm`) | Galaxy Tab S4 | Demostración | Desactivado | — | «…La calibración guardada es de una versión anterior…» |
+| Tableta que se declara «móvil» (`userAgentData.mobile`) | Galaxy Tab S4 (perfil sin ajustar) | Demostración | Desactivado | — | «…El navegador indica que este dispositivo es un teléfono.» |
+| Teléfono en vertical, calibrado | iPhone 13 | Demostración | Desactivado | **No** abre | «…unas 5 pulgadas…; necesita al menos 7.» |
+| Teléfono en vertical, calibrado | Pixel 7 | Demostración | Desactivado | **No** abre | «…unas 5,9 pulgadas…» |
+| Teléfono en horizontal, calibrado | iPhone 13 | Demostración | Desactivado | **No** abre | «…unas 5,4 pulgadas…» |
+| Teléfono con calibración falseada (25 px/cm, «12,1"») | iPhone 13 | Demostración | Desactivado | **No** abre | «…el lado corto de la pantalla (390 px) es de teléfono…» |
+| Navegación directa: `#pausa`, `#nino`, `#sesion`, `#referencia`, `#bloque` | iPhone 13 | Demostración | — | Ninguna abre la pantalla del niño | — |
+| Persistencia: calibrar, cerrar el navegador, reabrir | iPad, vertical (perfil persistente) | Demostración | Activo tras el PIN | **Abre** | — |
+| Modo de estudio, tableta sin calibrar | Galaxy Tab S4 | Estudio | Desactivado | **No** abre | «…no está calibrada.» |
+| Modo de estudio, tableta calibrada | Galaxy Tab S4 | Estudio | Activo | **Abre** | — |
+| Modo de estudio, teléfono | iPhone 13 | Estudio | Desactivado | **No** abre | «…unas 5 pulgadas…» |
+
+**Lectura:**
+
+- Las 18 filas se comportan como pide el encargo, y en todos los casos bloqueados sigue la navegación del adulto.
+- Errores de consola: ninguno, salvo el 404 de `config/investigador.json` que el propio arnés provoca para entrar en el modo de estudio.
+
+**Diferencias de la emulación:**
+
+- **Diagonal de los teléfonos:** en la emulación `screen` mide lo mismo que la ventana (iPhone 13: 390 × 664), así que la diagonal calculada da unas 5" en lugar de 6,1". En un teléfono real `screen` es la pantalla completa. Bloquea igual, porque las dos están por debajo de 7".
+- **Señal «móvil» de la tableta:** los perfiles de tableta de Playwright se declaran «móvil» y la compuerta los bloquea (fila 9). En el resto de las filas se usó el valor real de cada navegador: Chrome en una tableta Android responde `false` y Safari no tiene la señal. Hay que confirmarlo en físico con la ficha del dispositivo (P-02).
+
+**Pruebas automáticas de la compuerta:**
+
+- `test/aptitud-pantalla.test.js` (10), con medidas de fábrica de iPad, Galaxy Tab S4, iPhone 13, Pixel 7 y un portátil:
+  - tableta sin calibrar y calibrada;
+  - calibración inválida (formato viejo, fuera de rango, ilegible, otra pantalla, zoom, ampliación con dos dedos, sin confirmación);
+  - cambio de orientación;
+  - teléfono en vertical, en horizontal y con calibración falseada;
+  - dispositivo desconocido;
+  - persistencia;
+  - independencia del modo.
+- `test/pantalla-nino-compuerta.test.js` (9):
+  - la compuerta va primero en `start()` y `empezarSesion()`, con la última defensa en `montarNino()`;
+  - ninguna ruta abre la pantalla del niño;
+  - `#pausa` pasa por la compuerta;
+  - la misma decisión en todos los modos y sin la estimación;
+  - la calibración se guarda y se comprueba;
+  - el inicio y sus pendientes;
+  - la página de calibración;
+  - la preservación de tamaños y de ACT-18, ACT-19 y ACT-20;
+  - el redibujado al cambiar el zoom respetando el PIN.

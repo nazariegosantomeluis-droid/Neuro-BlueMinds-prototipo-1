@@ -31,6 +31,15 @@ test('sin calibrar lo dice; sin modelo pide anotarlo; no falla sin APIs', async 
   assert.match(t, /ESTIMADO: calibrar antes de medir estímulos/);
   assert.match(t, /no lo da el navegador: anotarlo a mano/);
   assert.match(t, /Almacenamiento persistente: desconocido/);
+  assert.match(t, /Pantalla del niño \(DISP-07 y DISP-08\): desconocido/);
+});
+
+test('la ficha registra la decisión sobre la pantalla del niño', () => {
+  const base = { fecha: 'x', version: '1', ua: '', pantalla: { ancho: 390, alto: 844 }, escala: 3, ventana: { ancho: 390, alto: 664 }, orientacion: 'vertical', cmPx: 60.4, calibrada: true };
+  const tel = fichaDispositivo({ ...base, aptitud: { apta: false, clasificacion: { clase: 'telefono', diagonalPulgadas: 6.1 }, calibracion: { estado: 'valida' } } });
+  assert.match(tel, /Pantalla del niño \(DISP-07 y DISP-08\): BLOQUEADA \(teléfono, 6,1" según la calibración; calibración: valida\)/);
+  const tab = fichaDispositivo({ ...base, aptitud: { apta: true, clasificacion: { clase: 'tableta', diagonalPulgadas: 10.2 }, calibracion: { estado: 'valida' } } });
+  assert.match(tab, /disponible \(tableta, 10,2" según la calibración\)/);
 });
 
 test('la ficha no toma datos de personas, niños ni sesiones', () => {

@@ -29,7 +29,8 @@ test('MASVS-CODE: sin eval, sin new Function, sin document.write y sin pedidos a
 test('MASVS-STORAGE: los datos de niños solo van al almacén cifrado; localStorage, solo preferencias', () => {
   const app = leer('src/app.js');
   const claves = [...app.matchAll(/prefs\.(?:set|get)\('([^']+)'/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(claves)].sort(), ['nbm.cm', 'nbm.sesiones', 'nbm.volumen']);
+  // nbm.calibracion (fase 4, DISP-07): px por cm y huella de la pantalla; datos del dispositivo, no de niños.
+  assert.deepEqual([...new Set(claves)].sort(), ['nbm.calibracion', 'nbm.cm', 'nbm.sesiones', 'nbm.volumen']);
   for (const [f, src] of codigo) {
     if (['src/almacen.js', 'src/engine/logger.js', 'src/app.js', 'src/revision.js', 'src/modo-experto.js'].includes(f)) continue;
     assert.doesNotMatch(src, /localStorage|sessionStorage|indexedDB/, `${f} no guarda nada por su cuenta`);

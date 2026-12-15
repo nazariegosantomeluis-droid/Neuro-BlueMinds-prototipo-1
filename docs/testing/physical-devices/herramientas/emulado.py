@@ -159,6 +159,11 @@ async def perfil(p, b, nombre, disp, ppp):
     css_cm = ppp / d.get('device_scale_factor', 1) / 2.54 if ppp != 96 else 96 / 2.54
     ctx = await b.new_context(**d, ignore_https_errors=True, service_workers='block', locale='es-MX')
     await ctx.route('https://autipal.local/**', servir)
+    # Señal «móvil» real de cada navegador (ver compuerta.py): tabletas Android false, Safari sin ella.
+    if isinstance(disp, str) and 'Galaxy Tab' in disp:
+        await ctx.add_init_script('if (globalThis.NavigatorUAData) Object.defineProperty(NavigatorUAData.prototype, "mobile", { get: () => false });')
+    elif isinstance(disp, str) and ('iPad' in disp or 'iPhone' in disp):
+        await ctx.add_init_script('Object.defineProperty(Navigator.prototype, "userAgentData", { get: () => undefined });')
     pg = await ctx.new_page(); errores = []; actual = {'r': nombre}
     escuchar(pg, errores, actual)
     t0 = time.perf_counter(); pin = await preparar(pg); prep = round((time.perf_counter() - t0) * 1000)
@@ -193,7 +198,12 @@ async def perfil(p, b, nombre, disp, ppp):
     # Pantalla del niño: primero sin calibrar (estimación), después con la calibración de fábrica.
     for calib in ('estimado', 'fabrica'):
         if calib == 'fabrica':
-            await pg.evaluate(f"localStorage.setItem('nbm.cm', '{css_cm:.3f}')"); await pg.reload(); await pg.wait_for_timeout(1200)
+            # Calibración como la haría el adulto (DISP-07): valor de fábrica, confirmado, desde la página.
+            await pg.goto(BASE + 'index.html#calibracion'); await pg.wait_for_timeout(800)
+            await pg.evaluate(f"(() => {{ const r = document.querySelector('#cm-ajuste'); r.value = '{css_cm:.1f}'; r.dispatchEvent(new Event('input')); }})()")
+            await pg.check('#cm-confirmo'); await pg.click('#cm-guardar'); await pg.wait_for_timeout(400)
+            r['calibracion'] = await pg.inner_text('[data-cal-estado]')
+            await pg.goto(BASE + 'index.html#inicio'); await pg.reload(); await pg.wait_for_timeout(1200)
             r['tras_recarga'] = (await pg.inner_text('body'))[:160]
             if await pg.locator('input[name=pin], input[name=confirmar]').count():
                 await pg.fill('input[name=pin], input[name=confirmar]', pin); await pg.click('button[type=submit]'); await pg.wait_for_timeout(1200)

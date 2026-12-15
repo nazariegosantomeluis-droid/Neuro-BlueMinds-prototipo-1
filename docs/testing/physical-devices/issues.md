@@ -13,8 +13,8 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
 | DISP-04 | Baja | E | P-04 | Navegación superior a 40 px y tres enlaces sueltos de 17 a 25 px | Verificada (E) |
 | DISP-05 | Baja | E | P-11 | Pastillas, opciones de banda y de actividad y casillas a 40 px de alto | Verificada (E) |
 | DISP-06 | Baja | E | P-18 | Con texto «muy grande», las tarjetas de Evolución ocupan más que la pantalla del teléfono | Verificada (E) |
-| DISP-07 | **Crítica en teléfonos** | E | P-12 | Sin calibrar, la estimación supone una tableta de 10" y en un teléfono los estímulos salen a la mitad (opción de 1,0 cm en lugar de 2) | **Requiere decisión**; el aviso se reforzó |
-| DISP-08 | **Alta en teléfonos en horizontal** | E | P-12 | La comprobación de pantalla no incluye la tarea de referencia: con menos de unos 7,5 cm de alto, el objetivo de 2,5 cm queda en parte fuera de la pantalla | **Requiere decisión** |
+| DISP-07 | **Crítica en teléfonos** | E | P-12 | Sin calibrar, la estimación supone una tableta de 10" y en un teléfono los estímulos salen a la mitad (opción de 1,0 cm en lugar de 2) | **Corregida (2026-12-15): calibración obligatoria**; verificada (E); falta F |
+| DISP-08 | **Alta en teléfonos en horizontal** | E | P-12 | La comprobación de pantalla no incluye la tarea de referencia: con menos de unos 7,5 cm de alto, el objetivo de 2,5 cm queda en parte fuera de la pantalla | **Corregida (2026-12-15): pantalla del niño bloqueada en teléfonos**; verificada (E); umbral de 7" provisional; falta F |
 | DISP-09 | Baja | E | P-12 | El menú del terapeuta parte los motivos de pausa en dos renglones y el control segmentado pierde su forma | Abierta |
 | DISP-10 | Observación | E | P-20 | Al recargar a mitad de una sesión, esta queda en la lista con «0 ensayos en 0 bloques», sin decir que se interrumpió | Abierta: repetir en un dispositivo físico |
 | DISP-11 | Media | E | P-10 | Al saltar a una sección de Ajustes, la barra fija de arriba tapa su título (WCAG 2.4.11) | Verificada (E) |
@@ -100,39 +100,87 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
   - Los de la barra de vistas son de un carril con desplazamiento lateral, así diseñado.
   - En ninguno de los dos casos hay desplazamiento horizontal de la página.
 
-## DISP-07 · Teléfono sin calibrar: estímulos a la mitad (Crítica en teléfonos · E · P-12) · Requiere decisión
+## DISP-07 · Teléfono sin calibrar: estímulos a la mitad (Crítica en teléfonos · E · P-12) · Corregida; verificada (E)
+
+### Hallazgo (2026-12-15)
 
 - **Pasos:** perfil iPhone 13 en vertical, sin calibrar; Demostración, ACT-01 banda B3, 3 ensayos.
-- **Esperado:** objetivo de referencia de 2,5 cm y opciones de 2 a 4 cm, o el aviso de que no caben.
 - **Obtenido** (calculado con la densidad de fábrica, 460 ppp con escala 3, que da 60,4 px CSS por cm):
-  - Objetivo de referencia: 1,26 cm.
-  - Opciones: 1,00 cm.
-  - La sesión empieza sin el aviso de que no caben, porque la estimación cree que la pantalla es más grande.
-  - En el Pixel 7 sí aparece el aviso, pero con medidas equivocadas («11,2 × 22,8 cm» para una pantalla de unos 6,6 × 13,4 cm).
-- **Causa:** sin calibrar, `cm.estimated()` (`src/app.js`) supone una diagonal de 10 pulgadas en cualquier pantalla táctil. En las tabletas de 10" el error es pequeño (+2 % en el iPad y +5 % en el Galaxy Tab S4), así que las opciones siguen por encima de 2 cm. En un teléfono el error es de alrededor del 50 %.
-- **Por qué no se corrigió:**
-  - Arreglarlo exige cambiar la estimación, lo que cambia el tamaño de los estímulos en todos los dispositivos sin calibrar.
-  - La alternativa es impedir sesiones sin calibrar, lo que cambia la regla de inicio de sesión.
-  - Las dos opciones tocan la medición, y el encargo pide no cambiarlas sin una revisión específica.
-- **Mitigación aplicada (solo texto):**
-  - El inicio muestra el aviso «Pantalla sin calibrar» destacado. Dice que la estimación supone una tableta de 10" y que hay que calibrar antes de medir.
-  - En los pendientes de Inicio pasa a «Atender».
-- **Propuestas para decidir** (Luis y especialistas):
-  1. Exigir la calibración antes de cualquier sesión con un niño, en modo clínico y de estudio, dejando la demostración libre.
-  2. No permitir la pantalla del niño en dispositivos de menos de unas 7 pulgadas.
+  - Objetivo de referencia: 1,26 cm. Opciones: 1,00 cm.
+  - La sesión empezaba sin el aviso de que no caben.
+- **Causa:** sin calibrar, `cm.estimated()` supone una diagonal de 10" en cualquier pantalla táctil. El error en un teléfono ronda el 50 %.
 
-  Mientras tanto, el protocolo dice que **los teléfonos solo sirven para la parte del adulto**.
+### Corrección: calibración obligatoria (decisión de Luis, 2026-12-15)
 
-## DISP-08 · Objetivo de referencia fuera de la pantalla (Alta en teléfonos en horizontal · E · P-12) · Requiere decisión
+1. **Bloqueo del inicio sin calibración válida**, en todos los modos (demostración, clínico y estudio):
+   - La decisión está en `src/aptitud-pantalla.js` y se aplica en `src/app.js`, en `start()` y `empezarSesion()`, **antes de cualquier otra cosa**.
+   - Hay una última defensa en `montarNino()`, el único punto que dibuja la pantalla del niño, y otra en la ruta `#pausa`.
+   - En Inicio, «Empezar» queda desactivado y se muestra el motivo, con un enlace a la calibración.
+2. **Proceso de calibración comprensible** (`#calibracion`):
+   - Cuatro pasos numerados, con regla o con tarjeta estándar (ID-1, 8,56 cm, ISO/IEC 7810).
+   - Una casilla obligatoria: «Comprobé con una regla o una tarjeta real…». Se desmarca sola si se mueve el ajuste.
+   - El estado del dispositivo aparece arriba: disponible o bloqueado, con el motivo y la diagonal calculada.
+3. **Resultado asociado al dispositivo:**
+   - Se guarda en `localStorage`, clave `nbm.calibracion`: versión, px por cm, **huella** (lado corto y lado largo de la pantalla en px CSS y escala), método y fecha.
+   - Al guardar se relee para comprobar que quedó escrito.
+   - Son datos del dispositivo, no de niños. La prueba MASVS-STORAGE se actualizó para admitir esa clave y sigue exigiendo el conjunto exacto.
+4. **Invalidación:** la calibración deja de valer si cambian la resolución de la pantalla o la escala (por ejemplo, con el zoom del navegador), si está fuera de rango, si su formato es otro o si es la de antes (solo `nbm.cm`, sin huella). La ampliación con dos dedos no la invalida, pero no deja empezar hasta volver al tamaño normal. Rotar la pantalla **no** la invalida, porque la huella no depende de la orientación.
+5. **Sin dimensiones supuestas:** la estimación de 10" ya solo se usa para las pantallas del adulto (vista previa y galería). La pantalla del niño no se abre con ella. «Volver al valor estimado» pasa a ser «Borrar la calibración», que bloquea.
+6. **Mensajes:**
+   - Sin calibrar.
+   - Calibración de otra versión.
+   - Fuera de rango.
+   - Cambió la resolución.
+   - Cambió el zoom o la escala.
+   - Página ampliada.
+   - No se pudo guardar (almacenamiento bloqueado o lleno).
+   - Falta la confirmación física.
 
-- **Pasos:** iPhone 13 y Pixel 7 en horizontal, **calibrados** con su densidad de fábrica; Demostración, ACT-01.
-- **Obtenido:** el objetivo de 2,5 cm de la tarea de referencia queda en parte fuera de la pantalla en la fila de arriba o la de abajo.
-- **Causa:**
-  - La referencia reparte el objetivo en una cuadrícula de 4 × 3 sobre toda la pantalla (`src/referencia.css`). Con 342 px de alto (unos 5,7 cm), el centro de la primera fila queda a 0,95 cm del borde y el radio es de 1,25 cm.
-  - `comprobarPantalla` (`src/ajuste-pantalla.js`) solo comprueba que quepan las opciones de la actividad, no la referencia.
-- **Por qué no se corrigió:** achicar el objetivo cambia un estímulo, e incluir la referencia en la comprobación cambia la regla de inicio de sesión.
-- **Propuesta:** que la comprobación exija también el alto de la referencia (3 × 2,5 cm más márgenes) y, si no cabe, muestre el mismo aviso que ya existe para las opciones.
-- **Alcance:** no ocurre en ninguna de las tabletas probadas, en ninguna orientación.
+**Pruebas:**
+
+- `test/aptitud-pantalla.test.js` (10 pruebas) y `test/pantalla-nino-compuerta.test.js` (9).
+- De extremo a extremo (E), con `herramientas/compuerta.py`, en `results.md`, sección 9.
+
+**Queda para la prueba física:**
+
+- Medir con regla, en P-03 y P-12, que la calibración guardada da estímulos de 2 a 4 cm.
+- Comprobar en Safari (iPad) que `screen.width` y `screen.height` no cambian con la barra de pestañas y que el zoom del navegador invalida la calibración como en Chromium.
+
+## DISP-08 · Objetivo de referencia fuera de la pantalla (Alta en teléfonos en horizontal · E · P-12) · Corregida; verificada (E)
+
+### Hallazgo (2026-12-15)
+
+- **Pasos:** iPhone 13 y Pixel 7 en horizontal, calibrados con su densidad de fábrica; Demostración, ACT-01.
+- **Obtenido:** el objetivo de 2,5 cm de la referencia queda en parte fuera de la pantalla, porque `comprobarPantalla` no incluye la referencia.
+
+### Corrección: la pantalla del niño no se usa en teléfonos (decisión de Luis, 2026-12-15)
+
+1. **Bloqueo en teléfonos:** con la misma compuerta de DISP-07; el espacio del adulto sigue completo (navegación, Niños, Sesiones, Panel, Ajustes y datos).
+2. **Vertical y horizontal:** la clasificación usa la pantalla completa sin importar la orientación (lado corto y lado largo), así que da lo mismo en las dos.
+3. **No se confía solo en el agente de usuario ni en las dimensiones CSS.** Los píxeles CSS no dicen cuánto mide la pantalla. El dato físico es la **calibración**: diagonal física = √(lado corto² + lado largo²) ÷ px por cm ÷ 2,54.
+4. **Clasificación explícita y verificable** (`clasificarDispositivo`):
+   - «Tableta» solo si se cumplen las tres condiciones:
+     - calibración válida y diagonal calibrada de **7" o más**;
+     - lado corto de la pantalla de 500 px CSS o más;
+     - el navegador no se declara móvil (`navigator.userAgentData.mobile`; Safari no lo da).
+   - Si cualquiera de las tres dice «teléfono», o si falta la calibración, se bloquea.
+   - La ficha del dispositivo muestra la clasificación y la diagonal.
+5. **Bloqueo si no se puede confirmar:** sin calibración, con calibración inválida o sin datos de pantalla, la clase es «sin confirmar» y se bloquea.
+
+**Umbral provisional, pendiente de validación física:**
+
+- **7"** es el límite de diagonal. Los teléfonos actuales miden de unos 4,7" a 6,9" y las tabletas pequeñas, 8" o más.
+- **500 px CSS** es el límite del lado corto. Los teléfonos miden de 360 a 430 px y las tabletas 600 px o más.
+- Hay que confirmar los dos en P-02 y P-12 con tabletas pequeñas (8") y con teléfonos grandes o plegables.
+- Los teléfonos plegables abiertos (unos 7,6" y lado corto de unos 600 px) **pasarían** como tableta. Queda anotado como riesgo hasta probarlos.
+
+**Pruebas:**
+
+- `test/aptitud-pantalla.test.js`: teléfono en vertical, en horizontal y con calibración falseada; dispositivo desconocido; misma decisión en cualquier modo.
+- `test/pantalla-nino-compuerta.test.js`: navegación directa, envío forzado del formulario y la ruta `#pausa`.
+- De extremo a extremo (E): `results.md`, sección 9.
+
+**Nota sobre la emulación:** los perfiles de tableta de Playwright se declaran «móvil» (`userAgentData.mobile = true`), y la compuerta los bloquea, que es lo correcto ante esa señal. Chrome en una tableta Android real responde `false`. En el arnés se fija el valor real de cada modelo, y hay que confirmarlo en físico con la ficha del dispositivo (P-02).
 
 ## DISP-09 · Motivos de pausa en dos renglones (Baja · E · P-12) · Abierta
 

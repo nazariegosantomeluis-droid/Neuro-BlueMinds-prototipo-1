@@ -359,6 +359,7 @@
   "src/almacen.js",
   "src/alternancia.js",
   "src/app.js",
+  "src/aptitud-pantalla.js",
   "src/auditoria.js",
   "src/autoprueba.js",
   "src/biblioteca/biblioteca-pantalla.js",

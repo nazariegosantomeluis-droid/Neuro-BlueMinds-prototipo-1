@@ -5,6 +5,14 @@
 
 const si = (v) => (v === null || v === undefined ? 'desconocido' : v ? 'sí' : 'no');
 
+const CLASE = { tableta: 'tableta', telefono: 'teléfono', desconocido: 'sin confirmar' };
+const pantallaNino = (a) => {
+  if (!a) return 'desconocido';
+  const d = a.clasificacion?.diagonalPulgadas;
+  const clase = `${CLASE[a.clasificacion?.clase] ?? 'sin confirmar'}${d ? `, ${String(d).replace('.', ',')}" según la calibración` : ''}`;
+  return a.apta ? `disponible (${clase})` : `BLOQUEADA (${clase}; calibración: ${a.calibracion?.estado ?? '?'})`;
+};
+
 // e: lo leído del navegador (leerEntorno). Devuelve el texto de la ficha, una línea por dato.
 export function fichaDispositivo(e) {
   const lineas = [
@@ -20,6 +28,7 @@ export function fichaDispositivo(e) {
     ['Orientación', e.orientacion],
     ['Píxeles CSS por cm', `${Number(e.cmPx).toFixed(2)} (${e.calibrada ? 'calibrado en este dispositivo' : 'ESTIMADO: calibrar antes de medir estímulos'})`],
     ['Pantalla en cm (con ese valor)', `${(e.ventana.ancho / e.cmPx).toFixed(1)} × ${(e.ventana.alto / e.cmPx).toFixed(1)}`],
+    ['Pantalla del niño (DISP-07 y DISP-08)', pantallaNino(e.aptitud)],
     ['Puntero principal', e.tactil ? 'táctil (grueso)' : 'fino (ratón o lápiz)'],
     ['Contexto seguro', si(e.seguro)],
     ['Trabajador de servicio activo', si(e.trabajador)],
@@ -54,6 +63,7 @@ export async function leerEntorno(extra, w = globalThis) {
     orientacion: mm('(orientation: portrait)') ? 'vertical' : 'horizontal',
     cmPx: extra.cmPx,
     calibrada: Boolean(extra.calibrada),
+    aptitud: extra.aptitud ?? null,
     tactil: mm('(pointer: coarse)'),
     seguro: w.isSecureContext ?? null,
     trabajador: Boolean(w.navigator?.serviceWorker?.controller),

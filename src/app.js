@@ -50,6 +50,7 @@ import { correrAutoprueba, firmaDeTableta, vigente, paraLaSesion, AUTOPRUEBA_KEY
 import { tabletaDe } from './dispositivo.js';
 import { renderClinico, APOYO_PREF, leerPlanes } from './clinico/clinico-pantalla.js';
 import { leerEntorno } from './ficha-dispositivo.js';
+import { aptitudPantallaNino, crearCalibracion, huellaPantalla, leerCalibracion } from './aptitud-pantalla.js';
 import { renderPersonas, aplicarPreferenciasVisuales, CLAVE_CONTRASTE, CLAVE_TEXTO } from './personas-pantalla.js';
 import { PLANES_KEY } from './clinico/n-de-1.js';
 import { startBlock, NO_AUDIO_MSG, NO_AUDIO_SESION_MSG } from './engine/trial.js';
@@ -210,6 +211,28 @@ const cm = {
   set: (px) => document.documentElement.style.setProperty('--cm', `${px}px`),
 };
 const applyCm = () => cm.set(cm.saved() ?? cm.estimated());
+
+// DISP-07 y DISP-08 (fase 4): la pantalla del niño solo se abre en una tableta con una calibración
+// válida para este dispositivo. La estimación de arriba sirve para las pantallas del adulto, nunca
+// para medir. Mismo criterio en todos los modos (aptitud-pantalla.js).
+const calibracionGuardada = () => leerCalibracion(prefs.get('nbm.calibracion', ''));
+const aptitudNino = () =>
+  aptitudPantallaNino({
+    registro: calibracionGuardada(),
+    legado: cm.saved() !== null && !prefs.get('nbm.calibracion', ''),
+    ancho: screen.width,
+    alto: screen.height,
+    escala: devicePixelRatio,
+    zoom: globalThis.visualViewport?.scale ?? 1,
+    movil: navigator.userAgentData?.mobile,
+  });
+// Única decisión para abrir la pantalla del niño: devuelve el motivo del bloqueo o null.
+function pantallaNinoBloqueada() {
+  const a = aptitudNino();
+  if (a.apta) return null;
+  auditar('pantalla_nino_bloqueada', { calibracion: a.calibracion.estado, clase: a.clasificacion.clase, diagonal: a.clasificacion.diagonalPulgadas });
+  return a.mensaje;
+}
 
 const randomHex = () =>
   [...crypto.getRandomValues(new Uint8Array(4))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -392,6 +415,15 @@ async function init() {
     route();
   });
   addEventListener('hashchange', route);
+  // DISP-07 y DISP-08: si el zoom, la escala o la pantalla cambian mientras el adulto mira el inicio,
+  // el botón Empezar se actualiza (la compuerta de start() decide igual, esto solo evita un botón viejo).
+  let aptaAntes = aptitudNino().apta;
+  addEventListener('resize', () => {
+    const apta = aptitudNino().apta;
+    if (apta === aptaAntes) return;
+    aptaAntes = apta;
+    if (!state.running && (location.hash === '' || location.hash.startsWith('#inicio'))) route(); // route() respeta el bloqueo por PIN
+  });
   route();
 }
 
@@ -529,7 +561,7 @@ function datosCentro() {
     entorno: state.entorno,
     ninos: padron.length,
     sesiones: filas.length,
-    pendientes: pendientesDe({ sesiones: filas, ninos: padron, salidaAviso: enRevision() ? null : (salida?.aviso?.() ?? null), persistente: state.persistente, calibrada: cm.saved() !== null, entorno: state.entorno, escenario: prefs.get(CLAVE_ESCENARIO, ''), estudio: enEstudio() }),
+    pendientes: pendientesDe({ sesiones: filas, ninos: padron, salidaAviso: enRevision() ? null : (salida?.aviso?.() ?? null), persistente: state.persistente, calibrada: aptitudNino().calibracion.estado === 'valida', pantallaNino: aptitudNino(), entorno: state.entorno, escenario: prefs.get(CLAVE_ESCENARIO, ''), estudio: enEstudio() }),
     recientes: recientesDe(filas, { etiqueta }),
     planHref: planNino ? `#aprendizaje?nino=${encodeURIComponent(planNino.codigo)}` : '#ninos',
   };
@@ -562,7 +594,7 @@ function route() {
   let irInicio = null;
   if (ruta === 'galeria' && !state.problemas.items) renderGaleria(app, state, new URLSearchParams(query), { variantes: leerVariantes(almacen.storage) });
   else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
-  else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() })) renderPausa();
+  else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() }) && !pantallaNinoBloqueada()) renderPausa();
   else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state, new URLSearchParams(query));
   else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null, clinico: enClinico() });
   else if (ruta === 'modelos') {
@@ -599,7 +631,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion'), fichaDispositivo: () => leerEntorno({ version: VERSION_APP, modelo: state.modelo, sistema: state.sistema, cmPx: cm.saved() ?? cm.estimated(), calibrada: cm.saved() !== null, persistente: state.persistente ?? null }) });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion'), fichaDispositivo: () => leerEntorno({ version: VERSION_APP, modelo: state.modelo, sistema: state.sistema, cmPx: cm.saved() ?? cm.estimated(), calibrada: aptitudNino().calibracion.estado === 'valida', aptitud: aptitudNino(), persistente: state.persistente ?? null }) });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {
@@ -607,10 +639,20 @@ function route() {
       estimated: cm.estimated(),
       saved: cm.saved(),
       preview: cm.set,
-      save: (px) => prefs.set('nbm.cm', String(px)),
+      aptitud: aptitudNino,
+      // Guarda el valor y la huella del dispositivo; si no se puede, lanza el motivo.
+      save: (px, confirmada) => {
+        const registro = crearCalibracion({ pxPorCm: px, confirmada, huella: huellaPantalla({ ancho: screen.width, alto: screen.height, escala: devicePixelRatio }) });
+        prefs.set('nbm.cm', String(px));
+        prefs.set('nbm.calibracion', JSON.stringify(registro));
+        if (calibracionGuardada()?.fecha !== registro.fecha) throw new Error('El navegador no dejó guardar la calibración (almacenamiento bloqueado o lleno). Sin ella no se puede empezar una sesión.');
+        auditar('calibracion', { pxPorCm: px, huella: registro.huella });
+      },
       reset: () => {
         prefs.set('nbm.cm', '');
+        prefs.set('nbm.calibracion', '');
         applyCm();
+        auditar('calibracion', { borrada: true });
       },
     });
   } else {
@@ -637,7 +679,8 @@ const renderInicio = (msg = '') =>
     {
       state,
       volumen,
-      calibrada: cm.saved() !== null,
+      calibrada: aptitudNino().calibracion.estado === 'valida',
+      aptitud: aptitudNino(),
       centroHTML: () => centroHTML(datosCentro()),
       padron: () => ninos.rows(),
       avisoSinRevision,
@@ -1023,6 +1066,9 @@ function datosDeTableta(codigo) {
 }
 
 async function start(form) {
+  // DISP-07 y DISP-08: antes de todo, en cualquier modo y también entre bloques.
+  const bloqueo = pantallaNinoBloqueada();
+  if (bloqueo) return renderInicio(bloqueo);
   const antes = state.form;
   const f = (state.form = Object.fromEntries(new FormData(form)));
   const ficha = state.fichas[f.actividad];
@@ -1103,6 +1149,8 @@ async function start(form) {
 // ACT-07 (en la familiarización, antes ACT-01). Todos los bloques se preparan antes de empezar, para
 // que la sesión no se detenga entre uno y otro. El adulto no elige actividad, banda ni modalidad.
 async function empezarSesion(form) {
+  const bloqueo = pantallaNinoBloqueada();
+  if (bloqueo) return renderInicio(bloqueo);
   state.form = { ...state.form, ...Object.fromEntries(new FormData(form)) };
   const cfg = state.sesion;
   if (!cfg) return renderInicio(state.problemas.sesion?.[0] ?? 'Falta la estructura de la sesión.');
@@ -1527,6 +1575,13 @@ function confirmarVozGrabada() {
 // una esquina y un botón para pasar al siguiente ítem. apoyo: el botón discreto del apoyo por ensayo
 // (modo clínico, tanda 12).
 function montarNino({ experto = false, claseStage = '', apoyo = false } = {}) {
+  // Última defensa (DISP-07 y DISP-08): si por cualquier camino se llega aquí sin una pantalla apta,
+  // no se dibuja nada para el niño.
+  const bloqueo = pantallaNinoBloqueada();
+  if (bloqueo) {
+    renderInicio(bloqueo);
+    throw new Error('Pantalla del niño bloqueada: ' + bloqueo);
+  }
   app.innerHTML = `
     <div class="nino">
       <div class="stage ${claseStage}" id="stage"></div>
