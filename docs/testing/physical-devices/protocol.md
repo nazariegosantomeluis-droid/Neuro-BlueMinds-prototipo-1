@@ -1,6 +1,6 @@
 # Protocolo de prueba en dispositivos físicos (fase 4)
 
-Versión 3 · 2026-12-15 · Rama `revision-especialistas`. Cambios de la versión 3: P-02 (campos de la ficha), P-08 (ver o iniciar, vista de una sola actividad, constructor con las 20) y P-13 (bloque «Gráficas y redes»). Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
+Versión 3.1 · 2026-12-15 · Rama `revision-especialistas`. Cambio de la versión 3.1: línea base de rendimiento para el rediseño (sección 7). Cambios de la versión 3: P-02 (campos de la ficha), P-08 (ver o iniciar, vista de una sola actividad, constructor con las 20) y P-13 (bloque «Gráficas y redes»). Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
 
 ## 1. Objetivo y alcance
 
@@ -199,6 +199,16 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
 | Red lenta | Android: limitar la red desde `chrome://inspect`. Si no, usar datos móviles con poca señal | Instrumental o subjetiva, según el caso |
 | Interrupción | Recibir una llamada o cambiar de aplicación a mitad de la sesión; volver | Observación |
 | Autoprueba de la tableta | Se corre sola al empezar la primera sesión (cuadros perdidos, frecuencia, reloj). Anotar «apta» o sus motivos | Instrumental (de la aplicación) |
+
+**Línea base para el rediseño (etapa 2, 15 de diciembre de 2026).** La propuesta `docs/propuesta/propuesta.md` (sección C.2) fija una línea base **emulada**: perfil Galaxy Tab S4 en horizontal, service worker bloqueado.
+- **Primera carga:** 4,36 MB en 186 peticiones. Con 4G lento (150 ms y 1,6 Mb/s) y la CPU ×4 tarda 20,5 s; sin limitar, 0,9 s.
+- **Navegación:** de 15 a 432 ms con el perfil lento.
+
+Cuando se implemente el rediseño, cada lote debe cumplir tres condiciones: no crecer más de un 5 % en bytes, no empeorar ninguna navegación más de un 10 % y no cambiar la autoprueba. En la tableta física hay que repetir, con la misma tableta y el mismo procedimiento, cuatro pasos:
+- La primera carga y la navegación de P-20.
+- La autoprueba: 60 Hz y menos del 1 % de cuadros perdidos, como el 15 de diciembre en la Galaxy Tab A9+.
+- La fluidez de las transiciones nuevas, anotada como observación subjetiva.
+- TalkBack en las pantallas rediseñadas.
 
 ## 8. Criterios de aprobación y rechazo
 

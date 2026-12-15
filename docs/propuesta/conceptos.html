@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Conceptos visuales de AutiPal</title>
+<style>
+/* Tablero de la propuesta de la etapa 2 (docs/propuesta/propuesta.md, sección B).
+   Funciona sin conexión: fuentes en ./fuentes (OFL) y marca en ../../assets/marca.
+   Datos FICTICIOS de demostración. Nada de esto es la aplicación: son muestras para elegir. */
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url('fuentes/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url('fuentes/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Noto Sans'; src: url('fuentes/noto-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Noto Sans'; src: url('fuentes/noto-sans-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Noto Sans'; src: url('fuentes/noto-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Noto Sans Mono'; src: url('fuentes/noto-sans-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Noto Sans Mono'; src: url('fuentes/noto-sans-mono-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Noto Serif'; src: url('fuentes/noto-serif-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9ecef; color: #14212b; font: 16px/1.5 'Noto Sans', system-ui, sans-serif; }
+.hoja { max-width: 92rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+.hoja > header h1 { font-size: 1.75rem; margin: 0 0 .25rem; }
+.hoja > header p { margin: 0 0 .5rem; max-width: 60rem; }
+.aviso-ficticio { display: inline-block; font-weight: 700; font-size: .8125rem; letter-spacing: .02em; padding: .25rem .5rem; border: 1.5px solid #8a5300; color: #6b4000; background: #fff4e0; border-radius: .375rem; }
+.concepto { margin-top: 2.5rem; }
+.concepto > h2 { font-size: 1.375rem; margin: 0 0 .25rem; }
+.concepto > p { margin: 0 0 1rem; max-width: 62rem; }
+.pareja { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr)); }
+
+/* ---------- Un panel = un concepto en un tema ---------- */
+.panel { background: var(--fondo); color: var(--texto); font-family: var(--f-texto); border-radius: var(--r-panel); padding: var(--esp-4); display: grid; gap: var(--esp-3); border: 1px solid var(--linea); }
+.panel .barra { display: flex; align-items: center; gap: .75rem; justify-content: space-between; }
+.panel .barra img { height: 1.75rem; }
+.panel .barra nav { display: flex; gap: .25rem; flex-wrap: wrap; }
+.panel .barra nav span { font-size: .8125rem; padding: .375rem .625rem; border-radius: var(--r-ctrl); color: var(--secundario); min-height: 2.75rem; display: inline-flex; align-items: center; }
+.panel .barra nav span[aria-current] { background: var(--primario-suave); color: var(--primario); font-weight: 700; }
+.panel .tema { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--secundario); }
+.panel h3 { font-family: var(--f-titulos); font-size: 1.5rem; line-height: 1.2; margin: 0; }
+.panel .supra { font-size: .8125rem; color: var(--secundario); margin: 0; }
+.panel .num { font-family: var(--f-numeros); font-variant-numeric: tabular-nums; }
+.tarjeta { background: var(--superficie); border-radius: var(--r-tarjeta); padding: var(--esp-3); box-shadow: var(--sombra); border: var(--borde-tarjeta); }
+
+/* Ruta del niño */
+.ruta { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; position: relative; }
+.ruta li { display: grid; justify-items: center; gap: .25rem; font-size: .75rem; text-align: center; color: var(--secundario); position: relative; }
+.ruta li::before { content: ''; position: absolute; top: .8125rem; left: -50%; width: 100%; height: var(--ruta-grosor); background: var(--ruta-pista); z-index: 0; }
+.ruta li:first-child::before { display: none; }
+.ruta li[data-e='hecho']::before, .ruta li[data-e='actual']::before { background: var(--primario); }
+.ruta .punto { width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; background: var(--superficie); border: 2px solid var(--borde-control); z-index: 1; }
+.ruta li[data-e='hecho'] .punto { background: var(--primario); border-color: var(--primario); color: var(--sobre-primario); }
+.ruta li[data-e='actual'] .punto { border-color: var(--primario); box-shadow: 0 0 0 4px var(--primario-suave); }
+.ruta li[data-e='actual'] { color: var(--texto); font-weight: 700; }
+.ruta svg { width: .875rem; height: .875rem; }
+
+/* Botones */
+.acciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 700; min-height: 2.75rem; padding: .5rem 1rem; border-radius: var(--r-ctrl); border: 1.5px solid var(--primario); background: transparent; color: var(--primario); display: inline-flex; align-items: center; gap: .5rem; }
+.btn.primario { background: var(--primario); color: var(--sobre-primario); }
+.btn:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.btn svg { width: 1.125rem; height: 1.125rem; }
+
+/* Estados de una habilidad: icono + texto, nunca solo color */
+.estados { display: flex; flex-wrap: wrap; gap: .375rem; margin: 0; padding: 0; list-style: none; }
+.estados li { display: inline-flex; align-items: center; gap: .375rem; font-size: .8125rem; padding: .25rem .625rem .25rem .375rem; border-radius: var(--r-chip); border: 1px solid var(--linea); background: var(--superficie); }
+.estados svg { width: 1rem; height: 1rem; flex: none; }
+
+/* Gráfica */
+.grafica svg { width: 100%; height: auto; display: block; }
+.grafica .leyenda { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .75rem; color: var(--secundario); margin: .25rem 0 0; }
+.grafica .leyenda i { display: inline-block; width: .875rem; height: .625rem; vertical-align: middle; margin-right: .25rem; border-radius: 2px; }
+.lectura { font-size: .875rem; margin: .5rem 0 0; padding: .5rem .75rem; border-left: 3px solid var(--primario); background: var(--primario-suave); border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0; }
+.tipo { font-size: .875rem; color: var(--secundario); margin: 0; }
+.tipo b { color: var(--texto); font-family: var(--f-numeros); }
+
+/* ---------- Conceptos ---------- */
+[data-c='A'] { --f-texto: 'Atkinson Hyperlegible', 'Noto Sans', system-ui, sans-serif; --f-titulos: var(--f-texto); --f-numeros: var(--f-texto);
+  --r-panel: 1.25rem; --r-tarjeta: .875rem; --r-ctrl: .625rem; --r-chip: 999px; --esp-3: 1rem; --esp-4: 1.5rem; --ruta-grosor: 3px; --borde-tarjeta: 0; }
+[data-c='A'].claro { --fondo: #F5F7F9; --superficie: #FFFFFF; --texto: #14212B; --secundario: #4A5866; --primario: #16587B; --sobre-primario: #FFFFFF; --primario-suave: #E6EFF4; --consistente: #1E6B52; --atencion: #8A5300; --problema: #B3261E; --borde-control: #7A8896; --foco: #16587B; --linea: #DCE3E9; --ruta-pista: #DCE3E9; --banda: #D9E8F1; --sombra: 0 1px 2px rgb(20 33 43 / .06), 0 4px 12px rgb(20 33 43 / .06); }
+[data-c='A'].oscuro { --fondo: #0F151A; --superficie: #172028; --texto: #E7EDF2; --secundario: #A9B6C1; --primario: #84B3CE; --sobre-primario: #06141C; --primario-suave: #1B2F3B; --consistente: #6CC3A0; --atencion: #E8B45A; --problema: #F2938B; --borde-control: #6E7D8A; --foco: #84B3CE; --linea: #26323C; --ruta-pista: #2B3843; --banda: #1D3443; --sombra: none; color-scheme: dark; }
+
+[data-c='B'] { --f-texto: 'Noto Sans', system-ui, sans-serif; --f-titulos: var(--f-texto); --f-numeros: 'Noto Sans Mono', ui-monospace, monospace;
+  --r-panel: .5rem; --r-tarjeta: .375rem; --r-ctrl: .375rem; --r-chip: .25rem; --esp-3: .75rem; --esp-4: 1rem; --ruta-grosor: 2px; --sombra: none; }
+[data-c='B'].claro { --fondo: #F2F4F7; --superficie: #FFFFFF; --texto: #0E1A26; --secundario: #475467; --primario: #16587B; --sobre-primario: #FFFFFF; --primario-suave: #E3EEF4; --consistente: #0B6E70; --atencion: #8A4B00; --problema: #B42318; --borde-control: #667085; --foco: #0E7490; --linea: #D0D5DD; --ruta-pista: #D0D5DD; --banda: #DCEBF2; --borde-tarjeta: 1px solid #D0D5DD; }
+[data-c='B'].oscuro { --fondo: #0A111C; --superficie: #111B2A; --texto: #E4EBF3; --secundario: #98A6B8; --primario: #7FB8D8; --sobre-primario: #051320; --primario-suave: #15283A; --consistente: #5CC8C9; --atencion: #F0B656; --problema: #F59A8F; --borde-control: #5C6B80; --foco: #5CC8C9; --linea: #22304A; --ruta-pista: #22304A; --banda: #16324A; --borde-tarjeta: 1px solid #22304A; color-scheme: dark; }
+[data-c='B'] .panel { background-image: linear-gradient(var(--linea) 1px, transparent 1px), linear-gradient(90deg, var(--linea) 1px, transparent 1px); background-size: 2rem 2rem; background-position: -1px -1px; }
+[data-c='B'] .panel h3 { letter-spacing: -.01em; }
+
+[data-c='C'] { --f-texto: 'Noto Sans', system-ui, sans-serif; --f-titulos: 'Noto Serif', Georgia, serif; --f-numeros: var(--f-texto);
+  --r-panel: 1.5rem; --r-tarjeta: 1.25rem; --r-ctrl: 999px; --r-chip: 999px; --esp-3: 1.125rem; --esp-4: 1.75rem; --ruta-grosor: 6px; --borde-tarjeta: 0; }
+[data-c='C'].claro { --fondo: #F6F4EF; --superficie: #FFFFFF; --texto: #1E2328; --secundario: #52585E; --primario: #16587B; --sobre-primario: #FFFFFF; --primario-suave: #E5EEF3; --consistente: #3B6B4C; --atencion: #87540A; --problema: #A93226; --borde-control: #7D8389; --foco: #16587B; --linea: #E4E0D6; --ruta-pista: #E2DED3; --banda: #DCE9F0; --sombra: 0 2px 10px rgb(30 35 40 / .07); }
+[data-c='C'].oscuro { --fondo: #16181B; --superficie: #1F2226; --texto: #EEECE7; --secundario: #B4B1AA; --primario: #8FBBD3; --sobre-primario: #0B1820; --primario-suave: #20323D; --consistente: #8CC49D; --atencion: #E3B46A; --problema: #EE9A90; --borde-control: #73777C; --foco: #8FBBD3; --linea: #2E3237; --ruta-pista: #33373C; --banda: #1F3542; --sombra: none; color-scheme: dark; }
+
+/* Pantalla del niño: igual en los tres conceptos */
+.nino { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; }
+.escenario { aspect-ratio: 16 / 10; background: #ecebe6; border-radius: .75rem; position: relative; display: grid; place-items: center; border: 1px solid #cfcdc6; }
+.escenario .muestra { width: 22%; aspect-ratio: 1; background: #ffffff; border-radius: 12%; display: grid; place-items: center; border: 1px solid #d6d4cd; position: absolute; top: 14%; }
+.escenario .opciones { position: absolute; bottom: 14%; display: flex; gap: 14%; width: 70%; justify-content: center; }
+.escenario .opciones div { width: 30%; aspect-ratio: 1; background: #fff; border-radius: 12%; border: 1px solid #d6d4cd; display: grid; place-items: center; }
+.escenario svg { width: 55%; height: 55%; }
+.escenario .pausa { position: absolute; top: 4%; right: 3%; width: 6%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #c9c7c0; }
+.reglas-nino { margin: 0; padding-left: 1.25rem; }
+.reglas-nino li { margin-bottom: .375rem; }
+
+@media (prefers-reduced-motion: no-preference) { .btn { transition: background-color .2s cubic-bezier(.2,0,0,1), transform .12s cubic-bezier(.2,0,0,1); } .btn:active { transform: scale(.98); } }
+</style>
+</head>
+<body>
+<main class="hoja">
+  <header>
+    <h1>Conceptos visuales de AutiPal</h1>
+    <p>Tres direcciones para el espacio del adulto. Las tres conservan la marca (isotipo, logotipo y el azul 7700&nbsp;C), pasan el contraste AA en claro y en oscuro (la tabla está en <code>propuesta.md</code>, sección B.1) y no tocan la pantalla del niño.</p>
+    <span class="aviso-ficticio">DATOS FICTICIOS DE DEMOSTRACIÓN</span>
+  </header>
+  <div id="conceptos"></div>
+
+  <section class="concepto">
+    <h2>Pantalla del niño: la misma en los tres conceptos</h2>
+    <p>El rediseño no la toca. Fondo neutro, sin marca, sin navegación, sin animación alrededor del estímulo y con las dimensiones en centímetros de la calibración (objetivo 2,50&nbsp;cm, opciones de 2,23 a 4,00&nbsp;cm).</p>
+    <div class="nino">
+      <div class="escenario" role="img" aria-label="Ejemplo de la pantalla del niño: una muestra arriba y dos opciones abajo, sobre fondo neutro">
+        <span class="pausa" aria-hidden="true"></span>
+        <div class="muestra"><svg viewBox="0 0 24 24" fill="none" stroke="#16587B" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></div>
+        <div class="opciones">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="#16587B" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="#16587B" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></div>
+        </div>
+      </div>
+      <ol class="reglas-nino">
+        <li>Ningún elemento decorativo dentro del área de estímulo ni a su alrededor.</li>
+        <li>Sin transiciones de entrada en los estímulos: aparecen en un solo cuadro, porque el tiempo de respuesta se mide desde ese cuadro.</li>
+        <li>Sin sonidos que no pidan la actividad o el adulto, y nunca al cargar.</li>
+        <li>El único control visible es el botón de pausa del adulto (doble toque).</li>
+      </ol>
+    </div>
+  </section>
+</main>
+<script>
+// Muestras ficticias. La gráfica dibuja la proporción de aciertos sin apoyo por sesión con la
+// banda de su variación habitual (mediana ± 3 MAD de la línea base; Modelo 6.3).
+const ICON = {
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10-6.5z"/></svg>',
+  plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg>',
+};
+const ESTADO = [
+  ['Sin datos suficientes', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6" stroke-dasharray="2 2.2"/></svg>', 'secundario'],
+  ['En observación', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/></svg>', 'secundario'],
+  ['Evidencia emergente', '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>', 'primario'],
+  ['Evidencia consistente', '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/></svg>', 'consistente'],
+  ['Retención observada', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5" stroke-linecap="round"/></svg>', 'consistente'],
+  ['Generalización observada', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="4" cy="8" r="2.2"/><circle cx="12" cy="4" r="2.2"/><circle cx="12" cy="12" r="2.2"/><path d="M6 7l4-2M6 9l4 2"/></svg>', 'consistente'],
+];
+const RUTA = [['Inscrito', 'hecho'], ['Plan', 'hecho'], ['Actividades', 'hecho'], ['Sesión', 'actual'], ['Registro', ''], ['Revisión', ''], ['Evolución', '']];
+const SERIE = [0.62, 0.58, 0.66, 0.6, 0.64, 0.7, 0.68, 0.74];
+function grafica() {
+  const W = 520, H = 170, x0 = 44, y0 = 14, w = W - x0 - 12, h = H - y0 - 34;
+  const X = (i) => x0 + (i * w) / (SERIE.length - 1), Y = (v) => y0 + h - v * h;
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => `<line x1="${x0}" x2="${x0 + w}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--linea)"/><text x="${x0 - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="var(--secundario)" class="num">${Math.round(t * 100)}%</text>`).join('');
+  const xs = SERIE.map((_, i) => `<text x="${X(i)}" y="${H - 14}" text-anchor="middle" font-size="11" fill="var(--secundario)" class="num">${i + 1}</text>`).join('');
+  const banda = `<rect x="${x0}" y="${Y(0.71)}" width="${w}" height="${Y(0.53) - Y(0.71)}" fill="var(--banda)"/>`;
+  const linea = `<polyline fill="none" stroke="var(--primario)" stroke-width="2" points="${SERIE.map((v, i) => `${X(i)},${Y(v)}`).join(' ')}"/>`;
+  const pts = SERIE.map((v, i) => i === SERIE.length - 1
+    ? `<rect x="${X(i) - 5}" y="${Y(v) - 5}" width="10" height="10" fill="var(--superficie)" stroke="var(--primario)" stroke-width="2"/>`
+    : `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="var(--primario)"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t-graf"><title id="t-graf">Aciertos sin apoyo por sesión, con la banda de su variación habitual</title>${ticks}${banda}${linea}${pts}${xs}<text x="${x0 + w / 2}" y="${H - 1}" text-anchor="middle" font-size="11" fill="var(--secundario)">Sesión</text></svg>`;
+}
+function panel(c, tema) {
+  const logo = tema === 'oscuro' ? '../../assets/marca/logotipo-invertido.svg' : '../../assets/marca/logotipo.svg';
+  return `<div class="panel ${tema}" data-c="${c}">
+    <div class="barra"><img src="${logo}" alt="AutiPal"><span class="tema">Tema ${tema}</span></div>
+    <div class="barra"><nav aria-label="Navegación del terapeuta">${['Inicio', 'Niños', 'Nueva sesión', 'Sesiones', 'Actividades', 'Modelos'].map((n, i) => `<span${i === 1 ? ' aria-current="page"' : ''}>${n}</span>`).join('')}</nav></div>
+    <div>
+      <p class="supra">Niño <span class="num">A-07</span> · ficticio</p>
+      <h3>Ruta de aprendizaje</h3>
+    </div>
+    <div class="tarjeta">
+      <ol class="ruta" aria-label="Ruta: paso actual, Sesión">${RUTA.map(([n, e]) => `<li data-e="${e}"${e === 'actual' ? ' aria-current="step"' : ''}><span class="punto">${e === 'hecho' ? ICON.ok : ''}</span>${n}</li>`).join('')}</ol>
+    </div>
+    <div class="tarjeta">
+      <p class="supra">Siguiente paso sugerido por el plan</p>
+      <p style="margin:.25rem 0 .75rem;font-weight:700">Sesión con <span class="num">ACT-05</span> en la banda <span class="num">B2</span></p>
+      <div class="acciones"><button class="btn primario" type="button">${ICON.play}Preparar sesión</button><button class="btn" type="button">${ICON.plan}Ver el plan</button></div>
+    </div>
+    <div class="tarjeta">
+      <p class="supra" style="margin-bottom:.5rem">Estados de una habilidad (icono y texto, nunca solo color)</p>
+      <ul class="estados">${ESTADO.map(([n, s, col]) => `<li><span style="color:var(--${col})">${s}</span>${n}</li>`).join('')}</ul>
+    </div>
+    <div class="tarjeta grafica">
+      <p class="supra">ACT-05 · Aciertos sin apoyo, por sesión</p>
+      ${grafica()}
+      <p class="leyenda"><span><i style="background:var(--banda)"></i>Su variación habitual (línea base)</span><span><i style="background:var(--primario)"></i>Cada sesión</span><span>□ Última sesión</span></p>
+      <p class="lectura">La última sesión está <b>por arriba de su variación habitual</b>. Es una descripción, no una causa: revisa el registro de la sesión antes de decidir.</p>
+    </div>
+    <p class="tipo">Legibilidad de códigos: <b>Il1 O0 ACT-01 B2 A-07</b></p>
+  </div>`;
+}
+const INFO = {
+  A: ['A · Sereno', 'Claridad y calma. Atkinson Hyperlegible (diseñada por el Braille Institute para distinguir I, l, 1, O y 0), superficies blancas con sombra muy suave, radios medianos y mucho aire. Es el más cercano a la aplicación actual y el de menor riesgo.'],
+  B: ['B · Instrumento', 'Precisión técnica. Noto Sans con cifras en Noto Sans Mono, líneas finas en lugar de sombras, una cuadrícula tenue de fondo y radios pequeños. Más denso: cabe más información por pantalla. El que más se ve como un instrumento de medición.'],
+  C: ['C · Ruta', 'Recorrido guiado. Fondo cálido tipo papel, títulos en Noto Serif, controles redondos y la ruta del niño como pista gruesa: el recorrido es el protagonista. El más amable para familias; algo menos denso.'],
+};
+document.getElementById('conceptos').innerHTML = Object.entries(INFO).map(([c, [t, d]]) => `
+  <section class="concepto" aria-labelledby="c-${c}"><h2 id="c-${c}">${t}</h2><p>${d}</p>
+    <div class="pareja">${panel(c, 'claro')}${panel(c, 'oscuro')}</div></section>`).join('');
+</script>
+</body>
+</html>

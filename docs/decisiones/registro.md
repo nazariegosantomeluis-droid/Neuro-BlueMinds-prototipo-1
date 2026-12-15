@@ -139,3 +139,14 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | F4-12 | Umbrales de 7" y 500 px **provisionales**, pendientes de validación física (P-21) | No hay dispositivos físicos en esta fase | Darlos por definitivos |
 | F4-13 | Una sola decisión (`aptitud-pantalla.js`) en `start()`, `empezarSesion()`, `montarNino()` y la ruta `#pausa`; la interfaz solo la muestra | Sin atajos por la dirección ni por el formulario | Desactivar solo el botón |
 | F4-14 | `nbm.calibracion` entra en la lista exacta de claves de `localStorage` de la prueba MASVS-STORAGE | Son datos del dispositivo, no de niños; la prueba sigue exigiendo el conjunto exacto | Guardar la calibración en el almacén cifrado (se necesita antes del PIN) |
+
+## Etapa 2 de la revisión: propuesta de rediseño (15 de diciembre de 2026)
+
+| Id | Decisión | Por qué | Alternativa descartada |
+| --- | --- | --- | --- |
+| E2-01 | La propuesta se entrega en `docs/propuesta/` y **no cambia la aplicación** hasta que Luis la apruebe | Así lo pidió Luis: proponer y detenerse | Implementar mientras se revisa |
+| E2-02 | Recomendación de concepto: A «Sereno» como base, con la ruta gruesa de C y las cifras monoespaciadas de B en la vista de especialistas | Es el más legible para códigos, el más tranquilo y el más cercano a lo que ya pasó la revisión de accesibilidad | B como base (demasiado denso en tableta); C como base (se aleja de lo tecnológico) |
+| E2-03 | Restricciones sensoriales respaldadas en artículos de PubMed con DOI verificado (Robertson y Baron-Cohen, 2017; Remington et al., 2009; Tillmann y Swettenham, 2017; Liu et al., 2022; Hume et al., 2021; Stokes y Baer, 1977) y en documentos del proyecto (Documento Maestro 49.2; pendientes R15, R16 y R17) | Lo pidió Luis: respaldo clínico de artículos validados | Guías sin revisión por pares como respaldo principal |
+| E2-04 | La pantalla del niño no se rediseña y nunca se anima: los estímulos aparecen en un solo cuadro | El tiempo de respuesta se mide desde ese cuadro; un fundido lo sesgaría. Además, Remington et al. (2009) muestran que los distractores alrededor del estímulo sí se procesan | Una «versión calmada» con transiciones suaves |
+| E2-05 | Ninguna cifra medida se anima como contador | Un contador muestra valores intermedios que nunca existieron | Contadores animados |
+| E2-06 | La separación entre perfiles en una tableta compartida es, por ahora, de interfaz y de auditoría; la llave por niño va en un lote aparte (L3b) | Toca el cifrado y necesita su propia revisión | Presentar la separación de interfaz como seguridad criptográfica |

@@ -123,3 +123,27 @@ Todos los físicos: F1 a F5 de `results.md`. En cada uno faltan P-01 a P-21. Son
   - Antes de la reunión conviene hacer, como mínimo, P-01 a P-13 en una tableta física (unos 45 minutos) y anotarlo en `results.md`.
 - **Pantalla del niño en teléfonos: no.** Ahora lo impide la aplicación (DISP-08). Los teléfonos sirven para el espacio del adulto.
 - **Uso con niños reales: no.** Esta fase no lo autoriza. Faltan la prueba física, la revisión de los especialistas, la revisión legal y las compuertas ya documentadas (ACT-18, ACT-19 y ACT-20 siguen bloqueadas).
+
+## 8. Etapa 2: propuesta de rediseño (15 de diciembre de 2026)
+
+Entregada en `docs/propuesta/`, para aprobación de Luis. **No cambia la aplicación.** Contiene:
+- Arquitectura y flujo en ocho pasos, con diagramas Mermaid.
+- Perfiles de terapeuta y de familia, con su matriz de visibilidad.
+- Tres conceptos visuales con su contraste calculado, en claro y en oscuro.
+- Tokens y componentes, el plan de animaciones y las visualizaciones.
+- Las restricciones sensoriales, con su respaldo clínico (artículos de PubMed con DOI y documentos del proyecto).
+- La auditoría de los 27 componentes analíticos.
+- El plan por lotes L1 a L9.
+
+**Línea base de rendimiento en emulación** (perfil Galaxy Tab S4, sin service worker; los datos están en la propuesta, sección C.2):
+
+| Medida | 4G lento y CPU ×4 | Sin limitar |
+| --- | --- | --- |
+| Primera carga | 20,5 s | 0,9 s |
+| Bytes y peticiones | 4,36 MB, 186 | 4,36 MB, 186 |
+| Navegación | 15 a 432 ms | 12 a 99 ms |
+
+Todo esto es **emulado**. En la Galaxy Tab A9+ física hay que medir la carga y la fluidez después de cada lote visual (protocolo, sección 7).
+
+Ninguna incidencia nueva. La suite sigue en verde: no se tocó código de la aplicación.
+

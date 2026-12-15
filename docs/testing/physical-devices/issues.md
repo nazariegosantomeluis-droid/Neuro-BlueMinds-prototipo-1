@@ -28,6 +28,8 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
 | DISP-19 | Media | **F · hallazgo en tableta física** | P-08 | «Ver ítems» muestra todo el catálogo y el recuadro de las del piloto, no solo la actividad elegida | Corregida; verificada (E); falta F |
 | DISP-20 | Media | **F · hallazgo en tableta física** | P-05, P-13 | No se encuentran las gráficas de evolución ni las redes | Corregida (existían; ahora se ven desde el perfil y la sesión); verificada (E); falta F |
 
+Etapa 2 (propuesta de rediseño, 15 de diciembre): no abre incidencias. DISP-13 (primera carga pesada) queda como referencia de la línea base de rendimiento en `docs/propuesta/propuesta.md`, sección C.2.
+
 ---
 
 ## DISP-01 · Sin conexión no arrancaba (Crítica · E · P-15) · Verificada (E)

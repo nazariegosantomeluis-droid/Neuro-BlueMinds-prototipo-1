@@ -1,0 +1,53 @@
+flowchart LR
+  subgraph Entrada["Entrada"]
+    P0["Elegir perfil<br/>Terapeuta · Familia"]
+    PIN["PIN de la persona<br/>(almacén cifrado)"]
+  end
+  subgraph Terapeuta["Espacio del terapeuta"]
+    I["Inicio<br/>rutas de cada niño"]
+    N["Niños<br/>inscripción y consentimiento"]
+    PL["Plan<br/>objetivos y actividades"]
+    NS["Nueva sesión<br/>niño · objetivo · actividad · banda"]
+    S["Sesiones<br/>registro y revisión"]
+    EV["Evolución<br/>indicadores · mapa · red"]
+    ACT["Actividades<br/>biblioteca y variantes"]
+    MOD["Modelos<br/>catálogo y modelos del niño"]
+  end
+  subgraph Nino["Pantalla del niño"]
+    G{"Compuerta<br/>calibración · tableta ≥ 7″ · modo"}
+    E["Motor de actividades<br/>ensayos con tiempo por cuadro"]
+  end
+  subgraph Datos["Datos locales cifrados"]
+    R[("Registro de ensayos<br/>y sesiones")]
+    AU[("Auditoría")]
+  end
+  subgraph Inteligencia["Motor adaptativo (fuera del modo de estudio)"]
+    M1["Nivel 1 · reglas<br/>R1–R11"]
+    M2["Nivel 2 · modelos<br/>8 respaldan · 10 describen"]
+    REC["Recomendaciones<br/>el profesional acepta, modifica o rechaza"]
+  end
+  subgraph Familia["Espacio de la familia"]
+    F["Avance · registro · desempeño<br/>en lenguaje sencillo, de su niño"]
+    F20["ACT-20 · Lo uso en mi día<br/>observación de la familia"]
+  end
+  IA["Asistente IA (opcional)<br/>servidor intermediario, apagado por defecto"]
+
+  P0 --> PIN
+  PIN -->|terapeuta| I
+  PIN -->|familia| F
+  I --> N --> PL --> NS --> G
+  G -->|apta| E --> R
+  G -->|no apta| NS
+  R --> S --> EV
+  R --> M2
+  M1 --> REC
+  M2 --> REC
+  REC --> PL
+  EV --> MOD
+  ACT --> PL
+  R --> F
+  F20 --> R
+  REC -.->|borrador revisado| IA
+  N --> AU
+  S --> AU
+  REC --> AU
