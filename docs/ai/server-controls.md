@@ -67,23 +67,22 @@ Para el modo real son obligatorias tres cosas:
 
 - **Precios.** `REDACTOR_PRECIO_ENTRADA_MTOK` y `REDACTOR_PRECIO_SALIDA_MTOK`. Sin precios no se puede calcular el coste, y la IA real no arranca.
 - **Presupuestos.** `REDACTOR_MAXIMO_SOLICITUD_USD`, `REDACTOR_PRESUPUESTO_DIA_USD` y `REDACTOR_PRESUPUESTO_MES_USD`, todos números positivos.
-- **Almacén persistente del gasto.** En Workers y Pages es el espacio KV `REDACTOR_KV`. En Node es `REDACTOR_USO_ARCHIVO`. Sin él, cada instancia llevaría su propia cuenta y el tope no significaría nada.
+- **Almacén global del gasto.** En Workers y Pages es el **Durable Object** `REDACTOR_PRESUPUESTO` (clase `PresupuestoIA`, en `presupuesto-do.mjs`). En Node es `REDACTOR_USO_ARCHIVO`. Sin él, cada instancia llevaría su propia cuenta y el tope no significaría nada.
 
 Antes de cada llamada:
 
 1. Se calcula el coste **máximo** posible: la entrada estimada más el `max_tokens` de la salida.
 2. Si supera el límite por solicitud, se rechaza con 429 y no se llama.
-3. Si el gasto del día o del mes más ese máximo supera su presupuesto, se rechaza con 429 y no se llama.
-4. Se **reserva** el máximo en el almacén **antes** de llamar.
+3. En **un solo paso atómico** se comprueba que el gasto del día y el del mes, más ese máximo, caben en sus presupuestos, y se **reserva** el máximo. Si no cabe, se rechaza con 429 y no se llama.
+4. El paso es atómico porque Cloudflare ejecuta una sola instancia del Durable Object en todo el mundo y le entrega las peticiones de una en una mientras espera su almacenamiento («input gates»). Dos peticiones simultáneas no pueden ver el mismo gasto. Una prueba lanza 40 reservas a la vez con un almacenamiento lento y comprueba que solo entran las 16 que caben.
 5. Si el proveedor reporta los tokens (`usage`), se ajusta al coste calculado con ellos.
 6. Si la llamada falla, se corta por tiempo o no reporta tokens, la reserva queda completa. El sistema cuenta de más, nunca de menos. La documentación de Anthropic confirma que una llamada que se corta del lado del cliente puede cobrarse igual.
 
 ### Límite interno y facturación del proveedor: no son lo mismo
 
-**El presupuesto interno no garantiza por sí solo que el proveedor no cobre más.** Hay cuatro razones:
+**El presupuesto interno no garantiza por sí solo que el proveedor no cobre más.** Desde la fase 3 la reserva ya es atómica (antes, con KV, era casi exacta), pero quedan tres razones:
 
-- KV es «eventualmente consistente»: dos peticiones simultáneas en regiones distintas pueden leer el mismo gasto.
-- El tope de tareas por día y el de peticiones por minuto viven en memoria de cada instancia.
+- El tope de tareas por día y el de peticiones por minuto viven en memoria de cada instancia. Son una cortesía, no el límite de gasto, que sí es global.
 - Alguien con la clave podría usarla fuera de este servidor.
 - Un error de configuración, como un precio mal escrito, desajustaría el cálculo.
 
@@ -105,18 +104,16 @@ Así quedan por debajo de los 2 USD autorizados para pruebas y no tocan la reser
 
 ## 4. Interruptor de emergencia
 
-La IA real solo se usa si se cumplen dos condiciones:
-
-1. `REDACTOR_INTERRUPTOR` vale exactamente `real-activada`.
-2. La clave `interruptor` del almacén persistente también vale `real-activada`.
+La IA real solo se usa si el secreto `REDACTOR_INTERRUPTOR` vale exactamente `real-activada`. Cualquier otro valor, o su ausencia, la apaga.
 
 | Para apagarla | Cómo | Cuánto tarda |
 | --- | --- | --- |
-| Inmediato | `REDACTOR_MODO=apagado` o `simulado`, o borrar `REDACTOR_INTERRUPTOR` (`npx wrangler secret delete …` o el panel). Despliega una versión nueva | Segundos |
-| Sin desplegar | En el panel de KV, cambiar la clave `interruptor` a cualquier otro valor | Hasta ~60 s en todas las regiones |
+| Inmediato | Borrar `REDACTOR_INTERRUPTOR` (`npx wrangler secret delete …` o el panel), o poner `REDACTOR_MODO=apagado` o `simulado`. Despliega una versión nueva | Segundos |
 | Último recurso | Revocar la clave en la consola de Anthropic | Inmediato para el proveedor |
 
-Si la clave del almacén no se puede leer, **no se llama**: responde 503 `interruptor_ilegible`. Lo mismo ocurre si no se puede leer o reservar el gasto. Todo esto ocurre en el servidor y no depende de la tableta.
+Si el gasto no se puede leer ni reservar, **no se llama**: responde 503 `gasto_ilegible`. Todo esto ocurre en el servidor y no depende de la tableta.
+
+En la fase 2 había una segunda clave del interruptor en KV. Se quitó en la fase 3: KV dejó de usarse (sección 3) y guardar el interruptor en el Durable Object habría exigido una ruta de administración, que es más superficie de ataque.
 
 ## 5. Tiempo límite y errores
 
@@ -165,7 +162,10 @@ Estos registros no se usan para entrenar modelos.
 | `REDACTOR_PRECIO_ENTRADA_MTOK`, `REDACTOR_PRECIO_SALIDA_MTOK` | real | variable | `0.10`, `0.50` |
 | `REDACTOR_MAXIMO_SOLICITUD_USD`, `REDACTOR_PRESUPUESTO_DIA_USD`, `REDACTOR_PRESUPUESTO_MES_USD` | real | variable | `0.01`, `0.50`, `1.50` |
 | `REDACTOR_INTERRUPTOR` | real | **secreto** (así no se cambia por descuido) | `real-activada` |
-| `REDACTOR_KV` | real (Workers y Pages) | enlace KV | espacio `autipal-…-uso` |
+| `REDACTOR_PRESUPUESTO` | real (Workers y Pages) | enlace a Durable Object | clase `PresupuestoIA` del Worker `autipal-redactor` |
+| `REDACTOR_DATOS_NINO_EXTERNO` | real, tareas con datos de un niño | **secreto** | `autorizado-tras-revision-legal`, solo después de la fase 9 |
+| `ACCESS_EQUIPO`, `ACCESS_AUD` | entorno de revisión | variable | nombre del equipo y etiqueta AUD de Access |
+| `ACCESS_CORREOS` | entorno de revisión | **secreto** | correos autorizados, separados por comas |
 | `REDACTOR_USO_ARCHIVO` | real (Node) | variable | `/var/lib/autipal/uso.json` |
 
 ## 8. Pruebas
@@ -181,13 +181,20 @@ Estos registros no se usan para entrenar modelos.
 - Presupuestos por solicitud, diario y mensual, con la reserva y el ajuste.
 - Tiempo límite sin reintentos.
 - Trazabilidad sin contenido.
-- Worker real sin KV.
+- Worker real sin Durable Object.
+- **Fase 3:**
+  - Consentimiento: autorización del servidor y declaración, más la forma estricta de la declaración.
+  - Reserva atómica: 40 reservas simultáneas, con memoria y con el Durable Object.
 
 Además, `test/acceso-revision.test.js` comprueba la función de Pages, y las pruebas anteriores de `etapa1`, `etapa5` e `ia` siguen pasando.
 
 ## 9. Limitaciones
 
 - La estimación de tokens es una aproximación conservadora: no hay tokenizador en el servidor. El coste final usa los tokens reportados.
-- Los topes internos son casi exactos con KV, no exactos. El techo duro son los créditos prepagados sin recarga automática.
-- El servidor no puede comprobar el consentimiento por niño: lo exige la tableta. El servidor solo recibe datos sin identificadores. La revisión legal está pendiente (fase 9). **No se debe activar la IA real con perfiles reales hasta completarla.**
+- El presupuesto interno es exacto, pero sigue sin poder impedir que alguien use la clave fuera de este servidor. El techo duro son los créditos prepagados sin recarga automática.
+- **Consentimiento (corregido en la fase 3).** El servidor no puede saber si una familia firmó, porque no recibe identificadores. Lo que sí hace ahora:
+  1. **No envía ninguna tarea con datos de un niño a un proveedor externo** hasta que el servidor tenga `REDACTOR_DATOS_NINO_EXTERNO=autorizado-tras-revision-legal`. Eso aplica a las siete tareas educativas con `usaNino` y a las ocho del redactor de la etapa 5. Esa autorización se da después de la revisión legal y de privacidad (fase 9).
+  2. **Exige que cada una de esas peticiones declare el consentimiento específico para IA externa** (`consentimiento: { ia_externa: true, version: 1 }`, sin más datos). La tableta solo lo manda si el consentimiento está registrado para ese niño.
+
+  Sin ambas cosas responde 403. Las tareas sin datos del niño y el modo simulado no cambian.
 - Los precios se configuran a mano. Si Anthropic los cambia, hay que actualizarlos.

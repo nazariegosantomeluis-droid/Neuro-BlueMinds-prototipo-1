@@ -15,7 +15,7 @@ import { borrarDelNino as borrarAprendizaje, guardarGeneralizacion } from './int
 import { entornoDe, cargarEscenario, CLAVE_ESCENARIO, MARCA_FICTICIA } from './revision/escenarios.js';
 import { renderBiblioteca } from './biblioteca/biblioteca-pantalla.js';
 import { renderPrototipo, CLAVE_REGISTROS_PROTOTIPO } from './biblioteca/prototipo-pantalla.js';
-import { pedirTarea } from './ia/asistente.js';
+import { pedirTarea, consentimientoIA } from './ia/asistente.js';
 import { aplicarPreferencia, CLAVE_MOVIMIENTO } from './diseno/movimiento.js';
 import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor, servicioValido } from './modelos/redactor.js';
 import { modelosDelNino } from './modelos/datos.js';
@@ -512,7 +512,7 @@ function route() {
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
     const hash = location.hash;
     leerRedactor(almacen.storage).then((redactor) =>
-      renderModelos(app, { state, nino, historial: historia, modo: modoActual(), banco: state.banco, modeloPrediccion: state.modeloPrediccion, fiabilidad: null, servicio: state.redactorServicio, redactor, planes: nino ? leerPlanes(almacen.storage).filter((p) => p.codigo === nino.codigo) : [], calcular: calcularModelos, vigente: () => location.hash === hash, auditar }),
+      renderModelos(app, { state, nino, historial: historia, modo: modoActual(), consentimientoIA: (codigo) => consentimientoIA(almacen.storage, codigo), banco: state.banco, modeloPrediccion: state.modeloPrediccion, fiabilidad: null, servicio: state.redactorServicio, redactor, planes: nino ? leerPlanes(almacen.storage).filter((p) => p.codigo === nino.codigo) : [], calcular: calcularModelos, vigente: () => location.hash === hash, auditar }),
     );
   } else if (ruta === 'aprendizaje') {
     // Etapa 7: motor de inteligencia adaptativa (src/inteligencia/). Fuera del modo de estudio.

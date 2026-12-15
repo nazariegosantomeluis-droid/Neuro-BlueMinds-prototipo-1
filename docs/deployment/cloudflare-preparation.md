@@ -21,9 +21,9 @@ Las decisiones de esta arquitectura:
 - **Cloudflare Pages** sirve la aplicación estática, que no necesita compilación. **Pages Functions** sirve el intermediario de IA en el mismo origen (`/api/redactor`). La política de seguridad del contenido (`connect-src 'self'`) no cambia, y una sola aplicación de Access protege la página y la API.
 - **Doble barrera:**
   1. Cloudflare Access pide la identidad antes de llegar al sitio.
-  2. El middleware comprueba el token: firma RS256 con las llaves del equipo, emisor, audiencia, caducidad y validez.
+  2. El middleware comprueba el token: firma RS256 con las llaves del equipo, emisor, audiencia, caducidad y validez. **Desde la fase 3**, además, el correo del token debe estar en `ACCESS_CORREOS`, la lista del propio sitio.
 
-  Si la aplicación de Access se borrara o se configurara mal, el sitio seguiría cerrado. Sin `ACCESS_EQUIPO` y `ACCESS_AUD`, todo responde 503. `robots.txt` y `noindex` son capas extra, no la barrera.
+  Si la política de Access se abriera por error a «Everyone» o a un dominio entero, solo entrarían los correos de la lista. Sin `ACCESS_EQUIPO`, `ACCESS_AUD` o `ACCESS_CORREOS`, todo responde 503. La lista son datos personales: va como **secreto**, nunca en el repositorio (una prueba lo comprueba). `robots.txt` y `noindex` son capas extra, no la barrera.
 - **El Worker aparte** (`docs/servidor/redactor/worker.mjs`) sigue disponible para la aplicación publicada en GitHub Pages. Ahora también funciona en modo simulado por omisión y, si se le configuran `ACCESS_EQUIPO` y `ACCESS_AUD`, exige el token de Access.
 
 ## 2. Compatibilidad verificada
@@ -50,7 +50,13 @@ Wrangler anuncia una herramienta nueva (`cf`). **No se instaló.** Si se quiere 
 | `ACCESS_EQUIPO`, `ACCESS_AUD` | **los pone el propietario** (no son secretos) | los de la aplicación de vistas previas | no: `REVISION_ACCESO_LOCAL=1`, que solo vale en localhost |
 | Secretos | ninguno en esta fase | ninguno | `.dev.vars` (fuera de Git; ejemplo en `.dev.vars.ejemplo`) |
 
-La IA real no se configura en esta fase. Si se autoriza más adelante, hay que seguir `docs/ai/server-controls.md`: los secretos se guardan con `npx wrangler pages secret put … --project-name autipal-revision`, el espacio KV con `npx wrangler kv namespace create`, y el enlace se descomenta en `wrangler.toml`.
+La IA real no se configura en esta fase. Si se autoriza más adelante, hay que seguir `docs/ai/server-controls.md`:
+
+1. Los secretos se guardan con `npx wrangler pages secret put … --project-name autipal-revision`.
+2. El libro de gasto es el Durable Object `PresupuestoIA`, que define y exporta el Worker `autipal-redactor`. Pages no puede definir clases propias, así que se enlaza con `script_name`.
+3. Los bloques comentados se activan en los dos `wrangler.toml`.
+
+Las tareas con datos de un niño no salen hasta que se ponga `REDACTOR_DATOS_NINO_EXTERNO`, después de la revisión legal.
 
 ## 4. Lo que tiene que configurar el propietario de la cuenta
 
@@ -67,6 +73,7 @@ Los pasos 1 a 3 son en el panel de Cloudflare. No hace falta compartir ninguna c
    4. **Política:** Allow, con «Emails» igual a los correos de Cervantes-Saldaña, González Ureña y los tuyos. Nada de «Everyone» ni de dominios enteros.
    5. Copia la etiqueta **AUD** de cada aplicación (Additional settings). Esa es `ACCESS_AUD`.
 4. Escribe `ACCESS_EQUIPO` y `ACCESS_AUD` en `wrangler.toml`, en sus entornos, o en el panel (Settings → Variables).
+5. Guarda la lista de correos como **secreto**: `npx wrangler pages secret put ACCESS_CORREOS --project-name autipal-revision`. Son los mismos correos de la política, separados por comas. Para quitar a alguien, actualiza el secreto y la política.
 
 ## 5. Conectar el repositorio
 
@@ -100,7 +107,7 @@ Qué crea cada comando y si tiene coste:
 | `pages project create` | Un proyecto de Pages | Plan Free: 0 USD (500 compilaciones al mes; las cargas directas no compilan) |
 | `pages deploy` | Un despliegue y la URL `*.pages.dev` | 0 USD. Las funciones usan la cuota gratuita de Workers (100 000 peticiones al día) |
 | Aplicaciones de Access (panel) | 2 aplicaciones de Zero Trust | Plan Free: 0 USD hasta 50 usuarios |
-| KV (**no en esta fase**) | Un espacio KV | Plan Free con cuota diaria; no se crea hasta que se autorice la IA real |
+| Durable Object `PresupuestoIA` (**no en esta fase**) | Una clase SQLite en el Worker `autipal-redactor` | Plan Free (Durable Objects con SQLite disponibles en el plan gratuito desde abril de 2025); no se crea hasta que se autorice la IA real |
 
 Las cuotas gratuitas de la tabla son las conocidas del plan Free y no las verifiqué hoy; confírmalas en la página de precios de Cloudflare antes de desplegar. Ninguno de estos recursos activa facturación automática. **No se crean recursos de pago.**
 
@@ -118,7 +125,7 @@ Las cuotas gratuitas de la tabla son las conocidas del plan Free y no las verifi
 
 ## 8. Riesgos
 
-- **Política de Access demasiado amplia.** Es el riesgo principal. Hay que usar solo correos concretos y revisar la lista al terminar la revisión.
+- **Política de Access demasiado amplia (mitigado en la fase 3).** La lista `ACCESS_CORREOS` del propio sitio filtra aunque la política se abra. Queda el riesgo de que alguien añada un correo de más a los dos sitios: hay que revisarlos al terminar la revisión.
 - **Sin aplicación de Access, el sitio queda cerrado (503), no abierto.** Lo garantiza el middleware y lo comprueban las pruebas.
 - **Las vistas previas tienen otra URL.** El asistente está apagado en ellas (`REDACTOR_MODO=apagado`) y necesitan su propia aplicación de Access.
 - **Los datos de los especialistas se quedan en su navegador.** Aunque son ficticios, la aplicación los guarda cifrados en ese navegador. Borrarlos es responsabilidad de cada especialista: Ajustes, o los datos del sitio en el navegador.

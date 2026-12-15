@@ -94,3 +94,11 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | F6-04 | Tiempo límite sin reintentos | Evitar peticiones abiertas y gasto repetido | Reintentos automáticos |
 | F6-05 | Tres pruebas anteriores (`etapa1`, `etapa5`, `ia`) declaran el modo real de forma explícita; conservan todas sus comprobaciones | El contrato cambió a propósito (F6-01) | Mantener el modo real implícito |
 | F6-06 | Haiku 5.5 recomendado para las primeras pruebas reales (las diez tareas, máximo ~0.006 USD) | Con Sonnet 5.5 cuesta unas 20 veces más y las tareas grandes superan el límite por solicitud recomendado | Sonnet u Opus para pruebas |
+
+## 2026-12-14 · Corrección de los tres riesgos de seguridad señalados en la fase 2
+
+| # | Riesgo | Corrección | Alternativa descartada |
+| --- | --- | --- | --- |
+| S-01 | Política de Access demasiado amplia | El middleware exige además que el correo del token esté en `ACCESS_CORREOS` (secreto del proyecto). Sin lista, 503. Aunque la política se abra a «Everyone», solo entran los de la lista | Confiar solo en la política de Access |
+| S-02 | Topes de gasto aproximados (KV eventualmente consistente) | Libro de gasto en un Durable Object (`PresupuestoIA`, SQLite, plan gratuito). «Comprobar y reservar» es un solo paso atómico. La IA real en Workers y Pages exige este almacén global. El interruptor queda solo como secreto del servidor (sin ruta de administración) | Seguir con KV y un margen de seguridad |
+| S-03 | El servidor no podía comprobar el consentimiento | El servidor no envía tareas con datos de un niño a un proveedor externo sin `REDACTOR_DATOS_NINO_EXTERNO=autorizado-tras-revision-legal` (tras la fase 9) y sin la declaración `consentimiento: { ia_externa: true, version: 1 }` en la petición, que la tableta solo manda con el consentimiento registrado. Aplica también a las 8 tareas del redactor de la etapa 5 | Confiar solo en la tableta |

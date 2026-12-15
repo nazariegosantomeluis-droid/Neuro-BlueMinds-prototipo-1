@@ -3,8 +3,10 @@
 #
 # Antes de desplegar:
 #   1. node tools/construir-revision.mjs        (crea dist-revision/, que no se sube al repositorio)
-#   2. Crear la aplicación de Cloudflare Access y poner ACCESS_EQUIPO y ACCESS_AUD (abajo o en el panel).
-#      Sin ellas, el sitio entero responde 503: falla cerrado.
+#   2. Crear la aplicación de Cloudflare Access y poner ACCESS_EQUIPO y ACCESS_AUD (abajo o en el panel),
+#      y la lista de correos autorizados como SECRETO (son datos personales; nunca aquí):
+#        npx wrangler pages secret put ACCESS_CORREOS --project-name autipal-revision
+#      Sin cualquiera de las tres, el sitio entero responde 503: falla cerrado.
 #   3. npx wrangler pages deploy                (desde esta carpeta, cuando se autorice)
 #
 # Aquí no hay ni habrá secretos. La clave de la IA, si algún día se autoriza la IA real, se guarda con
@@ -29,7 +31,9 @@ REDACTOR_ORIGEN = "https://autipal-revision.pages.dev"
 # ACCESS_EQUIPO = "nombre-del-equipo"
 # ACCESS_AUD = "etiqueta-aud-de-la-aplicacion-de-vistas-previas"
 
-# Solo si algún día se autoriza la IA real (no en esta fase): espacio KV para el gasto y el interruptor.
-# [[env.production.kv_namespaces]]
-# binding = "REDACTOR_KV"
-# id = "<id que devuelve: npx wrangler kv namespace create autipal-revision-uso>"
+# Solo si algún día se autoriza la IA real (no en esta fase): el libro de gasto atómico es el Durable
+# Object que define y exporta el Worker «autipal-redactor» (Pages no puede definir clases propias).
+# [[env.production.durable_objects.bindings]]
+# name = "REDACTOR_PRESUPUESTO"
+# class_name = "PresupuestoIA"
+# script_name = "autipal-redactor"

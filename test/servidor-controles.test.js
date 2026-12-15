@@ -12,7 +12,7 @@ import { TAREAS } from '../src/modelos/redactor.js';
 import worker from '../docs/servidor/redactor/worker.mjs';
 
 const ORIGEN = 'https://app.mx';
-const REAL = { REDACTOR_MODO: 'real', REDACTOR_ORIGEN: ORIGEN, REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'modelo-barato', REDACTOR_INTERRUPTOR: 'real-activada', REDACTOR_PRECIO_ENTRADA_MTOK: '0.1', REDACTOR_PRECIO_SALIDA_MTOK: '0.5', REDACTOR_PRESUPUESTO_DIA_USD: '0.5', REDACTOR_PRESUPUESTO_MES_USD: '1.5', REDACTOR_MAXIMO_SOLICITUD_USD: '0.01' };
+const REAL = { REDACTOR_MODO: 'real', REDACTOR_ORIGEN: ORIGEN, REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'modelo-barato', REDACTOR_INTERRUPTOR: 'real-activada', REDACTOR_PRECIO_ENTRADA_MTOK: '0.1', REDACTOR_PRECIO_SALIDA_MTOK: '0.5', REDACTOR_PRESUPUESTO_DIA_USD: '0.5', REDACTOR_PRESUPUESTO_MES_USD: '1.5', REDACTOR_MAXIMO_SOLICITUD_USD: '0.01', REDACTOR_DATOS_NINO_EXTERNO: 'autorizado-tras-revision-legal' };
 const T = Date.parse('2026-12-14T18:00:00Z');
 
 // Entradas ficticias pequeñas, una por tarea educativa.
@@ -29,7 +29,8 @@ const ENTRADAS = {
   interpretar_patrones: { patrones: [{ habilidad: 'H-REC-01', tendencia: 'sube', sesiones: 6 }] },
 };
 
-const pedirCon = (manejar) => (cuerpo, { ip = '1.1.1.1', origen = ORIGEN } = {}) => manejar(new Request('https://srv.mx/', { method: 'POST', headers: { origin: origen, 'content-type': 'application/json' }, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) }), ip);
+const sinMarca = (c) => (c && !Array.isArray(c) && 'sinConsentimiento' in c ? Object.fromEntries(Object.entries(c).filter(([k]) => k !== 'sinConsentimiento')) : c);
+const pedirCon = (manejar) => (cuerpo, { ip = '1.1.1.1', origen = ORIGEN } = {}) => manejar(new Request('https://srv.mx/', { method: 'POST', headers: { origin: origen, 'content-type': 'application/json' }, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo && !Array.isArray(cuerpo) && !('consentimiento' in cuerpo) && !cuerpo.sinConsentimiento ? { ...cuerpo, consentimiento: { ia_externa: true, version: 1 } } : sinMarca(cuerpo)) }), ip);
 
 const proveedorFalso = (respuesta = { content: [{ type: 'text', text: '{"suficiente":true,"bloques":[{"tipo":"dato","texto":"7 aciertos sin apoyo","apoyo":["sesiones"]}]}' }], usage: { input_tokens: 400, output_tokens: 60 }, stop_reason: 'end_turn' }) => {
   const llamadas = [];
@@ -115,23 +116,68 @@ test('IA real: exige configuración completa y válida', () => {
   for (const v of ['REDACTOR_API_CLAVE', 'REDACTOR_MODELO', 'REDACTOR_PRECIO_ENTRADA_MTOK', 'REDACTOR_PRESUPUESTO_DIA_USD', 'REDACTOR_PRESUPUESTO_MES_USD', 'REDACTOR_MAXIMO_SOLICITUD_USD']) assert.ok(falta.includes(v), v);
   assert.ok(faltantes({ ...REAL, REDACTOR_PRESUPUESTO_DIA_USD: '-1' }).some((x) => x.startsWith('REDACTOR_PRESUPUESTO_DIA_USD')));
   assert.ok(faltantes({ ...REAL, REDACTOR_PRECIO_SALIDA_MTOK: 'gratis' }).some((x) => x.startsWith('REDACTOR_PRECIO')));
-  assert.throws(() => crearManejador({ env: REAL, requierePersistencia: true }), /almacén persistente/, 'en Workers y Pages la IA real exige KV');
+  assert.throws(() => crearManejador({ env: REAL, requierePersistencia: true }), /almacén persistente/, 'en Workers y Pages la IA real exige el Durable Object');
 });
 
-test('interruptor de emergencia: variable y almacén; si no se puede leer, no se llama', async () => {
+test('interruptor de emergencia: el secreto del servidor; cualquier otro valor apaga y un gasto ilegible no llama', async () => {
   const { fetch, llamadas } = proveedorFalso();
   const cuerpo = { tarea: 'resumir_sesiones', resumen: ENTRADAS.resumir_sesiones };
-  const sinVariable = pedirCon(crearManejador({ env: { ...REAL, REDACTOR_INTERRUPTOR: undefined }, fetch, registrar: () => {} }));
-  assert.equal((await sinVariable(cuerpo)).status, 503);
-  const persistente = (valor, falla = false) => ({ persistente: true, obtener: async (k) => { if (falla) throw new Error('kv'); return k === 'interruptor' ? valor : null; }, poner: async () => {} });
-  assert.equal((await pedirCon(crearManejador({ env: REAL, fetch, almacen: persistente('apagada'), registrar: () => {} }))(cuerpo)).status, 503, 'apagado en el almacén');
-  assert.equal((await pedirCon(crearManejador({ env: REAL, fetch, almacen: persistente(null), registrar: () => {} }))(cuerpo)).status, 503, 'sin valor en el almacén');
+  for (const v of [undefined, '', 'apagada', 'REAL-ACTIVADA', 'real-activada ']) {
+    assert.equal((await pedirCon(crearManejador({ env: { ...REAL, REDACTOR_INTERRUPTOR: v }, fetch, registrar: () => {} }))(cuerpo)).status, 503, `interruptor ${JSON.stringify(v)}`);
+  }
   const reg = [];
-  assert.equal((await pedirCon(crearManejador({ env: REAL, fetch, almacen: persistente('real-activada', true), registrar: (x) => reg.push(x) }))(cuerpo)).status, 503, 'almacén ilegible');
-  assert.equal(reg.at(-1).error, 'interruptor_ilegible');
-  assert.equal(llamadas.length, 0, 'ninguna llamada con el interruptor apagado o ilegible');
-  assert.equal((await pedirCon(crearManejador({ env: REAL, fetch, almacen: persistente('real-activada'), registrar: () => {} }))(cuerpo)).status, 200, 'encendido en los dos lados');
+  const roto = { global: true, leer: async () => { throw new Error('caído'); }, reservar: async () => { throw new Error('caído'); }, ajustar: async () => {} };
+  assert.equal((await pedirCon(crearManejador({ env: REAL, fetch, almacen: roto, registrar: (x) => reg.push(x) }))(cuerpo)).status, 503, 'almacén del gasto caído');
+  assert.equal(reg.at(-1).error, 'gasto_ilegible');
+  assert.equal(llamadas.length, 0, 'ninguna llamada con el interruptor apagado o el gasto ilegible');
+  assert.equal((await pedirCon(crearManejador({ env: REAL, fetch, registrar: () => {} }))(cuerpo)).status, 200, 'encendido');
   assert.equal(llamadas.length, 1);
+});
+
+test('consentimiento (fase 3): datos de un niño solo con autorización del servidor y declaración; el resto no cambia', async () => {
+  const { fetch, llamadas } = proveedorFalso();
+  const reg = [];
+  const sinAutorizar = pedirCon(crearManejador({ env: { ...REAL, REDACTOR_DATOS_NINO_EXTERNO: undefined }, fetch, registrar: (x) => reg.push(x) }));
+  assert.equal((await sinAutorizar({ tarea: 'resumir_sesiones', resumen: ENTRADAS.resumir_sesiones })).status, 403, 'sin autorización del servidor');
+  assert.equal(reg.at(-1).error, 'datos_nino_no_autorizados');
+  assert.equal((await sinAutorizar({ tarea: 'informe', resumen: { a: 1 } }, { ip: 'i' })).status, 403, 'también las tareas del redactor de la etapa 5');
+  assert.equal((await sinAutorizar({ tarea: 'adaptar_instrucciones', resumen: ENTRADAS.adaptar_instrucciones }, { ip: 'a' })).status, 200, 'sin datos del niño no hace falta');
+  const autorizado = pedirCon(crearManejador({ env: REAL, fetch, registrar: (x) => reg.push(x) }));
+  assert.equal((await autorizado({ tarea: 'resumir_sesiones', resumen: ENTRADAS.resumir_sesiones, sinConsentimiento: true }, { ip: 'b' })).status, 403, 'sin declaración de consentimiento');
+  assert.equal(reg.at(-1).error, 'sin_consentimiento');
+  assert.equal((await autorizado({ tarea: 'resumir_sesiones', resumen: ENTRADAS.resumir_sesiones, consentimiento: { ia_externa: true, version: 1, nombre: 'x' } }, { ip: 'c' })).status, 400, 'la declaración no admite otros datos');
+  assert.equal((await autorizado({ tarea: 'resumir_sesiones', resumen: ENTRADAS.resumir_sesiones, consentimiento: { ia_externa: 'si', version: 1 } }, { ip: 'd' })).status, 400);
+  const ok = await autorizado({ tarea: 'resumir_sesiones', resumen: ENTRADAS.resumir_sesiones }, { ip: 'e' });
+  assert.equal(ok.status, 200);
+  assert.equal(reg.at(-1).consentimiento_declarado, true);
+  assert.equal(reg.at(-1).datos_nino, true);
+  assert.equal(llamadas.length, 2, 'solo la tarea sin datos del niño y la autorizada con declaración');
+  // El modo simulado no envía nada fuera: no exige la autorización.
+  const sim = pedirCon(crearManejador({ env: { REDACTOR_ORIGEN: ORIGEN }, registrar: () => {} }));
+  assert.equal((await sim({ tarea: 'resumir_sesiones', resumen: ENTRADAS.resumir_sesiones, sinConsentimiento: true })).status, 200);
+});
+
+test('reserva atómica: muchas peticiones simultáneas nunca pasan el presupuesto (memoria y Durable Object)', async () => {
+  const { PresupuestoIA } = await import('../docs/servidor/redactor/presupuesto-do.mjs');
+  const { almacenDurable } = await import('../docs/servidor/redactor/uso.mjs');
+  // Durable Object con un almacenamiento lento: si leer y sumar no fueran atómicos, se colarían reservas.
+  const m = new Map();
+  const lento = () => new Promise((r) => setTimeout(r, Math.random() * 5));
+  const storage = { get: async (ks) => (await lento(), new Map(ks.filter((k) => m.has(k)).map((k) => [k, m.get(k)]))), put: async (o) => (await lento(), Object.entries(o).forEach(([k, v]) => m.set(k, v))) };
+  const objeto = new PresupuestoIA({ storage });
+  // Cloudflare entrega las peticiones de un Durable Object de una en una mientras espera su almacenamiento
+  // (input gates); aquí se reproduce con una cola.
+  let cola = Promise.resolve();
+  const ns = { idFromName: (n) => n, get: () => ({ fetch: (url, op) => (cola = cola.then(() => objeto.fetch(new Request(url, op)))) }) };
+  for (const almacen of [almacenMemoria(), almacenDurable(ns)]) {
+    const c = clavesDeGasto(T);
+    const rs = await Promise.all(Array.from({ length: 40 }, () => almacen.reservar({ dia: c.dia, mes: c.mes, usd: 0.03, limiteDia: 0.5, limiteMes: 1.5 })));
+    assert.equal(rs.filter((r) => r.ok).length, 16, '16 × 0.03 = 0.48 ≤ 0.50; la 17.ª ya no cabe');
+    assert.ok((await gastado(almacen, c.dia)) <= 0.5 + 1e-12);
+  }
+  // Workers y Pages: la IA real exige el almacén global; la memoria de una instancia no basta.
+  assert.throws(() => crearManejador({ env: REAL, almacen: almacenMemoria(), requierePersistencia: true }), /global/);
+  assert.doesNotThrow(() => crearManejador({ env: REAL, almacen: almacenDurable(ns), requierePersistencia: true }));
 });
 
 test('presupuestos en USD: por solicitud, diario y mensual; reserva el máximo y ajusta a lo reportado', async () => {
@@ -214,7 +260,7 @@ test('trazabilidad: cada ejecución registra id, tarea, proveedor, modelo, promp
   assert.ok(estimarTokens('a'.repeat(300)) === 100);
 });
 
-test('Worker: la IA real sin espacio KV no arranca; el modo simulado sí', async () => {
+test('Worker: la IA real sin Durable Object no arranca; el modo simulado sí', async () => {
   const pedir = (env) => worker.fetch(new Request('https://w.dev/', { method: 'POST', headers: { Origin: ORIGEN }, body: JSON.stringify({ tarea: 'resumir_sesiones', resumen: ENTRADAS.resumir_sesiones }) }), env);
   const sinKV = await pedir(REAL);
   assert.equal(sinKV.status, 500);

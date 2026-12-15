@@ -12,7 +12,8 @@
 //   Solo en modo real: REDACTOR_API_CLAVE (nunca en el repositorio), REDACTOR_MODELO, precios
 //   (REDACTOR_PRECIO_ENTRADA_MTOK, REDACTOR_PRECIO_SALIDA_MTOK), presupuestos en USD
 //   (REDACTOR_PRESUPUESTO_DIA_USD, REDACTOR_PRESUPUESTO_MES_USD, REDACTOR_MAXIMO_SOLICITUD_USD),
-//   REDACTOR_INTERRUPTOR=real-activada y REDACTOR_USO_ARCHIVO (JSON donde se guarda el gasto).
+//   REDACTOR_INTERRUPTOR=real-activada, REDACTOR_USO_ARCHIVO (JSON donde se guarda el gasto) y, para
+//   tareas con datos de un niño, REDACTOR_DATOS_NINO_EXTERNO tras la revisión legal.
 //   REDACTOR_CODIGOS     códigos de acceso de consultorios separados por comas (opcional)
 //   REDACTOR_API_URL     dirección de la API de mensajes (por omisión, la de Anthropic)
 //   PUERTO               puerto (por omisión, 8787)
@@ -21,18 +22,15 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { crearManejador, LIMITE_BYTES, POR_MINUTO } from './nucleo.mjs';
-import { almacenMemoria } from './uso.mjs';
+import { almacenMemoria, almacenDe, operarSincrono } from './uso.mjs';
 
 export { LIMITE_BYTES, POR_MINUTO };
 
-// Gasto e interruptor en un archivo JSON (solo importes en USD y el interruptor; nunca contenido).
+// Gasto en un archivo JSON (solo importes en USD; nunca contenido). Lectura y escritura síncronas:
+// cada operación es atómica dentro del proceso del servidor (global para un solo proceso).
 export function almacenArchivo(ruta) {
   const leer = () => (existsSync(ruta) ? JSON.parse(readFileSync(ruta, 'utf8') || '{}') : {});
-  return {
-    persistente: true,
-    obtener: async (k) => leer()[k] ?? null,
-    poner: async (k, v) => writeFileSync(ruta, JSON.stringify({ ...leer(), [k]: String(v) }, null, 1)),
-  };
+  return almacenDe(async (a) => operarSincrono((k) => leer()[k], (o) => writeFileSync(ruta, JSON.stringify({ ...leer(), ...o }, null, 1)), a), { global: true });
 }
 
 // almacen: se inyecta en pruebas. Sin él, la IA real exige REDACTOR_USO_ARCHIVO (el gasto sobrevive

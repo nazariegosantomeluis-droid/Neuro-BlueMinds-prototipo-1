@@ -157,14 +157,16 @@ export const configuracionValida = (servicio, local) => servicioValido(servicio)
 
 // Pide el borrador al intermediario. fetch se inyecta (pruebas). Devuelve { texto } o lanza un error
 // legible. Sin cabecera de autorización del servicio de IA: solo el código del consultorio, si hay.
-export async function pedirBorrador({ servicio, local, resumen, tarea = 'informe', modo, fetch = globalThis.fetch }) {
+// consentimiento: true solo si está registrado el consentimiento del niño para IA externa (fase 3); el
+// servidor no manda datos de un niño a un proveedor externo sin esta declaración y su propia autorización.
+export async function pedirBorrador({ servicio, local, resumen, tarea = 'informe', modo, fetch = globalThis.fetch, consentimiento = false }) {
   if (modo === 'estudio') throw new Error('En el modo de estudio el redactor con IA no se usa.');
   if (!TAREAS[tarea]) throw new Error(`Tarea desconocida: ${tarea}.`);
   if (!configuracionValida(servicio, local)) throw new Error('El redactor con IA no está activado (Ajustes → Personas y tableta).');
   const respuesta = await fetch(servicio, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(local.codigo ? { 'X-Codigo-Consultorio': local.codigo } : {}) },
-    body: JSON.stringify({ tarea, resumen: limpiar(resumen) }),
+    body: JSON.stringify({ tarea, resumen: limpiar(resumen), ...(consentimiento ? { consentimiento: { ia_externa: true, version: 1 } } : {}) }),
     referrerPolicy: 'no-referrer',
     credentials: 'omit',
     cache: 'no-store',

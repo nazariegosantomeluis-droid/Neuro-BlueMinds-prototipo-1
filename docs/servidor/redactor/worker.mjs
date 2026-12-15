@@ -4,10 +4,12 @@
 // y docs/deployment/cloudflare-preparation.md.
 //
 // - Sin REDACTOR_MODO, el Worker responde en modo simulado: no llama a ningún proveedor.
-// - La IA real exige el espacio KV «REDACTOR_KV» (gasto e interruptor compartidos entre instancias).
+// - La IA real exige el Durable Object «REDACTOR_PRESUPUESTO» (gasto compartido y atómico entre
+//   instancias; presupuesto-do.mjs). Este Worker también exporta esa clase para la función de Pages.
 // - Si ACCESS_EQUIPO y ACCESS_AUD están configurados, exige además el token de Cloudflare Access.
 import { crearManejador, faltantes } from './nucleo.mjs';
-import { almacenKV, almacenMemoria } from './uso.mjs';
+import { almacenDurable, almacenMemoria } from './uso.mjs';
+export { PresupuestoIA } from './presupuesto-do.mjs';
 import { crearVerificador, exigirAcceso } from './acceso.mjs';
 
 let manejar = null;
@@ -27,7 +29,7 @@ export default {
     const actual = JSON.stringify(Object.entries(env ?? {}).filter(([, v]) => typeof v === 'string').sort());
     if (!manejar || firma !== actual) {
       try {
-        manejar = crearManejador({ env, almacen: env.REDACTOR_KV ? almacenKV(env.REDACTOR_KV) : almacenMemoria(), requierePersistencia: true });
+        manejar = crearManejador({ env, almacen: env.REDACTOR_PRESUPUESTO ? almacenDurable(env.REDACTOR_PRESUPUESTO) : almacenMemoria(), requierePersistencia: true });
         firma = actual;
       } catch (e) {
         manejar = null;

@@ -16,8 +16,15 @@ import { crearServidor, POR_MINUTO } from '../docs/servidor/redactor/servidor.mj
 import { INSTRUCCIONES } from '../src/modelos/redactor.js';
 import worker from '../docs/servidor/redactor/worker.mjs';
 import { almacenMemoria } from '../docs/servidor/redactor/uso.mjs';
+import { PresupuestoIA } from '../docs/servidor/redactor/presupuesto-do.mjs';
+// Espacio de Durable Objects falso (una instancia con almacenamiento en memoria), como el de Cloudflare.
+const espacioDurable = () => {
+  const m = new Map();
+  const obj = new PresupuestoIA({ storage: { get: async (ks) => new Map(ks.filter((k) => m.has(k)).map((k) => [k, m.get(k)])), put: async (o) => Object.entries(o).forEach(([k, v]) => m.set(k, v)) } });
+  return { idFromName: (n) => n, get: () => ({ fetch: (url, op) => obj.fetch(new Request(url, op)) }) };
+};
 // Fase 6: la IA real se declara explícitamente (una clave sola no la activa).
-const REAL = { REDACTOR_MODO: 'real', REDACTOR_INTERRUPTOR: 'real-activada', REDACTOR_PRECIO_ENTRADA_MTOK: '0.1', REDACTOR_PRECIO_SALIDA_MTOK: '0.5', REDACTOR_PRESUPUESTO_DIA_USD: '0.5', REDACTOR_PRESUPUESTO_MES_USD: '1.5', REDACTOR_MAXIMO_SOLICITUD_USD: '0.01' };
+const REAL = { REDACTOR_MODO: 'real', REDACTOR_INTERRUPTOR: 'real-activada', REDACTOR_PRECIO_ENTRADA_MTOK: '0.1', REDACTOR_PRECIO_SALIDA_MTOK: '0.5', REDACTOR_PRESUPUESTO_DIA_USD: '0.5', REDACTOR_PRESUPUESTO_MES_USD: '1.5', REDACTOR_MAXIMO_SOLICITUD_USD: '0.01', REDACTOR_DATOS_NINO_EXTERNO: 'autorizado-tras-revision-legal' };
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
 const items = JSON.parse(leer('items/items.json')).items;
@@ -59,7 +66,7 @@ test('E-01: el intermediario guarda la clave, vuelve a limpiar, limita y no regi
   const srv = crearServidor({ env, fetch, registrar: (x) => registro.push(x), almacen: almacenMemoria() });
   await new Promise((r) => srv.listen(0, r));
   const url = `http://127.0.0.1:${srv.address().port}/borrador`;
-  const pedir = (cuerpo, cab = {}) => globalThis.fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://app.mx', 'X-Codigo-Consultorio': 'c-1', ...cab }, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) });
+  const pedir = (cuerpo, cab = {}) => globalThis.fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://app.mx', 'X-Codigo-Consultorio': 'c-1', ...cab }, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify({ consentimiento: { ia_externa: true, version: 1 }, ...cuerpo }) });
   try {
     assert.equal((await pedir({ tarea: 'informe', resumen: {} }, { Origin: 'https://otro.mx' })).status, 403);
     assert.equal((await pedir({ tarea: 'informe', resumen: {} }, { 'X-Codigo-Consultorio': 'malo' })).status, 401);
@@ -146,9 +153,8 @@ test('E-01b: la versión para Cloudflare Workers usa el mismo núcleo y exige su
     return new Response(JSON.stringify({ content: [{ type: 'text', text: 'Texto.' }] }), { status: 200 });
   };
   try {
-    const kv = new Map([['interruptor', 'real-activada']]);
-    const env = { ...REAL, REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'm', REDACTOR_ORIGEN: 'https://app.mx', REDACTOR_KV: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => void kv.set(k, v) } };
-    const pedir = (o = {}) => worker.fetch(new Request('https://w.dev/', { method: 'POST', headers: { Origin: o.origen ?? 'https://app.mx', 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.2.3.4' }, body: JSON.stringify({ tarea: 'informe', resumen: { codigo_nino: 'x', a: 1 } }) }), env);
+    const env = { ...REAL, REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'm', REDACTOR_ORIGEN: 'https://app.mx', REDACTOR_PRESUPUESTO: espacioDurable() };
+    const pedir = (o = {}) => worker.fetch(new Request('https://w.dev/', { method: 'POST', headers: { Origin: o.origen ?? 'https://app.mx', 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.2.3.4' }, body: JSON.stringify({ tarea: 'informe', resumen: { codigo_nino: 'x', a: 1 }, consentimiento: { ia_externa: true, version: 1 } }) }), env);
     assert.equal((await pedir({ origen: 'https://otro.mx' })).status, 403);
     const r = await pedir();
     assert.equal(r.status, 200);

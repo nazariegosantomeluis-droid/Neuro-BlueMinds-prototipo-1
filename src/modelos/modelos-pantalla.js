@@ -242,7 +242,7 @@ export async function renderModelos(app, ctx) {
       const tarea = selector?.value ?? 'informe';
       const resumen = resumenDe(tarea);
       try {
-        const { texto } = await pedirBorrador({ servicio: ctx.servicio, local: ctx.redactor, resumen, tarea, modo, fetch: ctx.fetch });
+        const { texto } = await pedirBorrador({ servicio: ctx.servicio, local: ctx.redactor, resumen, tarea, modo, fetch: ctx.fetch, consentimiento: Boolean(ctx.consentimientoIA?.(nino.codigo)) });
         caja.innerHTML = `<p class="aviso">Borrador asistido por IA (${esc(DEFINICION_TAREAS[tarea].nombre.toLowerCase())}) a partir de estos resultados. Revísalo: puede equivocarse. No sustituye tu juicio clínico.</p>${texto
           .split(/\n{2,}/)
           .map((p) => `<p>${esc(p)}</p>`)

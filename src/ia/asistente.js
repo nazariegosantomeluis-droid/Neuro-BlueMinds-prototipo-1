@@ -63,7 +63,9 @@ export async function pedirTarea(tarea, fuentes, { modo, servicio, local, storag
     const r = await fetch(servicio, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(local.codigo ? { 'X-Codigo-Consultorio': local.codigo } : {}) },
-      body: JSON.stringify({ tarea, resumen: entrada }),
+      // Fase 3: con datos de un niño se declara el consentimiento específico para IA externa (ya
+      // comprobado en disponibilidad); el servidor exige esta declaración y su propia autorización.
+      body: JSON.stringify({ tarea, resumen: entrada, ...(TAREAS_EDUCATIVAS[tarea].usaNino ? { consentimiento: { ia_externa: true, version: 1 } } : {}) }),
       referrerPolicy: 'no-referrer',
       credentials: 'omit',
       cache: 'no-store',

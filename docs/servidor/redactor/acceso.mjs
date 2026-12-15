@@ -10,6 +10,11 @@
 // https://<equipo>.cloudflareaccess.com/cdn-cgi/access/certs, iss igual al dominio del equipo, aud que
 // contiene la etiqueta AUD de la aplicación, exp en el futuro y nbf en el pasado.
 // No hay credenciales en el código: el equipo y la etiqueta AUD son identificadores públicos.
+//
+// Fase 3 (riesgo «política de Access demasiado amplia»): además, el correo del token debe estar en la
+// lista ACCESS_CORREOS del propio sitio. Aunque la política de Access se abriera a «Everyone» o a un
+// dominio entero, solo entran los correos de la lista. Sin lista, el sitio responde 503 (cerrado). La
+// lista son datos personales: se guarda como secreto del proyecto, nunca en el repositorio.
 
 const MARGEN_S = 30;
 
@@ -19,12 +24,15 @@ const deB64url = (s) => {
 };
 const json = (s) => JSON.parse(new TextDecoder().decode(deB64url(s)));
 
+// Lista de correos autorizados: separados por comas, en minúsculas; solo direcciones con forma válida.
+export const correosDe = (env) => new Set(String(env?.ACCESS_CORREOS ?? '').split(',').map((c) => c.trim().toLowerCase()).filter((c) => /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(c)));
+
 export function configuracionAcceso(env) {
   const equipo = String(env?.ACCESS_EQUIPO ?? '').trim();
   const aud = String(env?.ACCESS_AUD ?? '').trim();
   if (!/^[a-z0-9-]{1,63}$/i.test(equipo) || !/^[a-f0-9]{32,128}$/i.test(aud)) return null;
   const emisor = `https://${equipo}.cloudflareaccess.com`;
-  return { equipo, aud, emisor, certs: `${emisor}/cdn-cgi/access/certs` };
+  return { equipo, aud, emisor, certs: `${emisor}/cdn-cgi/access/certs`, correos: correosDe(env) };
 }
 
 // Devuelve verificar(token, cfg) → { ok, motivo?, claims? }. Guarda las llaves una hora y, si el kid
@@ -87,8 +95,13 @@ export async function exigirAcceso(request, env, verificar) {
   const cfg = configuracionAcceso(env);
   const texto = (estado, msg) => new Response(msg, { status: estado, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow, noarchive' } });
   if (!cfg) return texto(503, 'Entorno de revisión sin configurar: falta la protección de Cloudflare Access (ACCESS_EQUIPO y ACCESS_AUD).');
+  if (!cfg.correos.size) return texto(503, 'Entorno de revisión sin configurar: falta la lista de correos autorizados (ACCESS_CORREOS).');
   const r = await verificar(request.headers.get('cf-access-jwt-assertion'), cfg);
-  if (r.ok) return null;
+  if (r.ok) {
+    const correo = String(r.claims?.email ?? '').trim().toLowerCase();
+    if (correo && cfg.correos.has(correo)) return null;
+    return texto(403, 'Acceso restringido: tu cuenta no está en la lista de esta revisión.');
+  }
   return texto(r.motivo === 'llaves_no_disponibles' ? 503 : 403, 'Acceso restringido. Entra con la cuenta autorizada para la revisión.');
 }
 

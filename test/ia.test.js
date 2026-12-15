@@ -11,7 +11,7 @@ import { analizar } from '../src/inteligencia/motor.js';
 import { historialDelNino } from '../src/panel/panel.js';
 import { crearManejador } from '../docs/servidor/redactor/nucleo.mjs';
 // Fase 6: la IA real se declara explícitamente (una clave sola no la activa).
-const REAL = { REDACTOR_MODO: 'real', REDACTOR_INTERRUPTOR: 'real-activada', REDACTOR_PRECIO_ENTRADA_MTOK: '0.1', REDACTOR_PRECIO_SALIDA_MTOK: '0.5', REDACTOR_PRESUPUESTO_DIA_USD: '0.5', REDACTOR_PRESUPUESTO_MES_USD: '1.5', REDACTOR_MAXIMO_SOLICITUD_USD: '0.01' };
+const REAL = { REDACTOR_MODO: 'real', REDACTOR_INTERRUPTOR: 'real-activada', REDACTOR_PRECIO_ENTRADA_MTOK: '0.1', REDACTOR_PRECIO_SALIDA_MTOK: '0.5', REDACTOR_PRESUPUESTO_DIA_USD: '0.5', REDACTOR_PRESUPUESTO_MES_USD: '1.5', REDACTOR_MAXIMO_SOLICITUD_USD: '0.01', REDACTOR_DATOS_NINO_EXTERNO: 'autorizado-tras-revision-legal' };
 import { bibliotecaDeRecursos } from '../src/biblioteca/recursos.js';
 import { parsearCSV } from '../src/compuerta.js';
 
@@ -124,7 +124,7 @@ test('intermediario: tareas educativas con su limpieza, proveedor intercambiable
   };
   const env = { ...REAL, REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'm', REDACTOR_ORIGEN: 'https://app.mx', REDACTOR_MAXIMO_DIA: '2' };
   const manejar = crearManejador({ env, fetch: fetchA, registrar: () => {}, ahora: () => T });
-  const pedir = () => manejar(new Request('https://srv.mx', { method: 'POST', headers: { origin: 'https://app.mx' }, body: JSON.stringify({ tarea: 'resumir_sesiones', resumen: { codigo: 'N1', sesiones: [{ sesion: 1, aciertos_sin_apoyo: 5 }] } }) }), '1.1.1.1');
+  const pedir = () => manejar(new Request('https://srv.mx', { method: 'POST', headers: { origin: 'https://app.mx' }, body: JSON.stringify({ tarea: 'resumir_sesiones', resumen: { codigo: 'N1', sesiones: [{ sesion: 1, aciertos_sin_apoyo: 5 }] }, consentimiento: { ia_externa: true, version: 1 } }) }), '1.1.1.1');
   const r = await pedir();
   assert.equal(r.status, 200);
   assert.equal((await r.json()).proveedor, 'anthropic');

@@ -9,10 +9,15 @@ workers_dev = true
 [vars]
 REDACTOR_ORIGEN = "https://nazariegosantomeluis-droid.github.io"
 # simulado: no llama a ningún proveedor ni gasta créditos. La IA real se activa solo cambiando esto a
-# "real" con autorización, después de configurar precios, presupuestos, interruptor y el espacio KV.
+# "real" con autorización, después de configurar precios, presupuestos, interruptor y el Durable Object.
 REDACTOR_MODO = "simulado"
 
-# Solo para la IA real: espacio KV donde se guardan el gasto y el interruptor de emergencia.
-# [[kv_namespaces]]
-# binding = "REDACTOR_KV"
-# id = "<id que devuelve: npx wrangler kv namespace create autipal-redactor-uso>"
+# Solo para la IA real (no en esta fase): libro de gasto atómico en un Durable Object (SQLite, plan
+# gratuito). Sustituye a KV, que no era atómico. La clase está en presupuesto-do.mjs y la exporta worker.mjs.
+# [[durable_objects.bindings]]
+# name = "REDACTOR_PRESUPUESTO"
+# class_name = "PresupuestoIA"
+#
+# [[migrations]]
+# tag = "v1"
+# new_sqlite_classes = ["PresupuestoIA"]

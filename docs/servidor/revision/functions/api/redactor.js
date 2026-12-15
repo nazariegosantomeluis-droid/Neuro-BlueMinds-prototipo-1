@@ -4,7 +4,7 @@
 // El middleware (functions/_middleware.js) ya exigió el token de Access antes de llegar aquí.
 // Por omisión responde en modo simulado: no llama a ningún proveedor ni gasta créditos.
 import { crearManejador, faltantes } from '../../../redactor/nucleo.mjs';
-import { almacenKV, almacenMemoria } from '../../../redactor/uso.mjs';
+import { almacenDurable, almacenMemoria } from '../../../redactor/uso.mjs';
 
 let manejar = null;
 let firma = null;
@@ -16,7 +16,7 @@ export async function onRequest({ request, env }) {
   const actual = JSON.stringify(Object.entries(env ?? {}).filter(([, v]) => typeof v === 'string').sort());
   if (!manejar || firma !== actual) {
     try {
-      manejar = crearManejador({ env, almacen: env.REDACTOR_KV ? almacenKV(env.REDACTOR_KV) : almacenMemoria(), requierePersistencia: true });
+      manejar = crearManejador({ env, almacen: env.REDACTOR_PRESUPUESTO ? almacenDurable(env.REDACTOR_PRESUPUESTO) : almacenMemoria(), requierePersistencia: true });
       firma = actual;
     } catch (e) {
       manejar = null;

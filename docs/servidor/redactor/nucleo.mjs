@@ -8,19 +8,22 @@
 // Fase 6 (controles sin coste; docs/ai/server-controls.md):
 // - Tres modos (REDACTOR_MODO): «simulado» (por omisión; no llama a nadie ni necesita clave),
 //   «real» (llama al proveedor) y «apagado». Tener una clave NO activa la IA real.
-// - La IA real exige, además, el interruptor de emergencia encendido (REDACTOR_INTERRUPTOR y, si hay
-//   almacén persistente, su clave «interruptor»), precios y presupuestos en USD. Si algo no se puede
-//   comprobar, no se llama.
+// - La IA real exige, además, el interruptor de emergencia encendido (REDACTOR_INTERRUPTOR), precios
+//   y presupuestos en USD. Si algo no se puede comprobar, no se llama.
 // - Antes de cada llamada se calcula el coste MÁXIMO posible (entrada estimada + max_tokens) y se
-//   reserva contra los presupuestos por solicitud, diario y mensual. Después se ajusta a lo que reporta
-//   el proveedor. Si la llamada falla o se corta, la reserva queda (cuenta de más, nunca de menos).
+//   reserva contra los presupuestos por solicitud, diario y mensual EN UN SOLO PASO ATÓMICO (en
+//   Cloudflare, un Durable Object con consistencia fuerte: presupuesto-do.mjs). Después se ajusta a lo
+//   que reporta el proveedor. Si la llamada falla o se corta, la reserva queda (cuenta de más, nunca de menos).
+// - Fase 3 (consentimiento): una tarea con datos de un niño solo sale hacia un proveedor externo si el
+//   servidor lo autoriza tras la revisión legal (REDACTOR_DATOS_NINO_EXTERNO) y la petición declara el
+//   consentimiento específico para IA externa. Sin ambas cosas, 403. El modo simulado no envía nada fuera.
 // - Tiempo límite por llamada (REDACTOR_TIEMPO_MS) y ningún reintento automático.
 // - Esquema estricto del cuerpo y límites de tokens por tarea (limites.mjs).
 import { INSTRUCCIONES, TAREAS, limpiar } from '../../../src/modelos/redactor.js';
 import { TAREAS_EDUCATIVAS, INSTRUCCIONES_EDUCATIVAS, limpiarEducativo } from '../../../src/ia/tareas.js';
 import { VERSION_APP } from '../../../src/engine/logger.js';
 import { limitesDe, estimarTokens, preciosDe, presupuestosDe, costeUSD } from './limites.mjs';
-import { almacenMemoria, clavesDeGasto, gastado, sumarGasto, CLAVE_INTERRUPTOR, INTERRUPTOR_ACTIVADO } from './uso.mjs';
+import { almacenMemoria, clavesDeGasto, INTERRUPTOR_ACTIVADO } from './uso.mjs';
 import { respuestaSimulada } from './simulador.mjs';
 
 export const LIMITE_BYTES = 32 * 1024;
@@ -31,6 +34,13 @@ export const TIEMPO_POR_OMISION_MS = 20_000;
 export { INTERRUPTOR_ACTIVADO };
 
 export const OBLIGATORIAS = ['REDACTOR_ORIGEN'];
+// Valor exacto que abre el envío de datos de un niño (sin identificadores) a un proveedor externo.
+export const DATOS_NINO_AUTORIZADO = 'autorizado-tras-revision-legal';
+// Tareas que mandan datos de un niño: las educativas con usaNino y todas las del redactor de la etapa 5
+// (resumen de los modelos de un niño).
+export const usaDatosDeNino = (tarea) => (Object.hasOwn(TAREAS_EDUCATIVAS, tarea) ? Boolean(TAREAS_EDUCATIVAS[tarea].usaNino) : Object.hasOwn(TAREAS, tarea));
+// Declaración de consentimiento que manda la tableta (sin identificadores ni fechas).
+export const consentimientoValido = (c) => Boolean(c) && typeof c === 'object' && !Array.isArray(c) && c.ia_externa === true && c.version === 1 && Object.keys(c).every((k) => k === 'ia_externa' || k === 'version');
 export const OBLIGATORIAS_REAL = ['REDACTOR_API_CLAVE', 'REDACTOR_MODELO', 'REDACTOR_PRECIO_ENTRADA_MTOK', 'REDACTOR_PRECIO_SALIDA_MTOK', 'REDACTOR_PRESUPUESTO_DIA_USD', 'REDACTOR_PRESUPUESTO_MES_USD', 'REDACTOR_MAXIMO_SOLICITUD_USD'];
 
 // Proveedores intercambiables. La tableta no sabe cuál se usa: se elige aquí con REDACTOR_PROVEEDOR
@@ -83,7 +93,7 @@ const nuevoId = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : `t-
 
 // Devuelve manejar(request, ip, { bytesLeidos }) → Promise<Response>.
 // almacen: dónde se guarda el gasto y el interruptor (uso.mjs). requierePersistencia: en Workers y
-// Pages cada instancia tiene su memoria, así que la IA real exige un almacén persistente (KV).
+// Pages cada instancia tiene su memoria, así que la IA real exige un almacén global del gasto (Durable Object).
 export function crearManejador({ env, fetch = globalThis.fetch, registrar = (x) => console.log(JSON.stringify(x)), ahora = () => Date.now(), almacen = almacenMemoria(), requierePersistencia = false, id = nuevoId } = {}) {
   const falta = faltantes(env);
   if (falta.length) throw new Error(`Falta la variable de entorno ${falta.join(', ')}.`);
@@ -91,7 +101,7 @@ export function crearManejador({ env, fetch = globalThis.fetch, registrar = (x) 
   const nombreProveedor = env.REDACTOR_PROVEEDOR ?? 'anthropic';
   const proveedor = PROVEEDORES[nombreProveedor];
   if (!proveedor) throw new Error(`Proveedor desconocido: ${env.REDACTOR_PROVEEDOR}.`);
-  if (modo === 'real' && requierePersistencia && !almacen.persistente) throw new Error('La IA real necesita un almacén persistente del gasto (REDACTOR_KV).');
+  if (modo === 'real' && requierePersistencia && !almacen.global) throw new Error('La IA real necesita un almacén persistente y global del gasto (REDACTOR_PRESUPUESTO o REDACTOR_USO_ARCHIVO).');
   const precios = modo === 'real' ? preciosDe(env) : null;
   const presupuestos = presupuestosDe(env);
   const tiempoMs = Math.min(60_000, Math.max(1_000, Number(env.REDACTOR_TIEMPO_MS) || TIEMPO_POR_OMISION_MS));
@@ -139,11 +149,14 @@ export function crearManejador({ env, fetch = globalThis.fetch, registrar = (x) 
       return fin(400, { error: 'JSON inválido.' }, 'json');
     }
     if (!cuerpo || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) return fin(400, { error: 'El cuerpo debe ser un objeto.' }, 'esquema');
-    if (Object.keys(cuerpo).some((k) => k !== 'tarea' && k !== 'resumen')) return fin(400, { error: 'Campos no permitidos en la petición.' }, 'esquema');
+    if (Object.keys(cuerpo).some((k) => !['tarea', 'resumen', 'consentimiento'].includes(k))) return fin(400, { error: 'Campos no permitidos en la petición.' }, 'esquema');
+    if (cuerpo.consentimiento !== undefined && !consentimientoValido(cuerpo.consentimiento)) return fin(400, { error: 'Declaración de consentimiento no válida.' }, 'esquema');
     const tarea = cuerpo.tarea;
     const educativa = typeof tarea === 'string' && Object.hasOwn(TAREAS_EDUCATIVAS, tarea) ? TAREAS_EDUCATIVAS[tarea] : null;
     if (typeof tarea !== 'string' || (!Object.hasOwn(TAREAS, tarea) && !educativa)) return fin(400, { error: 'Tarea desconocida.' }, 'tarea');
     traza.tarea = tarea;
+    traza.datos_nino = usaDatosDeNino(tarea);
+    traza.consentimiento_declarado = consentimientoValido(cuerpo.consentimiento);
     if (cuerpo.resumen !== undefined && (cuerpo.resumen === null || typeof cuerpo.resumen !== 'object' || Array.isArray(cuerpo.resumen))) return fin(400, { error: 'El resumen debe ser un objeto.' }, 'esquema');
 
     const limites = limitesDe(tarea, env);
@@ -177,35 +190,23 @@ export function crearManejador({ env, fetch = globalThis.fetch, registrar = (x) 
     }
 
     // ---------- IA real ----------
-    // Interruptor de emergencia: la variable del servidor y, si hay almacén persistente, su clave. Si
-    // no se puede leer, la IA real queda desactivada.
+    // Interruptor de emergencia: el secreto del servidor. Cualquier otro valor, o su ausencia, apaga.
     if (env.REDACTOR_INTERRUPTOR !== INTERRUPTOR_ACTIVADO) return fin(503, { error: 'La IA real está desactivada en el servidor (interruptor de emergencia).' }, 'interruptor');
-    if (almacen.persistente) {
-      let v;
-      try {
-        v = await almacen.obtener(CLAVE_INTERRUPTOR);
-      } catch {
-        return fin(503, { error: 'No se pudo comprobar el interruptor; la IA real queda desactivada.' }, 'interruptor_ilegible');
-      }
-      if (v !== INTERRUPTOR_ACTIVADO) return fin(503, { error: 'La IA real está desactivada en el servidor (interruptor de emergencia).' }, 'interruptor');
-    }
+    // Consentimiento (fase 3): los datos de un niño no salen sin autorización del servidor y declaración.
+    if (traza.datos_nino && env.REDACTOR_DATOS_NINO_EXTERNO !== DATOS_NINO_AUTORIZADO) return fin(403, { error: 'Las tareas con datos de un niño no se envían a un proveedor externo hasta completar la revisión legal y de privacidad. Usa la versión local o el modo simulado.' }, 'datos_nino_no_autorizados');
+    if (traza.datos_nino && !traza.consentimiento_declarado) return fin(403, { error: 'Falta la declaración del consentimiento específico para usar IA externa con los datos de este niño.' }, 'sin_consentimiento');
     const maximo = costeUSD(precios, tokensEntrada, limites.salida);
     traza.coste_usd = { maximo: redondear(maximo), reportado: null, origen: 'estimado' };
     if (maximo > presupuestos.solicitud) return fin(429, { error: 'La petición podría costar más que el límite por solicitud.' }, 'presupuesto_solicitud');
     const c = clavesDeGasto(inicio);
-    let gDia, gMes;
+    let reserva;
     try {
-      [gDia, gMes] = [await gastado(almacen, c.dia), await gastado(almacen, c.mes)];
+      // Comprobar y reservar el máximo en un solo paso atómico.
+      reserva = await almacen.reservar({ dia: c.dia, mes: c.mes, usd: maximo, limiteDia: presupuestos.dia, limiteMes: presupuestos.mes });
     } catch {
-      return fin(503, { error: 'No se pudo comprobar el gasto; no se llama a la IA.' }, 'gasto_ilegible');
+      return fin(503, { error: 'No se pudo comprobar ni reservar el gasto; no se llama a la IA.' }, 'gasto_ilegible');
     }
-    if (gDia + maximo > presupuestos.dia) return fin(429, { error: 'Se alcanzó el presupuesto diario de IA.' }, 'presupuesto_dia');
-    if (gMes + maximo > presupuestos.mes) return fin(429, { error: 'Se alcanzó el presupuesto mensual de IA.' }, 'presupuesto_mes');
-    try {
-      await sumarGasto(almacen, inicio, maximo); // reserva del máximo antes de llamar
-    } catch {
-      return fin(503, { error: 'No se pudo reservar el gasto; no se llama a la IA.' }, 'gasto_ilegible');
-    }
+    if (!reserva?.ok) return fin(429, { error: reserva?.motivo === 'presupuesto_mes' ? 'Se alcanzó el presupuesto mensual de IA.' : 'Se alcanzó el presupuesto diario de IA.' }, reserva?.motivo === 'presupuesto_mes' ? 'presupuesto_mes' : 'presupuesto_dia');
     dia.cuenta++;
 
     const control = new AbortController();
@@ -228,7 +229,7 @@ export function crearManejador({ env, fetch = globalThis.fetch, registrar = (x) 
       const real = costeUSD(precios, uso.entrada, uso.salida);
       Object.assign(traza, { tokens_entrada: { valor: uso.entrada, origen: 'proveedor' }, tokens_salida: { valor: uso.salida, origen: 'proveedor' }, coste_usd: { maximo: redondear(maximo), reportado: redondear(real), origen: 'calculado con tokens del proveedor' } });
       try {
-        await sumarGasto(almacen, inicio, real - maximo); // se devuelve lo reservado de más
+        await almacen.ajustar({ dia: c.dia, mes: c.mes, usd: real - maximo }); // se devuelve lo reservado de más
       } catch {
         traza.error = 'ajuste_gasto'; // queda contado el máximo: de más, nunca de menos
       }

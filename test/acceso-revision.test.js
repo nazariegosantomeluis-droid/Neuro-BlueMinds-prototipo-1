@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 
 const EQUIPO = 'equipo-prueba';
 const AUD = 'a'.repeat(64);
-const ENV = { ACCESS_EQUIPO: EQUIPO, ACCESS_AUD: AUD };
+const ENV = { ACCESS_EQUIPO: EQUIPO, ACCESS_AUD: AUD, ACCESS_CORREOS: 'especialista@ejemplo.mx, Otra.Persona@Ejemplo.mx' };
 const EMISOR = `https://${EQUIPO}.cloudflareaccess.com`;
 const AHORA = Date.parse('2026-12-14T18:00:00Z');
 
@@ -78,6 +78,13 @@ test('exigirAcceso: sin configuración 503; sin token 403; llaves caídas 503; a
   assert.equal(await exigirAcceso(req(undefined, await firmar(p.llave, claimsValidos())), ENV, p.verificar), null);
   assert.equal(await exigirAcceso(req('http://localhost:8788/'), { REVISION_ACCESO_LOCAL: '1' }, p.verificar), null, 'wrangler pages dev');
   assert.equal((await exigirAcceso(req('https://autipal-revision.pages.dev/'), { REVISION_ACCESO_LOCAL: '1' }, p.verificar)).status, 503, 'el atajo local no abre un dominio real');
+  // Fase 3: lista de correos del propio sitio, aunque la política de Access se abra de más.
+  const sinLista = await exigirAcceso(req(undefined, await firmar(p.llave, claimsValidos())), { ACCESS_EQUIPO: EQUIPO, ACCESS_AUD: AUD }, p.verificar);
+  assert.equal(sinLista.status, 503, 'sin lista de correos: cerrado');
+  assert.equal((await exigirAcceso(req(undefined, await firmar(p.llave, claimsValidos({ email: 'cualquiera@gmail.com' }))), ENV, p.verificar)).status, 403, 'token válido de Access pero correo fuera de la lista (política «Everyone»)');
+  assert.equal((await exigirAcceso(req(undefined, await firmar(p.llave, claimsValidos({ email: undefined }))), ENV, p.verificar)).status, 403, 'token sin correo');
+  assert.equal(await exigirAcceso(req(undefined, await firmar(p.llave, claimsValidos({ email: 'OTRA.persona@ejemplo.MX' }))), ENV, p.verificar), null, 'mayúsculas y espacios no importan');
+  assert.equal((await exigirAcceso(req(undefined, await firmar(p.llave, claimsValidos())), { ...ENV, ACCESS_CORREOS: 'no-es-correo, ,@x' }, p.verificar)).status, 503, 'una lista sin correos válidos cuenta como vacía');
   assert.equal((await exigirAcceso(req('https://localhost.evil.mx/'), { ...ENV, REVISION_ACCESO_LOCAL: '1' }, p.verificar)).status, 403);
   const q = await preparar();
   q.caer();
@@ -122,6 +129,8 @@ test('configuración de Cloudflare: sin secretos en el repositorio y vistas prev
   for (const t of [pages, worker]) {
     assert.doesNotMatch(t, /^\s*REDACTOR_API_CLAVE\s*=/m, 'la clave nunca va en el archivo');
     assert.doesNotMatch(t, /^\s*REDACTOR_MODO\s*=\s*"real"/m, 'la IA real no se activa desde el repositorio');
+    assert.doesNotMatch(t, /^\s*ACCESS_CORREOS\s*=/m, 'la lista de correos (datos personales) va como secreto');
+    assert.doesNotMatch(t, /^\s*REDACTOR_DATOS_NINO_EXTERNO\s*=/m, 'la autorización de datos del niño no se da desde el repositorio');
   }
   assert.match(pages, /\[env\.preview\.vars\][^[]*REDACTOR_MODO = "apagado"/);
   assert.match(pages, /pages_build_output_dir = "\.\.\/\.\.\/\.\.\/dist-revision"/);
