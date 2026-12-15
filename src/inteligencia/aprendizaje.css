@@ -1,0 +1,328 @@
+/* Plan de aprendizaje (#aprendizaje, etapa 7). Solo variables de styles.css, así sigue el tema claro
+   y oscuro y los contrastes ya comprobados. Describe, no califica: ningún estado usa verde o rojo, y
+   cada estado se dice con texto, no solo con color. */
+
+.aprendizaje .segmentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1);
+  padding: var(--esp-1);
+  margin: var(--esp-3) 0;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+.aprendizaje .segmentos a {
+  flex: 1 1 auto;
+  min-height: var(--toque);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--esp-3);
+  border-radius: var(--radio-control);
+  color: var(--acento);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.aprendizaje .segmentos a[aria-current='page'] {
+  background: var(--acento);
+  color: var(--acento-texto);
+}
+
+.aprendizaje .segmentos a:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.aprendizaje section {
+  margin-top: var(--esp-4);
+}
+
+.aprendizaje .entradilla,
+.aprendizaje .ayuda,
+.aprendizaje .vista-motor p {
+  max-width: var(--medida);
+}
+
+.aprendizaje .tarjetas-motor,
+.aprendizaje .objetivos,
+.aprendizaje .decisiones {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+.aprendizaje .objetivos,
+.aprendizaje .decisiones {
+  grid-template-columns: 1fr;
+}
+
+.aprendizaje .tarjeta-motor,
+.aprendizaje .recomendacion,
+.aprendizaje .objetivo-plan,
+.aprendizaje .decisiones > li,
+.aprendizaje .habilidad,
+.aprendizaje .formulario-motor {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: var(--esp-3) var(--esp-4);
+}
+
+.aprendizaje .recomendacion {
+  margin-bottom: var(--esp-3);
+}
+
+.aprendizaje .recomendacion h3 {
+  margin: var(--esp-1) 0;
+  font-size: var(--letra-subtitulo);
+}
+
+.aprendizaje .rec-tipo,
+.aprendizaje .tm-titulo,
+.aprendizaje .habilidad summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+}
+
+.aprendizaje .rec-tipo > span:first-child {
+  font-size: var(--letra-chica);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--suave);
+}
+
+.aprendizaje .tm-estado {
+  font-weight: 700;
+  margin: var(--esp-1) 0;
+}
+
+/* El estado «difícil» se marca con un borde de aviso y con su texto (no solo con color). */
+.aprendizaje [data-dificultad='demasiado_dificil'],
+.aprendizaje [data-dificultad='calidad_baja'] {
+  border-color: var(--aviso-borde);
+}
+
+.aprendizaje .etiqueta.decidida {
+  border-color: var(--acento);
+  color: var(--acento);
+}
+
+.aprendizaje .habilidad {
+  margin-bottom: var(--esp-2);
+  padding: 0;
+}
+
+.aprendizaje .habilidad > summary {
+  min-height: var(--toque);
+  padding: var(--esp-2) var(--esp-4);
+  cursor: pointer;
+}
+
+.aprendizaje .habilidad > :not(summary) {
+  margin-left: var(--esp-4);
+  margin-right: var(--esp-4);
+}
+
+.aprendizaje .hab-nombre {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.aprendizaje .dominio h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.aprendizaje .datos-motor {
+  list-style: none;
+  padding: 0;
+  margin: var(--esp-2) 0;
+  display: grid;
+  gap: var(--esp-1);
+}
+
+.aprendizaje .dato-motor {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1.4fr) auto;
+  gap: var(--esp-1) var(--esp-2);
+  align-items: baseline;
+  padding: var(--esp-1) 0;
+  border-bottom: 1px solid var(--separador);
+}
+
+.aprendizaje .dato-etiqueta {
+  color: var(--suave);
+  font-size: inherit;
+}
+
+/* .dato-valor también existe en #modelos como número grande; aquí es texto normal. */
+.aprendizaje .dato-motor .dato-valor {
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.aprendizaje .dato-fuente {
+  grid-column: 1 / -1;
+  font-size: var(--letra-chica);
+  color: var(--suave);
+}
+
+/* Procedencia: texto siempre visible. Las inferencias e hipótesis llevan borde punteado para que no se
+   lean como hechos observados. */
+.aprendizaje .procedencia {
+  font-size: var(--letra-chica);
+  padding: 0 var(--esp-2);
+  border-radius: 999px;
+  border: 1px solid var(--borde-campo);
+  color: var(--texto);
+  white-space: nowrap;
+}
+
+.aprendizaje .procedencia[data-procedencia='inferencia'],
+.aprendizaje .procedencia[data-procedencia='hipotesis'] {
+  border-style: dashed;
+}
+
+.aprendizaje .procedencia[data-procedencia='profesional'] {
+  border-color: var(--acento);
+}
+
+.aprendizaje details > summary {
+  cursor: pointer;
+}
+
+.aprendizaje .rec-explicacion > summary,
+.aprendizaje .bloqueadas > summary,
+.aprendizaje .componentes > summary {
+  min-height: var(--toque);
+  display: flex;
+  align-items: center;
+  color: var(--acento);
+  font-weight: 600;
+}
+
+.aprendizaje .rec-explicacion h4 {
+  margin: var(--esp-3) 0 var(--esp-1);
+  font-size: var(--letra-chica);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--suave);
+}
+
+.aprendizaje .evaluacion {
+  background: var(--acento-suave);
+  border-radius: var(--radio-control);
+  padding: var(--esp-2) var(--esp-3);
+  color: var(--texto);
+}
+
+.aprendizaje .decidir fieldset,
+.aprendizaje .formulario-motor fieldset {
+  border: 0;
+  padding: 0;
+  margin: var(--esp-2) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.aprendizaje .decidir legend,
+.aprendizaje .formulario-motor legend {
+  font-weight: 600;
+  margin-bottom: var(--esp-1);
+}
+
+.aprendizaje .formulario-motor {
+  display: grid;
+  gap: var(--esp-2);
+  max-width: calc(var(--medida) + 4rem);
+}
+
+.aprendizaje .formulario-motor h3 {
+  margin: 0;
+}
+
+.aprendizaje .error-campo {
+  color: var(--problema);
+  font-weight: 600;
+}
+
+.aprendizaje .conteos {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: var(--esp-2);
+}
+
+.aprendizaje .conteos li {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-control);
+  padding: var(--esp-2) var(--esp-3);
+}
+
+.aprendizaje .conteo {
+  display: block;
+  font-size: var(--letra-titulo-2);
+  font-weight: 700;
+}
+
+.aprendizaje .lista-recs li {
+  margin-bottom: var(--esp-2);
+}
+
+.aprendizaje .avisos-motor,
+.aprendizaje .pie-motor {
+  font-size: var(--letra-chica);
+  color: var(--suave);
+  max-width: var(--medida);
+}
+
+@media (max-width: 40rem) {
+  .aprendizaje .dato-motor {
+    grid-template-columns: 1fr auto;
+  }
+
+  .aprendizaje .dato-valor {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .aprendizaje .segmentos a {
+    flex-basis: calc(50% - var(--esp-1));
+  }
+}
+
+/* Etiqueta arriba y campo a todo el ancho (los textarea no tenían estilo propio en .campo). */
+.aprendizaje .formulario-motor .campo,
+.aprendizaje .decidir .campo {
+  display: grid;
+  gap: var(--esp-1);
+  font-weight: 600;
+}
+
+.aprendizaje .formulario-motor :is(input:not([type='checkbox'], [type='radio']), select, textarea),
+.aprendizaje .decidir textarea {
+  width: 100%;
+  min-height: var(--toque);
+  font: inherit;
+  font-weight: 400;
+  box-sizing: border-box;
+}
+
+.aprendizaje [hidden] {
+  display: none !important;
+}

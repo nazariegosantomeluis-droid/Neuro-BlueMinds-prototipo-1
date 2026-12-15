@@ -1,0 +1,376 @@
+// Pantalla #aprendizaje?nino=CÓDIGO&vista=… (etapa 7): espacio de trabajo del profesional con el
+// motor de inteligencia adaptativa. Vistas: resumen, habilidades, recomendaciones, plan, contexto y
+// decisiones; cada una tiene su enlace (se puede volver con «Atrás» y compartir la vista).
+//
+// Solo fuera del modo de estudio. Describe y propone para la sesión siguiente; nada de esta pantalla
+// cambia una sesión en curso, la regla C8 ni la envolvente. Todo lo que escribe el profesional va al
+// almacén cifrado de la tableta (src/inteligencia/almacen-aprendizaje.js) y se muestra escapado.
+import { esc, navHTML } from '../paginas.js';
+import { analizar } from './motor.js';
+import { PROCEDENCIA } from './parametros.js';
+import { ESTADOS_HABILIDAD } from './perfil.js';
+import { ESTADOS_DIFICULTAD } from './dificultad.js';
+import { TIPOS } from './recomendador.js';
+import { DECISIONES, nuevaDecision, DecisionError } from './decisiones.js';
+import { ESTADOS_MODELO, modeloPorId } from './registro-modelos.js';
+import * as A from './almacen-aprendizaje.js';
+
+export const VISTAS = [
+  ['resumen', 'Resumen'],
+  ['recomendaciones', 'Recomendaciones'],
+  ['habilidades', 'Habilidades'],
+  ['plan', 'Plan'],
+  ['contexto', 'Contexto'],
+  ['decisiones', 'Decisiones'],
+];
+
+export const ETIQUETA_PROCEDENCIA = { observacion: 'Observado', medido: 'Medido', inferencia: 'Inferencia', hipotesis: 'Hipótesis', profesional: 'Profesional' };
+const INCERTIDUMBRE = { baja: 'Incertidumbre baja', media: 'Incertidumbre media', alta: 'Incertidumbre alta' };
+const ESTADO_COBERTURA = { cubierto: 'Con actividad', brecha: 'Sin actividad todavía', fuera_de_alcance: 'Fuera de la tableta', sin_habilidades: 'Sin habilidades' };
+
+let mapaCache = null;
+export async function cargarMapaHabilidades(fetcher = globalThis.fetch) {
+  mapaCache ??= await (await fetcher('config/mapa-habilidades.json', { cache: 'no-store' })).json();
+  return mapaCache;
+}
+
+const fecha = (t) => (t ? new Date(t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+const hrefVista = (codigo, vista) => `#aprendizaje?nino=${encodeURIComponent(codigo)}&vista=${vista}`;
+
+export const datoHTML = (d) =>
+  `<li class="dato-motor"><span class="dato-etiqueta">${esc(d.etiqueta)}</span><span class="dato-valor">${esc(d.valor)}</span><span class="procedencia" data-procedencia="${esc(d.tipo)}" title="${esc(PROCEDENCIA[d.tipo] ?? '')}">${esc(ETIQUETA_PROCEDENCIA[d.tipo] ?? d.tipo)}</span>${d.fuente ? `<span class="dato-fuente">${esc(d.fuente)}</span>` : ''}</li>`;
+const datosHTML = (ds) => (ds?.length ? `<ul class="datos-motor">${ds.map(datoHTML).join('')}</ul>` : '');
+
+function segmentosHTML(codigo, actual) {
+  return `<nav class="segmentos" aria-label="Vistas del plan de aprendizaje">${VISTAS.map(([id, l]) => `<a href="${hrefVista(codigo, id)}"${id === actual ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+}
+
+// ---------- Recomendaciones ----------
+export function recomendacionHTML(r, { decision = null, evaluacion = null } = {}) {
+  const ev = r.evaluacion ?? {};
+  const modelos = (r.modelos ?? []).map((id) => `${id} ${modeloPorId(id)?.nombre ?? ''}`).join('; ');
+  const cambia = r.bandaPropuesta && r.actividad;
+  return `<article class="recomendacion" data-recomendacion="${esc(r.id)}" data-tipo="${esc(r.tipo)}">
+    <p class="rec-tipo"><span>${esc(TIPOS[r.tipo] ?? r.tipo)}</span><span class="etiqueta">${esc(INCERTIDUMBRE[r.incertidumbre?.nivel] ?? '')}</span>${decision ? `<span class="etiqueta decidida">${esc(DECISIONES[decision.decision])} el ${fecha(decision.fecha)}</span>` : ''}</p>
+    <h3>${esc(r.que)}</h3>
+    <p class="rec-porque"><strong>Por qué.</strong> ${esc(r.porque)}</p>
+    <details class="rec-explicacion">
+      <summary>Datos, evidencia e incertidumbre</summary>
+      <h4>Datos que usó</h4>${datosHTML(r.datos)}
+      <h4>Evidencia</h4><p>${esc(r.fundamento || r.evidencia)}</p>${r.evidencia && r.evidencia !== r.fundamento ? `<p>${esc(r.evidencia)}</p>` : ''}
+      <h4>Incertidumbre</h4><p>${esc(INCERTIDUMBRE[r.incertidumbre?.nivel] ?? '')}. ${esc(r.incertidumbre?.detalle ?? '')}</p>
+      <h4>Qué se espera observar</h4><p>${esc(r.esperado)}</p>
+      <h4>Cómo se sabrá si sirvió</h4><p>${esc(ev.criterio ?? '')}${ev.sesiones ? ` (${ev.sesiones} ${ev.sesiones === 1 ? 'sesión' : 'sesiones'})` : ''}</p>
+      <p class="meta">Regla ${esc(r.regla)} · motor ${esc(r.version)}${modelos ? ` · componentes: ${esc(modelos)}` : ''}</p>
+    </details>
+    ${evaluacion ? evaluacionHTML(evaluacion) : ''}
+    ${
+      decision
+        ? cambia && decision.decision === 'aceptada'
+          ? `<div class="acciones"><button type="button" class="primario" data-preparar="${esc(r.actividad)}|${esc(r.bandaPropuesta)}">Preparar la sesión con ${esc(r.actividad)} en ${esc(r.bandaPropuesta)}</button></div>`
+          : ''
+        : `<form class="decidir" data-decidir="${esc(r.id)}">
+      <fieldset><legend>Tu decisión</legend>
+        ${Object.entries(DECISIONES).map(([k, l]) => `<label class="chip"><input type="radio" name="decision" value="${k}" required><span>${l === 'Aceptada' ? 'Aceptar' : l === 'Modificada' ? 'Modificar' : 'Rechazar'}</span></label>`).join('')}
+      </fieldset>
+      <label class="campo" data-solo="modificada">Qué cambias<textarea name="modificacion" rows="2" maxlength="500"></textarea></label>
+      <label class="campo">Motivo (opcional)<textarea name="motivo" rows="2" maxlength="500"></textarea></label>
+      <p class="error-campo" role="alert" hidden></p>
+      <div class="acciones"><button type="submit">Registrar la decisión</button></div>
+    </form>`
+    }
+  </article>`;
+}
+
+function evaluacionHTML(e) {
+  if (e.estado === 'pendiente') return `<p class="evaluacion" data-evaluacion="pendiente">Seguimiento: ${esc(e.texto)}</p>`;
+  if (e.estado === 'sin_medida') return `<p class="evaluacion">${esc(e.texto)}</p>`;
+  const g = (x) => (x.precision === null ? '—' : `${Math.round(100 * x.precision)} % (${x.aciertos} de ${x.n}${x.ic ? `; IC 95 % ${Math.round(100 * x.ic[0])} a ${Math.round(100 * x.ic[1])} %` : ''})`);
+  const dir = { sube: 'Los intervalos no se solapan: después es mayor.', baja: 'Los intervalos no se solapan: después es menor.', se_solapa: 'Los intervalos se solapan: no hay diferencia clara.' }[e.direccion] ?? '';
+  return `<div class="evaluacion" data-evaluacion="descrita"><p><strong>Lo que se observó.</strong> Precisión sin apoyo antes: ${esc(g(e.antes))}; después: ${esc(g(e.despues))}. ${esc(dir)} ${e.aplicada ? '' : 'Las sesiones posteriores no siguieron la recomendación tal cual.'}</p><p class="nota-modelo">${esc(e.texto)}</p></div>`;
+}
+
+// ---------- Vistas ----------
+function resumenHTML(r, codigo, guardado) {
+  const p = r.perfil;
+  const cuenta = Object.fromEntries(Object.keys(ESTADOS_HABILIDAD).map((k) => [k, p.habilidades.filter((h) => h.estado === k).length]));
+  const primeras = r.recomendaciones.filter((x) => !x.decidida).slice(0, 3);
+  return `
+    <section aria-labelledby="ap-prox"><h2 id="ap-prox">Para la próxima sesión</h2>
+      ${primeras.length ? `<ol class="lista-recs">${primeras.map((x) => `<li><a href="${hrefVista(codigo, 'recomendaciones')}#${esc(x.id)}">${esc(x.que)}</a> <span class="etiqueta">${esc(TIPOS[x.tipo])}</span></li>`).join('')}</ol>` : '<p class="mensaje">No hay recomendaciones pendientes.</p>'}
+    </section>
+    <section aria-labelledby="ap-dif"><h2 id="ap-dif">Dificultad de cada actividad</h2>
+      ${p.dificultad.length ? `<ul class="tarjetas-motor">${p.dificultad.map((d) => `<li class="tarjeta-motor" data-dificultad="${esc(d.estado)}"><p class="tm-titulo"><strong>${esc(d.actividad)}</strong> ${d.banda ? `banda ${esc(d.banda)}${d.totalBandas ? ` de ${d.totalBandas}` : ''}` : ''}${d.fijada ? ' · banda fijada por el terapeuta' : ''}</p><p class="tm-estado">${esc(ESTADOS_DIFICULTAD[d.estado])}</p><p>${esc(d.razones.join(' '))}</p><details><summary>Datos</summary>${datosHTML(d.datos)}</details></li>`).join('')}</ul>` : '<p class="mensaje">Todavía no hay sesiones con ensayos.</p>'}
+    </section>
+    <section aria-labelledby="ap-hab"><h2 id="ap-hab">Habilidades en la tarea</h2>
+      <ul class="conteos">${['consolidada', 'dominio_estadistico', 'emergente', 'en_aprendizaje', 'sin_datos', 'registro_profesional'].map((k) => `<li><span class="conteo">${cuenta[k]}</span> ${esc(ESTADOS_HABILIDAD[k])}</li>`).join('')}</ul>
+      <p class="ayuda">«Dominio en la tarea» es acertar con el criterio en las actividades de la tableta; no es la competencia en la vida diaria. <a href="${hrefVista(codigo, 'habilidades')}">Ver el mapa de habilidades</a></p>
+    </section>
+    <section aria-labelledby="ap-plan"><h2 id="ap-plan">Plan</h2>
+      <p>${guardado.plan ? `${esc(A.ESTADOS_PLAN[guardado.plan.estado])} el ${fecha(guardado.plan.fecha)}.` : 'Sin plan.'} ${guardado.objetivos.filter((o) => o.estado === 'activo').length} objetivos activos. <a href="${hrefVista(codigo, 'plan')}">Abrir el plan</a></p>
+    </section>
+    ${r.anomalias.length ? `<section aria-labelledby="ap-cal"><h2 id="ap-cal">Calidad del dato</h2><ul>${r.anomalias.map((a) => `<li>${esc(a.sesion_id)} · ${esc(a.actividad)}: ${esc(a.motivos.join(', '))}</li>`).join('')}</ul></section>` : ''}
+    <ul class="avisos-motor">${p.avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>`;
+}
+
+function recomendacionesHTML(r, guardado) {
+  const porRec = new Map(guardado.decisiones.map((d) => [d.recomendacion.id, d]));
+  return `
+    <p class="entradilla">Propuestas para la sesión siguiente. Tú decides: acepta, modifica o rechaza cada una; la decisión queda registrada con lo que se observe después.</p>
+    ${r.recomendaciones.length ? r.recomendaciones.map((x) => `<div id="${esc(x.id)}">${recomendacionHTML(x, { decision: porRec.get(x.id), evaluacion: porRec.get(x.id) ? r.evaluaciones[porRec.get(x.id).id] : null })}</div>`).join('') : '<p class="mensaje">No hay recomendaciones con los datos de hoy.</p>'}
+    <details class="bloqueadas"><summary>Lo que el motor no recomendó y por qué (${r.bloqueadas.length})</summary>
+      ${r.bloqueadas.length ? `<ul>${r.bloqueadas.map((b) => `<li><strong>${esc(b.que)}</strong> Regla ${esc(b.bloqueadaPor)}: ${esc(b.motivoBloqueo)}</li>`).join('')}</ul>` : '<p>Ninguna propuesta se bloqueó.</p>'}
+    </details>`;
+}
+
+function habilidadesHTML(r, mapa, codigo) {
+  const porDominio = new Map(mapa.dominios.map((d) => [d.id, []]));
+  for (const h of r.perfil.habilidades) porDominio.get(h.dominio)?.push(h);
+  const cob = new Map(r.cobertura.map((c) => [c.dominio, c]));
+  const sinTableta = r.perfil.habilidades.filter((h) => h.estado === 'registro_profesional' && mapa.habilidades.find((x) => x.id === h.id)?.estadoValidacion !== 'fuera_de_alcance');
+  return `
+    <p class="entradilla">El mapa no es un orden de desarrollo: elige en «Plan» qué trabajar con este niño. Cada estado es el de hoy y cambia con la siguiente sesión.</p>
+    ${mapa.dominios
+      .map((d) => {
+        const hs = porDominio.get(d.id) ?? [];
+        const c = cob.get(d.id);
+        return `<section class="dominio" aria-labelledby="dom-${esc(d.id)}"><h2 id="dom-${esc(d.id)}">${esc(d.nombre)} <span class="etiqueta">${esc(ESTADO_COBERTURA[c?.estado] ?? '')}</span></h2><p class="ayuda">${esc(d.descripcion)}</p>
+        ${hs
+          .map((h) => {
+            const def = mapa.habilidades.find((x) => x.id === h.id);
+            return `<details class="habilidad" data-habilidad="${esc(h.id)}" data-estado="${esc(h.estado)}"><summary><span class="hab-nombre">${esc(h.nombre)}</span><span class="etiqueta">${esc(ESTADOS_HABILIDAD[h.estado])}</span></summary>
+            <p><strong>Definición operacional.</strong> ${esc(def.definicionOperacional)}</p>
+            <p>${esc((h.razones ?? []).join(' '))}</p>${datosHTML(h.datos)}
+            <p class="meta">${esc(h.id)} · actividades: ${esc((def.actividades ?? []).map((a) => a.id).join(', ') || 'ninguna')} · evidencia: ${esc(def.evidencia)} · estado: ${esc(def.estadoValidacion)}${def.sinActividad ? ` · ${esc(def.sinActividad)}` : ''}</p></details>`;
+          })
+          .join('')}</section>`;
+      })
+      .join('')}
+    ${
+      sinTableta.length
+        ? `<section aria-labelledby="ap-reg"><h2 id="ap-reg">Registrar una observación fuera de la tableta</h2>
+      <form class="formulario-motor" data-registro>
+        <label class="campo">Habilidad<select name="habilidad" required>${sinTableta.map((h) => `<option value="${esc(h.id)}">${esc(h.nombre)}</option>`).join('')}</select></label>
+        <label class="campo">Nivel observado<select name="nivel" required>${Object.entries(A.NIVELES_REGISTRO).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+        <label class="campo">Qué observaste (sin datos que identifiquen)<textarea name="texto" rows="2" maxlength="300"></textarea></label>
+        <p class="error-campo" role="alert" hidden></p>
+        <div class="acciones"><button type="submit">Guardar la observación</button></div>
+      </form></section>`
+        : ''
+    }
+    <p class="meta"><a href="${hrefVista(codigo, 'decisiones')}">Componentes analíticos y su estado</a></p>`;
+}
+
+function planHTML(r, mapa, guardado) {
+  const objetivos = guardado.objetivos;
+  const nombre = (id) => mapa.habilidades.find((h) => h.id === id)?.nombre ?? id;
+  const elegibles = mapa.habilidades.filter((h) => h.estadoValidacion !== 'fuera_de_alcance');
+  const plan = guardado.plan;
+  return `
+    <p class="entradilla">Objetivos individualizados según las fortalezas, necesidades, contexto y preferencias del niño. La IA puede sugerir; la responsabilidad educativa es tuya.</p>
+    <section aria-labelledby="ap-obj"><h2 id="ap-obj">Objetivos</h2>
+      ${
+        objetivos.length
+          ? `<ul class="objetivos">${objetivos
+              .map((o) => {
+                const h = r.perfil.habilidades.find((x) => x.id === o.habilidad);
+                return `<li class="objetivo-plan" data-objetivo="${esc(o.id)}"><p><strong>${esc(o.descripcion)}</strong> <span class="etiqueta">${esc(A.ESTADOS_OBJETIVO[o.estado])}</span></p>
+              <p class="meta">${esc(nombre(o.habilidad))} · ${esc(o.actividades.join(', ') || 'fuera de la tableta')} · hoy: ${esc(ESTADOS_HABILIDAD[h?.estado] ?? '—')}${o.criterio ? ` · criterio: ${esc(o.criterio)}` : ''}${o.apoyos ? ` · apoyos: ${esc(o.apoyos)}` : ''}</p>
+              <div class="acciones">${['activo', 'pausado', 'logrado', 'retirado'].filter((e) => e !== o.estado).map((e) => `<button type="button" data-estado-objetivo="${esc(o.id)}|${e}">${e === 'activo' ? 'Activar' : e === 'pausado' ? 'Pausar' : e === 'logrado' ? 'Marcar logrado' : 'Retirar'}</button>`).join('')}</div></li>`;
+              })
+              .join('')}</ul>`
+          : '<p class="mensaje">Todavía no hay objetivos.</p>'
+      }
+      <form class="formulario-motor" data-objetivo-nuevo>
+        <h3>Nuevo objetivo</h3>
+        <label class="campo">Habilidad<select name="habilidad" required><option value="">Elige…</option>${mapa.dominios
+          .map((d) => {
+            const hs = elegibles.filter((h) => h.dominio === d.id);
+            return hs.length ? `<optgroup label="${esc(d.nombre)}">${hs.map((h) => `<option value="${esc(h.id)}">${esc(h.nombre)}</option>`).join('')}</optgroup>` : '';
+          })
+          .join('')}</select></label>
+        <label class="campo">Objetivo, con tus palabras<input name="descripcion" required maxlength="300"></label>
+        <label class="campo">Criterio de logro (opcional)<input name="criterio" maxlength="300" placeholder="Por ejemplo: 4 conceptos nuevos con el criterio de dominio"></label>
+        <label class="campo">Apoyos (opcional)<input name="apoyos" maxlength="300"></label>
+        <p class="error-campo" role="alert" hidden></p>
+        <div class="acciones"><button type="submit" class="primario">Agregar el objetivo</button></div>
+      </form>
+    </section>
+    <section aria-labelledby="ap-aprob"><h2 id="ap-aprob">Aprobación del plan</h2>
+      <p>${plan ? `${esc(A.ESTADOS_PLAN[plan.estado])} el ${fecha(plan.fecha)}${plan.notas ? `: ${esc(plan.notas)}` : '.'}` : 'El plan está en borrador.'}</p>
+      <form class="formulario-motor" data-plan>
+        <label class="campo">Estado<select name="estado">${Object.entries(A.ESTADOS_PLAN).map(([k, l]) => `<option value="${k}"${plan?.estado === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="campo">Notas (opcional)<input name="notas" maxlength="500"></label>
+        <p class="error-campo" role="alert" hidden></p>
+        <div class="acciones"><button type="submit">Guardar el estado del plan</button></div>
+      </form>
+    </section>`;
+}
+
+function contextoHTML(guardado) {
+  const c = guardado.contexto ?? {};
+  const opcion = (obj, sel) => Object.entries(obj).map(([k, l]) => `<option value="${k}"${sel === k ? ' selected' : ''}>${l}</option>`).join('');
+  return `
+    <p class="entradilla">Lo que dicen o confirman quienes conocen al niño. Se usa para personalizar la presentación, nunca para medir de otra forma. No registres diagnósticos ni datos que lo identifiquen.</p>
+    <form class="formulario-motor" data-contexto>
+      <fieldset><legend>Cómo se comunica</legend>${Object.entries(A.COMUNICACION).map(([k, l]) => `<label class="chip"><input type="checkbox" name="comunicacion" value="${k}"${(c.comunicacion ?? []).includes(k) ? ' checked' : ''}><span>${l}</span></label>`).join('')}</fieldset>
+      <label class="campo">Intereses<input name="intereses" maxlength="300" value="${esc(c.intereses ?? '')}"></label>
+      <label class="campo">Materiales que prefiere<input name="materiales" maxlength="300" value="${esc(c.materiales ?? '')}"></label>
+      <label class="campo">Audio<select name="audio">${opcion(A.PREFERENCIA_AUDIO, c.sensorial?.audio)}</select></label>
+      <label class="campo">Animación<select name="animacion">${opcion(A.PREFERENCIA_ANIMACION, c.sensorial?.animacion)}</select></label>
+      <label class="campo">Otras preferencias sensoriales conocidas<input name="notasSensoriales" maxlength="300" value="${esc(c.sensorial?.notas ?? '')}"></label>
+      <label class="campo">Accesibilidad<input name="accesibilidad" maxlength="300" value="${esc(c.accesibilidad ?? '')}"></label>
+      <label class="campo">Contexto educativo<input name="contextoEducativo" maxlength="300" value="${esc(c.contextoEducativo ?? '')}"></label>
+      <label class="campo">Apoyos que le sirven<input name="apoyos" maxlength="300" value="${esc(c.apoyos ?? '')}"></label>
+      <label class="campo">Quién lo dio<select name="fuente"><option value="profesional"${c.fuente !== 'familia_confirmada' ? ' selected' : ''}>El profesional</option><option value="familia_confirmada"${c.fuente === 'familia_confirmada' ? ' selected' : ''}>La familia, confirmado por el profesional</option></select></label>
+      <p class="error-campo" role="alert" hidden></p>
+      <div class="acciones"><button type="submit" class="primario">Guardar el contexto</button></div>
+    </form>
+    ${c.fecha ? `<p class="meta">Guardado el ${fecha(c.fecha)}.</p>` : ''}`;
+}
+
+function decisionesHTML(r, guardado) {
+  const filas = [...guardado.decisiones].sort((a, b) => b.fecha - a.fecha);
+  const resumen = Object.entries(r.resumenReglas);
+  return `
+    <p class="entradilla">Qué recomendó el motor, qué decidiste y qué se observó después. Las comparaciones son descriptivas: no prueban que la decisión causara el cambio.</p>
+    <section aria-labelledby="ap-dec"><h2 id="ap-dec">Registro</h2>
+      ${filas.length ? `<ul class="decisiones">${filas.map((d) => `<li><p><strong>${esc(DECISIONES[d.decision])}</strong> el ${fecha(d.fecha)}: ${esc(d.recomendacion.que)}</p>${d.modificacion ? `<p>Cambio: ${esc(d.modificacion)}</p>` : ''}${d.motivo ? `<p>Motivo: ${esc(d.motivo)}</p>` : ''}${evaluacionHTML(r.evaluaciones[d.id])}<p class="meta">Regla ${esc(d.recomendacion.regla)} · motor ${esc(d.versionMotor)}</p></li>`).join('')}</ul>` : '<p class="mensaje">Todavía no hay decisiones.</p>'}
+    </section>
+    ${resumen.length ? `<section aria-labelledby="ap-reglas"><h2 id="ap-reglas">Por regla</h2><ul>${resumen.map(([k, s]) => `<li>${esc(k)}: ${s.aceptada} aceptadas, ${s.modificada} modificadas, ${s.rechazada} rechazadas; ${s.descritas} con resultado descrito, ${s.enDireccionEsperada} en la dirección esperada.</li>`).join('')}</ul><p class="ayuda">Sirve para revisar las reglas en la próxima versión del motor. El motor no cambia sus reglas solo.</p></section>` : ''}
+    <section aria-labelledby="ap-datos"><h2 id="ap-datos">Datos de aprendizaje de este niño</h2>
+      <p class="ayuda">Objetivos, plan, contexto, observaciones y decisiones viven cifrados en esta tableta y no salen en los lotes del estudio.</p>
+      <div class="acciones"><button type="button" data-exportar>Descargar (JSON)</button><button type="button" class="peligro" data-borrar>Borrar los datos de aprendizaje</button></div>
+      <p class="mensaje" data-borrar-msg role="status"></p>
+    </section>
+    <details class="componentes"><summary>Componentes analíticos (${Object.keys(ESTADOS_MODELO).length} estados)</summary><p>El catálogo completo está en docs/models/catalogo-ampliado.md. Solo los componentes «Implementado en el motor» pueden respaldar recomendaciones.</p></details>`;
+}
+
+// ---------- Pantalla ----------
+// ctx: { nino, historial, modo, fichas, storage, persona, auditar, preparar, descargar, params, ahora, mapa? }
+export async function renderAprendizaje(app, ctx) {
+  const vista = VISTAS.some(([v]) => v === ctx.params?.get('vista')) ? ctx.params.get('vista') : 'resumen';
+  const cab = (h) => `<div class="adulto ancho aprendizaje">${navHTML('ninos')}<h1>Plan de aprendizaje</h1>${h}</div>`;
+  if (ctx.modo === 'estudio') {
+    app.innerHTML = cab('<p class="mensaje">En el modo de estudio el motor adaptativo no se usa: el Protocolo fija lo que se hace en cada sesión.</p>');
+    return null;
+  }
+  if (!ctx.nino) {
+    app.innerHTML = cab('<p class="mensaje">Elige un niño desde «Niños inscritos» y abre su panel.</p>');
+    return null;
+  }
+  const mapa = ctx.mapa ?? (await cargarMapaHabilidades());
+  const codigo = ctx.nino.codigo;
+  const guardado = A.leerTodo(ctx.storage, codigo);
+  let r;
+  try {
+    r = analizar({ historial: ctx.historial, fichas: ctx.fichas, mapa, nino: ctx.nino, guardado, estudio: false, ahora: ctx.ahora?.() ?? Date.now() });
+  } catch (e) {
+    app.innerHTML = cab(`<p class="aviso" role="alert">No se pudo analizar: ${esc(e.message)}</p>`);
+    return null;
+  }
+  const cuerpo = { resumen: () => resumenHTML(r, codigo, guardado), recomendaciones: () => recomendacionesHTML(r, guardado), habilidades: () => habilidadesHTML(r, mapa, codigo), plan: () => planHTML(r, mapa, guardado), contexto: () => contextoHTML(guardado), decisiones: () => decisionesHTML(r, guardado) }[vista]();
+  app.innerHTML = cab(`
+    <p class="meta">${esc(codigo)} · ${r.perfil.datos.sesiones} sesiones · ${r.recomendaciones.filter((x) => !x.decidida).length} recomendaciones pendientes · <a href="#panel?nino=${encodeURIComponent(codigo)}">Panel</a> · <a href="#modelos?nino=${encodeURIComponent(codigo)}">Modelos</a></p>
+    ${segmentosHTML(codigo, vista)}
+    <div id="contenido" class="vista-motor" data-vista="${vista}">${cuerpo}</div>
+    <p class="pie-motor">Motor adaptativo ${esc(r.version)} (propuesta, sin validar con niños). Describe y propone; no diagnostica ni decide.</p>`);
+  enlazar(app, { ctx, r, mapa, codigo, vista });
+  return r;
+}
+
+function enlazar(app, { ctx, r, mapa, codigo, vista }) {
+  const volver = () => renderAprendizaje(app, { ...ctx, mapa, params: new URLSearchParams(`nino=${codigo}&vista=${vista}`) });
+  const persona = ctx.persona ?? null;
+  const auditar = ctx.auditar ?? (() => {});
+  const conError = (form, fn) => (e) => {
+    e.preventDefault();
+    const msg = form.querySelector('.error-campo');
+    try {
+      fn(new FormData(form));
+      volver();
+    } catch (err) {
+      if (!(err instanceof A.AprendizajeError || err instanceof DecisionError)) throw err;
+      msg.hidden = false;
+      msg.textContent = err.message;
+    }
+  };
+  for (const form of app.querySelectorAll('form[data-decidir]')) {
+    const rec = r.recomendaciones.find((x) => x.id === form.dataset.decidir);
+    const mod = form.querySelector('[data-solo="modificada"]');
+    mod.hidden = true;
+    form.addEventListener('change', () => (mod.hidden = form.decision.value !== 'modificada'));
+    form.addEventListener(
+      'submit',
+      conError(form, (f) => {
+        const d = nuevaDecision(rec, { codigo, decision: f.get('decision'), modificacion: f.get('modificacion') ?? '', motivo: f.get('motivo') ?? '', persona, ahora: ctx.ahora?.() ?? Date.now() });
+        A.guardarDecision(ctx.storage, d);
+        auditar('aprendizaje_decision', { codigo, decision: d.decision, regla: rec.regla, recomendacion: rec.id, version: rec.version });
+      }),
+    );
+  }
+  for (const b of app.querySelectorAll('[data-preparar]')) {
+    b.addEventListener('click', () => {
+      const [actividad, banda] = b.dataset.preparar.split('|');
+      auditar('aprendizaje_preparar', { codigo, actividad, banda });
+      ctx.preparar?.({ participante: codigo, actividad, banda });
+    });
+  }
+  const f = (sel) => app.querySelector(sel);
+  if (f('form[data-objetivo-nuevo]'))
+    f('form[data-objetivo-nuevo]').addEventListener(
+      'submit',
+      conError(f('form[data-objetivo-nuevo]'), (d) => {
+        const o = A.nuevoObjetivo({ codigo, habilidad: d.get('habilidad'), descripcion: d.get('descripcion'), criterio: d.get('criterio'), apoyos: d.get('apoyos'), persona }, mapa, ctx.ahora?.() ?? Date.now());
+        A.guardarObjetivo(ctx.storage, o);
+        auditar('aprendizaje_objetivo', { codigo, objetivo: o.id, habilidad: o.habilidad, estado: o.estado });
+      }),
+    );
+  for (const b of app.querySelectorAll('[data-estado-objetivo]'))
+    b.addEventListener('click', () => {
+      const [id, estado] = b.dataset.estadoObjetivo.split('|');
+      A.cambiarEstadoObjetivo(ctx.storage, id, estado, ctx.ahora?.() ?? Date.now());
+      auditar('aprendizaje_objetivo', { codigo, objetivo: id, estado });
+      volver();
+    });
+  if (f('form[data-plan]'))
+    f('form[data-plan]').addEventListener(
+      'submit',
+      conError(f('form[data-plan]'), (d) => {
+        const p = A.cambiarPlan(ctx.storage, codigo, { estado: d.get('estado'), persona, notas: d.get('notas') ?? '' }, ctx.ahora?.() ?? Date.now());
+        auditar('aprendizaje_plan', { codigo, estado: p.estado, objetivos: p.objetivos.length });
+      }),
+    );
+  if (f('form[data-contexto]'))
+    f('form[data-contexto]').addEventListener(
+      'submit',
+      conError(f('form[data-contexto]'), (d) => {
+        A.guardarContexto(ctx.storage, codigo, { comunicacion: d.getAll('comunicacion'), intereses: d.get('intereses'), materiales: d.get('materiales'), sensorial: { audio: d.get('audio'), animacion: d.get('animacion'), notas: d.get('notasSensoriales') }, accesibilidad: d.get('accesibilidad'), contextoEducativo: d.get('contextoEducativo'), apoyos: d.get('apoyos'), fuente: d.get('fuente') }, { persona, ahora: ctx.ahora?.() ?? Date.now() });
+        auditar('aprendizaje_contexto', { codigo });
+      }),
+    );
+  if (f('form[data-registro]'))
+    f('form[data-registro]').addEventListener(
+      'submit',
+      conError(f('form[data-registro]'), (d) => {
+        const g = A.guardarRegistro(ctx.storage, { codigo, habilidad: d.get('habilidad'), nivel: d.get('nivel'), texto: d.get('texto'), persona }, mapa, ctx.ahora?.() ?? Date.now());
+        auditar('aprendizaje_registro', { codigo, habilidad: g.habilidad });
+      }),
+    );
+  f('[data-exportar]')?.addEventListener('click', () => {
+    auditar('aprendizaje_exportar', { codigo });
+    ctx.descargar?.(`aprendizaje-${codigo}.json`, A.exportarDelNino(ctx.storage, codigo));
+  });
+  let confirmar = false;
+  f('[data-borrar]')?.addEventListener('click', () => {
+    const msg = f('[data-borrar-msg]');
+    if (!confirmar) {
+      confirmar = true;
+      msg.textContent = 'Toca otra vez para borrar objetivos, plan, contexto, observaciones y decisiones de este niño. Las sesiones no se borran.';
+      return;
+    }
+    A.borrarDelNino(ctx.storage, codigo);
+    auditar('aprendizaje_borrar', { codigo });
+    volver();
+  });
+}

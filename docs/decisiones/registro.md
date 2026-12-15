@@ -1,0 +1,24 @@
+# Registro de decisiones
+
+Una entrada por decisión técnica o de producto que cambia el motor adaptativo, el mapa o sus reglas. Las decisiones anteriores del proyecto están en `docs/revision/`.
+
+## 2026-12-14 · Etapa 7: motor de inteligencia adaptativa 0.1.0
+
+| # | Decisión | Por qué | Alternativa descartada |
+| --- | --- | --- | --- |
+| 7-01 | El motor recomienda solo para la sesión siguiente; dentro de la sesión sigue la regla C8 con su envolvente C9 | No cambiar el protocolo ni lo verificado (1 millón de sesiones por propiedades) | Un adaptador en la sesión con IA |
+| 7-02 | Código nuevo en `src/inteligencia/`; `app.js` solo gana la ruta (+12 líneas, 1,996) | Decisión de la etapa 1b: no dividir `app.js` | Separar la orquestación |
+| 7-03 | Motor apagado en modo de estudio (R1) | Protocolo | Mostrarlo en modo lectura |
+| 7-04 | Dominio en la tarea = A9 (θ* 0.70, 95 %) + BKT ≥ 0.95 + 20 respuestas en 2 sesiones; consolidado = + retención tras 7 días + generalización | Distinguir dominio estadístico de competencia (sección 5.1) | Solo BKT, o solo precisión |
+| 7-05 | BKT con parámetros declarados y un intervalo de sensibilidad | No hay datos para estimarlos; no se simula validación | Estimar con datos simulados |
+| 7-06 | Umbrales de dificultad relativos al azar de cada tarea | Una precisión de 70 % no significa lo mismo con 2 que con 4 opciones | Umbral fijo |
+| 7-07 | El tiempo de respuesta no decide nada | La velocidad no es competencia (sección 19) | Usar τ o la mediana para subir |
+| 7-08 | Solo respuestas sin apoyo para la precisión; el apoyo se mira aparte | Doble canal (E-04) | Mezclarlas |
+| 7-09 | Registro de 27 componentes; solo 8 (MOD-17 a 22, 25, 26) pueden respaldar recomendaciones | Reglas transparentes y modelos con incertidumbre | Habilitar los exploratorios |
+| 7-10 | Descartados: DKT y bandido contextual con niños | Datos insuficientes, opacidad y experimentación automática | — |
+| 7-11 | El perfil no se guarda; se recalcula | Evitar etiquetas fijas | Guardar el estado del niño |
+| 7-12 | Lo del profesional (objetivos, plan, contexto, registros, decisiones) en el almacén cifrado, por niño, exportable y borrable | Privacidad y derechos | Guardarlo con las sesiones del estudio |
+| 7-13 | Mapa de 20 dominios (los 19 del plan + académicas iniciales) y 25 habilidades; atención conjunta e imitación fuera de la tableta | Lo que la tableta puede observar | Inferirlas de la interacción |
+| 7-14 | ACT-18 a ACT-20 diseñadas, no implementadas | Requieren revisión clínica y fotos reales | Implementarlas con contenido sin revisar |
+| 7-15 | Pantalla con el sistema de diseño AutiPal existente (Apple como referencia, aprobado por Luis) | Coherencia con la marca aprobada | Un lenguaje visual nuevo solo para esta pantalla |
+| 7-16 | Borrar al niño de demostración borra también sus datos de aprendizaje | No dejar restos | — |
