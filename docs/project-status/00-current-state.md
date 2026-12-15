@@ -145,3 +145,19 @@ Sigue pendiente lo siguiente:
 - Prueba real con Claude: no hay clave en este entorno y necesita un presupuesto aprobado por lote.
 
 Gasto en Claude: **0 USD**.
+
+## Actualización 2026-12-14: riesgos de seguridad y fase 3
+
+**Riesgos de seguridad corregidos** (commit `e07b3af`; detalle en `docs/ai/server-controls.md` y en el registro de decisiones S-01 a S-03):
+
+- **Política de Access demasiado amplia:** el middleware exige además que el correo esté en la lista secreta `ACCESS_CORREOS`. Sin lista, responde 503.
+- **Topes de gasto aproximados:** el gasto se lleva en un Durable Object con reserva atómica, así que el tope es exacto. Esto sustituye al KV y a la nota de la tabla anterior sobre los contadores.
+- **Consentimiento sin comprobar en el servidor:** el servidor no envía datos de un niño sin `REDACTOR_DATOS_NINO_EXTERNO=autorizado-tras-revision-legal` y sin la declaración de consentimiento en la petición.
+
+**Fase 3 (rediseño de las siete pantallas):** hecha y documentada en `docs/design/redesign/final-report.md`.
+
+- La suite pasa **781 de 781**.
+- Las 21 rutas dan 0 errores de consola y 0 desbordamientos, y axe da 0 violaciones WCAG 2.1 AA.
+- Se mantienen pendientes las pruebas en dispositivos físicos (fase 4), la revisión legal (fase 9), la revisión de especialistas y la prueba real con Claude.
+
+Gasto en Claude: **0 USD**.

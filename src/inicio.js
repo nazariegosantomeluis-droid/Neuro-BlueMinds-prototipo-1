@@ -10,6 +10,7 @@ import { PAUSA_SOLO_EXPERTO, pausaGuiadaPermitida } from './pausa-permiso.js';
 import { planNinoHTML } from './plan-pantalla.js';
 import { DEMO, nombreNino, abreviar } from './ninos.js';
 import { REF_MIN_APARICIONES, REF_MAX_APARICIONES } from './engine/referencia.js';
+import { pasosHTML } from './inicio-centro.js';
 
 export const MODALIDADES = { V: 'V · solo visual', AV: 'AV · visual con voz' };
 
@@ -287,8 +288,12 @@ export function renderInicio(app, ctx, msg = '') {
   app.innerHTML = `
     <div class="adulto medio">
       ${navHTML('inicio')}
-      ${tituloHTML('Preparar el bloque', 'Elige la actividad y sus ajustes.')}
       ${msg ? `<p class="mensaje aviso-inicio" role="alert" tabindex="-1" data-aviso-inicio>${esc(msg)}</p>` : ''}
+      ${ctx.centroHTML ? ctx.centroHTML() : tituloHTML('Preparar el bloque', 'Elige la actividad y sus ajustes.')}
+      <section class="nb-seccion" data-ir="nueva-sesion" aria-labelledby="nueva-sesion-titulo">
+      <header><h2 id="nueva-sesion-titulo">Nueva sesión</h2></header>
+      ${pasosHTML([0, 2, 3])}
+      <p class="meta nueva-sesion-ayuda">Aquí eliges la actividad, sus ajustes y el participante. El objetivo se elige en el plan de aprendizaje de cada niño; el registro, la revisión y el cierre llegan al terminar.</p>
       ${avisoImagenesHTML()}
       <div class="inicio-columnas${lista ? '' : ' una-columna'}">
       <form class="panel" id="inicio" novalidate>
@@ -331,9 +336,14 @@ export function renderInicio(app, ctx, msg = '') {
           : ''
       }
       </div>
-      <div class="herramientas">
+      </section>
+      <section class="nb-seccion herramientas" data-ir="datos" aria-labelledby="datos-titulo">
+        <header><h2 id="datos-titulo">Datos y revisión</h2></header>
         ${ctx.expertosHTML?.() ?? ''}
-        ${ctx.registroHTML()}
+        <details class="nb-panel datos-tableta" data-datos-tableta${msg || state.estudio ? ' open' : ''}>
+          <summary>Registro, descargas y salida de datos</summary>
+          ${ctx.registroHTML()}
+        </details>
         ${
           state.pausa && modoExpertoActivo()
             ? `<section class="panel herramienta" aria-labelledby="pausa-titulo">
@@ -347,7 +357,7 @@ export function renderInicio(app, ctx, msg = '') {
                </section>`
             : ''
         }
-      </div>
+      </section>
     </div>`;
 
   const form = app.querySelector('#inicio');

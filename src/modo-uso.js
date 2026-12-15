@@ -35,7 +35,7 @@ export function modoUsoHTML(modo, { admin = false, revision = false } = {}, esc 
         : '<p class="meta">Solo un administrador cambia el modo de uso.</p>';
   return `
       <section class="panel" aria-labelledby="modo-uso-titulo" data-modo-uso="${modo}">
-        <h2 id="modo-uso-titulo">Modo de uso</h2>
+        <h3 id="modo-uso-titulo">Modo de uso</h3>
         <p><strong>${esc(NOMBRE_MODO[modo])}.</strong> ${esc(DESCRIPCION_MODO[modo])}</p>
         ${boton}
       </section>`;

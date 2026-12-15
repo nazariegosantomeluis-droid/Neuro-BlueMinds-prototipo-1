@@ -11,7 +11,7 @@ function redactorHTML(servicio, c, admin) {
   const activo = Boolean(c?.activo);
   return `
       <section class="panel" aria-labelledby="redactor-titulo">
-        <h2 id="redactor-titulo">Redactor con IA</h2>
+        <h3 id="redactor-titulo">Redactor con IA</h3>
         <p class="ayuda">Redacta un borrador de los modelos de un niño para que lo revises. Pasa por el servidor de tu consultorio (${esc(new URL(servicio, globalThis.location?.href ?? 'https://local.invalid/').host)}), que guarda la clave del servicio de IA; la tableta manda solo números, sin el código del niño, fechas ni notas. Nunca se usa en el modo de estudio, y AutiPal funciona igual sin él.</p>
         <p data-redactor-estado><strong>${activo ? 'Activado' : 'Apagado'}.</strong></p>
         ${
@@ -26,7 +26,7 @@ function redactorHTML(servicio, c, admin) {
       </section>`;
 }
 
-import { esc, navHTML, tituloHTML } from './paginas.js';
+import { esc, navHTML, cabeceraHTML } from './paginas.js';
 import { PIN_MINIMO, NOMBRE_MAXIMO, ROLES, generarPin } from './almacen.js';
 import { pinGeneradoHTML } from './bloqueo.js';
 
@@ -51,6 +51,67 @@ export function autopruebaHTML(registro) {
     <p class="meta">${esc(datos.join(' · '))}.</p>`;
 }
 
+// ---------- Fase 3: Ajustes organizados por grupos, con índice ----------
+export const GRUPOS_AJUSTES = Object.freeze([
+  ['preferencias', 'Preferencias y accesibilidad'],
+  ['personas', 'Personas y seguridad'],
+  ['modo', 'Modo de uso'],
+  ['privacidad', 'Privacidad y consentimiento'],
+  ['ia', 'Asistente de IA'],
+  ['datos', 'Datos: exportar e importar'],
+  ['tableta', 'Tableta y revisión'],
+]);
+export const CLAVE_CONTRASTE = 'nbm.contraste';
+export const CLAVE_TEXTO = 'nbm.texto';
+const CONTRASTES = [['', 'Normal'], ['alto', 'Alto']];
+const TAMANOS = [['', 'Normal'], ['grande', 'Grande'], ['muy-grande', 'Muy grande']];
+
+// Aplica las preferencias del adulto al documento (las lee styles/sistema.css bajo .adulto).
+export function aplicarPreferenciasVisuales({ contraste = '', texto = '' } = {}, raiz = globalThis.document?.documentElement) {
+  if (!raiz) return;
+  if (contraste === 'alto') raiz.dataset.contraste = 'alto';
+  else delete raiz.dataset.contraste;
+  if (texto === 'grande' || texto === 'muy-grande') raiz.dataset.texto = texto;
+  else delete raiz.dataset.texto;
+}
+
+const opcionesHTML = (nombre, opciones, actual) =>
+  opciones.map(([v, l]) => `<label class="chip"><input type="radio" name="${nombre}" value="${v}" data-preferencia="${nombre}"${(actual ?? '') === v ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('');
+
+function preferenciasHTML(ctx) {
+  const p = ctx.preferencias ?? {};
+  return `
+      <section class="panel" aria-labelledby="accesibilidad-titulo">
+        <h3 id="accesibilidad-titulo">Accesibilidad de estas pantallas</h3>
+        <p class="ayuda">Cambian solo las pantallas del profesional. La pantalla del niño conserva sus tamaños calibrados en centímetros, que forman parte de la medición; sus preferencias (audio, animación) se registran por niño en su plan de aprendizaje.</p>
+        <fieldset class="chips" data-ajuste-contraste><legend>Contraste</legend>${opcionesHTML('contraste', CONTRASTES, p.contraste?.valor)}</fieldset>
+        <fieldset class="chips" data-ajuste-texto><legend>Tamaño del texto</legend>${opcionesHTML('texto', TAMANOS, p.texto?.valor)}</fieldset>
+      </section>
+      ${
+        ctx.movimiento
+          ? `<section class="panel" aria-labelledby="movimiento-titulo">
+        <h3 id="movimiento-titulo">Movimiento</h3>
+        <p class="ayuda">Las pantallas del profesional usan transiciones breves para mostrar cambios (cifras, trayectorias, el mapa). Puedes quitarlas. La pantalla del niño nunca tiene animaciones. Si el sistema pide reducir el movimiento, ya están quitadas.</p>
+        <label class="chip"><input type="checkbox" data-reducir-movimiento${ctx.movimiento.valor === 'reducido' ? ' checked' : ''}><span>Reducir el movimiento</span></label>
+      </section>`
+          : ''
+      }`;
+}
+
+function privacidadHTML(ctx) {
+  const pr = ctx.privacidad ?? {};
+  return `
+      <section class="panel" aria-labelledby="privacidad-titulo" data-privacidad>
+        <h3 id="privacidad-titulo">Qué guarda esta tableta y cómo se borra</h3>
+        <ul class="resumen">
+          <li>Los registros de los niños viven <strong>cifrados</strong> en esta tableta con el PIN de cada persona. No se envían a ningún servidor.</li>
+          <li>Esta tableta no guarda quién es cada niño: solo un ícono y un código seudónimo.</li>
+          <li>El asistente de IA, si está activado, necesita el <strong>consentimiento específico</strong> de cada niño, y el servidor no envía datos de niños a un proveedor externo hasta completar la revisión legal.${Number.isFinite(pr.consentimientosIA) ? ` Consentimientos para IA registrados: ${pr.consentimientosIA}.` : ''}</li>
+          <li>Para retirar el consentimiento de un niño: <a href="#ninos">Niños inscritos</a> → Consentimiento → Cambiar. Para borrar datos: «Datos: exportar e importar», abajo.</li>
+        </ul>
+      </section>`;
+}
+
 // ctx: { almacen, latencias (config/latencias.json), modelo, sistema, autoprueba() (registro guardado o null), repetirAutoprueba(), auditar }.
 // pinNuevo: { nombre, pin } para mostrar una sola vez el PIN que la tableta acaba de generar (tanda 14).
 export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
@@ -62,11 +123,17 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
   app.innerHTML = `
     <div class="adulto medio personas" id="contenido">
       ${navHTML('ajustes')}
-      ${tituloHTML('Personas y tableta', 'Cada persona abre la tableta con su propio PIN, que genera la tableta. El administrador da de alta y de baja; nadie puede ver el PIN de otra persona ni recuperarlo.')}
+      ${cabeceraHTML({ supra: 'Configuración', titulo: 'Ajustes', descripcion: 'Accesibilidad, personas y seguridad, privacidad, asistente de IA y datos de esta tableta.' })}
       <p class="${mensaje ? 'estado-ok' : 'mensaje'}" role="status" data-personas-mensaje>${esc(mensaje)}</p>
       ${pinNuevo ? `<section class="panel">${pinGeneradoHTML(pinNuevo.pin, pinNuevo.nombre)}<div class="acciones"><button type="button" class="primario" data-pin-entregado>Ya lo anoté</button></div></section>` : ''}
+      <div class="nb-ajustes">
+      <nav class="nb-indice" aria-label="Secciones de ajustes"><ol>${GRUPOS_AJUSTES.map(([id, t]) => `<li><a href="#ajustes?seccion=${id}" data-ir-ajuste="${id}">${esc(t)}</a></li>`).join('')}</ol></nav>
+      <div class="nb-ajustes-cuerpo">
+      <div class="nb-grupo-ajustes" id="ajustes-preferencias"><h2>Preferencias y accesibilidad</h2>${preferenciasHTML(ctx)}</div>
+      <div class="nb-grupo-ajustes" id="ajustes-personas"><h2>Personas y seguridad</h2>
+      <p class="ayuda">Cada persona abre la tableta con su propio PIN, que genera la tableta. El administrador da de alta y de baja; nadie puede ver el PIN de otra persona ni recuperarlo.</p>
       <section class="panel" aria-labelledby="personas-titulo">
-        <h2 id="personas-titulo">Personas registradas</h2>
+        <h3 id="personas-titulo">Personas registradas</h3>
         <p class="meta">Abriste la tableta como <strong>${esc(yo?.nombre ?? '—')}</strong> (${esc(NOMBRE_ROL[yo?.rol] ?? '—')}). La auditoría registra quién hace cada cosa.</p>
         <ul class="resumen" data-lista-personas>
           ${personas
@@ -91,41 +158,39 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
         }
       </section>
       <section class="panel" aria-labelledby="mi-pin-titulo">
-        <h2 id="mi-pin-titulo">Cambiar mi PIN</h2>
+        <h3 id="mi-pin-titulo">Cambiar mi PIN</h3>
         <form data-cambiar-pin autocomplete="off">
           <p class="ayuda">La tableta genera un PIN nuevo y lo muestra una sola vez.</p>
           ${campoPin('actual', 'PIN actual')}
           <div class="acciones"><button type="submit">Generar un PIN nuevo para mí</button></div>
         </form>
       </section>
-      ${ctx.modo ? modoUsoHTML(ctx.modo, { admin, revision: Boolean(ctx.revision) }, esc) : ''}
-      ${ctx.redactor?.servicio && ctx.modo !== 'estudio' ? redactorHTML(ctx.redactor.servicio, redactorActual, admin) : ''}
+      </div>
+      <div class="nb-grupo-ajustes" id="ajustes-modo"><h2>Modo de uso</h2>${ctx.modo ? modoUsoHTML(ctx.modo, { admin, revision: Boolean(ctx.revision) }, esc) : ''}</div>
+      <div class="nb-grupo-ajustes" id="ajustes-privacidad"><h2>Privacidad y consentimiento</h2>${privacidadHTML(ctx)}</div>
+      <div class="nb-grupo-ajustes" id="ajustes-ia"><h2>Asistente de IA</h2>${ctx.redactor?.servicio && ctx.modo !== 'estudio' ? redactorHTML(ctx.redactor.servicio, redactorActual, admin) : `<p class="nb-info" data-ia-no-disponible>${ctx.modo === 'estudio' ? 'En el modo de estudio el asistente de IA no se usa.' : 'Esta publicación no tiene servidor de IA configurado. AutiPal funciona completa sin él; las tareas con versión local siguen disponibles.'}</p>`}</div>
+      <div class="nb-grupo-ajustes" id="ajustes-datos"><h2>Datos: exportar e importar</h2>${ctx.registroHTML ? ctx.registroHTML() : '<p class="meta">Los datos se exportan desde el inicio.</p>'}</div>
+      <div class="nb-grupo-ajustes" id="ajustes-tableta"><h2>Tableta y revisión</h2>
       <section class="panel" aria-labelledby="tableta-titulo">
-        <h2 id="tableta-titulo">Autoprueba de la tableta</h2>
+        <h3 id="tableta-titulo">Autoprueba de la tableta</h3>
         <p class="ayuda">Mide cómo dibuja la pantalla (menos de 2 % de cuadros perdidos, 50 Hz o más) y la precisión del reloj. Se repite sola si cambia la versión de la aplicación o del navegador. El retraso del dedo a la pantalla se mide una vez por modelo de tableta con la prueba de latencia y una cámara lenta o un Arduino.</p>
         ${autopruebaHTML(ctx.autoprueba())}
         ${latenciaHTML(ctx.latencias, ctx.modelo, ctx.sistema)}
         <div class="acciones"><button type="button" data-repetir-autoprueba>Repetir la autoprueba</button> <a class="boton" href="#latencia">Prueba de latencia</a></div>
       </section>
       <section class="panel" aria-labelledby="revision-titulo">
-        <h2 id="revision-titulo">Revisión clínica de ítems</h2>
+        <h3 id="revision-titulo">Revisión clínica de ítems</h3>
         <p class="ayuda">Para registrar lo que decidan los especialistas sobre cada ítem e imagen. Lo aprobado deja de ser «propuesta».</p>
         <div class="acciones"><a class="boton" href="#revision">Ronda 1: la muestra</a> <a class="boton" href="#revision?ronda=2">Ronda 2: el resto del banco</a></div>
       </section>
       <section class="panel" aria-labelledby="pantalla-titulo">
-        <h2 id="pantalla-titulo">Pantalla y créditos</h2>
+        <h3 id="pantalla-titulo">Pantalla y créditos</h3>
         <p class="ayuda">Calibra la pantalla para que los tamaños en centímetros sean reales, y consulta quién hizo AutiPal y de dónde vienen las imágenes y los sonidos.</p>
         <div class="acciones"><a class="boton" href="#calibracion">Calibrar la pantalla</a> <a class="boton" href="#creditos">Créditos y licencias</a></div>
       </section>
-      ${
-        ctx.movimiento
-          ? `<section class="panel" aria-labelledby="movimiento-titulo">
-        <h2 id="movimiento-titulo">Movimiento</h2>
-        <p class="ayuda">Las pantallas del profesional usan transiciones breves para mostrar cambios (cifras, trayectorias, el mapa). Puedes quitarlas. La pantalla del niño nunca tiene animaciones. Si el sistema pide reducir el movimiento, ya están quitadas.</p>
-        <label class="chip"><input type="checkbox" data-reducir-movimiento${ctx.movimiento.valor === 'reducido' ? ' checked' : ''}><span>Reducir el movimiento</span></label>
-      </section>`
-          : ''
-      }
+      </div>
+      </div>
+      </div>
     </div>`;
   // Los avisos que se dicen desde aquí son problemas (el éxito llega como «mensaje» al volver a dibujar).
   const decir = (m) => {
@@ -209,6 +274,16 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
     };
   }
   app.querySelector('[data-reducir-movimiento]')?.addEventListener('change', (e) => ctx.movimiento.fijar(e.target.checked ? 'reducido' : ''));
+  for (const r of app.querySelectorAll('[data-preferencia]')) r.addEventListener('change', () => ctx.preferencias?.[r.dataset.preferencia]?.fijar(r.value));
+  // Datos (exportar, importar recibos o la configuración): el mismo componente del inicio.
+  ctx.bindRegistro?.(app, () => renderPersonas(app, ctx));
+  const seccion = ctx.seccion && GRUPOS_AJUSTES.some(([id]) => id === ctx.seccion) ? app.querySelector(`#ajustes-${ctx.seccion}`) : null;
+  if (seccion) {
+    seccion.scrollIntoView({ block: 'start' });
+    const h = seccion.querySelector('h2');
+    h.tabIndex = -1;
+    h.focus({ preventScroll: true });
+  }
   const modo = app.querySelector('[data-modo-clinico]');
   if (modo) {
     modo.onclick = async () => {

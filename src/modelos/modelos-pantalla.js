@@ -1,7 +1,68 @@
 // Pantalla #modelos?nino=CÓDIGO (tanda 15): los modelos del niño, por actividad, cada uno con su
 // incertidumbre, su n y, si no está disponible, por qué. Solo fuera del modo de estudio. Describe; no
 // decide nada ni cambia la sesión. El redactor con IA, si está configurado, pide un borrador aparte.
-import { esc, navHTML } from '../paginas.js';
+import { esc, navHTML, cabeceraHTML } from '../paginas.js';
+import { MODELOS, ESTADOS_MODELO } from '../inteligencia/registro-modelos.js';
+
+// ---------- Fase 3: catálogo de modelos (sin niño elegido) ----------
+// Una ficha por componente del registro (src/inteligencia/registro-modelos.js). Ninguno está validado
+// con niños: lo dice cada ficha. El uso dice qué puede hacer: respaldar recomendaciones (nivel 2),
+// solo describir, o nada (no implementado o descartado).
+export const USO_MODELO = Object.freeze({
+  recomendaciones: 'Puede respaldar recomendaciones del motor',
+  descriptivo: 'Solo describe: no recomienda',
+  ninguno: 'No se usa (no implementado o descartado)',
+});
+const TIPO_MODELO = { educativo: 'Educativo', exploratorio: 'Exploratorio' };
+
+export function catalogoModelosHTML(modelos = MODELOS) {
+  const cuenta = (f) => modelos.filter(f).length;
+  const ficha = (m) => `
+    <li class="nb-ficha" data-modelo="${esc(m.id)}" data-uso="${esc(m.uso)}" data-tipo="${esc(m.tipo)}"${m.tipo === 'exploratorio' || m.uso !== 'recomendaciones' ? ' data-experimental' : ''}>
+      <p class="nb-supra">${esc(m.id)} · ${esc(TIPO_MODELO[m.tipo] ?? m.tipo)}</p>
+      <h3>${esc(m.nombre)}</h3>
+      <p><span class="nb-tono" data-tono="${m.uso === 'recomendaciones' ? 'ok' : m.uso === 'descriptivo' ? 'neutro' : 'atencion'}">${esc(USO_MODELO[m.uso] ?? m.uso)}</span></p>
+      <dl>
+        <dt>Propósito</dt><dd>${esc(m.problema)}</dd>
+        <dt>Datos</dt><dd>${esc(m.datos)}</dd>
+        <dt>Requisitos</dt><dd>Mínimo: ${esc(m.minimo)}. Supuestos: ${esc(m.supuestos)}</dd>
+        <dt>Funcionamiento</dt><dd>${esc(m.entrenamiento)} ${esc(m.fundamento)}</dd>
+        <dt>Resultado</dt><dd>${esc(m.incertidumbre)}</dd>
+        <dt>No puede concluir</dt><dd>${esc(m.limitaciones)}</dd>
+        <dt>Implementación</dt><dd>${esc(ESTADOS_MODELO[m.estado] ?? m.estado)}</dd>
+        <dt>Validación</dt><dd>No validado con niños. Plan: ${esc(m.validacion)}</dd>
+      </dl>
+    </li>`;
+  return `
+    <dl class="nb-kpis">
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Componentes</dt><dd class="nb-kpi-valor">${modelos.length}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Respaldan recomendaciones</dt><dd class="nb-kpi-valor">${cuenta((m) => m.uso === 'recomendaciones')}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Solo describen</dt><dd class="nb-kpi-valor">${cuenta((m) => m.uso === 'descriptivo')}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Validados con niños</dt><dd class="nb-kpi-valor">0</dd></div>
+    </dl>
+    <p class="nb-info">Ningún modelo está validado con niños. Los exploratorios solo describen y nunca deciden: la regla R7 del motor bloquea cualquier recomendación que cite un componente que no esté habilitado para recomendar.</p>
+    <form class="nb-filtros" data-filtros-modelos role="search" aria-label="Filtrar modelos">
+      <label>Uso<select name="uso"><option value="">Todos</option>${Object.entries(USO_MODELO).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
+      <label>Tipo<select name="tipo"><option value="">Todos</option>${Object.entries(TIPO_MODELO).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
+      <p class="meta" role="status" data-cuenta-modelos>${modelos.length} componentes.</p>
+    </form>
+    <ul class="nb-catalogo" data-catalogo-modelos>${modelos.map(ficha).join('')}</ul>
+    <p class="meta">Detalle y referencias: docs/models/catalogo-ampliado.md.</p>`;
+}
+
+function enlazarCatalogoModelos(root) {
+  const form = root.querySelector('[data-filtros-modelos]');
+  if (!form) return;
+  form.addEventListener('input', () => {
+    let n = 0;
+    for (const li of root.querySelectorAll('[data-modelo]')) {
+      const ok = (!form.uso.value || li.dataset.uso === form.uso.value) && (!form.tipo.value || li.dataset.tipo === form.tipo.value);
+      li.hidden = !ok;
+      n += ok ? 1 : 0;
+    }
+    form.querySelector('[data-cuenta-modelos]').textContent = n ? `${n} componentes.` : 'Ningún componente cumple esos filtros.';
+  });
+}
 import { INDICADORES_SERIE } from './datos.js';
 import { resumenParaRedactar, pedirBorrador, configuracionValida, DEFINICION_TAREAS, tareasDisponibles, condicionesParaRedactar } from './redactor.js';
 import { seriesDelNino } from '../panel/panel.js';
@@ -173,13 +234,16 @@ function globalHTML(m) {
 // (si la pantalla sigue abierta al terminar el cálculo), auditar, fetch }
 export async function renderModelos(app, ctx) {
   const { nino, historial, modo } = ctx;
-  const cabecera = `${navHTML('ninos')}<h1>Modelos del niño</h1>`;
+  const cabecera = nino
+    ? `${navHTML('modelos')}${cabeceraHTML({ supra: 'Modelos del niño', titulo: 'Modelos del niño', descripcion: 'Resultados de cada modelo con su intervalo y su n. Describen; no diagnostican ni deciden.', acciones: `<a class="boton" href="#panel?nino=${encodeURIComponent(nino.codigo)}">Panel</a><a class="boton" href="#modelos">Catálogo de modelos</a>` })}`
+    : `${navHTML('modelos')}${cabeceraHTML({ supra: 'Ciencia de la plataforma', titulo: 'Catálogo de modelos', descripcion: 'Qué hace cada modelo, qué datos usa, qué no puede concluir y en qué estado está. Para ver los resultados de un niño, ábrelo desde su panel.' })}`;
   if (modo === 'estudio') {
     app.innerHTML = `<div class="adulto ancho modelos">${cabecera}<p class="mensaje">En el modo de estudio los modelos no se muestran: el estudio usa solo los indicadores del Protocolo.</p></div>`;
     return null;
   }
   if (!nino) {
-    app.innerHTML = `<div class="adulto ancho modelos">${cabecera}<p class="mensaje">Elige un niño desde «Niños inscritos».</p></div>`;
+    app.innerHTML = `<div class="adulto ancho modelos">${cabecera}${catalogoModelosHTML()}</div>`;
+    enlazarCatalogoModelos(app);
     return null;
   }
   app.innerHTML = `<div class="adulto ancho modelos">${cabecera}<p class="cargando" role="status" data-calculando>Calculando los modelos de ${historial.length} sesiones…</p></div>`;

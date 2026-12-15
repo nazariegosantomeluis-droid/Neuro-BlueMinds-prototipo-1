@@ -6,6 +6,7 @@ import { avisoImagenesHTML } from './compuerta.js';
 import { actividadesVisibles, interruptorHTML } from './modo-experto.js';
 import { NOMBRE_MODO } from './modo-uso.js';
 import { ETIQUETAS_REVISION, revisadaClinicamente, filtrarPorEstado, notasDe, textoFiguras } from './revision-estado.js';
+import { actividadesDelCatalogo, catalogoEducativoHTML, enlazarCatalogo } from './catalogo-educativo.js';
 
 export { esc };
 
@@ -57,16 +58,37 @@ export const bandaRevisionHTML = () =>
     ? '<p class="banda-ficticia" role="note" data-banda-ficticia><strong>DATOS FICTICIOS DE DEMOSTRACIÓN</strong> · Entorno de revisión para especialistas. No es un entorno clínico: no introduzcas datos de niños reales.</p>'
     : '';
 
+// Navegación (fase 3). Cinco destinos principales (los que caben en la barra inferior del teléfono)
+// y dos secundarios que en el teléfono se alcanzan desde el inicio y desde cada niño. «Actividades» es
+// la galería convertida en biblioteca educativa; «Biblioteca» guarda recursos, variantes y prototipos.
+export const NAVEGACION = Object.freeze([
+  ['inicio', 'Inicio', 'principal'],
+  ['ninos', 'Niños', 'principal'],
+  ['sesiones', 'Sesiones', 'principal'],
+  ['galeria', 'Actividades', 'principal'],
+  ['biblioteca', 'Biblioteca', 'secundaria'],
+  ['modelos', 'Modelos', 'secundaria'],
+  ['ajustes', 'Ajustes', 'principal'],
+]);
+
 // «Saltar al contenido» lleva el foco al título de la pantalla (app.js lo atiende sin cambiar la ruta).
 export const navHTML = (actual) => `
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   ${bandaRevisionHTML()}
   ${marcaHTML()}
   <nav class="nav" aria-label="Secciones">
-    ${[['inicio', 'Inicio'], ['ninos', 'Niños'], ['sesiones', 'Sesiones'], ['biblioteca', 'Biblioteca'], ['galeria', 'Galería'], ['ajustes', 'Ajustes']]
-      .map(([id, label]) => `<a href="#${id}" ${id === actual ? 'aria-current="page"' : ''}>${label}</a>`)
-      .join('')}
+    ${NAVEGACION.map(([id, label, grupo]) => `<a href="#${id}" data-nav="${grupo}" ${id === actual ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
   </nav>`;
+
+// Cabecera de página (fase 3): rótulo pequeño, título, una línea que dice para qué sirve y, si hace
+// falta, acciones. Todo el texto llega ya escapado. «Saltar al contenido» enfoca este h1 (app.js).
+export const cabeceraHTML = ({ supra = '', titulo, descripcion = '', acciones = '' }) => `
+  <header class="nb-cabecera nb-cabecera-pagina">
+    ${supra ? `<p class="nb-supra">${supra}</p>` : ''}
+    <h1>${titulo}</h1>
+    ${descripcion ? `<p class="nb-descripcion">${descripcion}</p>` : ''}
+    ${acciones ? `<div class="acciones">${acciones}</div>` : ''}
+  </header>`;
 
 // ---------- Galería ----------
 
@@ -74,7 +96,8 @@ export const navHTML = (actual) => `
 let focoFiltro = null;
 
 // Filtros en el enlace: #galeria?actividad=ACT-02&banda=B3&todos=1&pareja=1&estado=retirado
-export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], revision }, params) {
+// extra: { variantes } (las del almacén, para contar las aprobadas de cada actividad).
+export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], revision, mapa = null, prototipos = null }, params, extra = {}) {
   // ACT-01, ACT-02…, sin depender del orden de carga. Sin modo experto, solo las del piloto.
   const ids = actividadesVisibles(Object.keys(fichas).sort());
   const posteriores = ids.filter((id) => !esPiloto(id) && !INVESTIGACION.includes(id));
@@ -112,7 +135,14 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
   app.innerHTML = `
     <div class="adulto ancho">
       ${navHTML('galeria')}
-      ${tituloHTML('Galería de ítems', 'Cada ítem con su código, la consigna, las opciones y la respuesta correcta marcada.')}
+      ${cabeceraHTML({ supra: 'Actividades', titulo: 'Biblioteca educativa', descripcion: 'Qué habilidad trabaja cada actividad, su complejidad, sus adaptaciones, sus materiales y su estado de revisión. Abajo, los ítems de la actividad elegida.' })}
+      <section class="nb-seccion" aria-labelledby="catalogo-titulo">
+        <header><h2 id="catalogo-titulo">Catálogo de actividades</h2><a href="#biblioteca">Recursos, variantes y prototipos</a></header>
+        ${catalogoEducativoHTML(actividadesDelCatalogo({ ids, fichas, items, mapa, prototipos: prototipos?.actividades ?? [], variantes: extra.variantes ?? [] }))}
+      </section>
+      <section class="nb-seccion galeria-items" data-ir="items" aria-labelledby="items-titulo">
+      <header><h2 id="items-titulo">Ítems de ${esc(ficha.id)} · ${esc(ficha.nombre)}</h2></header>
+      <p class="meta">Cada ítem con su código, la consigna, las opciones y la respuesta correcta marcada.</p>
       ${avisoImagenesHTML()}
       <form class="panel filtros" id="filtros">
         <fieldset class="chips">
@@ -184,7 +214,10 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
             </section>`;
         })
         .join('')}
+      </section>
     </div>`;
+  enlazarCatalogo(app);
+  if (params.get('ver') === 'items') app.querySelector('[data-ir="items"]')?.scrollIntoView({ block: 'start' });
 
   const form = app.querySelector('#filtros');
   form.onchange = (e) => {

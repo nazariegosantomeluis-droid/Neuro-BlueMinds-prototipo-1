@@ -1,7 +1,7 @@
 // Pantallas del padrón local de niños (#ninos) y confirmación del niño antes de empezar (R6).
 // La lógica está en ninos.js; aquí solo se dibuja. No hay ningún campo de texto: el padrón no puede
 // recibir un nombre ni otro dato que identifique al niño.
-import { esc, navHTML } from './paginas.js';
+import { esc, navHTML, cabeceraHTML } from './paginas.js';
 import { COLORES, EDAD_MIN, EDAD_MAX, MODOS_FASE, SIN_CONFIGURACION, abreviar, nombreNino, crearNino, cambiarConsentimiento, modoDe, cambiarModo, fijarBanda } from './ninos.js';
 
 // Nombre de cada modo de fase (Arquitectura 14).
@@ -62,27 +62,42 @@ function faseHTML(n, fichas, estudio = null) {
     <details class="nino-bandas"><summary>Banda fija</summary><div class="nino-bandas-campos">${bandas}</div></details>`;
 }
 
+const TONO_CONSENTIMIENTO = { vigente: 'ok', suspendido: 'atencion', retirado: 'bloqueo' };
+
+// Fase 3: navegar (panel, plan, modelos) va aparte de cambiar el consentimiento, para que «Retirar» no
+// quede junto a «Panel». En el teléfono la tabla se apila y cada celda dice qué es (data-etiqueta).
 function filaHTML(n, fichas, estudio = null) {
-  const acciones = estudio
+  const cambios = estudio
     ? ''
     : n.consentimiento === 'vigente'
       ? `<button type="button" data-cambiar="suspendido" data-codigo="${esc(n.codigo)}">Suspender</button>
-         <button type="button" data-cambiar="retirado" data-codigo="${esc(n.codigo)}">Retirar</button>`
+         <button type="button" class="peligro" data-cambiar="retirado" data-codigo="${esc(n.codigo)}">Retirar</button>`
       : n.consentimiento === 'suspendido'
         ? `<button type="button" data-cambiar="vigente" data-codigo="${esc(n.codigo)}">Reanudar</button>
-           <button type="button" data-cambiar="retirado" data-codigo="${esc(n.codigo)}">Retirar</button>`
+           <button type="button" class="peligro" data-cambiar="retirado" data-codigo="${esc(n.codigo)}">Retirar</button>`
         : '<span class="ayuda">No se revierte en la tableta</span>';
+  const c = encodeURIComponent(n.codigo);
   return `
     <tr>
-      <td><div class="nino-celda">${iconoSVG(n)}<span class="nino-nombre">${esc(nombreNino(n))}</span></div></td>
-      <td><strong>${esc(abreviar(n.codigo))}</strong>
-        <details><summary>Código completo</summary><code>${esc(n.codigo)}</code></details></td>
-      <td>${esc(n.edad_meses)} meses</td>
-      <td>${n.video ? 'Sí' : 'No'}</td>
-      <td>${esc(ETIQUETA_CONSENTIMIENTO[n.consentimiento] ?? n.consentimiento)}</td>
-      <td class="nino-fase">${faseHTML(n, fichas, estudio)}</td>
-      <td><div class="acciones"><a class="boton" href="#panel?nino=${encodeURIComponent(n.codigo)}">Panel</a>${acciones}</div></td>
+      <th scope="row" data-etiqueta=""><div class="nino-celda">${iconoSVG(n)}<span class="nino-nombre">${esc(nombreNino(n))}</span> <strong>${esc(abreviar(n.codigo))}</strong></div>
+        <details><summary>Código completo</summary><code>${esc(n.codigo)}</code></details></th>
+      <td data-etiqueta="Edad">${esc(n.edad_meses)} meses</td>
+      <td data-etiqueta="Video">${n.video ? 'Autorizado' : 'No'}</td>
+      <td data-etiqueta="Consentimiento"><span class="nb-tono" data-tono="${TONO_CONSENTIMIENTO[n.consentimiento] ?? 'neutro'}">${esc(ETIQUETA_CONSENTIMIENTO[n.consentimiento] ?? n.consentimiento)}</span>${cambios ? `<details class="nino-consentimiento"><summary>Cambiar</summary><div class="acciones">${cambios}</div></details>` : ''}</td>
+      <td class="nino-fase" data-etiqueta="Fase">${faseHTML(n, fichas, estudio)}</td>
+      <td data-etiqueta="Ir a"><div class="acciones"><a class="boton primario" href="#panel?nino=${encodeURIComponent(n.codigo)}">Panel</a>${estudio ? '' : `<a class="boton" href="#aprendizaje?nino=${c}">Plan</a><a class="boton" href="#modelos?nino=${c}">Modelos</a>`}</div></td>
     </tr>`;
+}
+
+// Resumen del padrón: cuántos niños y en qué estado de consentimiento (sin más datos).
+export function resumenPadronHTML(filas) {
+  const cuenta = (c) => filas.filter((n) => n.consentimiento === c).length;
+  return `<dl class="nb-kpis" data-resumen-padron>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Inscritos</dt><dd class="nb-kpi-valor">${filas.length}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Consentimiento vigente</dt><dd class="nb-kpi-valor">${cuenta('vigente')}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Suspendido</dt><dd class="nb-kpi-valor">${cuenta('suspendido')}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Retirado</dt><dd class="nb-kpi-valor">${cuenta('retirado')}</dd></div>
+    </dl>`;
 }
 
 export const AVISO_FASE =
@@ -101,17 +116,18 @@ export function renderNinos(app, { ninos, fichas = {}, estudio = null, clinico =
     app.innerHTML = `
       <div class="adulto ancho ninos">
         ${navHTML('ninos')}
-        <h1>Niños inscritos</h1>
-        <p class="aviso" id="sin-identidad">${esc(LINEA_SIN_IDENTIDAD)}</p>
+        ${cabeceraHTML({ supra: 'Padrón de esta tableta', titulo: 'Niños inscritos', descripcion: 'Cada niño con su ícono y un código seudónimo. Desde aquí se abre su panel, su plan de aprendizaje y sus modelos.' })}
+        ${filas.length ? resumenPadronHTML(filas) : ''}
+        <p class="nb-info" id="sin-identidad">${esc(LINEA_SIN_IDENTIDAD)}</p>
         <p class="meta" data-aviso-padron>${esc(estudio ? AVISO_ESTUDIO(estudio.numero) : AVISO_PADRON)}</p>
         ${ninos.stored ? '' : '<p class="mensaje">No se pudo guardar en el dispositivo. Los cambios se pierden al cerrar esta página.</p>'}
         ${
           filas.length
-            ? `<div class="panel"><table class="nino-tabla">
-                <thead><tr><th>Ícono</th><th>Código</th><th>Edad</th><th>Video</th><th>Consentimiento</th><th>Fase</th><th></th></tr></thead>
+            ? `<div class="panel"><table class="nino-tabla nb-tabla-apilable">
+                <thead><tr><th scope="col">Niño</th><th scope="col">Edad</th><th scope="col">Video</th><th scope="col">Consentimiento</th><th scope="col">Fase</th><th scope="col">Ir a</th></tr></thead>
                 <tbody>${filas.map((n) => filaHTML(n, fichas, estudio)).join('')}</tbody></table>
                 ${estudio ? '' : `<p class="ayuda">${esc(AVISO_FASE)}</p>`}</div>`
-            : '<p class="meta">Todavía no hay niños inscritos. Sin ellos solo se puede usar la demostración.</p>'
+            : '<div class="nb-vacio" data-sin-ninos><p><strong>Todavía no hay niños inscritos.</strong> Sin ellos solo se puede usar la demostración.</p></div>'
         }
         ${
           estudio

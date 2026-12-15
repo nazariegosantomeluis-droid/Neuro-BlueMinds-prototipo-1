@@ -10,10 +10,12 @@ import { activoEn } from './clinico/apoyo.js';
 import { renderLatencia, latenciaDelModelo } from './latencia.js';
 import { CLAVE_MODO_CLINICO, leerModoClinico, modoDeUso } from './modo-uso.js';
 import { renderModelos } from './modelos/modelos-pantalla.js';
-import { renderAprendizaje } from './inteligencia/aprendizaje-pantalla.js';
+import { renderAprendizaje, cargarMapaHabilidades } from './inteligencia/aprendizaje-pantalla.js';
+import { resumenLongitudinal } from './panel/resumen-longitudinal.js';
 import { borrarDelNino as borrarAprendizaje, guardarGeneralizacion } from './inteligencia/almacen-aprendizaje.js';
 import { entornoDe, cargarEscenario, CLAVE_ESCENARIO, MARCA_FICTICIA } from './revision/escenarios.js';
-import { renderBiblioteca } from './biblioteca/biblioteca-pantalla.js';
+import { centroHTML, pendientesDe, recientesDe } from './inicio-centro.js';
+import { renderBiblioteca, leerVariantes } from './biblioteca/biblioteca-pantalla.js';
 import { renderPrototipo, CLAVE_REGISTROS_PROTOTIPO } from './biblioteca/prototipo-pantalla.js';
 import { pedirTarea, consentimientoIA } from './ia/asistente.js';
 import { aplicarPreferencia, CLAVE_MOVIMIENTO } from './diseno/movimiento.js';
@@ -47,7 +49,7 @@ import { historialDelNino } from './panel/panel.js';
 import { correrAutoprueba, firmaDeTableta, vigente, paraLaSesion, AUTOPRUEBA_KEY } from './autoprueba.js';
 import { tabletaDe } from './dispositivo.js';
 import { renderClinico, APOYO_PREF, leerPlanes } from './clinico/clinico-pantalla.js';
-import { renderPersonas } from './personas-pantalla.js';
+import { renderPersonas, aplicarPreferenciasVisuales, CLAVE_CONTRASTE, CLAVE_TEXTO } from './personas-pantalla.js';
 import { PLANES_KEY } from './clinico/n-de-1.js';
 import { startBlock, NO_AUDIO_MSG, NO_AUDIO_SESION_MSG } from './engine/trial.js';
 import { browserEnv, eventTime } from './engine/clock.js';
@@ -75,7 +77,7 @@ import { renderPanel } from './panel/panel-pantalla.js';
 import { crearAlmacen, abrirIDB, memoriaIDB } from './almacen.js';
 import { crearAuditoria, AUDITORIA_KEY, AUDITORIA_COLUMNS } from './auditoria.js';
 import { renderBloqueo, crearInactividad, RUTAS_SIN_DATOS } from './bloqueo.js';
-import { modoDe, fijarBanda } from './ninos.js';
+import { modoDe, fijarBanda, nombreNino, abreviar } from './ninos.js';
 import { rutinaInicioHTML, transicionHTML, cierreHTML } from './rutinas.js';
 import { aplicarTema, temaPorId, TEMA_GENERAL } from './temas.js';
 import { conSondas, conReapariciones, reaparicionesDeHoy, conceptoDeFila, codigoBase } from './sondas.js';
@@ -235,6 +237,7 @@ const sinTiempos = () => Object.values(state.fichas).filter((f) => f.unidadDelBl
 
 async function init() {
   aplicarPreferencia(prefs.get(CLAVE_MOVIMIENTO, '')); // «Reducir el movimiento» de Ajustes (etapa 8G)
+  aplicarPreferenciasVisuales({ contraste: prefs.get(CLAVE_CONTRASTE, ''), texto: prefs.get(CLAVE_TEXTO, '') }); // contraste y tamaño de texto (fase 3)
   // H8.5 (MASVS-PLATFORM-3): la aplicación no corre dentro de un marco de otra página (protege
   // contra el «clickjacking»; la cabecera frame-ancestors no se puede declarar en una página estática).
   if (window.top !== window.self) {
@@ -328,6 +331,17 @@ async function init() {
     state.entorno = 'publicacion';
   }
   fijarEntorno(state.entorno);
+  // Fase 3: el mapa de habilidades y los prototipos alimentan la biblioteca educativa (#galeria).
+  try {
+    state.mapa = await cargarMapaHabilidades();
+  } catch {
+    state.mapa = null;
+  }
+  try {
+    state.prototipos = await (await fetch('config/actividades-prototipo.json')).json();
+  } catch {
+    state.prototipos = null;
+  }
   if (state.entorno === 'revision') {
     try {
       state.escenarios = await (await fetch('config/escenarios/indice.json', { cache: 'no-store' })).json();
@@ -478,6 +492,48 @@ const vigilarInactividad = () => {
 setTimeout(vigilarInactividad, 15000);
 
 // Al cambiar de pantalla, el foco pasa al título (para lectores de pantalla) sin mover la vista.
+// Contraste y tamaño de texto de las pantallas del adulto (fase 3): se guardan en la tableta.
+function preferenciasVisuales() {
+  const fijar = (clave) => (v) => {
+    prefs.set(clave, v);
+    aplicarPreferenciasVisuales({ contraste: prefs.get(CLAVE_CONTRASTE, ''), texto: prefs.get(CLAVE_TEXTO, '') });
+  };
+  return { contraste: { valor: prefs.get(CLAVE_CONTRASTE, ''), fijar: fijar(CLAVE_CONTRASTE) }, texto: { valor: prefs.get(CLAVE_TEXTO, ''), fijar: fijar(CLAVE_TEXTO) } };
+}
+
+// Enlaces dentro del inicio (#inicio?ir=nueva-sesion): lleva la vista a esa sección.
+function irA(id) {
+  if (!id) return;
+  const destino = app.querySelector(`[data-ir="${CSS.escape(id)}"]`);
+  if (!destino) return;
+  destino.scrollIntoView({ block: 'start', behavior: document.documentElement.dataset.movimiento === 'reducido' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const h = destino.querySelector('h2');
+  if (h) {
+    h.tabIndex = -1;
+    h.focus({ preventScroll: true });
+  }
+}
+
+// Datos del centro de orientación del inicio (fase 3): sin identificar a nadie (ícono y código abreviado).
+function datosCentro() {
+  const filas = sesiones.rows();
+  const padron = ninos.rows();
+  const etiqueta = (s) => {
+    const n = padron.find((x) => x.codigo === s.codigo_nino);
+    return n ? (esNinoDemo(n) ? 'niño de demostración (ficticio)' : `${nombreNino(n)} ${abreviar(n.codigo)}`) : 'demostración';
+  };
+  const planNino = enEstudio() ? null : (padron.find(esNinoDemo) ?? padron[0]);
+  return {
+    modo: modoActual(),
+    entorno: state.entorno,
+    ninos: padron.length,
+    sesiones: filas.length,
+    pendientes: pendientesDe({ sesiones: filas, ninos: padron, salidaAviso: enRevision() ? null : (salida?.aviso?.() ?? null), persistente: state.persistente, calibrada: cm.saved() !== null, entorno: state.entorno, escenario: prefs.get(CLAVE_ESCENARIO, ''), estudio: enEstudio() }),
+    recientes: recientesDe(filas, { etiqueta }),
+    planHref: planNino ? `#aprendizaje?nino=${encodeURIComponent(planNino.codigo)}` : '#ninos',
+  };
+}
+
 function enfocarTitulo() {
   const h1 = app.querySelector('h1');
   if (!h1) return;
@@ -502,7 +558,7 @@ function route() {
   if (!almacen.desbloqueado && !RUTAS_SIN_DATOS.has(ruta)) return pedirPin();
   state.estudio = enEstudio();
   fijarModoVisible(modoActual());
-  if (ruta === 'galeria' && !state.problemas.items) renderGaleria(app, state, new URLSearchParams(query));
+  if (ruta === 'galeria' && !state.problemas.items) renderGaleria(app, state, new URLSearchParams(query), { variantes: leerVariantes(almacen.storage) });
   else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
   else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() })) renderPausa();
   else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state, new URLSearchParams(query));
@@ -520,7 +576,7 @@ function route() {
     const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
     renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio'; }, descargar: (nombre, texto, tipo = 'application/json') => download(nombre, texto, tipo), servicio: state.redactorServicio, leerRedactor: () => leerRedactor(almacen.storage) });
-  } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null });
+  } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null, resumenLongitudinal: enEstudio() ? null : async (nino, historial) => resumenLongitudinal({ historial, fichas: state.fichas, mapa: await cargarMapaHabilidades(), nino, storage: almacen.storage, estudio: enEstudio() }) });
   else if (ruta === 'biblioteca') renderBiblioteca(app, { modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params: new URLSearchParams(query), asistente: state.redactorServicio ? asistenteBiblioteca : null });
   else if (ruta === 'prototipo') renderPrototipo(app, { modo: modoActual(), storage: almacen.storage, auditar, params: new URLSearchParams(query) });
   else if (ruta === 'clinico')
@@ -541,7 +597,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } } });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion') });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {
@@ -555,7 +611,10 @@ function route() {
         applyCm();
       },
     });
-  } else renderInicio();
+  } else {
+    renderInicio();
+    irA(new URLSearchParams(query).get('ir'));
+  }
   scrollTo(0, 0);
   if (rutaAnterior !== null && ruta !== rutaAnterior) enfocarTitulo();
   rutaAnterior = ruta;
@@ -574,6 +633,7 @@ const renderInicio = (msg = '') =>
       state,
       volumen,
       calibrada: cm.saved() !== null,
+      centroHTML: () => centroHTML(datosCentro()),
       padron: () => ninos.rows(),
       avisoSinRevision,
       registroHTML,
@@ -661,7 +721,7 @@ function escenariosHTML() {
   const actual = prefs.get(CLAVE_ESCENARIO, '');
   const lista = state.escenarios?.escenarios ?? [];
   return `
-    <section class="panel expertos" aria-labelledby="escenarios-titulo" data-escenarios>
+    <section class="panel expertos" aria-labelledby="escenarios-titulo" data-escenarios data-ir="escenarios">
       <h2 id="escenarios-titulo">Escenarios para la revisión</h2>
       <p class="nb-compuerta"><strong>${esc(MARCA_FICTICIA)}</strong><span>Cada escenario es una historia inventada del niño de demostración, generada con el simulador y el motor reales. Cargar uno reemplaza al niño de demostración, sus sesiones, sus objetivos y sus registros de ACT-18, ACT-19 y ACT-20.</span></p>
       ${

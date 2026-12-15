@@ -40,6 +40,26 @@ Tema oscuro: los tokens Sinapsis se redefinen con `prefers-color-scheme: dark`; 
 | Navegación de vistas | `.segmentos` | Barra desplazable; la vista activa con `aria-current` y enlace profundo |
 | Procedencia y naturaleza | `.procedencia[data-procedencia]`, `.naturaleza[data-naturaleza]` | Inferencias e interpretaciones con borde punteado y su palabra |
 
+### Añadidos en la fase 3 (rediseño de las siete pantallas)
+
+| Componente | Clase | Reglas |
+| --- | --- | --- |
+| Cabecera de página | `.nb-cabecera-pagina` (`cabeceraHTML` en `paginas.js`) | Supratítulo, `h1`, una frase y como mucho una acción principal |
+| Sección | `.nb-seccion` | Bloque con `h2` propio; `data-ir` para enlaces profundos |
+| Mosaico de accesos | `.nb-mosaico`, `.nb-tesela` | Icono, nombre y una línea de para qué sirve |
+| Lista de pendientes | `.nb-lista` | Una fila por tarea, con su acción a la derecha |
+| Tono | `.nb-tono[data-tono=ok\|atencion\|bloqueo]`, `.nb-tonos` | Punto con forma propia más palabra; nunca solo color |
+| Pasos de un flujo | `.nb-pasos`, `[data-paso='aqui']` | Lista ordenada numerada; los pasos de esta pantalla en negrita |
+| Naturaleza del dato | `.nb-naturaleza[data-naturaleza]` | Observación, medición, inferencia, hipótesis, decisión profesional |
+| Leyenda y ayuda | `.nb-leyenda`, `.nb-ayuda` | Leyenda de gráfica con forma de cada marca; ayuda plegable «Cómo leer» |
+| Tabla apilable | `.nb-tabla-apilable` + `data-etiqueta` en cada celda | En el móvil cada fila es una ficha; sin desplazamiento horizontal |
+| Catálogo y ficha | `.nb-catalogo`, `.nb-ficha[data-experimental]` | Ficha con `dl`; experimental con borde discontinuo y la palabra «Prototipo» |
+| Filtros de catálogo | `.nb-filtros` | Selectores con etiqueta visible y un buscador |
+| Ajustes | `.nb-ajustes`, `.nb-indice`, `.nb-grupo-ajustes` | Índice lateral fijo desde 60 rem; enlaces `#ajustes?seccion=` llevan el foco |
+| Carga e información | `.nb-cargando`, `.nb-info` | La información no usa el rojo de error |
+| Barra inferior (móvil) | `.nav` con `data-nav` | Hasta 40 rem: cinco destinos fijos abajo; los secundarios desde Inicio |
+| Preferencias del adulto | `html[data-contraste='alto']`, `html[data-texto='grande'\|'muy-grande']` | Solo dentro de `.adulto`; la pantalla del niño tiene sus propios ajustes |
+
 ## Reglas
 
 - Ningún estado se comunica solo con color. Todo objetivo táctil mide 44 px o más.
@@ -49,4 +69,4 @@ Tema oscuro: los tokens Sinapsis se redefinen con `prefers-color-scheme: dark`; 
 
 ## Estado de las pantallas
 
-Con Sinapsis: Plan de aprendizaje (perfil, mapa, recomendaciones, evolución, plan, contexto, decisiones, informe, asistente, «Lo uso en mi día»), Biblioteca, prototipos de ACT-18 y ACT-19. Con la base AutiPal compartida (misma barra, tokens y controles) pero sin rediseño profundo todavía: Inicio, Niños, Panel, Sesiones, Galería, Modelos, Ajustes. Llevarlas a Sinapsis es la siguiente entrega de diseño; se hará sin cambiar sus contratos probados.
+Todas las pantallas del adulto usan Sinapsis desde la fase 3: Inicio, Panel, Niños, Sesiones, Actividades (antes Galería), Biblioteca, Modelos, Ajustes, Plan de aprendizaje y los prototipos de ACT-18 y ACT-19. La pantalla del niño queda fuera a propósito (regla de arriba). Detalle y capturas en `docs/design/redesign/final-report.md`.

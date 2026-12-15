@@ -336,3 +336,609 @@
   font-size: var(--letra-chica);
   line-height: 1.45;
 }
+
+/* =====================================================================================
+   Fase 3 · Componentes compartidos de las siete pantallas del adulto (rediseño integral).
+   Misma capa Sinapsis: tokens de styles.css y de este archivo; ningún selector de framework.
+   docs/design/design-system.md los documenta.
+   ===================================================================================== */
+
+/* ---------- Cabecera de la aplicación: una sola fila compacta ---------- */
+.adulto .marca {
+  row-gap: 0;
+}
+.adulto .marca-linea,
+.adulto .marca-aviso {
+  font-size: var(--letra-chica);
+}
+
+/* ---------- Navegación: barra superior en tableta y escritorio; barra inferior en teléfono ---------- */
+.nav a[href='#modelos'] {
+  --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 20h18'/%3E%3Cpath d='M4 16l5-5 4 3 7-8'/%3E%3Cpath d='M16 6h4v4'/%3E%3C/svg%3E");
+}
+@media (max-width: 40rem) {
+  .adulto .nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    margin: 0;
+    padding: 0.25rem max(var(--esp-2), env(safe-area-inset-right, 0px)) max(0.25rem, env(safe-area-inset-bottom, 0px)) max(var(--esp-2), env(safe-area-inset-left, 0px));
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    border: 0;
+    border-top: 1px solid var(--separador);
+    background: var(--barra);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    backdrop-filter: saturate(180%) blur(16px);
+  }
+  .adulto .nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 3.25rem;
+    padding: 0.25rem 0;
+    border-radius: var(--radio-control);
+    font-size: 0.75rem;
+    line-height: 1.1;
+    text-align: center;
+  }
+  /* Biblioteca y Modelos: destinos secundarios; en el teléfono se llega desde el inicio y desde cada
+     niño (no caben seis o siete pestañas legibles en una barra inferior). */
+  .adulto .nav a[data-nav='secundaria'] {
+    display: none;
+  }
+  .adulto .nav a[aria-current='page']::after {
+    inset: auto 30% 0.125rem 30%;
+    height: 3px;
+    border-radius: 3px;
+  }
+  .adulto:has(> .nav) {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- Cabecera de página ---------- */
+.nb-cabecera-pagina {
+  margin-top: 0;
+}
+.nb-cabecera-pagina .nb-descripcion {
+  margin: 0;
+  color: var(--suave);
+  max-width: var(--medida);
+}
+.nb-cabecera-pagina .acciones {
+  margin: var(--esp-1) 0 0;
+}
+
+/* ---------- Secciones con título y enlace «ver todo» ---------- */
+.nb-seccion {
+  margin: var(--esp-6) 0 0;
+}
+.nb-seccion > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-3);
+}
+.nb-seccion > header h2 {
+  margin: 0;
+}
+
+/* ---------- Mosaico de accesos (teselas que son enlaces) ---------- */
+.nb-mosaico {
+  display: grid;
+  gap: var(--esp-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}
+.nb-tesela {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.125rem var(--esp-3);
+  align-items: start;
+  min-height: var(--toque);
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--nb-panel);
+  box-shadow: var(--nb-sombra-1);
+  color: var(--texto);
+  text-decoration: none;
+  transition: box-shadow var(--nb-rapido) var(--nb-curva), transform var(--nb-rapido) var(--nb-curva);
+}
+.nb-tesela:hover {
+  box-shadow: var(--nb-sombra-2, var(--nb-sombra-1));
+  transform: translateY(-1px);
+}
+.nb-tesela:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+.nb-tesela .nb-icono {
+  grid-row: span 2;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--acento);
+}
+.nb-tesela strong {
+  font-size: 1.0625rem;
+}
+.nb-tesela span {
+  color: var(--suave);
+  font-size: var(--letra-chica);
+}
+
+/* ---------- Lista de elementos (pendientes, actividad reciente, sesiones) ---------- */
+.nb-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  background: var(--nb-panel);
+  border-radius: var(--radio);
+  box-shadow: var(--nb-sombra-1);
+}
+.nb-lista > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--esp-1) var(--esp-3);
+  align-items: center;
+  padding: var(--esp-3) var(--esp-4);
+  border-bottom: 1px solid var(--borde);
+}
+.nb-lista > li:last-child {
+  border-bottom: 0;
+}
+.nb-lista .nb-lista-titulo {
+  font-weight: 600;
+}
+.nb-lista .meta {
+  grid-column: 1;
+}
+.nb-lista .nb-lista-accion {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+@media (max-width: 30rem) {
+  .nb-lista > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nb-lista .nb-lista-accion {
+    grid-row: auto;
+    grid-column: 1;
+  }
+}
+
+/* ---------- Etiqueta de tono (estado de un elemento). Texto siempre; el color acompaña ---------- */
+.nb-tono {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: var(--letra-chica);
+  font-weight: 600;
+  line-height: 1.5;
+  background: var(--relleno-control);
+  color: var(--texto);
+  white-space: nowrap;
+}
+.nb-tono::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+.nb-tono[data-tono='ok'] { background: var(--acento-suave); color: var(--acento-fuerte); }
+.nb-tono[data-tono='atencion'] { background: var(--nb-atencion-suave); color: var(--texto); }
+.nb-tono[data-tono='atencion']::before { background: var(--nb-atencion); opacity: 1; border-radius: 1px; transform: rotate(45deg); }
+.nb-tono[data-tono='bloqueo'] { background: var(--problema-suave); color: var(--problema); }
+.nb-tono[data-tono='bloqueo']::before { border-radius: 1px; }
+.nb-tonos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin: var(--esp-2) 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: none;
+}
+
+/* ---------- Pasos de un flujo (sesión) ---------- */
+.nb-pasos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-2);
+  list-style: none;
+  padding: 0;
+  margin: var(--esp-2) 0 var(--esp-4);
+  max-width: none;
+  counter-reset: paso;
+}
+.nb-pasos li {
+  counter-increment: paso;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--letra-chica);
+  color: var(--suave);
+}
+.nb-pasos li::before {
+  content: counter(paso);
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--borde-campo);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.nb-pasos li:not(:last-child)::after {
+  content: '→';
+  margin-left: 0.125rem;
+  color: var(--borde-campo);
+}
+.nb-pasos li[data-paso='aqui'] {
+  color: var(--texto);
+  font-weight: 600;
+}
+.nb-pasos li[data-paso='aqui']::before {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--acento-texto);
+}
+
+/* ---------- Naturaleza del dato: medición, observación, inferencia, hipótesis, decisión ---------- */
+.nb-naturaleza {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--borde-campo);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--texto);
+  white-space: nowrap;
+}
+.nb-naturaleza[data-naturaleza='inferencia'],
+.nb-naturaleza[data-naturaleza='hipotesis'] {
+  border-style: dashed;
+}
+.nb-naturaleza[data-naturaleza='decision'] {
+  border-width: 2px;
+}
+
+/* ---------- Leyenda de gráficas ---------- */
+.nb-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2) var(--esp-4);
+  margin: var(--esp-2) 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--letra-chica);
+  color: var(--suave);
+  max-width: none;
+}
+.nb-leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nb-leyenda svg {
+  width: 1.75rem;
+  height: 1rem;
+  flex: none;
+}
+
+/* ---------- Ayuda contextual («?»): divulgación accesible, sin depender del cursor ---------- */
+.nb-ayuda {
+  display: inline-block;
+  vertical-align: middle;
+}
+.nb-ayuda > summary {
+  list-style: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--borde-campo);
+  color: var(--acento);
+  font-weight: 700;
+  cursor: pointer;
+}
+.nb-ayuda > summary::-webkit-details-marker {
+  display: none;
+}
+.nb-ayuda[open] > p {
+  margin: var(--esp-2) 0 0;
+  padding: var(--esp-3);
+  border-radius: var(--radio-control);
+  background: var(--nb-panel);
+  box-shadow: var(--nb-sombra-1);
+  font-size: var(--letra-chica);
+}
+
+/* ---------- Tablas que en el teléfono se apilan (cada celda con su etiqueta) ---------- */
+@media (max-width: 40rem) {
+  .nb-tabla-apilable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .nb-tabla-apilable,
+  .nb-tabla-apilable tbody,
+  .nb-tabla-apilable tr,
+  .nb-tabla-apilable td {
+    display: block;
+    width: 100%;
+  }
+  .nb-tabla-apilable tr {
+    padding: var(--esp-3) 0;
+    border-bottom: 1px solid var(--borde);
+  }
+  .nb-tabla-apilable td {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: var(--esp-2);
+    padding: 0.25rem 0;
+    border: 0;
+  }
+  .nb-tabla-apilable td::before {
+    content: attr(data-etiqueta);
+    font-weight: 600;
+    color: var(--suave);
+    font-size: var(--letra-chica);
+  }
+  .nb-tabla-apilable td[data-etiqueta=''] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nb-tabla-apilable td[data-etiqueta='']::before {
+    content: none;
+  }
+}
+
+/* ---------- Tarjetas del catálogo (actividades y modelos) ---------- */
+.nb-catalogo {
+  display: grid;
+  gap: var(--esp-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}
+.nb-ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* sin esto el texto largo ensancha la ficha y se sale */
+  align-content: start;
+  gap: var(--esp-2);
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--nb-panel);
+  box-shadow: var(--nb-sombra-1);
+}
+.nb-ficha > .meta {
+  font-size: var(--letra-chica);
+}
+.nb-ficha h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+.nb-ficha .nb-supra {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+.nb-ficha dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem var(--esp-3);
+  margin: 0;
+  font-size: var(--letra-chica);
+  max-width: none;
+}
+.nb-ficha dt {
+  color: var(--suave);
+  font-weight: 600;
+}
+.nb-ficha dd {
+  margin: 0;
+}
+.nb-ficha[data-experimental] {
+  border: 2px dashed var(--nb-atencion);
+  box-shadow: none;
+}
+.nb-ficha .acciones {
+  margin: var(--esp-1) 0 0;
+}
+
+/* ---------- Barra de filtros ---------- */
+.nb-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--esp-3);
+  margin: 0 0 var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--nb-panel);
+  box-shadow: var(--nb-sombra-1);
+}
+.nb-filtros label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: var(--letra-chica);
+  font-weight: 600;
+  min-width: min(100%, 11rem);
+}
+.nb-filtros .meta {
+  flex-basis: 100%;
+}
+
+/* ---------- Ajustes: índice lateral en pantallas anchas ---------- */
+.nb-ajustes {
+  display: grid;
+  gap: var(--esp-5);
+}
+.nb-indice {
+  font-size: var(--letra-chica);
+}
+.nb-indice ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  max-width: none;
+}
+.nb-indice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  padding: 0 var(--esp-3);
+  border-radius: 999px;
+  background: var(--nb-panel);
+  box-shadow: var(--nb-sombra-1);
+  color: var(--texto);
+  text-decoration: none;
+  font-weight: 600;
+}
+@media (min-width: 60rem) {
+  .nb-ajustes {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .nb-indice {
+    position: sticky;
+    top: var(--esp-4);
+  }
+  .nb-indice ol {
+    flex-direction: column;
+  }
+  .nb-indice a {
+    background: transparent;
+    box-shadow: none;
+    border-radius: var(--radio-control);
+  }
+  .nb-indice a:hover {
+    background: var(--acento-suave);
+  }
+}
+.nb-ajustes section[id] {
+  scroll-margin-top: var(--esp-5);
+}
+.nb-grupo-ajustes > h2 {
+  margin: var(--esp-5) 0 var(--esp-3);
+  font-size: var(--letra-chica);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+.nb-grupo-ajustes > h2:first-child {
+  margin-top: 0;
+}
+
+/* ---------- Carga (esqueleto sin animación continua) ---------- */
+.nb-cargando {
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--nb-panel);
+  color: var(--suave);
+}
+
+/* ---------- Mensaje informativo (no es un error: sin el rojo de .mensaje) ---------- */
+.nb-info {
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--acento-suave);
+  color: var(--texto);
+  max-width: none;
+}
+
+/* ---------- Preferencias del adulto: tamaño de texto y contraste alto ----------
+   Solo dentro de las pantallas del adulto (.adulto): la pantalla del niño tiene tamaños calibrados en
+   centímetros que forman parte de la medición y no cambian. */
+html[data-texto='grande'] .adulto {
+  font-size: 1.125rem;
+}
+html[data-texto='muy-grande'] .adulto {
+  font-size: 1.25rem;
+}
+html[data-contraste='alto'] .adulto {
+  --suave: #3a3a3c;
+  --borde: #8e8e93;
+  --borde-campo: #3a3a3c;
+  --separador: rgba(0, 0, 0, 0.55);
+  --acento: #0b3550;
+  --acento-suave: #dce8f0;
+  --nb-sombra-1: 0 0 0 1.5px #1d1d1f;
+}
+html[data-contraste='alto'] .adulto a {
+  text-decoration-thickness: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-contraste='alto'] .adulto {
+    --suave: #e5e5ea;
+    --borde: #aeaeb2;
+    --borde-campo: #e5e5ea;
+    --separador: rgba(255, 255, 255, 0.6);
+    --acento: #b5d6ea;
+    --acento-texto: #0b1f2c;
+    --nb-sombra-1: 0 0 0 1.5px #f5f5f7;
+  }
+}
+
+/* Tarjetas de datos como lista de definiciones (dt/dd) sin la sangría del navegador ni el ancho de
+   lectura (60ch) que styles.css da a las listas de texto. */
+.adulto .nb-kpis {
+  max-width: none;
+}
+.nb-tabla-apilable caption {
+  text-align: left;
+  padding-bottom: var(--esp-2);
+}
+.nb-kpis dt,
+.nb-kpis dd {
+  margin: 0;
+}
+@media (max-width: 30rem) {
+  .nb-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  }
+  .nb-kpis .nb-kpi-valor {
+    font-size: 1.0625rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Fase 3 (axe, color-contrast): los textos secundarios de las tarjetas de actividad y de banda sobre
+   el riel gris (no seleccionadas) no llegaban a 4.5 a 1 con --suave. Gris más oscuro (6 a 1) en tema claro y
+   más claro en el oscuro. */
+.adulto {
+  --suave-sobre-riel: #545458;
+}
+@media (prefers-color-scheme: dark) {
+  .adulto {
+    --suave-sobre-riel: #d1d1d6;
+  }
+}
+/* Dentro de las tarjetas que se dibujan sobre el riel gris, el gris secundario es el oscuro. */
+.adulto :is(.actividad-tarjeta, .banda-tarjeta) {
+  --suave: var(--suave-sobre-riel);
+}

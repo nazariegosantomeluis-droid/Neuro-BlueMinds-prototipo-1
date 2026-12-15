@@ -7,7 +7,9 @@ import { lineasDelBloque } from './resumen.js';
 import { REF_MIN_VALIDOS } from './engine/referencia.js';
 import { nombreNino, abreviar } from './ninos.js';
 import { PANTALLAS } from './catalogo.js';
-import { esc, navHTML, tituloHTML } from './paginas.js';
+import { esc, navHTML, cabeceraHTML } from './paginas.js';
+import { pasosHTML } from './inicio-centro.js';
+import { utilizable } from './indicadores/nucleo.js';
 import { registrosPendientes } from './registros-terapeuta.js';
 
 
@@ -129,6 +131,22 @@ function bloqueHTML({ bloque, filas, lineas: guardadas = null }, sesion, fichas,
     </li>`;
 }
 
+// Fase 3: lo que se ve sin abrir la sesión: qué se midió, con cuántos ensayos válidos, si hubo apoyo
+// marcado y qué falta. Solo cuenta lo registrado; no califica la sesión.
+export function resumenSesionHTML(sesion, rows, { abierta = false, resumida = false } = {}) {
+  const tonos = [];
+  if (rows.length) {
+    const acts = [...new Set(rows.map((r) => r.actividad))];
+    const validos = rows.filter((r) => utilizable(r) && !r.omision).length;
+    const apoyo = rows.filter((r) => r.apoyo && r.apoyo !== 'ninguno').length;
+    tonos.push(['neutro', `Midió ${acts.join(', ')}`]);
+    tonos.push(['neutro', `${validos} de ${rows.length} ensayos con respuesta válida`]);
+    tonos.push(['neutro', apoyo ? `Apoyo marcado en ${apoyo} ${apoyo === 1 ? 'respuesta' : 'respuestas'}` : 'Sin apoyo marcado']);
+  } else if (resumida) tonos.push(['neutro', 'Solo el resumen: los ensayos los tiene el investigador']);
+  if (!abierta) tonos.push(registrosPendientes(sesion) ? ['atencion', 'Faltan los registros del terapeuta'] : sesion.registros_completos === true ? ['ok', 'Registros completos'] : ['neutro', 'Sin registros del terapeuta']);
+  return `<ul class="nb-tonos" data-resumen-sesion>${tonos.map(([t, x]) => `<li class="nb-tono" data-tono="${t}">${esc(x)}</li>`).join('')}</ul>`;
+}
+
 // bloquesResumidos: los de una sesión que ya salió con recibo (historial resumido, src/historia.js);
 // entonces rows está vacío y cada bloque trae sus líneas guardadas.
 function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null, descargable = rows.length > 0, bloquesResumidos = null) {
@@ -159,6 +177,7 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
           ${!abierta && registrosPendientes(sesion) ? '<span class="etiqueta incompleta">Incompleta</span>' : ''}
         </p>
       </header>
+      ${resumenSesionHTML(sesion, rows, { abierta, resumida: Boolean(bloquesResumidos) })}
       ${notas.length ? `<p class="meta">${esc(mayuscula(notas.join(' · ')))}.</p>` : ''}
       ${!abierta && registrosPendientes(sesion) ? '<p class="aviso">Faltan los registros del terapeuta de esta sesión (participación, episodios y eventos adversos).</p>' : ''}
       ${
@@ -170,11 +189,14 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
              </details>`
           : '<p class="meta">Esta sesión no tiene ensayos guardados.</p>'
       }
-      <div class="acciones">
-        ${!abierta && registrosPendientes(sesion) ? `<button type="button" class="primario" data-completar="${esc(sesion.sesion_id)}">Completar los registros</button>` : ''}
-        ${!abierta && sesion.registros_completos === true ? `<button type="button" data-completar="${esc(sesion.sesion_id)}">Agregar un evento adverso posterior</button>` : ''}
-        <button type="button" data-descargar-sesion="${esc(sesion.sesion_id)}" ${descargable ? '' : 'disabled'}>Descargar esta sesión (CSV)</button>
-      </div>
+      ${!abierta && registrosPendientes(sesion) ? `<div class="acciones"><button type="button" class="primario" data-completar="${esc(sesion.sesion_id)}">Completar los registros</button></div>` : ''}
+      <details class="sesion-mas">
+        <summary>Más acciones</summary>
+        <div class="acciones">
+          ${!abierta && sesion.registros_completos === true ? `<button type="button" data-completar="${esc(sesion.sesion_id)}">Agregar un evento adverso posterior</button>` : ''}
+          <button type="button" data-descargar-sesion="${esc(sesion.sesion_id)}" ${descargable ? '' : 'disabled'}>Descargar esta sesión (CSV)</button>
+        </div>
+      </details>
     </article>`;
 }
 
@@ -204,7 +226,9 @@ export function renderSesiones(app, ctx) {
   app.innerHTML = `
     <div class="adulto medio">
       ${navHTML('sesiones')}
-      ${tituloHTML('Sesiones', 'Lo que está guardado en este dispositivo, sesión por sesión. Nada se envía a ningún servidor.')}
+      ${cabeceraHTML({ supra: 'Registro de esta tableta', titulo: 'Sesiones', descripcion: 'Cada sesión con lo que se midió, el apoyo marcado y lo que falta. Nada se envía a ningún servidor.', acciones: '<a class="boton primario" href="#inicio?ir=nueva-sesion">Nueva sesión</a>' })}
+      ${pasosHTML([4, 5, 6, 7])}
+      <p class="meta sesiones-ayuda">Después de preparar la sesión en el inicio (perfil, objetivo, actividad y adaptaciones), aquí quedan su ejecución, el registro del terapeuta, la revisión y el cierre.</p>
       <div class="inicio-columnas">
         <div class="sesiones-lista">
           ${ocultas ? `<p class="meta">Hay ${ocultas} ensayos de actividades fuera del piloto. Se ven con el modo experto encendido.</p>` : ''}
@@ -218,7 +242,7 @@ export function renderSesiones(app, ctx) {
                  </div>`
           }
         </div>
-        ${registroHTML({ enlaceSesiones: false })}
+        <details class="nb-panel datos-tableta"${state.estudio ? ' open' : ''}><summary>Registro y descargas</summary>${registroHTML({ enlaceSesiones: false })}</details>
       </div>
     </div>`;
   const estado = app.querySelector('.estado');

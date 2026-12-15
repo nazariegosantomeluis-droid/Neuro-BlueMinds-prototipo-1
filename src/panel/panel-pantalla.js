@@ -7,6 +7,71 @@ import { nombreNino, abreviar } from '../ninos.js';
 import { historialDelNino, historialHTML, sesionHTML, evolucionHTML, texto, marcaRegistro } from './panel.js';
 import { fichaDeCalidad, fichaHTML } from '../clinico/ficha-calidad.js';
 
+// ---------- Fase 3: seguimiento longitudinal ----------
+
+const PERIODOS = [['todas', 'Todas'], ['8', 'Últimas 8'], ['4', 'Últimas 4']];
+const pct = (x) => (Number.isFinite(x) ? `${Math.round(100 * x)} %` : '—');
+const fechaDe = (iso) => {
+  const t = Date.parse(iso ?? '');
+  return Number.isFinite(t) ? new Date(t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+};
+const naturaleza = (tipo, texto) => `<span class="nb-naturaleza" data-naturaleza="${tipo}">${texto}</span>`;
+
+// Leyenda de las gráficas de evolución (evolucionSVG): lo mismo que dibujan, con su forma.
+export const LEYENDA_EVOLUCION = `
+  <ul class="nb-leyenda" data-leyenda>
+    <li><svg viewBox="0 0 28 16" aria-hidden="true"><circle cx="14" cy="8" r="4" fill="currentColor"/></svg>Un punto por sesión (medición)</li>
+    <li><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M14 1v14" stroke="currentColor" stroke-width="2"/></svg>Intervalo de 95 % (incertidumbre)</li>
+    <li><svg viewBox="0 0 28 16" aria-hidden="true"><rect x="1" y="4" width="26" height="8" fill="currentColor" opacity="0.2"/></svg>Variación habitual en la línea base</li>
+  </ul>`;
+
+// Cómo leer el panel: la naturaleza de cada dato (observación, medición, inferencia, hipótesis, decisión).
+export const COMO_LEER = `
+  <details class="nb-panel panel-como-leer" data-como-leer>
+    <summary>Cómo leer este panel</summary>
+    <ul class="nb-leyenda">
+      <li>${naturaleza('observacion', 'Observación')} lo que registró el terapeuta (participación, eventos, marcas).</li>
+      <li>${naturaleza('medicion', 'Medición')} indicadores calculados de los ensayos, con su intervalo.</li>
+      <li>${naturaleza('inferencia', 'Inferencia')} estado de cada habilidad, tendencia, retención y generalización, que estima el motor.</li>
+      <li>${naturaleza('hipotesis', 'Hipótesis')} lecturas posibles de un patrón; hay que comprobarlas.</li>
+      <li>${naturaleza('decision', 'Decisión profesional')} lo que el terapeuta decide y registra en el plan.</li>
+    </ul>
+    <p class="meta">Que dos cosas cambien juntas no prueba que una cause la otra. Ningún dato de esta pantalla es un diagnóstico.</p>
+  </details>`;
+
+// datos: resumenLongitudinal(...) (src/panel/resumen-longitudinal.js).
+export function resumenLongitudinalHTML(d, { aprendizaje = '#' } = {}) {
+  if (!d || d.desactivado) return '<p class="meta">En el modo de estudio el panel muestra solo los indicadores del Protocolo.</p>';
+  if (!d.habilidades.length) return '<div class="nb-vacio"><p><strong>Todavía no hay habilidades con respuestas.</strong> Aparecerán después de la primera sesión con ensayos válidos.</p></div>';
+  const ret = d.habilidades.filter((h) => h.retencion);
+  const gen = d.habilidades.filter((h) => h.generalizacion === 'observada').length;
+  return `
+    <dl class="nb-kpis">
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Habilidades con respuestas</dt><dd class="nb-kpi-valor">${d.habilidades.length}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Calidad media del dato</dt><dd class="nb-kpi-valor">${d.calidad ? pct(d.calidad.media) : '—'}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Retención comprobada</dt><dd class="nb-kpi-valor">${ret.length}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Generalización observada</dt><dd class="nb-kpi-valor">${gen}</dd></div>
+    </dl>
+    <div class="tabla-ancha"><table class="catalogo nb-tabla-apilable" data-tabla-longitudinal>
+      <caption class="meta">Cada fila es una habilidad. ${naturaleza('medicion', 'Medición')} respuestas e intervalo · ${naturaleza('inferencia', 'Inferencia')} estado, tendencia, retención y generalización.</caption>
+      <thead><tr><th scope="col">Habilidad</th><th scope="col">Estado (inferencia)</th><th scope="col">Respuestas</th><th scope="col">Aciertos, IC 95 %</th><th scope="col">Tendencia</th><th scope="col">Retención</th><th scope="col">Generalización</th></tr></thead>
+      <tbody>${d.habilidades
+        .map(
+          (h) => `<tr>
+            <th scope="row" data-etiqueta="">${esc(h.nombre)}</th>
+            <td data-etiqueta="Estado">${esc(h.estadoTexto)}</td>
+            <td data-etiqueta="Respuestas">${h.n}</td>
+            <td data-etiqueta="Aciertos, IC 95 %">${h.ic ? `${pct(h.ic[0])} a ${pct(h.ic[1])}` : '—'}</td>
+            <td data-etiqueta="Tendencia">${esc(h.tendenciaTexto)}${h.variabilidad !== null ? ` <span class="meta">(variabilidad ${pct(h.variabilidad)})</span>` : ''}</td>
+            <td data-etiqueta="Retención">${h.retencion ? `${h.retencion.sostenida ? 'Se mantuvo' : 'No se mantuvo'} tras ${h.retencion.dias} días` : 'Sin comprobar'}</td>
+            <td data-etiqueta="Generalización">${esc(h.generalizacionTexto)}</td>
+          </tr>`,
+        )
+        .join('')}</tbody>
+    </table></div>
+    <p class="meta">La retención solo cuenta tras 7 días o más sin práctica; la generalización, solo si cambia la actividad, el material, la modalidad o el contexto. «Dominio en la tarea» no es competencia en la vida diaria. <a href="${esc(aprendizaje)}">Ver la evolución detallada por periodo</a>.</p>`;
+}
+
 // Código del ensayo de ACT-07 → regla (para las lecturas de la ficha).
 const reglasDe = (items) => new Map(items.filter((i) => i.actividad === 'ACT-07' && i.ensayos).flatMap((i) => i.ensayos.map((e) => [e.codigo, e.regla])));
 
@@ -25,32 +90,65 @@ function fichaDeLaSesion(historial, k, state) {
 // ensayos(): los del registro; resumenes(): el historial resumido de las sesiones que ya salieron en
 // un lote con recibo (decisión D6; src/historia.js).
 // resultados(codigo): los del entorno de análisis que trajo la configuración firmada.
-export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null }) {
+// resumenLongitudinal(nino, historial) → Promise<datos>: lo da app.js (carga el mapa y corre el motor).
+export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null }) {
   const plantillas = state.plantillas;
   const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
-  const cabecera = `${navHTML('ninos')}<h1 data-plantilla="ETQ-01">${esc(plantillas ? texto(plantillas, 'ETQ-01') : 'Panel del terapeuta')}</h1>`;
+  const titulo = `<h1 data-plantilla="ETQ-01">${esc(plantillas ? texto(plantillas, 'ETQ-01') : 'Panel del terapeuta')}</h1>`;
+  const cabecera = `${navHTML('ninos')}<header class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">Seguimiento longitudinal</p>${titulo}${nino ? `<div class="nino-celda">${iconoSVG(nino)}<span class="nino-nombre">${esc(nombreNino(nino))}</span> <strong>${esc(abreviar(nino.codigo))}</strong></div>` : ''}</header>`;
   if (!plantillas || !nino) {
-    app.innerHTML = `<div class="adulto ancho panel-terapeuta">${cabecera}<p class="mensaje">${!plantillas ? 'No se pudieron cargar las plantillas del panel (src/panel/plantillas.json).' : 'Elige un niño desde «Niños inscritos».'}</p><div class="acciones"><a class="boton" href="#ninos">Niños inscritos</a></div></div>`;
+    app.innerHTML = `<div class="adulto ancho panel-terapeuta">${cabecera}${!plantillas ? '<p class="mensaje">No se pudieron cargar las plantillas del panel (src/panel/plantillas.json).</p>' : '<div class="nb-vacio" data-panel-sin-nino><p><strong>Elige un niño.</strong> El panel muestra la evolución de un niño a la vez, desde «Niños inscritos».</p></div>'}<div class="acciones"><a class="boton" href="#ninos">Niños inscritos</a></div></div>`;
     return;
   }
   const historial = historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayos(), resumenes: resumenes(), fichas: state.fichas, items: state.items });
   const k = Number(params.get('sesion'));
   const enSesion = params.has('sesion') && Number.isInteger(k) && k >= 0 && k < historial.length;
   const base = `#panel?nino=${encodeURIComponent(nino.codigo)}`;
+  // Periodo de la lista de sesiones (las gráficas usan siempre toda la historia: su franja de variación
+  // sale de la línea base del Protocolo y no debe cambiar al mirar un periodo).
+  const periodo = PERIODOS.some(([k]) => k === params.get('periodo')) ? params.get('periodo') : 'todas';
+  const desde = periodo === 'todas' ? 0 : Math.max(0, historial.length - Number(periodo));
+  const periodoHTML = `<nav class="nb-filtro panel-periodo" aria-label="Periodo de la lista de sesiones">${PERIODOS.map(([k, l]) => `<a class="boton" href="${esc(`${base}${k === 'todas' ? '' : `&periodo=${k}`}`)}"${k === periodo ? ' aria-current="true"' : ''}>${esc(l)}</a>`).join('')}</nav>`;
+  const ultima = historial.at(-1)?.sesion?.inicio;
+  const kpis = `<dl class="nb-kpis" data-panel-kpis>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Sesiones</dt><dd class="nb-kpi-valor">${historial.length}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Última sesión</dt><dd class="nb-kpi-valor">${esc(fechaDe(ultima))}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Consentimiento</dt><dd class="nb-kpi-valor">${esc({ vigente: 'Vigente', suspendido: 'Suspendido', retirado: 'Retirado' }[nino.consentimiento] ?? '—')}</dd></div>
+    </dl>`;
+  const enlaces = clinico
+    ? `<div class="acciones panel-enlaces"><a class="boton primario" href="#aprendizaje?nino=${encodeURIComponent(nino.codigo)}" data-enlace-aprendizaje>Plan de aprendizaje</a><a class="boton" href="#aprendizaje?nino=${encodeURIComponent(nino.codigo)}&vista=evolucion">Evolución por periodo</a><a class="boton" href="#modelos?nino=${encodeURIComponent(nino.codigo)}" data-enlace-modelos>Modelos del niño</a><a class="boton" href="#clinico?nino=${encodeURIComponent(nino.codigo)}" data-enlace-clinico>Modo clínico: n-de-1 y apoyo</a></div>`
+    : '';
+  // Gráficas de evolución: solo fuera del modo de estudio.
+  const evolucion = !enSesion && (clinico ? evolucionHTML(historial, { config: state.sesion, fichas: state.fichas }) : '');
   const cuerpo = enSesion
     ? `${clinico ? fichaDeLaSesion(historial, k, state) : ''}${sesionHTML(plantillas, historial, k, { config: state.sesion, fichas: state.fichas, reglas: reglasDe(state.items), resultados: resultados(nino.codigo), graficas: clinico })}
        <div class="acciones"><a class="boton" href="${esc(base)}" data-plantilla="ETQ-17">${esc(texto(plantillas, 'ETQ-17'))}</a></div>`
-    : `${clinico ? evolucionHTML(historial, { config: state.sesion, fichas: state.fichas }) : ''}${historialHTML(plantillas, historial, { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${i}` })}${
-        // Modo clínico (tanda 12): comparación n-de-1 y apoyo por ensayo; nunca en modo de estudio.
-        clinico ? `<div class="acciones"><a class="boton primario" href="#aprendizaje?nino=${encodeURIComponent(nino.codigo)}" data-enlace-aprendizaje>Plan de aprendizaje</a><a class="boton" href="#modelos?nino=${encodeURIComponent(nino.codigo)}" data-enlace-modelos>Modelos del niño</a><a class="boton" href="#clinico?nino=${encodeURIComponent(nino.codigo)}" data-enlace-clinico>Modo clínico: n-de-1 y apoyo</a></div>` : ''
-      }`;
+    : `${evolucion ? `<section class="nb-seccion panel-evolucion" aria-label="Evolución de los indicadores">${evolucion.replace('</p>', `</p>${LEYENDA_EVOLUCION}`)}</section>` : ''}
+       <section class="nb-seccion panel-sesiones" aria-labelledby="panel-sesiones-titulo"><header><h2 id="panel-sesiones-titulo">Sesiones del periodo</h2>${historial.length > 4 ? periodoHTML : ''}</header>
+       ${historialHTML(plantillas, historial.slice(desde), { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${desde + i}` })}</section>`;
   app.innerHTML = `
     <div class="adulto ancho panel-terapeuta">
       ${cabecera}
-      <div class="nino-celda">${iconoSVG(nino)}<span class="nino-nombre">${esc(nombreNino(nino))}</span> <strong>${esc(abreviar(nino.codigo))}</strong></div>
+      ${enSesion ? '' : `${kpis}${enlaces}${COMO_LEER}`}
+      ${!enSesion && clinico && resumenLongitudinal ? `<section class="nb-seccion" aria-labelledby="resumen-longitudinal-titulo"><header><h2 id="resumen-longitudinal-titulo">Resumen longitudinal</h2></header><div data-resumen-longitudinal aria-busy="true"><p class="nb-cargando" role="status">Calculando el resumen con el motor…</p></div></section>` : ''}
       <div class="panel" id="contenido">${cuerpo}</div>
       <p class="mensaje" role="status" data-panel-mensaje></p>
     </div>`;
+  if (!enSesion && clinico && resumenLongitudinal) {
+    const caja = app.querySelector('[data-resumen-longitudinal]');
+    Promise.resolve()
+      .then(() => resumenLongitudinal(nino, historial))
+      .then((d) => {
+        if (!caja.isConnected) return;
+        caja.innerHTML = resumenLongitudinalHTML(d, { aprendizaje: `#aprendizaje?nino=${encodeURIComponent(nino.codigo)}&vista=evolucion` });
+        caja.removeAttribute('aria-busy');
+      })
+      .catch((e) => {
+        if (!caja.isConnected) return;
+        caja.innerHTML = `<p class="aviso" role="alert">No se pudo calcular el resumen: ${esc(e.message)}. Los indicadores de abajo no dependen de él.</p>`;
+        caja.removeAttribute('aria-busy');
+      });
+  }
   // Auditoría (Arquitectura 10.1): qué se mostró en el panel y cuándo (las plantillas usadas).
   auditar('panel', {
     codigo_nino: nino.codigo,

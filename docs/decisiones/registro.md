@@ -102,3 +102,16 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | S-01 | Política de Access demasiado amplia | El middleware exige además que el correo del token esté en `ACCESS_CORREOS` (secreto del proyecto). Sin lista, 503. Aunque la política se abra a «Everyone», solo entran los de la lista | Confiar solo en la política de Access |
 | S-02 | Topes de gasto aproximados (KV eventualmente consistente) | Libro de gasto en un Durable Object (`PresupuestoIA`, SQLite, plan gratuito). «Comprobar y reservar» es un solo paso atómico. La IA real en Workers y Pages exige este almacén global. El interruptor queda solo como secreto del servidor (sin ruta de administración) | Seguir con KV y un margen de seguridad |
 | S-03 | El servidor no podía comprobar el consentimiento | El servidor no envía tareas con datos de un niño a un proveedor externo sin `REDACTOR_DATOS_NINO_EXTERNO=autorizado-tras-revision-legal` (tras la fase 9) y sin la declaración `consentimiento: { ia_externa: true, version: 1 }` en la petición, que la tableta solo manda con el consentimiento registrado. Aplica también a las 8 tareas del redactor de la etapa 5 | Confiar solo en la tableta |
+
+## 2026-12-14 · Fase 3: rediseño de las siete pantallas
+
+| # | Decisión | Motivo | Alternativa descartada |
+| --- | --- | --- | --- |
+| F3-01 | Los componentes nuevos se añaden a la capa Sinapsis (`sistema.css`, prefijo `nb-`) | Un solo sistema visual; la regla pedía no crear otro | Una hoja nueva para las pantallas antiguas |
+| F3-02 | Navegación con una sola fuente (`NAVEGACION`): 5 destinos principales y 2 secundarios; barra inferior fija en el móvil | Seis pestañas se partían en dos filas; Modelos no estaba en la navegación | Menú de hamburguesa (oculta los destinos) |
+| F3-03 | «Galería» pasa a «Actividades» y abre con el catálogo educativo; la galería de ítems se conserva debajo | Era la misma actividad vista dos veces sin estado de revisión | Unir Galería y Biblioteca (rompía rutas y pruebas) |
+| F3-04 | El panel longitudinal solo reúne cálculos existentes; el periodo solo recorta la lista mostrada | Regla de preservación: no tocar algoritmos ni criterios | Recalcular por periodo (cambiaría resultados) |
+| F3-05 | Contraste alto y tamaño de texto solo en `.adulto` | La pantalla del niño tiene tamaños en centímetros que son parte de la medición | Aplicarlos a toda la aplicación |
+| F3-06 | La pantalla del niño no se rediseña | Ya cumple lo pedido; cambiarla arriesga la medición | Restilizarla con Sinapsis |
+| F3-07 | El formulario de nueva sesión conserva sus campos; solo gana el indicador de pasos | Sus contratos están vigilados por pruebas de medición y estudio | Reordenarlo en un asistente de 8 pantallas |
+| F3-08 | Corrección del contraste de las tarjetas de actividad sobre el riel gris (`--suave-sobre-riel`) | axe lo marcaba; el fallo existía antes del rediseño | Dejarlo como pendiente |

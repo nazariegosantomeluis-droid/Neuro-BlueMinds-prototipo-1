@@ -1,0 +1,88 @@
+// Centro de orientación del inicio (fase 3). Lógica pura: app.js reúne los datos de la tableta y
+// aquí se decide qué está pendiente y cómo se muestra. Sin saturar: tres datos de estado, lo pendiente
+// (solo si hay algo), la actividad reciente (cuatro sesiones) y seis accesos.
+import { esc } from './html.js';
+import { NOMBRE_MODO } from './modo-uso.js';
+import { icono } from './diseno/iconos.js';
+
+const fecha = (iso) => {
+  const t = Date.parse(iso ?? '');
+  return Number.isFinite(t) ? new Date(t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : 'sin fecha';
+};
+
+// Lo que una persona debería atender, en orden de prioridad. Cada pendiente dice qué hacer y dónde.
+// datos: { sesiones, ninos, salidaAviso, persistente, calibrada, entorno, escenario, estudio }
+export function pendientesDe({ sesiones = [], ninos = [], salidaAviso = null, persistente = null, calibrada = true, entorno = 'publicacion', escenario = '', estudio = false }) {
+  const p = [];
+  const sinRegistros = sesiones.filter((s) => s.registros_completos === false);
+  if (sinRegistros.length) p.push({ tono: 'atencion', titulo: `${sinRegistros.length === 1 ? 'Una sesión' : `${sinRegistros.length} sesiones`} sin los registros del terapeuta`, detalle: 'Participación, eventos y observaciones de cierre. Sin ellos la sesión queda incompleta.', enlace: '#sesiones', accion: 'Completar' });
+  if (salidaAviso) p.push({ tono: 'atencion', titulo: `${salidaAviso.dias} días sin exportar datos de niños`, detalle: 'Exporta un lote cifrado y entrégalo al investigador responsable.', enlace: '#ajustes?seccion=datos', accion: 'Exportar' });
+  const suspendidos = ninos.filter((n) => n.consentimiento === 'suspendido');
+  if (suspendidos.length) p.push({ tono: 'neutro', titulo: `${suspendidos.length === 1 ? 'Un niño' : `${suspendidos.length} niños`} con el consentimiento suspendido`, detalle: 'No se pueden iniciar sesiones con ellos hasta reactivarlo.', enlace: '#ninos', accion: 'Revisar' });
+  if (persistente === false && !estudio) p.push({ tono: 'neutro', titulo: 'El navegador podría borrar los datos si le falta espacio', detalle: 'Instalar la aplicación suele evitarlo. Mientras tanto, exporta seguido.', enlace: '#ajustes?seccion=datos', accion: 'Ver datos' });
+  if (!calibrada) p.push({ tono: 'neutro', titulo: 'Pantalla sin calibrar', detalle: 'Los tamaños en centímetros son una estimación hasta calibrarla (un minuto).', enlace: '#calibracion', accion: 'Calibrar' });
+  if (entorno === 'revision' && !escenario) p.push({ tono: 'neutro', titulo: 'Todavía no cargaste un escenario ficticio', detalle: 'Elige uno abajo, en «Escenarios para la revisión».', enlace: '#inicio?ir=escenarios', accion: 'Elegir' });
+  return p;
+}
+
+// Las sesiones más recientes, sin datos que identifiquen: fecha, participante por su etiqueta y ensayos.
+export function recientesDe(sesiones = [], { etiqueta = (s) => s.codigo_nino ?? 'demostración', n = 4 } = {}) {
+  return [...sesiones]
+    .sort((a, b) => (Date.parse(b.inicio ?? '') || 0) - (Date.parse(a.inicio ?? '') || 0))
+    .slice(0, n)
+    .map((s) => ({ id: s.sesion_id, fecha: fecha(s.inicio), quien: etiqueta(s), ensayos: s.ensayos ?? 0, pendiente: s.registros_completos === false }));
+}
+
+// datos: { modo, entorno, ninos, sesiones, pendientes, recientes, planHref, persistente }
+export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos = 0, sesiones = 0, pendientes = [], recientes = [], planHref = '#ninos' }) {
+  const estado = [
+    ['Modo de uso', NOMBRE_MODO[modo] ?? modo],
+    ['Niños', ninos ? String(ninos) : 'ninguno'],
+    ['Sesiones guardadas', String(sesiones)],
+  ];
+  const accesos = [
+    ['#inicio?ir=nueva-sesion', 'cubo', 'Nueva sesión', 'Prepara un bloque o la sesión de un niño.'],
+    ['#ninos', 'lista', 'Niños', 'Padrón, consentimiento y fase.'],
+    [planHref, 'plan', 'Plan de aprendizaje', 'Perfil, mapa, recomendaciones y evolución.'],
+    ['#galeria', 'biblioteca', 'Actividades', 'Biblioteca educativa con su estado de revisión.'],
+    ['#biblioteca', 'recurso', 'Recursos y variantes', 'Materiales con licencia y prototipos.'],
+    ['#modelos', 'evolucion', 'Modelos', 'Qué calcula cada modelo y qué no puede concluir.'],
+  ];
+  return `
+    <header class="nb-cabecera nb-cabecera-pagina">
+      <p class="nb-supra">${entorno === 'revision' ? 'Entorno de revisión · datos ficticios' : 'Centro de orientación'}</p>
+      <h1>Inicio</h1>
+      <p class="nb-descripcion">Qué hay en esta tableta, qué falta atender y por dónde seguir.</p>
+    </header>
+    <dl class="nb-kpis" data-centro-estado>
+      ${estado.map(([k, v]) => `<div class="nb-kpi"><dt class="nb-kpi-etiqueta">${esc(k)}</dt><dd class="nb-kpi-valor">${esc(v)}</dd></div>`).join('')}
+    </dl>
+    ${
+      pendientes.length
+        ? `<section class="nb-seccion" aria-labelledby="pendientes-titulo" data-pendientes>
+             <header><h2 id="pendientes-titulo">Pendiente</h2></header>
+             <ul class="nb-lista">${pendientes
+               .map((p) => `<li><span class="nb-lista-titulo">${p.tono === 'atencion' ? '<span class="nb-tono" data-tono="atencion">Atender</span> ' : ''}${esc(p.titulo)}</span><span class="meta">${esc(p.detalle)}</span><a class="boton nb-lista-accion" href="${esc(p.enlace)}">${esc(p.accion)}</a></li>`)
+               .join('')}</ul>
+           </section>`
+        : '<p class="nb-info" data-sin-pendientes>No hay nada pendiente en esta tableta.</p>'
+    }
+    <section class="nb-seccion" aria-labelledby="accesos-titulo">
+      <header><h2 id="accesos-titulo">Ir a</h2></header>
+      <ul class="nb-mosaico" data-accesos>${accesos.map(([href, ic, t, d]) => `<li><a class="nb-tesela" href="${esc(href)}">${icono(ic)}<strong>${esc(t)}</strong><span>${esc(d)}</span></a></li>`).join('')}</ul>
+    </section>
+    <section class="nb-seccion" aria-labelledby="recientes-titulo" data-recientes>
+      <header><h2 id="recientes-titulo">Actividad reciente</h2>${recientes.length ? '<a href="#sesiones">Todas las sesiones</a>' : ''}</header>
+      ${
+        recientes.length
+          ? `<ul class="nb-lista">${recientes
+              .map((r) => `<li><span class="nb-lista-titulo">${esc(r.fecha)} · ${esc(r.quien)}</span><span class="meta">Sesión ${esc(r.id)} · ${r.ensayos} ensayos${r.pendiente ? ' · <span class="nb-tono" data-tono="atencion">faltan registros</span>' : ''}</span></li>`)
+              .join('')}</ul>`
+          : '<div class="nb-vacio"><p><strong>Todavía no hay sesiones.</strong> Aparecerán aquí en cuanto termines el primer bloque.</p></div>'
+      }
+    </section>`;
+}
+
+// Recorrido de una sesión (fase 3). aqui: los pasos que se hacen en esta pantalla.
+export const PASOS_SESION = Object.freeze(['Perfil', 'Objetivo', 'Actividad', 'Adaptaciones', 'Ejecución', 'Registro', 'Revisión', 'Cierre']);
+export const pasosHTML = (aqui = []) => `<ol class="nb-pasos" aria-label="Recorrido de una sesión">${PASOS_SESION.map((p, k) => `<li${aqui.includes(k) ? ' data-paso="aqui"' : ''}>${esc(p)}</li>`).join('')}</ol>`;
