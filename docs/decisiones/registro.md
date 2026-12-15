@@ -156,4 +156,7 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | E3-04 | MOD-28 (robustez de la decisión) entra al registro como **descriptivo**: aparece dentro de cada recomendación, pero no en su campo `modelos` | Luis pidió robustecer cada decisión; un componente nuevo no puede respaldar recomendaciones sin validación (R7) | Conectarlo como evidencia del motor |
 | E3-05 | La etiqueta es «Margen estrecho» o «Margen amplio», no «frágil» | Toda decisión de subir tiene margen de 1 o 2 por diseño; «frágil» sonaría a error del motor | «Decisión frágil o firme» |
 | E3-06 | La prueba de `rediseno.test.js` pasa de exigir exactamente 27 componentes a exactamente 28 | Se agregó MOD-28; la prueba sigue fijando el número exacto y que ninguno esté validado con niños | Quitar el número exacto |
+| E3-07 | Luis aprueba L11, L12 y L13 (15 de diciembre). L13, sujeto a especialistas y ética | Decisión de Luis | — |
+| E3-08 | El entorno de revisión se despliega desde `revision-especialistas`, por etiquetas `revision-vN`, con un flujo de GitHub que solo corre si la variable `DESPLEGAR_REVISION` vale `si` | Despliegues estables y explícitos; ninguna clave en el repositorio ni en un chat; no hace falta integrar en `main` | Desplegar en cada envío; desplegar desde `main` |
+| E3-09 | No integrar en `main` hasta que se cumplan las seis condiciones de `docs/deployment/plan-de-integracion.md` | `main` se publica abierto en GitHub Pages y el repositorio es público | Integrar ya |
 

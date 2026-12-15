@@ -399,9 +399,9 @@ Cada lote es un commit (o dos) en `revision-especialistas`, con sus pruebas, la 
 | L7 · Catálogo de modelos | Vista de usuarios con 18 componentes; vista de especialistas con los 27 | Ningún componente `ninguno` aparece en la vista de usuarios | Bajo |
 | L8 · Vista de familia | Resumen con plantillas cerradas, registro y ACT-20 | La familia no ve modelos, recomendaciones ni otro niño; en el estudio, solo participación | Medio |
 | L10 · Robustez de la decisión (MOD-28) | Margen, sensibilidad a la previa y predicción beta-binomial en cada recomendación de dificultad o apoyo. **Hecho** | `robustez.test.js` (resultados cerrados y escenario ficticio E4) | Bajo |
-| L11 · Calibración del motor (MOD-29) | Comparar lo observado con el intervalo predicho | Proporción dentro del intervalo con datos sintéticos de calibración conocida | Bajo |
-| L12 · Concordancia de evidencia | Lo que dicen MOD-03, 07, 08 y 12 junto a cada recomendación, sin cambiarla | Ningún modelo descriptivo entra en `modelos` (R7) | Medio |
-| L13 · Caso único | Fases A y B con inicio aleatorizado, prueba de aleatorización y Tau-U | Resultados contra ejemplos publicados; revisión de especialistas y ética | Alto |
+| L11 · Calibración del motor (MOD-29) · **aprobado** | Comparar lo observado con el intervalo predicho | Proporción dentro del intervalo con datos sintéticos de calibración conocida | Bajo |
+| L12 · Concordancia de evidencia · **aprobado** | Lo que dicen MOD-03, 07, 08 y 12 junto a cada recomendación, sin cambiarla | Ningún modelo descriptivo entra en `modelos` (R7) | Medio |
+| L13 · Caso único · **aprobado, sujeto a especialistas y ética** | Fases A y B con inicio aleatorizado, prueba de aleatorización y Tau-U | Resultados contra ejemplos publicados; revisión de especialistas y ética | Alto |
 | L9 · Movimiento y cierre | View Transitions, dibujo de gráficas, pase emulado completo (tabletas, computadoras, axe, sin conexión), medición contra la línea base y documentación | Las de la sección C, más la comparación de rendimiento | Bajo |
 
 Cada lote actualiza `issues.md`, `protocol.md` y `final-report.md` cuando corresponde, y separa lo verificado en emulación de lo que queda para la tableta.

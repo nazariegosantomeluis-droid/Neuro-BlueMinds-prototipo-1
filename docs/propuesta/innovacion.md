@@ -1,6 +1,9 @@
 # Propuestas para que AutiPal se distinga, y modelos que robustecen cada decisión
 
-**Estado:** propuesta (etapa 3), pedida por Luis el 15 de diciembre de 2026. Lo implementado se marca como tal; lo demás espera aprobación por lotes.
+**Estado:** pedida por Luis el 15 de diciembre de 2026.
+- **Lotes aprobados por Luis el mismo día:** L11, L12 y L13 (L13, sujeto a la revisión de especialistas y del comité de ética).
+- **Implementado:** L10.
+- **Esperan aprobación:** las propuestas de frontera de la sección 5.
 **Regla que no cambia:** no se afirma que AutiPal sea superior a otra plataforma sin un estudio que lo muestre. Este documento dice **en qué** podría distinguirse y **cómo demostrarlo**.
 
 ## 1. Dónde está el hueco
@@ -74,3 +77,24 @@ Todo eso choca con las reglas del proyecto y con la evidencia de la sección 0.1
 2. **Intercalar L11** (calibración del motor) y **la propuesta 1** (certificado de medición), que son baratas y refuerzan la confianza en las cifras.
 3. **L12** (concordancia) después de L6, cuando ya estén los componentes de visualización.
 4. **L13** (caso único) en cuanto los especialistas y el comité de ética lo aprueben. Es la que más distinguiría a AutiPal y la que más cuidado necesita.
+
+## 5. Propuestas de frontera (15 de diciembre de 2026, esperan aprobación)
+
+Todas respetan la visión: medición confiable, el profesional decide, nada de inferir emociones ni atención, privacidad y funcionamiento sin conexión. Ninguna promete un efecto clínico.
+
+| # | Propuesta | Qué hace | Por qué es nueva | Qué cuida | Esfuerzo | Antes de usarla |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 | **Laboratorio de reglas para especialistas** | En el entorno de revisión, el especialista mueve un umbral, la ventana o la certeza y ve, al instante y con los 7 escenarios ficticios, qué recomendaciones cambiarían y cuánto margen tendrían (MOD-28). El motor real no cambia: es una copia de prueba. Lo que se apruebe queda como una nueva versión del motor, con fecha y autor | Convierte la revisión de umbrales en un experimento visible, en lugar de una opinión sobre una tabla | El motor del niño no se toca; todo con datos ficticios | Medio | Nada clínico: es una herramienta de revisión. **Es la que más ayuda a la revisión que viene** |
+| F2 | **Registro sellado y preregistro del caso único** | Cada sesión, decisión y plan queda encadenado por huellas criptográficas: si alguien cambia un dato después, se nota. En un caso único (L13), el plan (fases, inicio aleatorizado, medida) se sella **antes** de ver los datos | Lleva a la práctica clínica una exigencia de la investigación seria: no se puede ajustar el análisis después de ver el resultado | Funciona sin conexión; la auditoría y el cifrado ya existen | Medio | Revisión técnica; aceptación del comité de ética |
+| F3 | **Evaluación adaptativa: menos ensayos con la misma certeza** | En el modo clínico, el motor sugiere el siguiente bloque o sonda que más reduce la incertidumbre sobre la habilidad, y propone terminar cuando la certeza ya se alcanzó. Es la idea de las pruebas adaptativas computarizadas llevada a cada niño | Menos carga para el niño: sesiones más cortas para saber lo mismo | Nunca en el modo de estudio, porque el Protocolo fija los ensayos. Cada ensayo se sigue registrando igual. El profesional acepta o no la sugerencia | Alto | Simulación que muestre la reducción de ensayos sin sesgo, y después el piloto. Para calibrar ítems necesita MOD-11 con datos |
+| F4 | **Nivel de evidencia en cada recomendación** | Cada regla lleva su origen con un icono y un texto: «práctica basada en evidencia» (por ejemplo, el apoyo y su desvanecimiento, Hume et al., 2021), «consenso de expertos» o «propuesta del equipo sin validar». Cambia cuando los especialistas revisan | El profesional sabe cuánto pesa cada sugerencia, no solo qué dice | Nada nuevo se infiere | Bajo | Que los especialistas confirmen la clasificación de cada regla |
+| F5 | **Red entre clínicas sin juntar datos** | Cada tableta comparte solo conteos agregados con ruido de privacidad diferencial (por ejemplo, aciertos por ítem y banda), nunca registros de un niño. Con eso se estiman la dificultad de los ítems (MOD-11, MOD-24), las previas de BKT (MOD-15) y la fiabilidad entre sitios | Despierta los 6 modelos que hoy esperan «muchos niños», sin crear una base central de datos infantiles | Ningún dato de un niño sale de su tableta. Nunca personaliza a un niño con datos de otro sin consentimiento específico | Muy alto (servidor, criptografía) | Revisión legal (México), comité de ética, consentimiento específico y auditoría externa |
+| F6 | **Otras formas de responder, con su propio modelo de tiempo** | Responder con un pulsador externo (barrido de opciones) para niños con diferencias motoras. El tiempo de barrido se separa del tiempo de decisión, para que la medición siga siendo comparable dentro del niño | Muchos sistemas excluyen a quien no puede tocar con precisión; aquí se mide su desempeño, no su motricidad | Ninguna comparación con quien responde tocando | Alto | Revisión de especialistas en terapia ocupacional, validación técnica de los tiempos y el piloto |
+
+**Recomendación de orden:**
+- **F1**, ahora, porque ayuda directamente a la revisión que viene.
+- **F4**, junto con F1, porque es barata.
+- **F2**, junto con L13.
+- **F3**, después del piloto.
+- **F5** y **F6**, como proyectos de investigación, con financiamiento y ética propios.
+

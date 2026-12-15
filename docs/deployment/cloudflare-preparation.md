@@ -129,3 +129,33 @@ Las cuotas gratuitas de la tabla son las conocidas del plan Free y no las verifi
 - **Sin aplicación de Access, el sitio queda cerrado (503), no abierto.** Lo garantiza el middleware y lo comprueban las pruebas.
 - **Las vistas previas tienen otra URL.** El asistente está apagado en ellas (`REDACTOR_MODO=apagado`) y necesitan su propia aplicación de Access.
 - **Los datos de los especialistas se quedan en su navegador.** Aunque son ficticios, la aplicación los guarda cifrados en ese navegador. Borrarlos es responsabilidad de cada especialista: Ajustes, o los datos del sitio en el navegador.
+
+## 9. Despliegue desde GitHub, por versiones (15 de diciembre de 2026)
+
+Así nadie tiene que instalar Wrangler ni pegar claves en un chat. El flujo `.github/workflows/desplegar-revision.yml` hace esto:
+
+- **Cuándo despliega:** solo cuando se crea una etiqueta `revision-vN` (por ejemplo, `revision-v1`) sobre un commit de `revision-especialistas`, y solo si la variable del repositorio `DESPLEGAR_REVISION` vale `si`.
+- **Antes de publicar:** corre toda la suite y la revisión del banco; si algo falla, no publica.
+- **La primera vez:** crea el proyecto `autipal-revision` (plan Free, 0 USD) y después publica.
+
+Lo pone Luis, en GitHub y en Cloudflare, nunca en el repositorio:
+
+| Dónde | Qué | Notas |
+| --- | --- | --- |
+| Cloudflare → My Profile → API Tokens → Create custom token | Token con un solo permiso: **Account → Cloudflare Pages → Edit**, limitado a su cuenta | Se copia una sola vez |
+| Cloudflare → Workers & Pages (barra lateral) | **Account ID** | |
+| GitHub → Settings → Secrets and variables → Actions → *Secrets* | `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` | Cifrados por GitHub; no aparecen en los registros |
+| GitHub → Settings → Environments → `revision-especialistas` | (Opcional) «Required reviewers»: Luis | Cada despliegue espera su aprobación |
+| GitHub → Settings → Secrets and variables → Actions → *Variables* | `DESPLEGAR_REVISION` = `si` | Para apagar los despliegues, bórrala |
+
+**Orden recomendado:**
+1. Zero Trust: nombre del equipo y método «One-time PIN» (sección 4, pasos 1 y 2).
+2. Token, Account ID, secretos y variable (tabla de arriba).
+3. Primera etiqueta: `revision-v1`. El sitio queda creado pero responde **503** en todo, porque todavía no tiene `ACCESS_EQUIPO`, `ACCESS_AUD` ni `ACCESS_CORREOS`. Es lo esperado: falla cerrado.
+4. Aplicaciones de Access y política por correo (sección 4, paso 3). El nombre del equipo y la etiqueta AUD **no son secretos**: van en `wrangler.toml`, porque cuando existe ese archivo es la fuente de las variables del proyecto. La lista de correos **sí es secreta**: Pages → `autipal-revision` → Settings → Variables and Secrets → *Add* → tipo **Secret**, o `npx wrangler pages secret put ACCESS_CORREOS --project-name autipal-revision`.
+5. Segunda etiqueta: `revision-v2`. Se comprueba lo de la sección 6: ventana privada, `curl -I` y un correo no autorizado.
+6. Se envía el enlace a los especialistas junto con `docs/validation/specialist-review-package.md`.
+
+**Para apagar todo de inmediato:**
+- Borrar la variable `DESPLEGAR_REVISION`, para que no haya más despliegues.
+- Quitar `ACCESS_AUD` de `wrangler.toml` y crear una etiqueta nueva; o, más rápido, borrar el proyecto en el panel. El sitio responde 503.
