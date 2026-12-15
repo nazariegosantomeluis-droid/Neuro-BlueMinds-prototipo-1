@@ -150,7 +150,9 @@ export function condicionesParaRedactar(planes, { preguntas = [], resultadoDe })
 }
 
 // servicio: la dirección publicada en config/redactor.json; local: { activo, codigo } del almacén.
-export const servicioValido = (servicio) => typeof servicio === 'string' && /^https:\/\/[^\s/]+(\/[^\s]*)?$/.test(servicio);
+// Una dirección HTTPS (intermediario aparte) o la ruta /api/<nombre> del mismo origen (función de
+// Cloudflare Pages del entorno de revisión, fase 2): la política connect-src 'self' ya la permite.
+export const servicioValido = (servicio) => typeof servicio === 'string' && (/^https:\/\/[^\s/]+(\/[^\s]*)?$/.test(servicio) || /^\/api\/[a-z][a-z-]{0,40}$/.test(servicio));
 export const configuracionValida = (servicio, local) => servicioValido(servicio) && Boolean(local?.activo);
 
 // Pide el borrador al intermediario. fetch se inyecta (pruebas). Devuelve { texto } o lanza un error
@@ -170,7 +172,7 @@ export async function pedirBorrador({ servicio, local, resumen, tarea = 'informe
   if (!respuesta.ok) throw new Error(`El servidor del redactor respondió ${respuesta.status}.`);
   const j = await respuesta.json();
   if (!j || typeof j.texto !== 'string' || !j.texto.trim()) throw new Error('La respuesta del servidor no trae texto.');
-  return { texto: j.texto.trim() };
+  return { texto: j.texto.trim(), simulado: j.simulado === true };
 }
 
 export async function leerConfiguracion(storage) {

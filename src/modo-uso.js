@@ -23,10 +23,13 @@ export const DESCRIPCION_MODO = {
 export const leerModoClinico = (prefs) => prefs.get(CLAVE_MODO_CLINICO, '0') === '1';
 
 // Sección de «Personas y tableta». admin: si quien abrió es administrador.
-export function modoUsoHTML(modo, { admin = false } = {}, esc = (x) => String(x)) {
+// revision: entorno de revisión para especialistas (fase 2): siempre demostración, sin botón.
+export function modoUsoHTML(modo, { admin = false, revision = false } = {}, esc = (x) => String(x)) {
   const boton =
     modo === 'estudio'
       ? ''
+      : revision
+        ? '<p class="meta" data-modo-revision>Entorno de revisión para especialistas: el modo de uso es siempre la demostración, con datos ficticios. No se activa el modo clínico.</p>'
       : admin
         ? `<div class="acciones"><button type="button" ${modo === 'clinico' ? '' : 'class="primario"'} data-modo-clinico="${modo === 'clinico' ? '0' : '1'}">${modo === 'clinico' ? 'Volver a la demostración' : 'Activar el modo clínico'}</button></div>`
         : '<p class="meta">Solo un administrador cambia el modo de uso.</p>';

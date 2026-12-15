@@ -12,7 +12,7 @@ function redactorHTML(servicio, c, admin) {
   return `
       <section class="panel" aria-labelledby="redactor-titulo">
         <h2 id="redactor-titulo">Redactor con IA</h2>
-        <p class="ayuda">Redacta un borrador de los modelos de un niño para que lo revises. Pasa por el servidor de tu consultorio (${esc(new URL(servicio).host)}), que guarda la clave del servicio de IA; la tableta manda solo números, sin el código del niño, fechas ni notas. Nunca se usa en el modo de estudio, y AutiPal funciona igual sin él.</p>
+        <p class="ayuda">Redacta un borrador de los modelos de un niño para que lo revises. Pasa por el servidor de tu consultorio (${esc(new URL(servicio, globalThis.location?.href ?? 'https://local.invalid/').host)}), que guarda la clave del servicio de IA; la tableta manda solo números, sin el código del niño, fechas ni notas. Nunca se usa en el modo de estudio, y AutiPal funciona igual sin él.</p>
         <p data-redactor-estado><strong>${activo ? 'Activado' : 'Apagado'}.</strong></p>
         ${
           admin
@@ -98,7 +98,7 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
           <div class="acciones"><button type="submit">Generar un PIN nuevo para mí</button></div>
         </form>
       </section>
-      ${ctx.modo ? modoUsoHTML(ctx.modo, { admin }, esc) : ''}
+      ${ctx.modo ? modoUsoHTML(ctx.modo, { admin, revision: Boolean(ctx.revision) }, esc) : ''}
       ${ctx.redactor?.servicio && ctx.modo !== 'estudio' ? redactorHTML(ctx.redactor.servicio, redactorActual, admin) : ''}
       <section class="panel" aria-labelledby="tableta-titulo">
         <h2 id="tableta-titulo">Autoprueba de la tableta</h2>

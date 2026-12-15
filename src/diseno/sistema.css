@@ -323,3 +323,16 @@
   outline: 3px solid var(--marca-2);
   outline-offset: 2px;
 }
+
+/* Entorno de revisión para especialistas (fase 2): banda fija de datos ficticios. Sin animación.
+   Borde discontinuo además del color: el aviso no depende solo del color. */
+.banda-ficticia {
+  margin: 0 0 var(--esp-3);
+  padding: var(--esp-2) var(--esp-3);
+  border: 2px dashed var(--nb-atencion);
+  border-radius: var(--radio);
+  background: var(--nb-atencion-suave);
+  color: var(--texto);
+  font-size: var(--letra-chica);
+  line-height: 1.45;
+}

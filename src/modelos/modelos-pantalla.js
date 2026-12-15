@@ -194,7 +194,7 @@ export async function renderModelos(app, ctx) {
   if (ctx.vigente && !ctx.vigente()) return null;
   const actividades = Object.keys(m.actividades).sort();
   const redactor = configuracionValida(ctx.servicio, ctx.redactor);
-  const host = redactor ? new URL(ctx.servicio).host : '';
+  const host = redactor ? new URL(ctx.servicio, globalThis.location?.href ?? 'https://local.invalid/').host : '';
   // Etapa 5: fuentes del redactor y sus tareas fijas. Solo salen las partes que la tarea usa.
   const fuentes = redactor
     ? { resultados: m.actividades, series: seriesDelNino(historial, { config: ctx.state.sesion }), condiciones: condicionesParaRedactar(ctx.planes ?? [], { preguntas: PREGUNTAS, resultadoDe: resultadoDelPlan }) }

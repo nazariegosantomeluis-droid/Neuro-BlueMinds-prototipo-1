@@ -1,0 +1,6 @@
+# Copia este archivo como .dev.vars (no se sube al repositorio) para probar con
+#   npx wrangler pages dev ../../../dist-revision
+# REVISION_ACCESO_LOCAL=1 solo deja pasar peticiones a localhost; en un dominio real no tiene efecto.
+REVISION_ACCESO_LOCAL=1
+REDACTOR_MODO=simulado
+REDACTOR_ORIGEN=http://localhost:8788

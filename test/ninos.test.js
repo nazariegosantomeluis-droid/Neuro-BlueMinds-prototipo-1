@@ -272,6 +272,6 @@ test('modo clínico (tanda 15): el administrador lo activa y permite pacientes r
   assert.doesNotMatch(modoUsoHTML('estudio', { admin: true }), /data-modo-clinico/, 'en el modo de estudio no se cambia');
   const { readFileSync } = await import('node:fs');
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
-  assert.match(app, /const enClinico = \(\) => !enEstudio\(\) && leerModoClinico\(prefs\);/);
+  assert.match(app, /const enClinico = \(\) => !enEstudio\(\) && !enRevision\(\) && leerModoClinico\(prefs\);/);
   assert.match(app, /auditar\('modo_uso', \{ modo: modoActual\(\) \}\)/);
 });

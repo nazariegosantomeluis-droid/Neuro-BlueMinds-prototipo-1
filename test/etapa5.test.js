@@ -10,6 +10,8 @@ import { PREGUNTAS } from '../src/clinico/n-de-1.js';
 import { simularSesiones } from '../tools/simular-sesiones.mjs';
 import { comoSeExporta } from '../src/engine/logger.js';
 import { crearManejador } from '../docs/servidor/redactor/nucleo.mjs';
+// Fase 6: la IA real se declara explícitamente (una clave sola no la activa).
+const REAL = { REDACTOR_MODO: 'real', REDACTOR_INTERRUPTOR: 'real-activada', REDACTOR_PRECIO_ENTRADA_MTOK: '0.1', REDACTOR_PRECIO_SALIDA_MTOK: '0.5', REDACTOR_PRESUPUESTO_DIA_USD: '0.5', REDACTOR_PRESUPUESTO_MES_USD: '1.5', REDACTOR_MAXIMO_SOLICITUD_USD: '0.01' };
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
 const config = JSON.parse(leer('fichas/sesion.json'));
@@ -90,7 +92,7 @@ test('el intermediario acepta las tareas nuevas, manda su texto fijo y rechaza l
     llamadas.push(JSON.parse(op.body));
     return new Response(JSON.stringify({ content: [{ type: 'text', text: 'Ok.' }] }));
   };
-  const manejar = crearManejador({ env: { REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'm', REDACTOR_ORIGEN: 'https://app.mx' }, fetch, registrar: () => {} });
+  const manejar = crearManejador({ env: { ...REAL, REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'm', REDACTOR_ORIGEN: 'https://app.mx' }, fetch, registrar: () => {} });
   const pedir = (tarea) => manejar(new Request('https://w.dev/', { method: 'POST', headers: { Origin: 'https://app.mx' }, body: JSON.stringify({ tarea, resumen: { a: 1 } }) }), `ip-${tarea}`);
   for (const t of Object.keys(DEFINICION_TAREAS)) {
     assert.equal((await pedir(t)).status, 200, t);

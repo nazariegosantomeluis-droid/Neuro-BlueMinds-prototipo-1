@@ -78,3 +78,19 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | 8G-04 | Las alternativas de «siguiente oportunidad» se rotulan siempre «Siguiente actividad» | El rótulo «Objetivos» aparecía sin objetivo asociado y confundía | Rótulo según exista objetivo |
 | 8H-01 | Paquete de revisión generado desde el código (`tools/paquete-revision.mjs`) | Lo que revisan los especialistas es exactamente lo que ejecuta la aplicación | Documento escrito a mano |
 | 8H-02 | Seis niveles de validación por función en `release-readiness.md`; ninguna marcada como revisada o validada | No inventar aprobaciones | Estado único «listo» |
+
+## 2026-12-14 · Fase 2 y parte de la fase 6: entorno de revisión y controles del servidor de IA
+
+| # | Decisión | Por qué | Alternativa descartada |
+| --- | --- | --- | --- |
+| F2-01 | Cloudflare Pages con Pages Functions: la aplicación y `/api/redactor` en el mismo origen | Una sola aplicación de Access protege las dos; la CSP no cambia | Worker en otro dominio (CORS con credenciales de Access) |
+| F2-02 | Doble barrera: Cloudflare Access + middleware que verifica el token (RS256, iss, aud, exp, nbf) en cada petición; sin configuración, 503 | Si Access se configura mal, el sitio sigue cerrado | Confiar solo en Access, o en `robots.txt` y `noindex` |
+| F2-03 | Entorno marcado por `config/entorno.json` («revision» solo en la construcción): siempre demostración, sin modo clínico, sin salida de datos ni configuración de estudio | No convertir el entorno de revisión en un entorno clínico | Un modo nuevo en la aplicación |
+| F2-04 | Escenarios ficticios generados con el simulador y el motor reales, con semilla fija; las transformaciones (fechas, apoyos, fallos técnicos) se declaran en la pantalla | Mostrar casos concretos sin inventar resultados fuera del motor | Escenarios escritos a mano |
+| F2-05 | La construcción solo borra salidas propias (marca `.autipal-revision`) y rechaza la raíz, la carpeta personal y el repositorio | Una prueba con una ruta mal formada llegó a pedir el borrado de `/`; el sistema lo impidió (EBUSY) y no se perdió nada. Se corrigió antes del commit | Borrar la salida sin comprobar |
+| F6-01 | `REDACTOR_MODO` con «simulado» por omisión; una clave sola no activa la IA real | Regla: no activar IA real por defecto | Inferir el modo real por la presencia de la clave |
+| F6-02 | Presupuesto en USD con reserva del coste máximo antes de llamar y ajuste a los tokens reportados | Cuenta de más, nunca de menos; un corte del cliente también se cobra | Contar después de la llamada |
+| F6-03 | Interruptor de emergencia en la variable y en el almacén persistente; si no se puede leer, no se llama | Apagar sin depender de la tableta, y sin desplegar | Solo retirar la clave |
+| F6-04 | Tiempo límite sin reintentos | Evitar peticiones abiertas y gasto repetido | Reintentos automáticos |
+| F6-05 | Tres pruebas anteriores (`etapa1`, `etapa5`, `ia`) declaran el modo real de forma explícita; conservan todas sus comprobaciones | El contrato cambió a propósito (F6-01) | Mantener el modo real implícito |
+| F6-06 | Haiku 5.5 recomendado para las primeras pruebas reales (las diez tareas, máximo ~0.006 USD) | Con Sonnet 5.5 cuesta unas 20 veces más y las tareas grandes superan el límite por solicitud recomendado | Sonnet u Opus para pruebas |

@@ -74,8 +74,13 @@ export async function pedirTarea(tarea, fuentes, { modo, servicio, local, storag
     }
     const j = await r.json();
     const v = verificarSalida(tarea, j?.texto, entrada, { actividadesValidas });
-    anotar(storage, { ...fila, ok: v.ok, proveedor: j?.proveedor ?? null, avisos: v.avisos?.length ?? 0 });
-    return { ...v, proveedor: j?.proveedor ?? 'intermediario', origen: 'ia', entrada };
+    // Fase 6: la respuesta dice si fue SIMULADA y trae la traza del servidor (sin contenido). El
+    // registro local guarda la traza y el estado de revisión profesional, nunca el texto.
+    const simulado = j?.simulado === true;
+    const t = j?.traza && typeof j.traza === 'object' ? j.traza : null;
+    const traza = t ? { id: String(t.id ?? ''), modelo: t.modelo ?? null, version_prompt: t.version_prompt ?? null, version_app: t.version_app ?? null, tokens_entrada: t.tokens_entrada ?? null, tokens_salida: t.tokens_salida ?? null, coste_usd: t.coste_usd ?? null } : null;
+    anotar(storage, { ...fila, ok: v.ok, proveedor: j?.proveedor ?? null, avisos: v.avisos?.length ?? 0, simulado, traza, revision: 'pendiente' });
+    return { ...v, proveedor: j?.proveedor ?? 'intermediario', origen: simulado ? 'simulado' : 'ia', simulado, traza, entrada };
   } catch {
     anotar(storage, { ...fila, estado: 'sin_conexion' });
     return { ok: false, motivo: 'No se pudo contactar al asistente (¿sin conexión?).', local: TAREAS_EDUCATIVAS[tarea].local };

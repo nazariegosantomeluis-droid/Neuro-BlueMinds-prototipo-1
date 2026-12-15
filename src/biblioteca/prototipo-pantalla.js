@@ -9,7 +9,9 @@ import { puedeUsarse, nivelDe, NOMBRE_NIVEL } from './compuerta-prototipos.js';
 import { aplicar, registrarUso } from './variantes.js';
 import * as E from './ejecutor.js';
 
-export const CLAVE_REGISTROS_PROTOTIPO = 'neuro-blueminds.prototipos.registros';
+import { CLAVE_REGISTROS_PROTOTIPO } from './registros-prototipo.js';
+
+export { CLAVE_REGISTROS_PROTOTIPO };
 
 const leer = (s, k) => {
   try {

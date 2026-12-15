@@ -1,0 +1,4 @@
+{
+ "nota": "Entorno de esta publicación. «publicacion»: la aplicación normal. «revision»: entorno de revisión para especialistas con DATOS FICTICIOS DE DEMOSTRACIÓN; solo lo escribe tools/construir-revision.mjs en dist-revision/ (docs/review/02-specialist-environment.md).",
+ "entorno": "publicacion"
+}

@@ -1,0 +1,115 @@
+{
+ "marca": "DATOS FICTICIOS DE DEMOSTRACIÓN",
+ "escenarios": [
+  {
+   "id": "E1-adquisicion",
+   "titulo": "Habilidades en adquisición",
+   "muestra": [
+    "Aciertos que suben sesión a sesión en ACT-02 y ACT-07",
+    "Errores de orden en ACT-18 que disminuyen, con apoyo del primer paso al principio"
+   ],
+   "transformaciones": [
+    "Fechas espaciadas cada 2 o 3 días."
+   ],
+   "sesiones": 8,
+   "ensayos": 450,
+   "act18": 4,
+   "act19": 0,
+   "act20": 0
+  },
+  {
+   "id": "E2-consolidada-retencion",
+   "titulo": "Aparentemente consolidada, con retención",
+   "muestra": [
+    "Aciertos altos y estables",
+    "Un intervalo de 12 días sin práctica y sesiones posteriores (retención, no repetición inmediata)"
+   ],
+   "transformaciones": [
+    "Fechas: 12 días sin sesiones entre la sesión 6 y la 7."
+   ],
+   "sesiones": 8,
+   "ensayos": 490,
+   "act18": 3,
+   "act19": 0,
+   "act20": 0
+  },
+  {
+   "id": "E3-apoyos",
+   "titulo": "Respuestas con distintos niveles de apoyo",
+   "muestra": [
+    "Respuestas marcadas con apoyo gestual, verbal o físico que el motor separa de las respuestas sin apoyo",
+    "ACT-19 con respuesta por interruptores y registrada por el adulto"
+   ],
+   "transformaciones": [
+    "En las sesiones 3 a 6, 2 de cada 5 respuestas marcadas con apoyo del terapeuta (gestual, verbal o físico, rotando)."
+   ],
+   "sesiones": 7,
+   "ensayos": 400,
+   "act18": 1,
+   "act19": 3,
+   "act20": 0
+  },
+  {
+   "id": "E4-omisiones-variabilidad",
+   "titulo": "Omisiones y variabilidad entre sesiones",
+   "muestra": [
+    "Sesiones alternas con muchas omisiones y aciertos bajos",
+    "Tendencia incierta: el intervalo de confianza es ancho"
+   ],
+   "transformaciones": [
+    "Sesiones pares con probabilidad de omisión de 22 % y aciertos más bajos (parámetro del simulador)."
+   ],
+   "sesiones": 8,
+   "ensayos": 490,
+   "act18": 1,
+   "act19": 2,
+   "act20": 0
+  },
+  {
+   "id": "E5-generalizacion",
+   "titulo": "Generalización a otros contextos",
+   "muestra": [
+    "Aciertos altos en la tableta",
+    "Registros de ACT-20 en casa, aula y terapia, de fuentes distintas: un reporte de la familia no es una observación directa"
+   ],
+   "transformaciones": [
+    "Incluye la fase 2 (dos modalidades de presentación)."
+   ],
+   "sesiones": 8,
+   "ensayos": 500,
+   "act18": 1,
+   "act19": 1,
+   "act20": 4
+  },
+  {
+   "id": "E6-datos-insuficientes",
+   "titulo": "Datos insuficientes",
+   "muestra": [
+    "Solo la familiarización y una sesión: el motor debe decir que no alcanza la evidencia y no recomendar cambios específicos"
+   ],
+   "transformaciones": [],
+   "sesiones": 2,
+   "ensayos": 90,
+   "act18": 1,
+   "act19": 0,
+   "act20": 0
+  },
+  {
+   "id": "E7-baja-calidad",
+   "titulo": "Datos de baja calidad",
+   "muestra": [
+    "Muchas respuestas anticipadas y omisiones",
+    "Sesiones terminadas antes por el adulto: el motor debe bajar la confianza o excluirlas"
+   ],
+   "transformaciones": [
+    "Sesiones 3 y 5 marcadas como terminadas antes por el adulto, con su motivo.",
+    "Desde la sesión 2, 2 de cada 5 ensayos marcados con fallo técnico de audio (peso de calidad 0)."
+   ],
+   "sesiones": 5,
+   "ensayos": 280,
+   "act18": 1,
+   "act19": 0,
+   "act20": 0
+  }
+ ]
+}

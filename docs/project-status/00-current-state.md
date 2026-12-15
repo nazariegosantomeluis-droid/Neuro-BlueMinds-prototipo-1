@@ -116,3 +116,32 @@ Lo que **falta** para usar Claude de verdad (se trata en la fase 6):
 2. Fase 6 antes de cualquier llamada real: presupuesto en dólares en el servidor, registro de tokens, tiempo límite, interruptor de emergencia y modo simulado.
 3. Fase 3: rediseño de las siete pantallas.
 4. Fases 5 y 9 antes de publicar nada.
+
+---
+
+## Actualización 2026-12-14: fase 2 y parte sin coste de la fase 6
+
+Lo hecho en la rama `revision-especialistas` (detalle en `docs/review/02-specialist-environment.md`, `docs/ai/server-controls.md` y `docs/deployment/cloudflare-preparation.md`):
+
+| Problema o riesgo anterior | Estado ahora |
+| --- | --- |
+| Entorno de especialistas sin acceso restringido | **Preparado, no publicado.** Cloudflare Pages con Access, más un middleware que verifica el token en cada petición. Sin configuración responde 503. Faltan el alta y la configuración de Access por parte del propietario |
+| Sin datos para revisar casos | Siete escenarios ficticios generados con el motor real: adquisición, consolidada con retención, apoyos, omisiones y variabilidad, generalización, datos insuficientes y baja calidad. Hay registros de ACT-18, ACT-19 y ACT-20 |
+| Sin tokens, modelo ni versión de prompt en el registro | Traza completa por ejecución, sin contenido. La tableta guarda la traza y el estado de revisión |
+| Sin presupuesto en dólares | Presupuestos por solicitud, diario y mensual, con reserva del máximo y almacén persistente obligatorio para la IA real |
+| Llamada sin tiempo límite | Tiempo límite configurable, sin reintentos |
+| Sin interruptor de emergencia | Interruptor en la variable y en el almacén; si no se puede leer, no se llama |
+| Sin modo simulado en el servidor | Modo **simulado por omisión**, con las diez tareas y respuestas marcadas SIMULADO |
+| Sin tope de tokens por tarea | Límites de entrada y salida por tarea y esquema estricto. Se corrigió que se aceptaran tareas como `constructor` |
+| Contadores en memoria (tope aproximado) | Para la IA real se exige KV o un archivo. Sigue siendo casi exacto: el techo duro son los créditos prepagados sin recarga automática |
+
+Sigue pendiente lo siguiente:
+
+- Rediseño de las siete pantallas (fase 3), que no se hizo por indicación expresa.
+- Pruebas en dispositivos físicos (fase 4).
+- Revisión de privacidad y legal (fase 9). Hasta completarla no hay IA externa con perfiles reales.
+- Revisión de especialistas.
+- Configuración de Access por el propietario.
+- Prueba real con Claude: no hay clave en este entorno y necesita un presupuesto aprobado por lote.
+
+Gasto en Claude: **0 USD**.

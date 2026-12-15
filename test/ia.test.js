@@ -10,6 +10,8 @@ import { fuentesDe } from '../src/ia/asistente-pantalla.js';
 import { analizar } from '../src/inteligencia/motor.js';
 import { historialDelNino } from '../src/panel/panel.js';
 import { crearManejador } from '../docs/servidor/redactor/nucleo.mjs';
+// Fase 6: la IA real se declara explícitamente (una clave sola no la activa).
+const REAL = { REDACTOR_MODO: 'real', REDACTOR_INTERRUPTOR: 'real-activada', REDACTOR_PRECIO_ENTRADA_MTOK: '0.1', REDACTOR_PRECIO_SALIDA_MTOK: '0.5', REDACTOR_PRESUPUESTO_DIA_USD: '0.5', REDACTOR_PRESUPUESTO_MES_USD: '1.5', REDACTOR_MAXIMO_SOLICITUD_USD: '0.01' };
 import { bibliotecaDeRecursos } from '../src/biblioteca/recursos.js';
 import { parsearCSV } from '../src/compuerta.js';
 
@@ -86,7 +88,11 @@ test('pedirTarea: salida verificada; descarta datos con números inventados, len
   assert.equal(r.origen, 'ia');
   const reg = registroIA(s);
   assert.equal(reg.length, 1);
-  assert.deepEqual(Object.keys(reg[0]).sort(), ['avisos', 'bytes', 'fecha', 'modo', 'ok', 'proveedor', 'tarea'], 'el registro no guarda contenido');
+  // Fase 8: el registro suma si fue simulada, la traza técnica del servidor y el estado de revisión
+  // profesional; sigue sin guardar contenido.
+  assert.deepEqual(Object.keys(reg[0]).sort(), ['avisos', 'bytes', 'fecha', 'modo', 'ok', 'proveedor', 'revision', 'simulado', 'tarea', 'traza'], 'el registro no guarda contenido');
+  assert.equal(reg[0].revision, 'pendiente');
+  assert.ok(!JSON.stringify(reg[0]).includes('bloques') && !JSON.stringify(reg[0]).includes('texto'), 'ni el texto ni los bloques de la respuesta');
 });
 
 test('pedirTarea: errores legibles y nunca lanza (JSON inválido, 429, sin conexión)', async () => {
@@ -116,7 +122,7 @@ test('intermediario: tareas educativas con su limpieza, proveedor intercambiable
     llamadas.push({ url, op });
     return { ok: true, json: async () => ({ content: [{ type: 'text', text: '{"suficiente":true,"bloques":[]}' }] }) };
   };
-  const env = { REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'm', REDACTOR_ORIGEN: 'https://app.mx', REDACTOR_MAXIMO_DIA: '2' };
+  const env = { ...REAL, REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'm', REDACTOR_ORIGEN: 'https://app.mx', REDACTOR_MAXIMO_DIA: '2' };
   const manejar = crearManejador({ env, fetch: fetchA, registrar: () => {}, ahora: () => T });
   const pedir = () => manejar(new Request('https://srv.mx', { method: 'POST', headers: { origin: 'https://app.mx' }, body: JSON.stringify({ tarea: 'resumir_sesiones', resumen: { codigo: 'N1', sesiones: [{ sesion: 1, aciertos_sin_apoyo: 5 }] } }) }), '1.1.1.1');
   const r = await pedir();

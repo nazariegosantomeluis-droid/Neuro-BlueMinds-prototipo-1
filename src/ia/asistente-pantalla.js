@@ -61,14 +61,15 @@ export function asistenteHTML({ analisis, guardado, storage, codigo, modo, servi
           <div class="asistente-resultado" data-resultado="${k}" aria-live="polite"></div></li>`;
       })
       .join('')}</ul>
-    <details class="nb-panel"><summary>Registro de tareas (sin contenido)</summary>${usos.length ? `<ul>${usos.map((u) => `<li>${new Date(u.fecha).toLocaleString('es-MX')} · ${esc(TAREAS_EDUCATIVAS[u.tarea]?.titulo ?? u.tarea)} · ${u.modo === 'ia' ? `IA${u.proveedor ? ` (${esc(u.proveedor)})` : ''}` : 'local'} · ${u.ok ? 'correcta' : `sin resultado${u.estado ? ` (${esc(String(u.estado))})` : ''}`}${u.bytes ? ` · ${u.bytes} bytes` : ''}</li>`).join('')}</ul>` : '<p>Sin tareas todavía.</p>'}</details>`;
+    <details class="nb-panel"><summary>Registro de tareas (sin contenido)</summary>${usos.length ? `<ul>${usos.map((u) => `<li>${new Date(u.fecha).toLocaleString('es-MX')} · ${esc(TAREAS_EDUCATIVAS[u.tarea]?.titulo ?? u.tarea)} · ${u.modo === 'ia' ? (u.simulado ? 'SIMULADA' : `IA${u.proveedor ? ` (${esc(u.proveedor)})` : ''}`) : 'local'}${u.traza?.modelo ? ` · ${esc(u.traza.modelo)}` : ''}${u.traza?.version_prompt ? ` · prompt ${esc(u.traza.version_prompt)}` : ''}${u.traza?.tokens_entrada?.valor ? ` · ${esc(String(u.traza.tokens_entrada.valor))}+${esc(String(u.traza.tokens_salida?.valor ?? '?'))} tokens (${esc(u.traza.tokens_entrada.origen ?? '')})` : ''}${u.revision ? ` · revisión: ${esc(u.revision)}` : ''} · ${u.ok ? 'correcta' : `sin resultado${u.estado ? ` (${esc(String(u.estado))})` : ''}`}${u.bytes ? ` · ${u.bytes} bytes` : ''}</li>`).join('')}</ul>` : '<p>Sin tareas todavía.</p>'}</details>`;
 }
 
 export function resultadoHTML(res) {
   if (!res.ok) return `<p class="aviso" role="alert">${esc(res.motivo)}${res.local ? ' Puedes usar la versión local.' : ''}</p>`;
   if (res.insuficiente) return `<p class="mensaje">El asistente dice que los datos no alcanzan: ${esc(res.motivo)}</p>`;
   return `<div class="asistente-bloques">
-    <p class="nb-supra">${res.origen === 'ia' ? `Borrador generado por IA (${esc(res.proveedor)}) · revísalo antes de usarlo` : 'Versión local sin IA'}</p>
+    ${res.simulado ? '<p class="nb-compuerta" data-simulada><strong>Respuesta SIMULADA</strong><span>La generó el servidor en modo de prueba, sin ningún modelo de IA y sin coste. Sirve para revisar el flujo, no el contenido.</span></p>' : ''}
+    <p class="nb-supra">${res.simulado ? 'SIMULADA · no la generó ningún modelo' : res.origen === 'ia' ? `Borrador generado por IA (${esc(res.proveedor)}) · revísalo antes de usarlo` : 'Versión local sin IA'}${res.traza?.id ? ` · ejecución ${esc(res.traza.id.slice(0, 8))}` : ''}</p>
     ${res.avisos?.length ? `<ul class="asistente-avisos">${res.avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
     <ul>${res.bloques.map((b) => `<li data-bloque="${b.tipo}"><span class="naturaleza" data-naturaleza="${b.tipo === 'observacion' || b.tipo === 'dato' ? 'hecho' : 'interpretacion'}">${esc(TIPOS_BLOQUE[b.tipo])}</span>${b.verificado ? '' : ' <span class="etiqueta">números sin verificar</span>'} ${esc(b.texto)}</li>`).join('')}</ul>
     ${res.propuestas?.length ? `<p>${res.propuestas.length} variantes propuestas.</p><button type="button" data-llevar-variantes>Llevarlas al constructor de variantes (se verifican ahí)</button>` : ''}
@@ -96,7 +97,7 @@ export function enlazarAsistente(app, ctx) {
     ctx.auditar?.('asistente_tarea', { codigo: ctx.codigo, tarea, origen: res.origen ?? null, ok: res.ok });
     caja.querySelector('[data-llevar-variantes]')?.addEventListener('click', () => {
       const f = fuentes();
-      const nuevas = res.propuestas.map((p) => nuevaVariante({ ...p, actividad: f.actividad.id, origen: res.origen === 'ia' ? 'ia' : 'local', generadoPor: res.origen === 'ia' ? `Asistente IA (${res.proveedor}), borrador` : 'Generador local por reglas (sin IA)' }, f.actividad, { recursos: f.recursos }));
+      const nuevas = res.propuestas.map((p) => nuevaVariante({ ...p, actividad: f.actividad.id, origen: res.origen === 'ia' ? 'ia' : res.simulado ? 'simulado' : 'local', generadoPor: res.simulado ? 'Respuesta SIMULADA del servidor (sin IA, solo para probar el flujo)' : res.origen === 'ia' ? `Asistente IA (${res.proveedor}), borrador` : 'Generador local por reglas (sin IA)' }, f.actividad, { recursos: f.recursos }));
       ctx.storage.setItem(CLAVE_VARIANTES, JSON.stringify([...leerVariantes(ctx.storage), ...nuevas]));
       location.hash = '#biblioteca?vista=variantes';
     });

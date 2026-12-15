@@ -48,9 +48,19 @@ export const tituloHTML = (titulo, subtitulo = '') => `
     ${subtitulo ? `<p class="subtitulo">${subtitulo}</p>` : ''}
   </div>`;
 
+// Entorno de revisión para especialistas (fase 2): una banda fija en todas las pantallas del adulto.
+// Las pantallas del niño no usan navHTML: no llevan la banda (sin estímulos de más).
+let entornoActual = 'publicacion';
+export const fijarEntorno = (e) => (entornoActual = e === 'revision' ? 'revision' : 'publicacion');
+export const bandaRevisionHTML = () =>
+  entornoActual === 'revision'
+    ? '<p class="banda-ficticia" role="note" data-banda-ficticia><strong>DATOS FICTICIOS DE DEMOSTRACIÓN</strong> · Entorno de revisión para especialistas. No es un entorno clínico: no introduzcas datos de niños reales.</p>'
+    : '';
+
 // «Saltar al contenido» lleva el foco al título de la pantalla (app.js lo atiende sin cambiar la ruta).
 export const navHTML = (actual) => `
   <a class="saltar" href="#contenido">Saltar al contenido</a>
+  ${bandaRevisionHTML()}
   ${marcaHTML()}
   <nav class="nav" aria-label="Secciones">
     ${[['inicio', 'Inicio'], ['ninos', 'Niños'], ['sesiones', 'Sesiones'], ['biblioteca', 'Biblioteca'], ['galeria', 'Galería'], ['ajustes', 'Ajustes']]

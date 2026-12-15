@@ -3,3 +3,8 @@ revision-clinica-*.csv
 revision-consolidada.csv
 # Respuestas del formulario F3 y sus análisis
 f3-*.csv
+
+# Entorno de revisión construido y variables locales de Wrangler
+dist-revision/
+.dev.vars
+.wrangler/

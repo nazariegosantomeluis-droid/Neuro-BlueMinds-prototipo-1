@@ -1,5 +1,6 @@
 # Configuración del intermediario del redactor en Cloudflare Workers (plan gratuito).
 # No pongas aquí la clave ni los códigos: van como secretos (`npx wrangler secret put …`).
+# Variables y valores sugeridos: docs/ai/server-controls.md. Despliegue: docs/deployment/cloudflare-preparation.md.
 name = "autipal-redactor"
 main = "worker.mjs"
 compatibility_date = "2026-11-01"
@@ -7,3 +8,11 @@ workers_dev = true
 
 [vars]
 REDACTOR_ORIGEN = "https://nazariegosantomeluis-droid.github.io"
+# simulado: no llama a ningún proveedor ni gasta créditos. La IA real se activa solo cambiando esto a
+# "real" con autorización, después de configurar precios, presupuestos, interruptor y el espacio KV.
+REDACTOR_MODO = "simulado"
+
+# Solo para la IA real: espacio KV donde se guardan el gasto y el interruptor de emergencia.
+# [[kv_namespaces]]
+# binding = "REDACTOR_KV"
+# id = "<id que devuelve: npx wrangler kv namespace create autipal-redactor-uso>"

@@ -221,14 +221,22 @@ export async function simularSesion({ nino, numero, modo, historia, datos: d = d
 // n niños, cada uno con sesiones de la fase 1 y de la fase 3. Lo que guarda la tableta, pasado por
 // JSON (como al guardarlo y descargarlo).
 // secuencia: cuántas sesiones de cada modo, en orden (como un niño del estudio, más corto).
-export async function simularSesiones({ ninos = 2, fase1 = 5, fase3 = 5, semilla = 1, conOrdenes = true, secuencia = null } = {}) {
+// perfil y ajuste (escenarios ficticios de revisión, fase 2; opcionales): perfil fija los parámetros
+// del niño simulado; ajuste(numero, modo) los cambia antes de cada sesión (p. ej., una adquisición
+// gradual o días con más omisiones). Sin ellos, el resultado es el mismo de siempre.
+export async function simularSesiones({ ninos = 2, fase1 = 5, fase3 = 5, semilla = 1, conOrdenes = true, secuencia = null, perfil = null, ajuste = null } = {}) {
   const d = datos();
   const historia = { ensayos: [], sesiones: [], auditoria: [] };
   const orden = secuencia ?? [['fase1', fase1], ['fase3', fase3]];
   for (let k = 0; k < ninos; k++) {
-    const nino = crearNino(semilla * 1000 + k);
+    const nino = { ...crearNino(semilla * 1000 + k), ...(perfil ?? {}) };
     let numero = 0;
-    for (const [modo, n] of orden) for (let j = 0; j < n; j++) await simularSesion({ nino, numero: ++numero, modo, historia, datos: d, conOrdenes });
+    for (const [modo, n] of orden)
+      for (let j = 0; j < n; j++) {
+        const num = ++numero;
+        if (ajuste) Object.assign(nino, ajuste(num, modo));
+        await simularSesion({ nino, numero: num, modo, historia, datos: d, conOrdenes });
+      }
   }
   return JSON.parse(JSON.stringify(historia));
 }

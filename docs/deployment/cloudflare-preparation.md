@@ -1,0 +1,124 @@
+# Preparación de Cloudflare (sin publicar)
+
+Fecha: 2026-12-14. Rama: `revision-especialistas`.
+
+**No se desplegó nada.** No se crearon recursos en ninguna cuenta, no se pidieron ni guardaron contraseñas y no hay claves en el repositorio. Esta guía deja todo listo para cuando se autorice el despliegue.
+
+## 1. Arquitectura propuesta
+
+```
+Especialista ──► Cloudflare Access (identidad: correo autorizado + código de un solo uso)
+                    │  token firmado (Cf-Access-Jwt-Assertion)
+                    ▼
+        Proyecto de Pages «autipal-revision»
+        ├─ functions/_middleware.js  → verifica el token en CADA petición (falla cerrado)
+        ├─ archivos estáticos (dist-revision/: la aplicación + escenarios ficticios)
+        └─ functions/api/redactor.js → asistente en el mismo origen, modo SIMULADO
+```
+
+Las decisiones de esta arquitectura:
+
+- **Cloudflare Pages** sirve la aplicación estática, que no necesita compilación. **Pages Functions** sirve el intermediario de IA en el mismo origen (`/api/redactor`). La política de seguridad del contenido (`connect-src 'self'`) no cambia, y una sola aplicación de Access protege la página y la API.
+- **Doble barrera:**
+  1. Cloudflare Access pide la identidad antes de llegar al sitio.
+  2. El middleware comprueba el token: firma RS256 con las llaves del equipo, emisor, audiencia, caducidad y validez.
+
+  Si la aplicación de Access se borrara o se configurara mal, el sitio seguiría cerrado. Sin `ACCESS_EQUIPO` y `ACCESS_AUD`, todo responde 503. `robots.txt` y `noindex` son capas extra, no la barrera.
+- **El Worker aparte** (`docs/servidor/redactor/worker.mjs`) sigue disponible para la aplicación publicada en GitHub Pages. Ahora también funciona en modo simulado por omisión y, si se le configuran `ACCESS_EQUIPO` y `ACCESS_AUD`, exige el token de Access.
+
+## 2. Compatibilidad verificada
+
+Verificado con Wrangler 4.173.1, instalado solo en la carpeta temporal de la sesión, sin cuenta y sin desplegar:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `wrangler pages functions build` en `docs/servidor/revision/` | «Compiled Worker successfully»: paquete de 51 KB con el middleware, la API y el núcleo |
+| `wrangler deploy --dry-run` del Worker | 34.6 KB (11.1 KB comprimido). Variables: `REDACTOR_ORIGEN` y `REDACTOR_MODO="simulado"` |
+| APIs que usa el código | Solo `Request`, `Response`, `fetch`, `crypto.subtle`, `AbortController`, `TextEncoder`/`TextDecoder` y `atob`: estándar en Workers. El servidor Node es el único que usa `node:fs`, y está en `servidor.mjs`, fuera del paquete |
+| Tamaño del entorno | `dist-revision/` ocupa unos 20 MB: 482 archivos de la aplicación más 7 escenarios. Por debajo de los límites conocidos de Pages (20 000 archivos y 25 MiB por archivo; no los verifiqué hoy: confírmalos en la documentación antes de desplegar) |
+
+Wrangler anuncia una herramienta nueva (`cf`). **No se instaló.** Si se quiere usar, hace falta tu autorización.
+
+## 3. Variables y secretos por entorno
+
+`docs/servidor/revision/wrangler.toml` ya trae los valores no secretos:
+
+| | Producción (`autipal-revision.pages.dev`) | Vista previa (URL por despliegue) | Local (`wrangler pages dev`) |
+| --- | --- | --- | --- |
+| `REDACTOR_MODO` | `simulado` | `apagado` | `simulado` |
+| `REDACTOR_ORIGEN` | `https://autipal-revision.pages.dev` | igual | `http://localhost:8788` |
+| `ACCESS_EQUIPO`, `ACCESS_AUD` | **los pone el propietario** (no son secretos) | los de la aplicación de vistas previas | no: `REVISION_ACCESO_LOCAL=1`, que solo vale en localhost |
+| Secretos | ninguno en esta fase | ninguno | `.dev.vars` (fuera de Git; ejemplo en `.dev.vars.ejemplo`) |
+
+La IA real no se configura en esta fase. Si se autoriza más adelante, hay que seguir `docs/ai/server-controls.md`: los secretos se guardan con `npx wrangler pages secret put … --project-name autipal-revision`, el espacio KV con `npx wrangler kv namespace create`, y el enlace se descomenta en `wrangler.toml`.
+
+## 4. Lo que tiene que configurar el propietario de la cuenta
+
+Los pasos 1 a 3 son en el panel de Cloudflare. No hace falta compartir ninguna contraseña.
+
+1. **Activar Zero Trust** (Cloudflare One) y elegir el **nombre del equipo**, que luego será `ACCESS_EQUIPO`. Según la página de precios, el plan Free cuesta 0 USD y admite hasta 50 usuarios.
+   - No pude confirmar si el alta pide un método de pago.
+   - **Si lo pide, decide tú antes de introducirlo.** Esta guía no lo requiere.
+2. **Método de acceso:** «One-time PIN». El especialista recibe un código en su correo y no necesita cuenta.
+3. **Aplicación de Access para el dominio**, siguiendo los pasos de la documentación de Pages:
+   1. Workers & Pages → `autipal-revision` → Settings → **Enable access policy**. Eso protege las vistas previas.
+   2. En Access → Applications, edita la aplicación creada y, en **Public hostname**, quita el comodín (`*`) para que cubra `autipal-revision.pages.dev`. Guarda.
+   3. Vuelve a **Enable access policy** para proteger otra vez las vistas previas. Deben quedar **dos** aplicaciones: el dominio y las vistas previas.
+   4. **Política:** Allow, con «Emails» igual a los correos de Cervantes-Saldaña, González Ureña y los tuyos. Nada de «Everyone» ni de dominios enteros.
+   5. Copia la etiqueta **AUD** de cada aplicación (Additional settings). Esa es `ACCESS_AUD`.
+4. Escribe `ACCESS_EQUIPO` y `ACCESS_AUD` en `wrangler.toml`, en sus entornos, o en el panel (Settings → Variables).
+
+## 5. Conectar el repositorio
+
+Se recomienda la **carga directa con Wrangler** y no la integración con Git, por tres razones:
+
+- `dist-revision/` se genera con herramientas del repositorio y no se sube a Git.
+- La integración con Git publicaría cada rama como vista previa.
+- La carpeta de funciones no está en la raíz.
+
+Si más adelante se prefiere la integración con Git, la configuración es:
+
+- Comando de compilación: `node tools/escenarios-revision.mjs && node tools/construir-revision.mjs`.
+- Salida: `dist-revision`.
+- Funciones: copiar `docs/servidor/revision/functions` a la raíz durante la compilación. Esa adaptación todavía no está hecha.
+
+## 6. Despliegue, cuando se autorice
+
+```bash
+node tools/escenarios-revision.mjs        # solo si cambió el simulador o el motor
+node tools/construir-revision.mjs         # crea dist-revision/
+cd docs/servidor/revision
+npx wrangler login                        # abre el navegador; no se escribe la contraseña aquí
+npx wrangler pages project create autipal-revision --production-branch revision-especialistas
+npx wrangler pages deploy                 # usa pages_build_output_dir de wrangler.toml
+```
+
+Qué crea cada comando y si tiene coste:
+
+| Comando | Recurso | Coste |
+| --- | --- | --- |
+| `pages project create` | Un proyecto de Pages | Plan Free: 0 USD (500 compilaciones al mes; las cargas directas no compilan) |
+| `pages deploy` | Un despliegue y la URL `*.pages.dev` | 0 USD. Las funciones usan la cuota gratuita de Workers (100 000 peticiones al día) |
+| Aplicaciones de Access (panel) | 2 aplicaciones de Zero Trust | Plan Free: 0 USD hasta 50 usuarios |
+| KV (**no en esta fase**) | Un espacio KV | Plan Free con cuota diaria; no se crea hasta que se autorice la IA real |
+
+Las cuotas gratuitas de la tabla son las conocidas del plan Free y no las verifiqué hoy; confírmalas en la página de precios de Cloudflare antes de desplegar. Ninguno de estos recursos activa facturación automática. **No se crean recursos de pago.**
+
+**Comprobación después de desplegar**, antes de enviar el enlace a nadie:
+
+1. Abrir la URL en una ventana privada. Debe pedir el correo, nunca mostrar la aplicación.
+2. `curl -I https://autipal-revision.pages.dev/` debe dar 302 hacia Access, o 403.
+3. Con un correo no autorizado, el acceso debe negarse.
+
+## 7. Recuperación
+
+- **Volver a una versión anterior:** panel → `autipal-revision` → Deployments → «Rollback».
+- **Cerrar el entorno de inmediato:** borrar la variable `ACCESS_AUD`. El middleware responde 503 en todo. También se puede borrar el proyecto.
+- **Apagar el asistente:** `REDACTOR_MODO=apagado` y desplegar otra vez.
+
+## 8. Riesgos
+
+- **Política de Access demasiado amplia.** Es el riesgo principal. Hay que usar solo correos concretos y revisar la lista al terminar la revisión.
+- **Sin aplicación de Access, el sitio queda cerrado (503), no abierto.** Lo garantiza el middleware y lo comprueban las pruebas.
+- **Las vistas previas tienen otra URL.** El asistente está apagado en ellas (`REDACTOR_MODO=apagado`) y necesitan su propia aplicación de Access.
+- **Los datos de los especialistas se quedan en su navegador.** Aunque son ficticios, la aplicación los guarda cifrados en ese navegador. Borrarlos es responsabilidad de cada especialista: Ajustes, o los datos del sitio en el navegador.

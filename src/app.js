@@ -11,9 +11,10 @@ import { renderLatencia, latenciaDelModelo } from './latencia.js';
 import { CLAVE_MODO_CLINICO, leerModoClinico, modoDeUso } from './modo-uso.js';
 import { renderModelos } from './modelos/modelos-pantalla.js';
 import { renderAprendizaje } from './inteligencia/aprendizaje-pantalla.js';
-import { borrarDelNino as borrarAprendizaje } from './inteligencia/almacen-aprendizaje.js';
+import { borrarDelNino as borrarAprendizaje, guardarGeneralizacion } from './inteligencia/almacen-aprendizaje.js';
+import { entornoDe, cargarEscenario, CLAVE_ESCENARIO, MARCA_FICTICIA } from './revision/escenarios.js';
 import { renderBiblioteca } from './biblioteca/biblioteca-pantalla.js';
-import { renderPrototipo } from './biblioteca/prototipo-pantalla.js';
+import { renderPrototipo, CLAVE_REGISTROS_PROTOTIPO } from './biblioteca/prototipo-pantalla.js';
 import { pedirTarea } from './ia/asistente.js';
 import { aplicarPreferencia, CLAVE_MOVIMIENTO } from './diseno/movimiento.js';
 import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor, servicioValido } from './modelos/redactor.js';
@@ -57,7 +58,7 @@ import { comprobarFrecuencia } from './frecuencia.js';
 import { PANTALLAS, cargarCatalogo, requiereModoExperto, esPiloto } from './catalogo.js';
 import { juegoDeSesion } from './activities/categorias.js';
 import { elegirPorEmocion } from './activities/emociones.js';
-import { fijarModoVisible, esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
+import { fijarModoVisible, fijarEntorno, esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
 import { renderInicio as dibujarInicio, maxEnsayos, avisoDeAjuste } from './inicio.js';
 import { muestraIndicadores, filasConIndicadoresVisibles, renderSesiones } from './sesiones.js';
 import { pausaGuiada } from './pausa-guiada.js';
@@ -157,7 +158,9 @@ const transporte = crearTransporte(TRANSPORTE_DEL_PILOTO.tipo, { ...TRANSPORTE_D
 let salida = null; // se crea al cargar las llaves públicas (config/investigador.json)
 const enEstudio = () => modoEstudio(salida); // sin llaves cargadas, como en modo de estudio (SEG-02)
 // Modo clínico (tanda 15): lo activa el administrador; el modo de estudio manda sobre él.
-const enClinico = () => !enEstudio() && leerModoClinico(prefs);
+// Entorno de revisión para especialistas (fase 2): siempre demostración, nunca clínico.
+const enRevision = () => state?.entorno === 'revision';
+const enClinico = () => !enEstudio() && !enRevision() && leerModoClinico(prefs);
 const modoActual = () => modoDeUso({ estudio: enEstudio(), clinico: enClinico() });
 // En modo de estudio, lo que se descarga sin cifrar es solo lo ficticio (demostración y modo
 // experto): los datos de los niños solo salen en lotes cifrados (Arquitectura 9.2).
@@ -317,6 +320,20 @@ async function init() {
     state.modeloPrediccion = m.prediccion ?? null;
   } catch {
     state.banco = state.modeloPrediccion = null;
+  }
+  // Entorno (fase 2): «revision» solo en la copia que arma tools/construir-revision.mjs.
+  try {
+    state.entorno = entornoDe(await (await fetch('config/entorno.json', { cache: 'no-store' })).json());
+  } catch {
+    state.entorno = 'publicacion';
+  }
+  fijarEntorno(state.entorno);
+  if (state.entorno === 'revision') {
+    try {
+      state.escenarios = await (await fetch('config/escenarios/indice.json', { cache: 'no-store' })).json();
+    } catch {
+      state.escenarios = null;
+    }
   }
   // Redactor con IA (etapa 1, E-01 y E-02): solo el servidor intermediario publicado con la aplicación.
   try {
@@ -524,7 +541,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio).host : null }); } }, fijarModoClinico: (si) => { prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } } });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } } });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {
@@ -625,6 +642,7 @@ const fechaCorta = (iso) => (iso ? new Date(iso).toLocaleString('es-MX', { dateS
 // Revisión de expertos (tanda 10): el formulario de opinión y el niño de demostración, con su
 // historia sembrada (config/demo-historia.json), para ver el panel sin hacer 15 sesiones.
 function expertosHTML() {
+  if (enRevision()) return escenariosHTML();
   const demo = hayDemo(ninos);
   return `
     <section class="panel expertos" aria-labelledby="expertos-titulo">
@@ -638,7 +656,62 @@ function expertosHTML() {
     </section>`;
 }
 
+// Entorno de revisión (fase 2): escenarios ficticios sobre el niño de demostración.
+function escenariosHTML() {
+  const actual = prefs.get(CLAVE_ESCENARIO, '');
+  const lista = state.escenarios?.escenarios ?? [];
+  return `
+    <section class="panel expertos" aria-labelledby="escenarios-titulo" data-escenarios>
+      <h2 id="escenarios-titulo">Escenarios para la revisión</h2>
+      <p class="nb-compuerta"><strong>${esc(MARCA_FICTICIA)}</strong><span>Cada escenario es una historia inventada del niño de demostración, generada con el simulador y el motor reales. Cargar uno reemplaza al niño de demostración, sus sesiones, sus objetivos y sus registros de ACT-18, ACT-19 y ACT-20.</span></p>
+      ${
+        lista.length
+          ? `<label class="campo">Escenario<select data-escenario>${lista.map((e) => `<option value="${esc(e.id)}" ${e.id === actual ? 'selected' : ''}>${esc(e.titulo)} (${e.sesiones} sesiones)</option>`).join('')}</select></label>
+      <ul class="meta" data-escenario-muestra></ul>
+      <div class="acciones"><button type="button" class="primario" data-cargar-escenario>Cargar este escenario</button>${hayDemo(ninos) ? `<a class="boton" href="#panel?nino=${encodeURIComponent(NINO_DEMO)}">Ver el panel</a><a class="boton" href="#aprendizaje?nino=${encodeURIComponent(NINO_DEMO)}">Plan de aprendizaje</a>` : ''}</div>`
+          : '<p class="mensaje">No se pudo cargar la lista de escenarios (config/escenarios/indice.json).</p>'
+      }
+      <p class="meta" role="status" data-demo-estado>${actual ? `Escenario cargado: ${esc(lista.find((e) => e.id === actual)?.titulo ?? actual)}.` : 'Todavía no se cargó ningún escenario.'}</p>
+    </section>`;
+}
+
+function bindEscenarios(root, rerender) {
+  const sel = root.querySelector('[data-escenario]');
+  const muestra = root.querySelector('[data-escenario-muestra]');
+  const pintar = () => {
+    const e = state.escenarios?.escenarios.find((x) => x.id === sel?.value);
+    if (muestra) muestra.innerHTML = e ? [...e.muestra, ...e.transformaciones.map((t) => `Transformación declarada: ${t}`)].map((t) => `<li>${esc(t)}</li>`).join('') : '';
+  };
+  if (sel) sel.onchange = pintar;
+  pintar();
+  const boton = root.querySelector('[data-cargar-escenario]');
+  if (!boton) return;
+  boton.onclick = async () => {
+    boton.disabled = true;
+    const estado = root.querySelector('[data-demo-estado]');
+    try {
+      const e = await (await fetch(`config/escenarios/${encodeURIComponent(sel.value)}.json`, { cache: 'no-store' })).json();
+      const r = cargarEscenario(e, { entorno: state.entorno, estudio: enEstudio() }, {
+        borrarDemo: () => borrarDemo({ ninos, log, sesiones, historial }),
+        borrarAprendizaje: (codigo) => borrarAprendizaje(almacen.storage, codigo),
+        crearDemo: (h) => crearDemo({ ninos, log, sesiones }, h, { estudio: enEstudio() }),
+        guardarGeneralizacion: (g) => guardarGeneralizacion(almacen.storage, g),
+        guardarPrototipos: (filas) => almacen.storage.setItem(CLAVE_REGISTROS_PROTOTIPO, JSON.stringify(filas)),
+      });
+      prefs.set(CLAVE_ESCENARIO, r.id);
+      auditar('escenario_ficticio', { escenario: r.id, sesiones: r.sesiones, ensayos: r.ensayos, nino_demostracion: true });
+      await almacen.listo();
+      rerender();
+      root.querySelector('[data-demo-estado]').textContent = `Escenario cargado: ${r.titulo}. ${r.sesiones} sesiones, ${r.ensayos} ensayos, ${r.prototipos} registros de ACT-18 y ACT-19, ${r.generalizacion} de ACT-20. ${MARCA_FICTICIA}.`;
+    } catch (err) {
+      estado.textContent = `No se cargó el escenario: ${err.message}`;
+      boton.disabled = false;
+    }
+  };
+}
+
 function bindExpertos(root, rerender) {
+  if (enRevision()) return bindEscenarios(root, rerender);
   const estado = () => root.querySelector('[data-demo-estado]');
   const crear = root.querySelector('[data-crear-demo]');
   if (crear) {
@@ -672,6 +745,7 @@ function bindExpertos(root, rerender) {
 
 // Salida de datos (decisión D6): exportar un lote cifrado y cargar recibos o la configuración.
 function salidaHTML() {
+  if (enRevision()) return '<section class="panel salida"><h2>Salida de datos</h2><p class="meta" data-sin-salida>En el entorno de revisión no hay salida de datos, recibos ni configuración de estudio: aquí solo hay datos ficticios de demostración.</p></section>';
   if (!salida) return state.problemas.llaves ? `<section class="panel salida"><h2>Salida de datos</h2><p class="mensaje">${esc(state.problemas.llaves[0])}</p></section>` : '';
   const e = salida.estado();
   const p = salida.porExportar();

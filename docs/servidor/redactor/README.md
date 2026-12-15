@@ -9,6 +9,8 @@ AutiPal funciona completa sin conexión y sin IA: mide, guarda, calcula los indi
 - limita a 32 KB por petición y a unas 20 peticiones por minuto por dirección;
 - no guarda el contenido: registra hora, tarea, tamaño, caracteres devueltos y estado.
 
+> **Fase 6 (14 dic 2026): por omisión el intermediario responde en modo SIMULADO**, sin llamar a ningún proveedor ni gastar créditos. Tener la clave configurada ya no activa la IA real: hace falta `REDACTOR_MODO=real` más precios, presupuestos en USD, el interruptor de emergencia y un almacén persistente del gasto. Variables, límites, costes y procedimiento: `docs/ai/server-controls.md`. Despliegue privado con Cloudflare: `docs/deployment/cloudflare-preparation.md`. Los pasos de abajo describen la IA real y **no deben seguirse sin autorización y sin esos controles**.
+
 La lógica está en `nucleo.mjs`. Hay dos formas de correrla:
 
 | Archivo | Dónde corre | Costo del servidor |

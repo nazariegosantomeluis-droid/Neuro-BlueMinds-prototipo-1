@@ -15,6 +15,9 @@ import { conectarA, publicar } from '../tools/redactor-origen.mjs';
 import { crearServidor, POR_MINUTO } from '../docs/servidor/redactor/servidor.mjs';
 import { INSTRUCCIONES } from '../src/modelos/redactor.js';
 import worker from '../docs/servidor/redactor/worker.mjs';
+import { almacenMemoria } from '../docs/servidor/redactor/uso.mjs';
+// Fase 6: la IA real se declara explícitamente (una clave sola no la activa).
+const REAL = { REDACTOR_MODO: 'real', REDACTOR_INTERRUPTOR: 'real-activada', REDACTOR_PRECIO_ENTRADA_MTOK: '0.1', REDACTOR_PRECIO_SALIDA_MTOK: '0.5', REDACTOR_PRESUPUESTO_DIA_USD: '0.5', REDACTOR_PRESUPUESTO_MES_USD: '1.5', REDACTOR_MAXIMO_SOLICITUD_USD: '0.01' };
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
 const items = JSON.parse(leer('items/items.json')).items;
@@ -49,9 +52,11 @@ test('E-01: el intermediario guarda la clave, vuelve a limpiar, limita y no regi
     llamadas.push({ url, op, cuerpo: JSON.parse(op.body) });
     return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'Borrador del servicio.' }] }) };
   };
-  const env = { REDACTOR_API_CLAVE: 'clave-secreta', REDACTOR_MODELO: 'modelo-x', REDACTOR_ORIGEN: 'https://app.mx', REDACTOR_CODIGOS: 'c-1' };
-  assert.throws(() => crearServidor({ env: {}, fetch }), /REDACTOR_API_CLAVE/);
-  const srv = crearServidor({ env, fetch, registrar: (x) => registro.push(x) });
+  const env = { ...REAL, REDACTOR_API_CLAVE: 'clave-secreta', REDACTOR_MODELO: 'modelo-x', REDACTOR_ORIGEN: 'https://app.mx', REDACTOR_CODIGOS: 'c-1' };
+  assert.throws(() => crearServidor({ env: {}, fetch }), /REDACTOR_ORIGEN/);
+  assert.throws(() => crearServidor({ env: { REDACTOR_MODO: 'real', REDACTOR_ORIGEN: 'https://app.mx' }, fetch }), /REDACTOR_API_CLAVE/);
+  assert.throws(() => crearServidor({ env, fetch }), /almacén persistente/, 'la IA real en Node exige REDACTOR_USO_ARCHIVO');
+  const srv = crearServidor({ env, fetch, registrar: (x) => registro.push(x), almacen: almacenMemoria() });
   await new Promise((r) => srv.listen(0, r));
   const url = `http://127.0.0.1:${srv.address().port}/borrador`;
   const pedir = (cuerpo, cab = {}) => globalThis.fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://app.mx', 'X-Codigo-Consultorio': 'c-1', ...cab }, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) });
@@ -131,7 +136,9 @@ test('E-07: la red bayesiana no lee sesiones de calidad baja y dice cuánto pes�
 test('E-01b: la versión para Cloudflare Workers usa el mismo núcleo y exige sus variables', async () => {
   const sinConfig = await worker.fetch(new Request('https://w.dev/', { method: 'POST', body: '{}' }), {});
   assert.equal(sinConfig.status, 500);
-  assert.match((await sinConfig.json()).error, /REDACTOR_API_CLAVE/);
+  assert.match((await sinConfig.json()).error, /REDACTOR_ORIGEN/);
+  const realSinClave = await worker.fetch(new Request('https://w.dev/', { method: 'POST', body: '{}' }), { REDACTOR_MODO: 'real', REDACTOR_ORIGEN: 'https://app.mx' });
+  assert.match((await realSinClave.json()).error, /REDACTOR_API_CLAVE/);
   const original = globalThis.fetch;
   const llamadas = [];
   globalThis.fetch = async (url, op) => {
@@ -139,7 +146,8 @@ test('E-01b: la versión para Cloudflare Workers usa el mismo núcleo y exige su
     return new Response(JSON.stringify({ content: [{ type: 'text', text: 'Texto.' }] }), { status: 200 });
   };
   try {
-    const env = { REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'm', REDACTOR_ORIGEN: 'https://app.mx' };
+    const kv = new Map([['interruptor', 'real-activada']]);
+    const env = { ...REAL, REDACTOR_API_CLAVE: 'k', REDACTOR_MODELO: 'm', REDACTOR_ORIGEN: 'https://app.mx', REDACTOR_KV: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => void kv.set(k, v) } };
     const pedir = (o = {}) => worker.fetch(new Request('https://w.dev/', { method: 'POST', headers: { Origin: o.origen ?? 'https://app.mx', 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.2.3.4' }, body: JSON.stringify({ tarea: 'informe', resumen: { codigo_nino: 'x', a: 1 } }) }), env);
     assert.equal((await pedir({ origen: 'https://otro.mx' })).status, 403);
     const r = await pedir();

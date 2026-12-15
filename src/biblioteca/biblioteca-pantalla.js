@@ -8,6 +8,7 @@ import { bibliotecaDeRecursos, filtrarRecursos, resumenRecursos, TIPOS_RECURSO, 
 import { generarLocal, nuevaVariante, aprobar, modificar, retirar, ESTADOS_VARIANTE, VarianteError } from './variantes.js';
 import { icono } from '../diseno/iconos.js';
 import { revelar } from '../diseno/movimiento.js';
+import { leerRegistrosPrototipo, registrosPrototipoHTML } from './registros-prototipo.js';
 
 export const CLAVE_VARIANTES = 'neuro-blueminds.biblioteca.variantes';
 export const VISTAS_BIBLIOTECA = [['actividades', 'Actividades', 'biblioteca'], ['recursos', 'Recursos', 'recurso'], ['variantes', 'Constructor de variantes', 'ia']];
@@ -31,7 +32,7 @@ const guardarVariantes = (storage, vs) => storage.setItem(CLAVE_VARIANTES, JSON.
 
 const nivelHTML = (nivel) => `<span class="nb-validacion" data-nivel="${esc(nivel)}">${esc(NOMBRE_NIVEL[nivel] ?? nivel)}</span>`;
 
-function actividadesHTML({ fichas, prototipos }) {
+function actividadesHTML({ fichas, prototipos, registros = [] }) {
   const ids = Object.keys(fichas).sort();
   const fila = (id, nombre, linea, nivel, extra = '') => `<li class="bib-actividad nb-panel nb-panel-interactivo"><p class="nb-supra">${esc(id)}</p><h3>${esc(nombre)}</h3><p>${esc(linea)}</p><p>${nivel}</p>${extra}</li>`;
   return `
@@ -39,6 +40,7 @@ function actividadesHTML({ fichas, prototipos }) {
     <section aria-labelledby="bib-nuevas"><h2 id="bib-nuevas">Nuevas (prototipos para revisión)</h2>
       <div class="nb-compuerta"><strong>Compuerta de revisión</strong><span>ACT-18, ACT-19 y ACT-20 se pueden probar en la demostración para que los especialistas las revisen. Con niños reales quedan bloqueadas hasta que Cervantes-Saldaña y González Ureña registren su aprobación.</span></div>
       <ul class="bib-rejilla">${prototipos.actividades.map((a) => fila(a.id, a.nombre, a.objetivo, nivelHTML(nivelDe(a)), a.tipo === 'registro' ? '<p class="meta">Se usa desde el plan de aprendizaje de cada niño («Lo uso en mi día»).</p>' : `<a class="boton primario" href="#prototipo?actividad=${esc(a.id)}">${icono('cubo')} Probar en demostración</a>`)).join('')}</ul>
+      <details class="nb-panel" data-registros-prototipo><summary>Registros de ACT-18 y ACT-19 en esta tableta (${registros.length})</summary>${registrosPrototipoHTML(registros)}</details>
     </section>
     <section aria-labelledby="bib-catalogo"><h2 id="bib-catalogo">Catálogo</h2>
       <ul class="bib-rejilla">${ids.map((id) => fila(id, fichas[id].nombre, EN_UNA_LINEA[id] ?? fichas[id].objetivo ?? '', nivelHTML(esPiloto(id) ? 'probada' : 'prototipo'), `<p class="meta">${esPiloto(id) ? 'Piloto del Protocolo (en estudio de validación).' : INVESTIGACION.includes(id) ? 'Investigación.' : 'Uso posterior: contenido propuesto, revisión clínica pendiente (D8).'}</p>`)).join('')}</ul>
@@ -96,7 +98,7 @@ export async function renderBiblioteca(app, ctx) {
   const vista = VISTAS_BIBLIOTECA.some(([v]) => v === ctx.params?.get('vista')) ? ctx.params.get('vista') : 'actividades';
   const datos = await cargarBiblioteca();
   const variantes = leerVariantes(ctx.storage);
-  const cuerpo = { actividades: () => actividadesHTML({ fichas: ctx.fichas, prototipos: datos.prototipos }), recursos: () => recursosHTML({ recursos: datos.recursos, params: ctx.params }), variantes: () => variantesHTML({ prototipos: datos.prototipos, variantes, asistente: Boolean(ctx.asistente) }) }[vista]();
+  const cuerpo = { actividades: () => actividadesHTML({ fichas: ctx.fichas, prototipos: datos.prototipos, registros: leerRegistrosPrototipo(ctx.storage) }), recursos: () => recursosHTML({ recursos: datos.recursos, params: ctx.params }), variantes: () => variantesHTML({ prototipos: datos.prototipos, variantes, asistente: Boolean(ctx.asistente) }) }[vista]();
   app.innerHTML = `<div class="adulto ancho aprendizaje biblioteca">${navHTML('biblioteca')}
     <div class="nb-cabecera"><p class="nb-supra">Biblioteca educativa</p><h1>Biblioteca</h1></div>
     <nav class="segmentos" aria-label="Secciones de la biblioteca">${VISTAS_BIBLIOTECA.map(([id, l, ic]) => `<a href="#biblioteca?vista=${id}"${id === vista ? ' aria-current="page"' : ''}>${icono(ic)}<span>${l}</span></a>`).join('')}</nav>

@@ -1,0 +1,35 @@
+# Cloudflare Pages · entorno de revisión para especialistas (AutiPal / Neuro-BlueMinds).
+# NO se ha desplegado. Guía completa: docs/deployment/cloudflare-preparation.md.
+#
+# Antes de desplegar:
+#   1. node tools/construir-revision.mjs        (crea dist-revision/, que no se sube al repositorio)
+#   2. Crear la aplicación de Cloudflare Access y poner ACCESS_EQUIPO y ACCESS_AUD (abajo o en el panel).
+#      Sin ellas, el sitio entero responde 503: falla cerrado.
+#   3. npx wrangler pages deploy                (desde esta carpeta, cuando se autorice)
+#
+# Aquí no hay ni habrá secretos. La clave de la IA, si algún día se autoriza la IA real, se guarda con
+# `npx wrangler pages secret put REDACTOR_API_CLAVE --project-name autipal-revision`.
+
+name = "autipal-revision"
+pages_build_output_dir = "../../../dist-revision"
+compatibility_date = "2026-11-01"
+
+# Producción del proyecto: https://autipal-revision.pages.dev (o el subdominio que asigne Cloudflare).
+[env.production.vars]
+REDACTOR_MODO = "simulado"
+REDACTOR_ORIGEN = "https://autipal-revision.pages.dev"
+REDACTOR_MAXIMO_DIA = "200"
+# ACCESS_EQUIPO = "nombre-del-equipo"          # Zero Trust → Settings → Custom Pages / Team domain
+# ACCESS_AUD = "etiqueta-aud-de-la-aplicacion" # Access → Applications → (la app) → Additional settings
+
+# Despliegues de vista previa (cada uno con su propia URL): asistente apagado.
+[env.preview.vars]
+REDACTOR_MODO = "apagado"
+REDACTOR_ORIGEN = "https://autipal-revision.pages.dev"
+# ACCESS_EQUIPO = "nombre-del-equipo"
+# ACCESS_AUD = "etiqueta-aud-de-la-aplicacion-de-vistas-previas"
+
+# Solo si algún día se autoriza la IA real (no en esta fase): espacio KV para el gasto y el interruptor.
+# [[env.production.kv_namespaces]]
+# binding = "REDACTOR_KV"
+# id = "<id que devuelve: npx wrangler kv namespace create autipal-revision-uso>"
