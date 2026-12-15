@@ -117,6 +117,15 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
         <p class="ayuda">Calibra la pantalla para que los tamaños en centímetros sean reales, y consulta quién hizo AutiPal y de dónde vienen las imágenes y los sonidos.</p>
         <div class="acciones"><a class="boton" href="#calibracion">Calibrar la pantalla</a> <a class="boton" href="#creditos">Créditos y licencias</a></div>
       </section>
+      ${
+        ctx.movimiento
+          ? `<section class="panel" aria-labelledby="movimiento-titulo">
+        <h2 id="movimiento-titulo">Movimiento</h2>
+        <p class="ayuda">Las pantallas del profesional usan transiciones breves para mostrar cambios (cifras, trayectorias, el mapa). Puedes quitarlas. La pantalla del niño nunca tiene animaciones. Si el sistema pide reducir el movimiento, ya están quitadas.</p>
+        <label class="chip"><input type="checkbox" data-reducir-movimiento${ctx.movimiento.valor === 'reducido' ? ' checked' : ''}><span>Reducir el movimiento</span></label>
+      </section>`
+          : ''
+      }
     </div>`;
   // Los avisos que se dicen desde aquí son problemas (el éxito llega como «mensaje» al volver a dibujar).
   const decir = (m) => {
@@ -199,6 +208,7 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
       await renderPersonas(app, ctx, activo ? 'Redactor con IA activado.' : 'Redactor con IA apagado.');
     };
   }
+  app.querySelector('[data-reducir-movimiento]')?.addEventListener('change', (e) => ctx.movimiento.fijar(e.target.checked ? 'reducido' : ''));
   const modo = app.querySelector('[data-modo-clinico]');
   if (modo) {
     modo.onclick = async () => {

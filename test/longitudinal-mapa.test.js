@@ -162,6 +162,9 @@ test('movimiento: duraciones de 150 a 450 ms, sin bucles, y nunca en la pantalla
   assert.match(css, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(css, /@keyframes|infinite/);
   for (const ms of [...css.matchAll(/(\d+)ms/g)].map((m) => Number(m[1]))) assert.ok(ms === 0 || (ms >= 150 && ms <= 450), `${ms} ms`);
-  const prohibidos = [...readdirSync(new URL('../src/engine/', import.meta.url)).map((f) => `engine/${f}`), ...readdirSync(new URL('../src/activities/', import.meta.url)).map((f) => `activities/${f}`), 'app.js'];
+  const prohibidos = [...readdirSync(new URL('../src/engine/', import.meta.url)).map((f) => `engine/${f}`), ...readdirSync(new URL('../src/activities/', import.meta.url)).map((f) => `activities/${f}`)];
   for (const f of prohibidos) assert.doesNotMatch(readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), /diseno\/movimiento/, f);
+  // app.js solo aplica la preferencia de Ajustes; no anima nada.
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /\b(revelar|contar|dibujar|senalarCambio|transicion)\(/);
 });
