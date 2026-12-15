@@ -57,13 +57,14 @@ Las cifras vienen de `results.md`. Lo que se midió con instrumentos se distingu
 
 | Prueba | Resultado | Tipo |
 | --- | --- | --- |
-| Suite automática (`npm test`) | **796 de 796** (antes 781; 15 nuevas). Ninguna prueba existente se borró ni se debilitó, incluidas las de seguridad de la herramienta de construcción (`construirRevision('/')`, la marca `.autipal-revision`) | Instrumental |
+| Suite automática (`npm test`) | **816 de 816** (antes 781; 35 nuevas en la fase 4, de ellas 20 de DISP-07 y DISP-08). Ninguna prueba se borró ni se debilitó. Dos se ampliaron: `seguridad.test.js` admite la clave `nbm.calibracion` y sigue exigiendo el conjunto exacto; `ficha-dispositivo.test.js` comprueba la línea nueva. Las salvaguardas de la herramienta de construcción (`construirRevision('/')`, la marca `.autipal-revision`) siguen intactas | Instrumental |
 | Ítems y licencias (`npm run check-items`) | Sin errores | Instrumental |
 | 15 rutas × 10 perfiles (pase 2) | 0 errores de consola · 0 desbordamientos horizontales · pintado máximo de 160 ms | Instrumental (E) |
 | Toque y legibilidad (pase 3, después de corregir) | 0 controles entre 24 y 43 px y 0 campos de menos de 16 px fuera del mapa, en iPad, iPhone y escritorio | Instrumental (E) |
 | Foco con teclado | 305 elementos por perfil: ninguno tapado y todos con indicador visible | Instrumental (E) |
 | axe-core, WCAG 2.1 AA (después de todas las correcciones) | 0 violaciones en las siete pantallas a 1440 y 390 px; 0 errores en 21 rutas | Instrumental (E) |
-| Estímulos en tabletas y computadoras (24 sesiones) | Objetivo de 2,50 a 2,63 cm y opciones de 2,19 a 4,21 cm (4,00 como máximo calibrado); todo dentro de la pantalla; menú con pulsación larga; 0 animaciones | Calculado (E) |
+| Estímulos en tabletas y computadoras, calibradas (12 sesiones, `results.md` §10) | Objetivo de 2,50 cm; opciones de 2,23 a 4,00 cm; todo dentro de la pantalla; menú con pulsación larga; 0 animaciones. Sin calibrar, no se abren | Calculado (E) |
+| Estímulos en tabletas y computadoras antes de la compuerta (24 sesiones) | Objetivo de 2,50 a 2,63 cm y opciones de 2,19 a 4,21 cm (4,00 como máximo calibrado); todo dentro de la pantalla; menú con pulsación larga; 0 animaciones | Calculado (E) |
 | Estímulos en teléfonos | **Antes de la corrección:** sin calibrar, de 1,00 a 1,76 cm (DISP-07); calibrado en horizontal, el objetivo se salía en parte (DISP-08). **Ahora:** la pantalla del niño no se abre en teléfonos, ni en vertical ni en horizontal, ni con una calibración falseada (`results.md`, sección 9) | Calculado e instrumental (E) |
 | Persistencia al cerrar y reabrir | Supera: PIN, niño, 12 sesiones y contraste conservados | Instrumental (E) |
 | Sin conexión | Supera después de DISP-01: arranque, siete pantallas, sesión de demostración y vuelta de la red | Instrumental (E) |

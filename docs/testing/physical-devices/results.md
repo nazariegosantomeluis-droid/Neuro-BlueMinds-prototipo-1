@@ -261,3 +261,83 @@ La calibración se hace desde la página, como un adulto, con el valor de fábri
   - la página de calibración;
   - la preservación de tamaños y de ACT-18, ACT-19 y ACT-20;
   - el redibujado al cambiar el zoom respetando el PIN.
+
+## 10. Pase repetido con la calibración obligatoria (E · 10 perfiles · 2026-12-15)
+
+`herramientas/emulado.py`, actualizado: la calibración se hace desde la página (valor de fábrica y casilla confirmada), y en las tabletas y en Safari la señal «móvil» toma su valor real (sección 9).
+
+**Pantallas del adulto:** sin cambios respecto al pase 3.
+
+| Perfil | Rutas | Errores de consola | Desbordamiento horizontal | Pintado máx. (ms) | Controles < 24 px (fuera del mapa) | Nodos del mapa < 24 px | Controles 24–43 px | Campos < 16 px | Foco tapado / sin indicador |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ipad-vertical | 15 | 0 | 0 | 190 | 1 | 0 | 0 | 0 | 0 |
+| ipad-horizontal | 15 | 0 | 0 | 154 | 1 | 0 | 0 | 0 | — |
+| tab-s4-vertical | 15 | 0 | 0 | 90 | 1 | 0 | 0 | 0 | 0 |
+| tab-s4-horizontal | 15 | 0 | 0 | 146 | 1 | 0 | 0 | 0 | — |
+| iphone-vertical | 15 | 0 | 0 | 133 | 1 | 45 | 0 | 0 | 0 |
+| iphone-horizontal | 15 | 0 | 0 | 105 | 1 | 0 | 0 | 0 | — |
+| pixel-vertical | 15 | 0 | 0 | 86 | 1 | 45 | 0 | 0 | 0 |
+| pixel-horizontal | 15 | 0 | 0 | 91 | 1 | 0 | 0 | 0 | — |
+| portatil | 15 | 0 | 0 | 98 | 1 | 0 | 0 | 0 | 0 |
+| escritorio | 15 | 0 | 0 | 100 | 1 | 0 | 0 | 0 | 0 |
+
+**Pantalla del niño:**
+
+| Perfil | Calibración | Actividad | Empezó | Aviso «no caben» | Objetivo ref. (cm físicos) | Opciones (cm físicos) | Todo dentro de pantalla | Menú con pulsación larga | Animaciones en la pantalla del niño | Botón de pausa (px) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ipad-vertical | sin calibrar | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| ipad-vertical | sin calibrar | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| ipad-vertical | fábrica | ACT-01 B3 | sí | no | 2.50 | 2.65 | sí | sí | 0 | 62 |
+| ipad-vertical | fábrica | ACT-08 B4 | sí | no | 2.50 | 3.00 | sí | sí | 0 | 62 |
+| ipad-horizontal | sin calibrar | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| ipad-horizontal | sin calibrar | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| ipad-horizontal | fábrica | ACT-01 B3 | sí | no | 2.50 | 3.94 | sí | sí | 0 | 62 |
+| ipad-horizontal | fábrica | ACT-08 B4 | sí | no | 2.50 | 2.55 | sí | sí | 0 | 62 |
+| tab-s4-vertical | sin calibrar | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| tab-s4-vertical | sin calibrar | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| tab-s4-vertical | fábrica | ACT-01 B3 | sí | no | 2.50 | 2.29 | sí | sí | 0 | 60 |
+| tab-s4-vertical | fábrica | ACT-08 B4 | sí | no | 2.50 | 2.92 | sí | sí | 0 | 60 |
+| tab-s4-horizontal | sin calibrar | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| tab-s4-horizontal | sin calibrar | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| tab-s4-horizontal | fábrica | ACT-01 B3 | sí | no | 2.50 | 4.00 | sí | sí | 0 | 60 |
+| tab-s4-horizontal | fábrica | ACT-08 B4 | sí | no | 2.50 | 2.23 | sí | sí | 0 | 60 |
+| iphone-vertical | sin calibrar | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| iphone-vertical | sin calibrar | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| iphone-vertical | fábrica | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| iphone-vertical | fábrica | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| iphone-horizontal | sin calibrar | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| iphone-horizontal | sin calibrar | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| iphone-horizontal | fábrica | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| iphone-horizontal | fábrica | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| pixel-vertical | sin calibrar | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| pixel-vertical | sin calibrar | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| pixel-vertical | fábrica | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| pixel-vertical | fábrica | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| pixel-horizontal | sin calibrar | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| pixel-horizontal | sin calibrar | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| pixel-horizontal | fábrica | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| pixel-horizontal | fábrica | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| portatil | sin calibrar | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| portatil | sin calibrar | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| portatil | fábrica | ACT-01 B3 | sí | no | 2.50 | 4.00 | sí | sí | 0 | 45 |
+| portatil | fábrica | ACT-08 B4 | sí | no | 2.50 | 3.00 | sí | sí | 0 | 45 |
+| escritorio | sin calibrar | ACT-01 B3 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| escritorio | sin calibrar | ACT-08 B4 | **no: bloqueada por la compuerta** | no | — | — | — | — | 0 | — |
+| escritorio | fábrica | ACT-01 B3 | sí | no | 2.50 | 4.00 | sí | sí | 0 | 45 |
+| escritorio | fábrica | ACT-08 B4 | sí | no | 2.50 | 3.00 | sí | sí | 0 | 45 |
+
+
+**Lectura:**
+
+- **Tabletas y computadoras calibradas (6 perfiles × 2 actividades):**
+  - El objetivo de la referencia mide **exactamente 2,50 cm**.
+  - Las opciones miden de 2,23 a 4,00 cm.
+  - Todo queda dentro de la pantalla.
+  - La pulsación larga abre el menú.
+  - 0 animaciones.
+- **Sin calibrar (los 10 perfiles) y teléfonos calibrados (4 perfiles, en vertical y en horizontal):** la pantalla del niño no se abre nunca. Ya no hay estímulos de 1 cm (DISP-07) ni objetivos cortados (DISP-08).
+- **Diagonal que muestra la calibración:**
+  - iPad: 10,2".
+  - Galaxy Tab S4: 10,5".
+  - Portátil: 15,7" y escritorio: 22,9". Corresponden a 96 ppp, la medida de CSS, no a un monitor real.
+  - iPhone y Pixel: de 5 a 5,9". Son menores que las de fábrica porque en la emulación `screen` mide lo mismo que la ventana.
