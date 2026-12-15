@@ -4,7 +4,7 @@
 // red o tarda más de 3 s, se sirve lo guardado. Nunca guarda datos de niños: esos viven cifrados
 // en IndexedDB (src/almacen.js); aquí solo están los archivos de la aplicación.
 // Huella de los archivos de la aplicación; la escribe tools/generar-sw.mjs (revisión integral, COD-02).
-const VERSION = '704b859f89c4320b';
+const VERSION = 'becda25716a6be6a';
 const CACHE = `autipal-archivos-${VERSION}`;
 const ESPERA_MS = 3000;
 

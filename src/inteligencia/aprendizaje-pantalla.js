@@ -22,6 +22,7 @@ import { contar, dibujar, revelar } from '../diseno/movimiento.js';
 import { cargarBiblioteca } from '../biblioteca/biblioteca-pantalla.js';
 import { puedeUsarse, nivelDe, NOMBRE_NIVEL } from '../biblioteca/compuerta-prototipos.js';
 import { esNinoDemo } from '../ninos.js';
+import { asistenteHTML, enlazarAsistente } from '../ia/asistente-pantalla.js';
 
 export const VISTAS = [
   ['resumen', 'Perfil', 'oportunidad'],
@@ -33,6 +34,7 @@ export const VISTAS = [
   ['contexto', 'Contexto', 'recurso'],
   ['decisiones', 'Decisiones', 'lista'],
   ['informe', 'Informe', 'informe'],
+  ['asistente', 'Asistente IA', 'ia'],
   ['habilidades', 'Lista', 'lista'],
 ];
 
@@ -323,7 +325,9 @@ export async function renderAprendizaje(app, ctx) {
     app.innerHTML = cab(`<p class="aviso" role="alert">No se pudo analizar: ${esc(e.message)}</p>`);
     return null;
   }
-  const act20 = (await (ctx.cargarBiblioteca ?? cargarBiblioteca)()).prototipos.actividades.find((a) => a.id === 'ACT-20');
+  const biblioteca = await (ctx.cargarBiblioteca ?? cargarBiblioteca)();
+  const act20 = biblioteca.prototipos.actividades.find((a) => a.id === 'ACT-20');
+  const redactor = vista === 'asistente' ? ((await ctx.leerRedactor?.()) ?? null) : null;
   const gate20 = puedeUsarse(act20, { modo: ctx.modo, conNino: !esNinoDemo(ctx.nino) });
   const total = ctx.historial.length;
   const periodo = Math.min(total, Math.max(1, Number(ctx.params?.get('hasta')) || total));
@@ -337,6 +341,7 @@ export async function renderAprendizaje(app, ctx) {
     habilidades: () => habilidadesHTML(r, mapa, codigo),
     plan: () => planHTML(r, mapa, guardado, ctx.params?.get('habilidad')),
     generalizacion: () => generalizacionHTML(guardado, mapa, act20, gate20),
+    asistente: () => asistenteHTML({ analisis: r, guardado, storage: ctx.storage, codigo, modo: ctx.modo, servicio: ctx.servicio ?? null, redactor, biblioteca }),
     contexto: () => contextoHTML(guardado),
     decisiones: () => decisionesHTML(r, guardado),
   }[vista]();
@@ -360,6 +365,7 @@ export async function renderAprendizaje(app, ctx) {
   for (const el of app.querySelectorAll('[data-linea]')) dibujar(el);
   revelar(app.querySelectorAll('.vista-motor > section, .vista-motor > .alternativas, .vista-motor > div'), { paso: 50 });
   if (vista === 'mapa') enlazarMapa(app, { analisis: r, mapa, guardado, fichas: ctx.fichas, codigo, reanalizar: (k) => analizar({ historial: ctx.historial.slice(0, k), fichas: ctx.fichas, mapa, nino: ctx.nino, guardado, estudio: false, ahora }) });
+  if (vista === 'asistente') enlazarAsistente(app, { analisis: r, mapa, guardado, fichas: ctx.fichas, biblioteca, codigo, modo: ctx.modo, servicio: ctx.servicio ?? null, redactor, storage: ctx.storage, persona: ctx.persona, auditar: ctx.auditar, volver: () => renderAprendizaje(app, { ...ctx, mapa, params: new URLSearchParams(`nino=${codigo}&vista=asistente`) }) });
   if (vista === 'informe') {
     app.querySelector('[data-imprimir]')?.addEventListener('click', () => globalThis.print?.());
     app.querySelector('[data-descargar-informe]')?.addEventListener('click', () => {
