@@ -137,7 +137,7 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
       ${navHTML('galeria')}
       ${cabeceraHTML({ supra: 'Actividades', titulo: 'Biblioteca educativa', descripcion: 'Qué habilidad trabaja cada actividad, su complejidad, sus adaptaciones, sus materiales y su estado de revisión. Abajo, los ítems de la actividad elegida.' })}
       <section class="nb-seccion" aria-labelledby="catalogo-titulo">
-        <header><h2 id="catalogo-titulo">Catálogo de actividades</h2><a href="#biblioteca">Recursos, variantes y prototipos</a></header>
+        <header><h2 id="catalogo-titulo">Catálogo de actividades</h2><a class="nb-enlace" href="#biblioteca">Recursos, variantes y prototipos</a></header>
         ${catalogoEducativoHTML(actividadesDelCatalogo({ ids, fichas, items, mapa, prototipos: prototipos?.actividades ?? [], variantes: extra.variantes ?? [] }))}
       </section>
       <section class="nb-seccion galeria-items" data-ir="items" aria-labelledby="items-titulo">

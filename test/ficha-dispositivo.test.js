@@ -1,0 +1,41 @@
+// Ficha del dispositivo para las pruebas físicas (fase 4): describe el equipo, nunca a personas.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fichaDispositivo, leerEntorno } from '../src/ficha-dispositivo.js';
+
+const VENTANA = {
+  navigator: { userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-X200) Chrome/131', language: 'es-MX', serviceWorker: { controller: {} }, storage: { persisted: async () => true } },
+  screen: { width: 800, height: 1280 },
+  devicePixelRatio: 1.5,
+  innerWidth: 1280,
+  innerHeight: 720,
+  isSecureContext: true,
+  matchMedia: (q) => ({ matches: q === '(pointer: coarse)' }),
+};
+
+test('leerEntorno y fichaDispositivo: todo lo que pide la matriz de dispositivos', async () => {
+  const e = await leerEntorno({ version: '9.9.9', modelo: 'SM-X200', sistema: '14', cmPx: 47.3, calibrada: true }, VENTANA);
+  assert.equal(e.orientacion, 'horizontal');
+  assert.equal(e.tactil, true);
+  assert.equal(e.persistente, true);
+  const t = fichaDispositivo(e);
+  for (const k of ['Versión de AutiPal: 9.9.9', 'Modelo (si el navegador lo da): SM-X200', 'Sistema (versión mayor, si la da): 14', 'Android 14', '800 × 1280', 'Escala (devicePixelRatio): 1.5', '1200 × 1920', '1280 × 720', '47.30 (calibrado en este dispositivo)', '27.1 × 15.2', 'táctil', 'Contexto seguro: sí', 'Trabajador de servicio activo: sí', 'Almacenamiento persistente: sí']) {
+    assert.ok(t.includes(k), k);
+  }
+});
+
+test('sin calibrar lo dice; sin modelo pide anotarlo; no falla sin APIs', async () => {
+  const e = await leerEntorno({ version: '1', cmPx: 37.8, calibrada: false }, { navigator: {}, screen: {}, innerWidth: 0, innerHeight: 0 });
+  const t = fichaDispositivo({ ...e, ventana: { ancho: 378, alto: 756 } });
+  assert.match(t, /ESTIMADO: calibrar antes de medir estímulos/);
+  assert.match(t, /no lo da el navegador: anotarlo a mano/);
+  assert.match(t, /Almacenamiento persistente: desconocido/);
+});
+
+test('la ficha no toma datos de personas, niños ni sesiones', () => {
+  const fuente = readFileSync(new URL('../src/ficha-dispositivo.js', import.meta.url), 'utf8');
+  for (const prohibido of ['almacen\\.', 'persona', 'codigo', 'pin', 'sesion', 'localStorage', 'fetch(']) {
+    assert.ok(!new RegExp(`\\b${prohibido.replace('(', '\\(')}`, 'i').test(fuente.replace(/^\s*\/\/.*$/gm, '')), prohibido);
+  }
+});

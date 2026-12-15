@@ -942,3 +942,49 @@ html[data-contraste='alto'] .adulto a {
 .adulto :is(.actividad-tarjeta, .banda-tarjeta) {
   --suave: var(--suave-sobre-riel);
 }
+
+/* Fase 4: ficha del dispositivo para las pruebas físicas (Ajustes → Tableta y revisión). */
+.adulto .ficha-dispositivo {
+  margin: 0;
+  padding: var(--esp-3);
+  max-height: 22rem;
+  overflow: auto;
+  background: var(--nb-panel-2);
+  border-radius: var(--radio-control);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Fase 4 (DISP-04): enlaces sueltos con zona de toque de 44 px. Los enlaces dentro de una frase
+   quedan como texto (excepción de WCAG 2.5.8). */
+.adulto a.nb-enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+}
+/* Fase 4 (DISP-02): los campos de los filtros a 16 px; con menos, Safari en iPhone y iPad amplía
+   la página al tocarlos. La etiqueta se queda chica. */
+.nb-filtros :is(input, select) {
+  font-size: 1rem;
+}
+/* Fase 4 (DISP-05): las opciones de actividad del formulario de sesión, 44 px de alto en el teléfono. */
+.adulto label:has(> input[name='actividad']) {
+  min-height: var(--toque);
+}
+/* Fase 4 (DISP-07): aviso de pantalla sin calibrar, visible y no solo en gris. */
+.adulto .previa-calibracion.nb-tono-aviso {
+  padding: var(--esp-2) var(--esp-3);
+  border-left: 4px solid var(--nb-atencion);
+  border-radius: var(--radio-control);
+  background: var(--nb-atencion-suave);
+  color: var(--texto);
+}
+/* Fase 4 (DISP-11): al saltar a una sección (#ajustes?seccion=…, #inicio?ir=…), la barra fija de
+   arriba no tapa su título. En el teléfono la barra está abajo y ya hay scroll-padding-bottom. */
+@media (min-width: 40.01rem) {
+  .adulto :is(.nb-grupo-ajustes[id], [data-ir], .nb-ajustes section[id]) {
+    scroll-margin-top: calc(var(--toque) + var(--esp-6));
+  }
+}

@@ -1,0 +1,65 @@
+// Ficha del dispositivo para las pruebas físicas (fase 4, docs/testing/physical-devices/protocol.md,
+// paso P-02). Reúne lo que hay que registrar de cada dispositivo sin escribirlo a mano. Solo describe
+// el equipo y el navegador: no lleva personas, niños, PIN ni datos de sesiones. No se envía a ningún
+// lado; se copia al portapapeles para pegarla en results.md.
+
+const si = (v) => (v === null || v === undefined ? 'desconocido' : v ? 'sí' : 'no');
+
+// e: lo leído del navegador (leerEntorno). Devuelve el texto de la ficha, una línea por dato.
+export function fichaDispositivo(e) {
+  const lineas = [
+    ['Fecha', e.fecha],
+    ['Versión de AutiPal', e.version],
+    ['Modelo (si el navegador lo da)', e.modelo || 'no lo da el navegador: anotarlo a mano'],
+    ['Sistema (versión mayor, si la da)', e.sistema || 'no la da el navegador: anotarla a mano'],
+    ['Navegador (agente de usuario)', e.ua],
+    ['Pantalla en píxeles CSS', `${e.pantalla.ancho} × ${e.pantalla.alto}`],
+    ['Escala (devicePixelRatio)', e.escala],
+    ['Pantalla en píxeles físicos (aprox.)', `${Math.round(e.pantalla.ancho * e.escala)} × ${Math.round(e.pantalla.alto * e.escala)}`],
+    ['Ventana visible', `${e.ventana.ancho} × ${e.ventana.alto}`],
+    ['Orientación', e.orientacion],
+    ['Píxeles CSS por cm', `${Number(e.cmPx).toFixed(2)} (${e.calibrada ? 'calibrado en este dispositivo' : 'ESTIMADO: calibrar antes de medir estímulos'})`],
+    ['Pantalla en cm (con ese valor)', `${(e.ventana.ancho / e.cmPx).toFixed(1)} × ${(e.ventana.alto / e.cmPx).toFixed(1)}`],
+    ['Puntero principal', e.tactil ? 'táctil (grueso)' : 'fino (ratón o lápiz)'],
+    ['Contexto seguro', si(e.seguro)],
+    ['Trabajador de servicio activo', si(e.trabajador)],
+    ['Almacenamiento persistente', si(e.persistente)],
+    ['Reducir movimiento (sistema)', si(e.reducirMovimiento)],
+    ['Tema del sistema', e.oscuro ? 'oscuro' : 'claro'],
+    ['Idioma del navegador', e.idioma],
+  ];
+  return lineas.map(([k, v]) => `- ${k}: ${v}`).join('\n');
+}
+
+// Lee el navegador. extra: { version, modelo, sistema, cmPx, calibrada, persistente }.
+export async function leerEntorno(extra, w = globalThis) {
+  const mm = (q) => Boolean(w.matchMedia?.(q).matches);
+  let persistente = extra.persistente ?? null;
+  if (persistente === null) {
+    try {
+      persistente = (await w.navigator?.storage?.persisted?.()) ?? null;
+    } catch {
+      persistente = null;
+    }
+  }
+  return {
+    fecha: new Date().toISOString().slice(0, 10),
+    version: extra.version,
+    modelo: extra.modelo ?? '',
+    sistema: extra.sistema ?? '',
+    ua: w.navigator?.userAgent ?? '',
+    pantalla: { ancho: w.screen?.width ?? 0, alto: w.screen?.height ?? 0 },
+    escala: w.devicePixelRatio ?? 1,
+    ventana: { ancho: w.innerWidth ?? 0, alto: w.innerHeight ?? 0 },
+    orientacion: mm('(orientation: portrait)') ? 'vertical' : 'horizontal',
+    cmPx: extra.cmPx,
+    calibrada: Boolean(extra.calibrada),
+    tactil: mm('(pointer: coarse)'),
+    seguro: w.isSecureContext ?? null,
+    trabajador: Boolean(w.navigator?.serviceWorker?.controller),
+    persistente,
+    reducirMovimiento: mm('(prefers-reduced-motion: reduce)'),
+    oscuro: mm('(prefers-color-scheme: dark)'),
+    idioma: w.navigator?.language ?? '',
+  };
+}

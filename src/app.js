@@ -49,6 +49,7 @@ import { historialDelNino } from './panel/panel.js';
 import { correrAutoprueba, firmaDeTableta, vigente, paraLaSesion, AUTOPRUEBA_KEY } from './autoprueba.js';
 import { tabletaDe } from './dispositivo.js';
 import { renderClinico, APOYO_PREF, leerPlanes } from './clinico/clinico-pantalla.js';
+import { leerEntorno } from './ficha-dispositivo.js';
 import { renderPersonas, aplicarPreferenciasVisuales, CLAVE_CONTRASTE, CLAVE_TEXTO } from './personas-pantalla.js';
 import { PLANES_KEY } from './clinico/n-de-1.js';
 import { startBlock, NO_AUDIO_MSG, NO_AUDIO_SESION_MSG } from './engine/trial.js';
@@ -558,6 +559,7 @@ function route() {
   if (!almacen.desbloqueado && !RUTAS_SIN_DATOS.has(ruta)) return pedirPin();
   state.estudio = enEstudio();
   fijarModoVisible(modoActual());
+  let irInicio = null;
   if (ruta === 'galeria' && !state.problemas.items) renderGaleria(app, state, new URLSearchParams(query), { variantes: leerVariantes(almacen.storage) });
   else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
   else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() })) renderPausa();
@@ -597,7 +599,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion') });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion'), fichaDispositivo: () => leerEntorno({ version: VERSION_APP, modelo: state.modelo, sistema: state.sistema, cmPx: cm.saved() ?? cm.estimated(), calibrada: cm.saved() !== null, persistente: state.persistente ?? null }) });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {
@@ -613,10 +615,13 @@ function route() {
     });
   } else {
     renderInicio();
-    irA(new URLSearchParams(query).get('ir'));
+    irInicio = new URLSearchParams(query).get('ir');
   }
   scrollTo(0, 0);
   if (rutaAnterior !== null && ruta !== rutaAnterior) enfocarTitulo();
+  // Fase 4 (DISP-12): el salto a una sección del inicio va después de subir y enfocar el título;
+  // antes, scrollTo(0, 0) lo anulaba.
+  irA(irInicio);
   rutaAnterior = ruta;
 }
 
@@ -688,7 +693,7 @@ function registroHTML({ enlaceSesiones = true } = {}) {
         ${estudio ? '' : `<button type="button" data-descargar="auditoria" ${registroAuditoria.rows().length ? '' : 'disabled'}>Descargar auditoría (JSON)</button>`}
       </div>
       <p class="meta estado" role="status"></p>
-      ${n && enlaceSesiones ? '<p class="meta"><a href="#sesiones">Ver sesión por sesión</a></p>' : ''}
+      ${n && enlaceSesiones ? '<p class="meta"><a class="nb-enlace" href="#sesiones">Ver sesión por sesión</a></p>' : ''}
       <p class="meta" data-enlace-personas>${almacen.persona ? `Abriste como <strong>${esc(almacen.persona.nombre)}</strong>. ` : ''}<a href="#ajustes">Personas y tableta</a></p>
       <div class="acciones acciones-aparte">
         <button type="button" class="peligro" data-borrar ${off}>${estudio ? 'Borrar los datos de demostración' : 'Borrar registro'}</button>

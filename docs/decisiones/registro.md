@@ -115,3 +115,14 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | F3-06 | La pantalla del niño no se rediseña | Ya cumple lo pedido; cambiarla arriesga la medición | Restilizarla con Sinapsis |
 | F3-07 | El formulario de nueva sesión conserva sus campos; solo gana el indicador de pasos | Sus contratos están vigilados por pruebas de medición y estudio | Reordenarlo en un asistente de 8 pantallas |
 | F3-08 | Corrección del contraste de las tarjetas de actividad sobre el riel gris (`--suave-sobre-riel`) | axe lo marcaba; el fallo existía antes del rediseño | Dejarlo como pendiente |
+
+## 2026-12-15 · Fase 4: pruebas en dispositivos
+
+| # | Decisión | Motivo | Alternativa descartada |
+| --- | --- | --- | --- |
+| F4-01 | Sin dispositivos físicos en este entorno, la fase entrega protocolo, herramientas y un pase **emulado** completo; toda prueba física queda «pendiente» | El encargo prohíbe presentar emulación como prueba física | Marcar como hechas las pruebas emuladas en perfiles «iPad» o «iPhone» (el motor es Chromium, no Safari) |
+| F4-02 | `tools/servir-local.mjs`: servidor estático solo en localhost; en la red local exige HTTPS con certificado propio | Probar en tabletas reales sin publicar nada; fuera de localhost el navegador no permite el cifrado | Vista previa en Cloudflare Pages (es un despliegue: necesita autorización) |
+| F4-03 | Ficha del dispositivo en Ajustes → Tableta y revisión, copiable | Registrar modelo, sistema, navegador, pantalla y calibración sin escribirlos a mano; no toca personas ni niños | Pedir los datos a mano en el protocolo |
+| F4-04 | El tamaño físico se calcula en emulación con la densidad de fábrica del modelo, y en físico se mide con regla | La emulación no tiene centímetros reales | Dar por bueno el valor sin calibrar |
+| F4-05 | DISP-07 y DISP-08 no se corrigen: se documentan con propuesta y el aviso de calibración se refuerza (solo texto) | Corregirlos cambia la estimación de tamaño o la regla de inicio de sesión, que el encargo protege | Cambiar `cm.estimated()` o `comprobarPantalla` sin revisión |
+| F4-06 | Los teléfonos quedan, por ahora, solo para la parte del adulto | DISP-07 y DISP-08 solo ocurren en teléfonos | Permitir la pantalla del niño en teléfonos con un aviso |

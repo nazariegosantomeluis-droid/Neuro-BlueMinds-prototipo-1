@@ -3,6 +3,7 @@
 // el resultado de la autoprueba de la tableta (src/autoprueba.js) y el botón para repetirla.
 import { latenciaHTML } from './latencia.js';
 import { modoUsoHTML } from './modo-uso.js';
+import { fichaDispositivo } from './ficha-dispositivo.js';
 
 // Redactor con IA (tanda 15; etapa 1, E-01): solo aparece si la publicación trae un servidor
 // intermediario (config/redactor.json). La tableta no guarda la clave del servicio de IA: el
@@ -183,6 +184,12 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
         <p class="ayuda">Para registrar lo que decidan los especialistas sobre cada ítem e imagen. Lo aprobado deja de ser «propuesta».</p>
         <div class="acciones"><a class="boton" href="#revision">Ronda 1: la muestra</a> <a class="boton" href="#revision?ronda=2">Ronda 2: el resto del banco</a></div>
       </section>
+      ${ctx.fichaDispositivo ? `<section class="panel" aria-labelledby="ficha-titulo" data-ficha>
+        <h3 id="ficha-titulo">Ficha del dispositivo para pruebas</h3>
+        <p class="ayuda">Para registrar las pruebas en dispositivos físicos: modelo, sistema, navegador, pantalla y calibración. Solo describe este equipo, sin personas ni niños, y no se envía a ningún lado.</p>
+        <pre class="ficha-dispositivo" data-ficha-texto tabindex="0" aria-label="Ficha del dispositivo">Leyendo el dispositivo…</pre>
+        <div class="acciones"><button type="button" data-ficha-copiar>Copiar la ficha</button> <span class="meta" data-ficha-estado role="status"></span></div>
+      </section>` : ''}
       <section class="panel" aria-labelledby="pantalla-titulo">
         <h3 id="pantalla-titulo">Pantalla y créditos</h3>
         <p class="ayuda">Calibra la pantalla para que los tamaños en centímetros sean reales, y consulta quién hizo AutiPal y de dónde vienen las imágenes y los sonidos.</p>
@@ -192,6 +199,28 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
       </div>
       </div>
     </div>`;
+  // Ficha del dispositivo (fase 4): se lee después de dibujar, porque algunos datos tardan.
+  const ficha = app.querySelector('[data-ficha-texto]');
+  if (ficha) {
+    Promise.resolve(ctx.fichaDispositivo())
+      .then((e) => {
+        if (ficha.isConnected) ficha.textContent = fichaDispositivo(e);
+      })
+      .catch(() => {
+        if (ficha.isConnected) ficha.textContent = 'No se pudo leer el dispositivo. Anota los datos a mano.';
+      });
+    app.querySelector('[data-ficha-copiar]').onclick = async () => {
+      const estado = app.querySelector('[data-ficha-estado]');
+      try {
+        await navigator.clipboard.writeText(ficha.textContent);
+        estado.textContent = 'Copiada.';
+      } catch {
+        // Sin permiso de portapapeles: se selecciona el texto para copiarlo a mano.
+        getSelection()?.selectAllChildren(ficha);
+        estado.textContent = 'Seleccionada: cópiala con el menú del sistema.';
+      }
+    };
+  }
   // Los avisos que se dicen desde aquí son problemas (el éxito llega como «mensaje» al volver a dibujar).
   const decir = (m) => {
     const p = app.querySelector('[data-personas-mensaje]');

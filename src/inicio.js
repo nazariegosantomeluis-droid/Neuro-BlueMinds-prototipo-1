@@ -330,7 +330,7 @@ export function renderInicio(app, ctx, msg = '') {
                  <div id="previa">${previaHTML({ ficha, banda: banda0, items: state.items, modalidad: modalidad0 })}</div>
                  <p class="meta" id="previa-pie">${esc(pieDePrevia(state, ficha, banda0, modalidad0))}</p>
                  <p class="nota-pantalla" id="previa-ajuste" role="status" ${avisoDeAjuste(ficha, banda0) ? '' : 'hidden'}>${esc(avisoDeAjuste(ficha, banda0))}</p>
-                 ${ctx.calibrada ? '' : '<p class="meta previa-calibracion">Los tamaños en centímetros son una estimación: esta pantalla no está calibrada. <a href="#calibracion">Calibrarla</a> toma un minuto.</p>'}
+                 ${ctx.calibrada ? '' : '<p class="previa-calibracion nb-tono-aviso" role="note"><strong>Pantalla sin calibrar.</strong> Los tamaños en centímetros son una estimación pensada para una tableta de unas 10 pulgadas; en un teléfono o en otra tableta pueden quedar mucho más chicos o más grandes. <a href="#calibracion">Calibrarla</a> toma un minuto y hace falta antes de medir.</p>'}
                </section>
              </div>`
           : ''

@@ -2669,7 +2669,7 @@ body {
 
 .nav a {
   flex: none;
-  min-height: 2.5rem;
+  min-height: var(--toque);
   padding: 0 0.9rem;
   border-radius: 999px;
   color: var(--texto);

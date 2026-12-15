@@ -54,7 +54,7 @@ export function mapaHTML({ analisis, mapa, guardado, total, periodo }) {
       const ancla = d.x < ANCHO / 2 - 20 ? 'end' : d.x > ANCHO / 2 + 20 ? 'start' : 'middle';
       const dx = ancla === 'end' ? -12 : ancla === 'start' ? 12 : 0;
       return `<g class="nodo-dominio" data-dominio="${esc(d.id)}" transform="translate(${d.x.toFixed(1)} ${d.y.toFixed(1)})" tabindex="0" role="button" aria-label="Dominio ${esc(d.nombre)}: ${n} habilidades. Abrir.">
-        <circle r="7"/><text class="dom-corto" x="${dx}" y="5" text-anchor="${ancla}">${esc(d.corto)}</text><text class="dom-largo" x="${dx}" y="5" text-anchor="${ancla}">${esc(d.nombre)}</text></g>`;
+        <circle class="zona-toque" r="22"/><circle r="7"/><text class="dom-corto" x="${dx}" y="5" text-anchor="${ancla}">${esc(d.corto)}</text><text class="dom-largo" x="${dx}" y="5" text-anchor="${ancla}">${esc(d.nombre)}</text></g>`;
     })
     .join('');
   const nodos = disp.habilidades
@@ -62,7 +62,7 @@ export function mapaHTML({ analisis, mapa, guardado, total, periodo }) {
       const h = porId.get(n.id);
       const est = estadoVisual(h);
       return `<g class="nodo" data-habilidad="${esc(n.id)}" data-dominio="${esc(n.dominio)}" data-estado="${est}"${conObjetivo.has(n.id) ? ' data-objetivo' : ''} transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(n.nombre)}: ${esc(ESTADOS_VISUALES[est].nombre)}${conObjetivo.has(n.id) ? ', con objetivo activo' : ''}.">
-        <g class="glifo">${glifo(est)}</g>${conObjetivo.has(n.id) ? '<circle class="halo-objetivo" r="21"/>' : ''}<text class="etiqueta-nodo" x="${n.dx}" y="${n.dy}" text-anchor="${n.ancla}">${esc(n.nombre.length > 30 ? `${n.nombre.slice(0, 28)}…` : n.nombre)}</text></g>`;
+        <circle class="zona-toque" r="24"/><g class="glifo">${glifo(est)}</g>${conObjetivo.has(n.id) ? '<circle class="halo-objetivo" r="21"/>' : ''}<text class="etiqueta-nodo" x="${n.dx}" y="${n.dy}" text-anchor="${n.ancla}">${esc(n.nombre.length > 30 ? `${n.nombre.slice(0, 28)}…` : n.nombre)}</text></g>`;
     })
     .join('');
   const conteo = Object.fromEntries(Object.keys(ESTADOS_VISUALES).map((k) => [k, analisis.perfil.habilidades.filter((h) => estadoVisual(h) === k).length]));

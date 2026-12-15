@@ -20,7 +20,7 @@ export function pendientesDe({ sesiones = [], ninos = [], salidaAviso = null, pe
   const suspendidos = ninos.filter((n) => n.consentimiento === 'suspendido');
   if (suspendidos.length) p.push({ tono: 'neutro', titulo: `${suspendidos.length === 1 ? 'Un niño' : `${suspendidos.length} niños`} con el consentimiento suspendido`, detalle: 'No se pueden iniciar sesiones con ellos hasta reactivarlo.', enlace: '#ninos', accion: 'Revisar' });
   if (persistente === false && !estudio) p.push({ tono: 'neutro', titulo: 'El navegador podría borrar los datos si le falta espacio', detalle: 'Instalar la aplicación suele evitarlo. Mientras tanto, exporta seguido.', enlace: '#ajustes?seccion=datos', accion: 'Ver datos' });
-  if (!calibrada) p.push({ tono: 'neutro', titulo: 'Pantalla sin calibrar', detalle: 'Los tamaños en centímetros son una estimación hasta calibrarla (un minuto).', enlace: '#calibracion', accion: 'Calibrar' });
+  if (!calibrada) p.push({ tono: 'atencion', titulo: 'Pantalla sin calibrar', detalle: 'Los tamaños en centímetros son una estimación pensada para una tableta de 10 pulgadas; hace falta calibrar antes de medir (un minuto).', enlace: '#calibracion', accion: 'Calibrar' });
   if (entorno === 'revision' && !escenario) p.push({ tono: 'neutro', titulo: 'Todavía no cargaste un escenario ficticio', detalle: 'Elige uno abajo, en «Escenarios para la revisión».', enlace: '#inicio?ir=escenarios', accion: 'Elegir' });
   return p;
 }
@@ -72,7 +72,7 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
       <ul class="nb-mosaico" data-accesos>${accesos.map(([href, ic, t, d]) => `<li><a class="nb-tesela" href="${esc(href)}">${icono(ic)}<strong>${esc(t)}</strong><span>${esc(d)}</span></a></li>`).join('')}</ul>
     </section>
     <section class="nb-seccion" aria-labelledby="recientes-titulo" data-recientes>
-      <header><h2 id="recientes-titulo">Actividad reciente</h2>${recientes.length ? '<a href="#sesiones">Todas las sesiones</a>' : ''}</header>
+      <header><h2 id="recientes-titulo">Actividad reciente</h2>${recientes.length ? '<a class="nb-enlace" href="#sesiones">Todas las sesiones</a>' : ''}</header>
       ${
         recientes.length
           ? `<ul class="nb-lista">${recientes

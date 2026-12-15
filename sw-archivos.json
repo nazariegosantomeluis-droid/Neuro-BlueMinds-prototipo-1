@@ -394,6 +394,7 @@
   "src/engine/trial.js",
   "src/envolvente.js",
   "src/fases.js",
+  "src/ficha-dispositivo.js",
   "src/frecuencia.js",
   "src/historia.js",
   "src/html.js",

@@ -1,0 +1,222 @@
+# Protocolo de prueba en dispositivos físicos (fase 4)
+
+Versión 1 · 2026-12-14 · Rama `revision-especialistas`.
+
+## 1. Objetivo y alcance
+
+**Objetivo.** Comprobar que AutiPal funciona en tabletas, teléfonos y computadoras reales, más allá de un navegador que emula tamaños de pantalla. Se busca encontrar fallos de:
+
+- Toque, gestos y teclado virtual.
+- Disposición en vertical y en horizontal.
+- Rendimiento, memoria y estabilidad.
+- Persistencia de los datos y funcionamiento sin conexión.
+- Accesibilidad, con el lector de pantalla del sistema.
+- **Tamaño físico de los estímulos** de la pantalla del niño.
+
+**Dentro del alcance:**
+
+- Las siete pantallas del adulto (Inicio, Panel, Niños, Sesiones, Actividades, Modelos, Ajustes).
+- El plan de aprendizaje y la biblioteca.
+- Los prototipos de ACT-18 y ACT-19.
+- La calibración.
+- La pantalla del niño en modo de **demostración**.
+
+**Fuera del alcance:**
+
+- **Validación clínica o educativa.** Esta fase dice si la herramienta *funciona* en un dispositivo, no si *sirve* para enseñar o medir a un niño.
+- **Sesiones con niños reales.** No se hacen en esta fase.
+- **IA real.** No hay llamadas a Claude ni a otro proveedor; el asistente queda en modo simulado.
+- **Latencia del dedo a la pantalla.** Su medición con hardware ya tiene su propio procedimiento en `#latencia` (H8.2) y no se repite aquí.
+
+**Lo que no se cambia para «arreglar» un fallo:**
+
+- Criterios de medición y umbrales.
+- Algoritmos, modelos, cifrado, auditoría y consentimiento.
+- **Tamaño físico de los estímulos.**
+
+Si un fallo solo se arreglaría tocando algo de lo anterior, se registra y se lleva a revisión. Nunca se corrige directamente.
+
+## 2. Emulación frente a prueba física
+
+| | Emulación (Chromium + Playwright) | Prueba física |
+| --- | --- | --- |
+| Motor | Siempre Chromium. El perfil «iPad» o «iPhone» solo copia el tamaño, la escala y el agente de usuario; **no es Safari** | El navegador real del dispositivo (Safari en iPadOS e iOS, Chrome en Android) |
+| Toque | Eventos táctiles sintéticos | Dedo real, palma apoyada, gestos del sistema |
+| Teclado virtual | No existe | Existe: tapa campos y cambia la altura visible |
+| Tamaño físico | Se **calcula** con la densidad de fábrica (ppp) | Se **mide con una regla** sobre la pantalla |
+| Rendimiento | Procesador del servidor, con limitación artificial | Procesador, memoria y batería reales |
+| Lector de pantalla | No (solo el árbol de accesibilidad y axe) | VoiceOver y TalkBack |
+| Ahorro de energía, pestañas suspendidas, borrado de datos por el sistema | No | Sí |
+
+Ningún resultado emulado se presenta como físico. En `results.md`, cada fila dice **E** (emulado) o **F** (físico).
+
+## 3. Dispositivos y navegadores
+
+La matriz de dispositivos y su estado está en `results.md`, sección 1. Para que la fase quede completa hace falta, como mínimo, un dispositivo físico de cada tipo:
+
+| Tipo | Ejemplo de referencia | Navegador | Prioridad |
+| --- | --- | --- | --- |
+| iPad o tableta equivalente | iPad de 10,2" o mayor | Safari (y Chrome, que en iPadOS usa el mismo motor) | Alta: es el dispositivo previsto |
+| Tableta Android | Samsung Galaxy Tab o similar, 10" | Chrome | Alta: es el dispositivo previsto |
+| iPhone | iPhone de 6,1" | Safari | Media: solo para el adulto |
+| Teléfono Android | Pixel, Galaxy A o similar | Chrome | Media: solo para el adulto |
+| Computadora | Portátil o de escritorio | Chrome, Edge, Firefox y Safari (macOS) | Media |
+
+Por cada dispositivo se registra:
+
+- Modelo exacto, sistema operativo y versión, navegador y versión.
+- Resolución en píxeles físicos, resolución CSS y escala.
+- Orientación, nivel de batería, si estaba en ahorro de energía, fecha y quién probó.
+
+La ficha del dispositivo (sección 6, paso 2) da casi todo esto sin escribirlo a mano.
+
+## 4. Cómo servir la aplicación a un dispositivo sin publicarla
+
+AutiPal necesita un **contexto seguro**: HTTPS, o `localhost`. Sin él, el navegador no permite el cifrado (`crypto.subtle`) ni el trabajador de servicio, y la aplicación no funciona. **No se publica en internet** para esta fase. Las opciones, de la más simple a la más compleja:
+
+| Dispositivo | Cómo | Coste |
+| --- | --- | --- |
+| Computadora | `node tools/servir-local.mjs` en la carpeta del repositorio y abrir `http://localhost:8080` | 0 |
+| Android (Chrome) | Cable USB y depuración USB activada. En la computadora, Chrome → `chrome://inspect` → *Port forwarding* `8080 → localhost:8080`. En la tableta, abrir `http://localhost:8080`, que cuenta como contexto seguro | 0 |
+| iPad o iPhone (Safari) | HTTPS en la red local con un certificado propio: `mkcert -install` y `mkcert 192.168.x.x` en la computadora; instalar y confiar el certificado raíz en el iPad (Ajustes → General → Información → Ajustes de confianza de certificados); `node tools/servir-local.mjs --lan --cert 192.168.x.x.pem --key 192.168.x.x-key.pem` y abrir `https://192.168.x.x:8443` | 0 |
+| Cualquiera | Vista previa privada en Cloudflare Pages detrás de Access (`docs/deployment/cloudflare-preparation.md`) | 0 en el plan gratuito, pero **es un despliegue y necesita autorización expresa** |
+
+`tools/servir-local.mjs` solo sirve archivos estáticos y, por defecto, solo escucha en `127.0.0.1`. Con `--lan` escucha en la red local, y en ese modo exige certificado y avisa en la consola. Debe apagarse al terminar.
+
+## 5. Datos que se usan
+
+Solo **datos ficticios de demostración**:
+
+- El niño de demostración «Estrella verde · DEMO--NIN», que crea el botón «Crear la demostración» de Inicio.
+- Los escenarios ficticios de `docs/review/escenarios/`, si se prueba el entorno de revisión.
+- Para la persona adulta: las iniciales `LN` y un PIN de prueba.
+
+**Prohibido:**
+
+- Escribir nombres, fechas de nacimiento o notas de niños reales.
+- Usar una tableta que tenga datos reales sin exportarlos y respaldarlos antes.
+
+Al terminar, se borra el sitio desde Ajustes → Datos → «Borrar registro», o desde los ajustes del navegador.
+
+## 6. Procedimiento (por dispositivo y orientación)
+
+Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
+
+1. **P-01 Preparación.**
+   - Batería por encima de 50 %, sin ahorro de energía y con el brillo a 75 %.
+   - Navegador actualizado, en ventana normal, no privada.
+   - Abrir la aplicación (sección 4), crear la persona y el PIN, y luego «Crear la demostración».
+2. **P-02 Ficha del dispositivo.** En Ajustes → Tableta y revisión → «Ficha del dispositivo para pruebas», tocar «Copiar» y pegar el texto en `results.md`.
+3. **P-03 Calibración.**
+   - Abrir `#calibracion` y poner una regla física sobre la regla de la pantalla. Ajustar hasta que 0 y 5 cm coincidan, y guardar.
+   - **Medir con la regla:** la regla de 5 cm debe medir 5 cm ± 1 mm.
+4. **P-04 Inicio y navegación.**
+   - Recorrer los destinos de la barra (inferior en el teléfono) y los secundarios desde «Ir a».
+   - Usar el botón Atrás del sistema y el gesto de deslizar desde el borde.
+   - Comprobar que la pestaña activa se distingue y que la barra fija no tapa contenido al final de la página.
+5. **P-05 Panel longitudinal.**
+   - Abrir el panel del niño de demostración.
+   - Cambiar el periodo entre Todas, Últimas 8 y Últimas 4.
+   - Abrir «Cómo leer este panel».
+   - Comprobar que la gráfica de evolución se lee: ejes, unidades, leyenda y que no se corta.
+6. **P-06 Niños.** Abrir el padrón. Desplegar «Cambiar» en el consentimiento y comprobar que «Retirar» se distingue como acción delicada. **No retirar.**
+7. **P-07 Sesiones.** Comprobar el indicador de 8 pasos, el resumen de cada sesión (qué midió, ensayos válidos, apoyo, registros) y «Más acciones».
+8. **P-08 Actividades.**
+   - Filtrar por estado («Prototipo» debe mostrar ACT-18, ACT-19 y ACT-20), por dominio y por texto.
+   - Abrir ACT-18 y ACT-19 y comprobar que dicen que son prototipos y que no hay forma de usarlas en una sesión clínica.
+9. **P-09 Modelos.** Filtrar por uso y por tipo. Cada ficha dice «No validado con niños».
+10. **P-10 Ajustes.**
+    - Cambiar contraste alto, el tamaño de texto (grande y muy grande) y «Reducir movimiento», y volver a lo normal.
+    - Comprobar que el índice lleva a cada grupo.
+11. **P-11 Formularios y teclado virtual.**
+    - Buscar en Actividades, escribir una nota en el menú del terapeuta y cambiar el número de ensayos.
+    - Comprobar que el campo activo **no queda tapado** por el teclado.
+    - En iPhone y iPad, comprobar que la página **no se amplía sola** al tocar un campo.
+12. **P-12 Pantalla del niño (demostración).** Con la calibración de P-03:
+    - En Inicio elegir «Demostración (sin niño)», ACT-01 banda B3 y 3 ensayos, y tocar Empezar.
+    - **Medir con la regla:**
+      - El objetivo circular de la tarea de referencia: 2,5 cm.
+      - Cada opción de ACT-01: entre 2 y 4 cm de lado.
+      - La separación entre opciones: 1 cm o más.
+    - Tolerancia: ± 1 mm. Hay que anotar el valor medido, no «bien».
+    - Tocar las opciones con el dedo y comprobar que cada toque se registra una sola vez.
+    - **Mantener pulsado** el botón de la esquina unos 0,8 s: se abre el menú del terapeuta, sin seleccionar texto, sin menú contextual del sistema y sin ampliar la página. Tocar «Reanudar».
+    - Repetir con ACT-08 banda B4 (búsqueda 4 × 4). En un teléfono debe aparecer el aviso de que no cabe antes de empezar; **las opciones nunca deben dibujarse por debajo de 2 cm**.
+    - Terminar desde el menú (motivo «Fallo técnico») y tocar dos veces la esquina para ver el resumen.
+13. **P-13 Gráficos y evolución.** En el plan de aprendizaje, abrir Mapa (arrastrar, pellizcar, tocar un nodo y un dominio) y Evolución.
+14. **P-14 Persistencia.**
+    - Cerrar la pestaña y el navegador. En Android, quitarlo de las aplicaciones recientes.
+    - Reabrir: debe pedir el PIN y mostrar el mismo niño de demostración, las mismas sesiones y la misma calibración.
+    - Repetir después de reiniciar el dispositivo.
+15. **P-15 Sin conexión.**
+    - Con la aplicación ya abierta una vez, activar el modo avión y recargar: debe arrancar.
+    - Recorrer las siete pantallas y hacer una sesión corta de demostración.
+    - Quitar el modo avión y recargar: todo sigue ahí.
+    - Si se instaló como aplicación (Añadir a pantalla de inicio), repetir desde el icono.
+16. **P-16 Exportación e importación ficticias.**
+    - En Ajustes → Datos, descargar el registro en CSV y en JSON y abrirlos: solo hay datos de demostración.
+    - Cargar un archivo JSON inválido en «Cargar recibo o configuración»: debe salir un mensaje claro y la aplicación no debe romperse.
+17. **P-17 Errores y estados vacíos.**
+    - Abrir `#panel?nino=NO-EXISTE`, `#aprendizaje?nino=NO-EXISTE` y una ruta inexistente: deben mostrar un mensaje claro, sin pantalla en blanco.
+    - Borrar los datos y comprobar los estados vacíos de Panel, Niños y Sesiones.
+18. **P-18 Accesibilidad.**
+    - Con VoiceOver (iPadOS/iOS) o TalkBack (Android), recorrer Inicio, Niños y Ajustes: títulos, botones con nombre, orden lógico y la barra inferior anunciada como navegación.
+    - En la computadora, recorrer con Tab: el foco siempre visible y nunca tapado por la barra.
+    - Con el tamaño de texto del **sistema** al máximo: nada se corta.
+    - Con «Reducir movimiento» del sistema: sin transiciones.
+19. **P-19 Sensorial.**
+    - En la pantalla del niño no debe haber animaciones que no pidió el terapeuta, ni destellos, ni sonidos inesperados (solo la voz de la consigna si la modalidad es AV).
+    - El volumen respeta el ajuste.
+20. **P-20 Rendimiento y estabilidad** (sección 7).
+
+## 7. Mediciones de rendimiento
+
+| Medida | Cómo | Tipo |
+| --- | --- | --- |
+| Primera carga | Cronómetro desde tocar el enlace hasta ver el formulario del PIN, con la caché vacía | Instrumental (cronómetro) |
+| Carga con caché | Igual, la segunda vez | Instrumental |
+| Navegación | De Inicio a Panel, y de Panel a Actividades | Instrumental |
+| Memoria | Android: `chrome://inspect` → *Memory*. iPad: Safari de la Mac → Desarrollo → Línea de tiempo | Instrumental, si hay cable |
+| Errores de consola | Las mismas herramientas remotas | Instrumental |
+| Fluidez | Desplazar Actividades y arrastrar el mapa: ¿se traba? | Observación subjetiva (anotarla así) |
+| Red lenta | Android: limitar la red desde `chrome://inspect`. Si no, usar datos móviles con poca señal | Instrumental o subjetiva, según el caso |
+| Interrupción | Recibir una llamada o cambiar de aplicación a mitad de la sesión; volver | Observación |
+| Autoprueba de la tableta | Se corre sola al empezar la primera sesión (cuadros perdidos, frecuencia, reloj). Anotar «apta» o sus motivos | Instrumental (de la aplicación) |
+
+## 8. Criterios de aprobación y rechazo
+
+Un dispositivo **aprueba** si no tiene ninguna incidencia crítica ni alta abierta. Las incidencias se clasifican así:
+
+| Gravedad | Definición | Ejemplos |
+| --- | --- | --- |
+| **Crítica** | Compromete la medición, los datos o la seguridad | Un estímulo fuera de 2 a 4 cm tras calibrar; un toque registrado dos veces o perdido; datos perdidos al cerrar; datos ficticios mezclados con otro perfil; la aplicación no arranca sin red tras haberla abierto una vez; ACT-18, ACT-19 o ACT-20 utilizables en una sesión clínica |
+| **Alta** | Impide completar una tarea principal | Un botón que no responde al dedo; el teclado tapa el campo sin forma de verlo; una pantalla en blanco; la barra tapa la última acción |
+| **Media** | La tarea se completa con esfuerzo o error probable | Objetivo táctil de menos de 44 px en una acción frecuente; texto cortado con el tamaño grande; ampliación automática al tocar un campo |
+| **Baja** | Pulido | Alineaciones y espacios |
+
+Criterios numéricos:
+
+- **Estímulos:** dentro de la tolerancia (± 1 mm) tras calibrar.
+- **Navegación entre pantallas:** menos de 1 s en una tableta de gama media.
+- **Primera carga:** menos de 10 s con 4G.
+- **Errores de consola:** ninguno.
+- **Desplazamiento horizontal:** ninguno.
+
+## 9. Registro de incidencias
+
+Cada incidencia va en `issues.md` con:
+
+- Identificador (`DISP-nn`), gravedad, paso del protocolo y dispositivo (o «emulado»).
+- Pasos para reproducirla, resultado esperado y resultado obtenido.
+- Evidencia: captura en `docs/testing/physical-devices/capturas/`, valor medido o mensaje de consola.
+- Estado: abierta, corregida, verificada o aceptada con justificación.
+- Commit de la corrección y la prueba repetida después de corregir.
+
+**Una incidencia no se cierra sin repetir la prueba en el mismo dispositivo**, o en emulación si fue encontrada en emulación.
+
+## 10. Después de la prueba
+
+- Borrar los datos de demostración del dispositivo.
+- Apagar `servir-local.mjs`.
+- Retirar el certificado de `mkcert` del iPad si ya no se usará.
+- Subir capturas y resultados a la rama. Nunca a `main` directamente.
