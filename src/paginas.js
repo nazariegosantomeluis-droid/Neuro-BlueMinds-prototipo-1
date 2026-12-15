@@ -53,7 +53,7 @@ export const navHTML = (actual) => `
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   ${marcaHTML()}
   <nav class="nav" aria-label="Secciones">
-    ${[['inicio', 'Inicio'], ['ninos', 'Niños'], ['sesiones', 'Sesiones'], ['galeria', 'Galería'], ['ajustes', 'Ajustes']]
+    ${[['inicio', 'Inicio'], ['ninos', 'Niños'], ['sesiones', 'Sesiones'], ['biblioteca', 'Biblioteca'], ['galeria', 'Galería'], ['ajustes', 'Ajustes']]
       .map(([id, label]) => `<a href="#${id}" ${id === actual ? 'aria-current="page"' : ''}>${label}</a>`)
       .join('')}
   </nav>`;

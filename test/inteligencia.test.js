@@ -326,7 +326,7 @@ function ctxDemo(vista, storage = almacenMemoria()) {
   const sesiones = demo.sesiones.map((s) => ({ ...s, codigo_nino: 'demo-nino' }));
   const ensayos = demo.ensayos.map((r) => ({ ...r, codigo_nino: 'demo-nino' }));
   const historial = historialDelNino({ codigo: 'demo-nino', sesiones, ensayos, fichas, items: [] });
-  return { nino: { codigo: 'demo-nino', consentimiento: 'vigente' }, historial, modo: 'clinico', fichas, storage, mapa, params: new URLSearchParams(`nino=demo-nino&vista=${vista}`), ahora: () => Date.parse('2026-12-14T12:00:00Z') };
+  return { nino: { codigo: 'demo-nino', consentimiento: 'vigente' }, historial, modo: 'clinico', fichas, storage, mapa, cargarBiblioteca: async () => ({ prototipos: j('config/actividades-prototipo.json'), recursos: [] }), params: new URLSearchParams(`nino=demo-nino&vista=${vista}`), ahora: () => Date.parse('2026-12-14T12:00:00Z') };
 }
 
 test('pantalla: en modo de estudio solo avisa que el motor no se usa', async () => {

@@ -1,0 +1,94 @@
+{
+  "version": "0.1.0",
+  "descripcion": "Actividades nuevas de la etapa 8B (ACT-18, ACT-19 y ACT-20). Implementadas como PROTOTIPOS: su contenido educativo no tiene revisión clínica. La compuerta (src/biblioteca/compuerta-prototipos.js) las deja usar solo en la demostración, para que los especialistas las revisen; con niños reales quedan bloqueadas hasta que el campo «revision» registre la aprobación de los dos revisores. Este archivo no inventa aprobaciones: los campos de revisión empiezan vacíos.",
+  "revisores": ["Alan Cervantes-Saldaña (contenido educativo y clínico)", "Luz María González Ureña (medición y modelo matemático)"],
+  "actividades": [
+    {
+      "id": "ACT-18",
+      "version": "0.1.0",
+      "nombre": "Mi rutina",
+      "tipo": "secuencia",
+      "estado": "prototipo",
+      "habilidades": ["HAB-HA-01", "HAB-SE-01"],
+      "objetivo": "Describir si el niño ordena los pasos de una rutina diaria conocida, representados con imágenes y una frase de acción.",
+      "fundamentacion": "Apoyos y horarios visuales como práctica con evidencia (búsquedas del proyecto sobre apoyos visuales, oct 2026); reutiliza la mecánica de ACT-10 (ordenar).",
+      "instrucciones": "Aparecen los pasos desordenados. El niño los toca en el orden en que los hace. El adulto puede mostrar el primer paso como apoyo.",
+      "materiales": "Pictogramas ARASAAC del banco (CC BY-NC-SA) o fotografías propias de la rutina del niño, cargadas por el profesional.",
+      "respuesta": "Tocar los pasos en orden. También: el adulto registra el orden que el niño indica señalando, diciendo o con su comunicación aumentativa.",
+      "correccion": "Correcto si el orden tocado es igual al de la rutina. Se registra la primera posición distinta. No hay límite de tiempo.",
+      "bandas": [
+        { "id": "B1", "pasos": 2, "distractores": 0, "descripcion": "2 pasos: primero y último." },
+        { "id": "B2", "pasos": 3, "distractores": 0, "descripcion": "3 pasos." },
+        { "id": "B3", "pasos": 4, "distractores": 0, "descripcion": "4 pasos." },
+        { "id": "B4", "pasos": 4, "distractores": 1, "descripcion": "4 pasos y una tarjeta que no pertenece a la rutina (no se toca)." }
+      ],
+      "adaptaciones": ["Mostrar el primer paso", "Frase hablada opcional", "Fotografías propias", "Menos pasos"],
+      "finalizacion": "Al ordenar las rutinas del bloque, o cuando el adulto o el niño deciden parar (sin penalización).",
+      "registro": ["rutina", "banda", "orden_esperado", "orden_tocado", "primer_error", "completada", "apoyo", "modalidad", "detenida", "variante", "version"],
+      "indicadores": "Rutinas ordenadas sin apoyo sobre rutinas presentadas. Lectura no permitida: «Es independiente en su rutina».",
+      "validacion": "Revisión de los pasos y su orden por los especialistas; concordancia con la rutina real registrada por el profesional (ACT-20).",
+      "referencias": ["docs/education/act-18-mi-rutina.md"],
+      "rutinas": [
+        { "id": "dientes", "nombre": "Lavarse los dientes", "pasos": [{ "texto": "Tomar el cepillo", "recurso": "assets/picto/cepillo-de-dientes.png" }, { "texto": "Cepillar los dientes", "recurso": "assets/picto/dientes.png" }, { "texto": "Enjuagar la boca", "recurso": "assets/picto/vaso.png" }] },
+        { "id": "vestirse", "nombre": "Vestirse para salir", "pasos": [{ "texto": "Ponerse la playera", "recurso": "assets/picto/playera.png" }, { "texto": "Ponerse el pantalón", "recurso": "assets/picto/pantalon.png" }, { "texto": "Ponerse los calcetines", "recurso": "assets/picto/calcetin.png" }, { "texto": "Ponerse los zapatos", "recurso": "assets/picto/zapato.png" }] },
+        { "id": "comer", "nombre": "Hora de comer", "pasos": [{ "texto": "Lavarse las manos", "recurso": "assets/picto/jabon.png" }, { "texto": "Servir en el plato", "recurso": "assets/picto/plato.png" }, { "texto": "Comer con la cuchara", "recurso": "assets/picto/cuchara.png" }, { "texto": "Tomar del vaso", "recurso": "assets/picto/vaso.png" }] },
+        { "id": "dormir", "nombre": "Antes de dormir", "pasos": [{ "texto": "Ponerse la pijama", "recurso": "assets/picto/playera.png" }, { "texto": "Lavarse los dientes", "recurso": "assets/picto/cepillo-de-dientes.png" }, { "texto": "Acostarse en la almohada", "recurso": "assets/picto/almohada.png" }] }
+      ],
+      "distractores": [{ "texto": "Subirse a la bicicleta", "recurso": "assets/picto/bicicleta.png" }, { "texto": "Jugar con el camión", "recurso": "assets/picto/camion.png" }],
+      "revision": { "cervantes": null, "gonzalez": null }
+    },
+    {
+      "id": "ACT-19",
+      "version": "0.1.0",
+      "nombre": "Elige y pide",
+      "tipo": "eleccion",
+      "estado": "prototipo",
+      "habilidades": ["HAB-CE-01", "HAB-AU-01"],
+      "objetivo": "Ofrecer al niño elegir entre opciones y pedir con un pictograma, y registrar sus elecciones y cómo las comunicó.",
+      "fundamentacion": "Comunicación aumentativa y alternativa (PECS, dispositivos generadores de voz) con evidencia para la comunicación funcional en niños mínimamente verbales, con calidad de estudios variable (búsquedas del proyecto, oct 2026).",
+      "instrucciones": "Aparecen de 2 a 4 pictogramas de cosas que el adulto tiene a la mano. El niño elige. Si la voz está encendida, la tableta dice la petición. El adulto entrega lo elegido.",
+      "materiales": "Pictogramas del banco; el adulto tiene los objetos reales.",
+      "respuesta": "Cualquier forma válida: tocar el pictograma; dos interruptores (pasar y elegir, sin temporizador); o el adulto registra la elección que el niño hizo señalando, hablando, con señas o con su dispositivo.",
+      "correccion": "No hay respuesta correcta. No tiene precisión ni criterio de dominio y el motor no la usa para la dificultad.",
+      "bandas": [
+        { "id": "B1", "opciones": 2, "frase": false, "descripcion": "2 opciones." },
+        { "id": "B2", "opciones": 3, "frase": false, "descripcion": "3 opciones." },
+        { "id": "B3", "opciones": 4, "frase": false, "descripcion": "4 opciones." },
+        { "id": "B4", "opciones": 4, "frase": true, "descripcion": "Frase «Quiero» + objeto: el niño toca «Quiero» y después el objeto." }
+      ],
+      "adaptaciones": ["Voz encendida o apagada", "Dos interruptores", "Registro por el adulto", "Menos opciones"],
+      "finalizacion": "Cuando el niño ya no quiere elegir o el adulto termina; nunca se insiste.",
+      "registro": ["opciones", "elegido", "modalidad", "frase_completa", "entregado", "detenida", "variante", "version"],
+      "indicadores": "Elecciones registradas y forma de comunicación usada. Lectura no permitida: «Prefiere X» (una elección no es una preferencia estable).",
+      "validacion": "Revisión del vocabulario y de las modalidades; concordancia con la comunicación observada fuera de la tableta.",
+      "referencias": ["docs/education/act-19-elige-y-pide.md"],
+      "conjuntos": [
+        { "id": "comida", "nombre": "Comida", "opciones": [{ "texto": "manzana", "recurso": "assets/picto/manzana.png" }, { "texto": "plátano", "recurso": "assets/picto/platano.png" }, { "texto": "galleta", "recurso": "assets/picto/galleta.png" }, { "texto": "leche", "recurso": "assets/picto/leche.png" }] },
+        { "id": "juego", "nombre": "Juego", "opciones": [{ "texto": "carro", "recurso": "assets/picto/carro.png" }, { "texto": "tren", "recurso": "assets/picto/tren.png" }, { "texto": "camión", "recurso": "assets/picto/camion.png" }, { "texto": "avión", "recurso": "assets/picto/avion.png" }] }
+      ],
+      "revision": { "cervantes": null, "gonzalez": null }
+    },
+    {
+      "id": "ACT-20",
+      "version": "0.1.0",
+      "nombre": "Lo uso en mi día",
+      "tipo": "registro",
+      "estado": "prototipo",
+      "habilidades": ["HAB-AF-01"],
+      "objetivo": "Registrar oportunidades de generalización: cuándo y dónde el niño usó fuera de la tableta una habilidad trabajada.",
+      "fundamentacion": "La generalización a la vida diaria es el resultado que importa y la tableta no la mide (Catálogo 7.3; marco de actividades).",
+      "instrucciones": "El profesional registra, o transcribe lo que reporta la familia o el docente, con la habilidad, el contexto, la situación, el apoyo, la observación, la fuente, la fecha y el tipo de evidencia.",
+      "materiales": "Ninguno en pantalla para el niño.",
+      "respuesta": "No aplica: es un registro del adulto.",
+      "correccion": "No aplica. Es una observación, no una medición estandarizada.",
+      "bandas": [],
+      "adaptaciones": [],
+      "finalizacion": "No aplica.",
+      "registro": ["habilidad", "contexto", "situacion", "apoyo", "observacion", "fuente", "fecha", "evidencia"],
+      "indicadores": "Número de contextos con uso registrado por habilidad, separado por fuente. Lectura no permitida: tratarlo como puntuación.",
+      "validacion": "Acuerdo entre la fuente familiar y la observación del profesional cuando ambas existan.",
+      "referencias": ["docs/education/act-20-lo-uso-en-mi-dia.md"],
+      "revision": { "cervantes": null, "gonzalez": null }
+    }
+  ]
+}
