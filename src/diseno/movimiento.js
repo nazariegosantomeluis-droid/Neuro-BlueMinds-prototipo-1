@@ -37,20 +37,12 @@ export function revelar(elementos, { paso = 40, desde = 8 } = {}) {
   [...elementos].slice(0, 24).forEach((el, k) => anima(el, [{ opacity: 0, transform: `translateY(${desde}px)` }, { opacity: 1, transform: 'none' }], { delay: Math.min(k * paso, 360) }));
 }
 
-// Contador: el número llega a su valor (el texto final se pone antes, para lectores de pantalla).
+// Cifras: se muestran directamente con su valor final, sin contar desde cero. Un contador animado
+// enseña valores intermedios que nunca se midieron (etapa 2, decisión E2-05). La función se conserva
+// para que las pantallas que la llaman sigan igual.
 export function contar(el, final, { decimales = 0, sufijo = '' } = {}) {
   if (!el) return;
-  const texto = `${Number(final).toFixed(decimales)}${sufijo}`;
-  el.textContent = texto;
-  if (movimientoReducido(el.ownerDocument) || !globalThis.requestAnimationFrame || !Number.isFinite(final)) return;
-  const inicio = performance.now();
-  const paso = (t) => {
-    const f = Math.min(1, (t - inicio) / DURACION.lento);
-    const e = 1 - (1 - f) ** 3;
-    el.textContent = f < 1 ? `${(final * e).toFixed(decimales)}${sufijo}` : texto;
-    if (f < 1) requestAnimationFrame(paso);
-  };
-  requestAnimationFrame(paso);
+  el.textContent = Number.isFinite(Number(final)) ? `${Number(final).toFixed(decimales)}${sufijo}` : `${final}${sufijo}`;
 }
 
 // Línea que se dibuja (gráficas de evolución): muestra la dirección del tiempo.

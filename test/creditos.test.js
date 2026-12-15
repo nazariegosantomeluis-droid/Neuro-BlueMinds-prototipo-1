@@ -41,6 +41,12 @@ test('la marca y las tipografías tienen su fila de licencia y el texto de la OF
     assert.equal(filas.get(`assets/fonts/${f}`)?.licencia, 'SIL Open Font License 1.1', f);
   }
   assert.match(leer('assets/fonts/OFL.txt'), /SIL OPEN FONT LICENSE/i);
+  // Etapa 3, lote L1: Atkinson Hyperlegible, con su propia licencia.
+  for (const f of ['atkinson-hyperlegible-latin-400-normal.woff2', 'atkinson-hyperlegible-latin-700-normal.woff2', 'OFL-atkinson-hyperlegible.txt']) {
+    assert.equal(filas.get(`assets/fonts/${f}`)?.licencia, 'SIL Open Font License 1.1', f);
+  }
+  assert.match(leer('assets/fonts/OFL-atkinson-hyperlegible.txt'), /Braille Institute/);
+  assert.match(leer('assets/fonts/OFL-atkinson-hyperlegible.txt'), /SIL Open Font License/i);
   // Roca Two y More Sugar no se distribuyen: solo se usan si están instaladas (local()).
   const css = leer('src/styles.css');
   for (const familia of ['Roca Two', 'More Sugar']) {

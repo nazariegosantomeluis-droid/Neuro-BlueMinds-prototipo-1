@@ -99,3 +99,10 @@ test('DISP-20: gráficas y redes visibles desde el perfil del niño y desde la s
   assert.match(leer('src/app.js'), /renderPanel\(app, \{ state, ensayos: ensayosHistoricos, resumenes: \(\) => resumenes\.rows\(\), clinico: !enEstudio\(\)/);
   assert.match(leer('src/modelos/modelos-pantalla.js'), /if \(ctx\.ir === 'red'\) \(app\.querySelector\('\[data-modelo="red"\]'\) \?\? app\.querySelector\('#mod-global'\)\)\?\.scrollIntoView/);
 });
+
+test('Gráficas y redes: cada tesela pone el título arriba y la descripción debajo (lote L1, tableta en vertical)', () => {
+  const perfil = graficasYRedesHTML('DN-01');
+  assert.equal((perfil.match(/class="nb-tesela nb-tesela-sin-icono"/g) ?? []).length, 3);
+  assert.match(perfil, /<strong class="nb-tesela-titulo">Evolución por habilidad<\/strong>/);
+  assert.match(leer('src/diseno/sistema.css'), /\.nb-tesela-sin-icono \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+});

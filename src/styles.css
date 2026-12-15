@@ -41,6 +41,23 @@
   src: url('../assets/fonts/noto-serif-latin-700-normal.woff2') format('woff2');
 }
 
+/* Atkinson Hyperlegible (Braille Institute, SIL OFL 1.1): texto y títulos de las pantallas del adulto
+   desde la etapa 3 (lote L1, concepto A «Sereno»). Distingue I, l, 1, O y 0, que aparecen en los
+   códigos (ACT-01, B2, A-07). No se usa en la pantalla del niño. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+}
 /* Roca Two y More Sugar: solo local(), la copia instalada en la computadora. Si no está
    instalada, el navegador pasa a la siguiente tipografía de la lista, sin pedir archivos.
    De Roca Two se usa solo la Bold, en títulos y lema. */
@@ -68,17 +85,19 @@
      las listas agrupadas de iPadOS: fondo gris muy claro, tarjetas blancas sin sombra y un solo color
      de acción, el azul 7700 C de la marca. Los títulos van en negro, no en azul: el color queda para
      lo que se toca. Todo texto tiene un contraste de al menos 4.5 a 1 con su fondo. */
-  --fondo: #f5f5f7;
+  /* Concepto A «Sereno» (etapa 3, lote L1; docs/propuesta/propuesta.md, B.1). test/contraste.test.js
+     comprueba cada par contra su mínimo de WCAG. */
+  --fondo: #f5f7f9;
   --tarjeta: #ffffff;
-  --texto: #1d1d1f;
-  --titulo: #1d1d1f;
-  --suave: #6e6e73;
-  --borde: #e5e5ea;
-  --borde-campo: #86868b; /* contorno de campos y casillas: 3 a 1 o más */
+  --texto: #14212b;
+  --titulo: #14212b;
+  --suave: #4a5866;
+  --borde: #dce3e9;
+  --borde-campo: #7a8896; /* contorno de campos y casillas: 3 a 1 o más */
   --acento: #16587b; /* azul 7700 C: botones principales, enlaces, pestaña activa */
   --acento-fuerte: #0f4561;
   --acento-texto: #ffffff;
-  --acento-suave: #e8f0f5;
+  --acento-suave: #e6eff4;
   --acento-presionado: #d3e4ee;
   /* Solo decoración (íconos): no se usa para texto ni botones. */
   --marca-2: #84b3ce; /* azul claro 2169 C */
@@ -86,11 +105,11 @@
   --aviso-borde: #d89a1c;
   --problema: #b3261e;
   --problema-suave: #fdeceb;
-  --barra: rgba(245, 245, 247, 0.78); /* barra superior translúcida */
+  --barra: rgba(245, 247, 249, 0.82); /* barra superior translúcida */
   --separador: rgba(60, 60, 67, 0.18);
-  --relleno-control: #e9e9ee; /* riel de los controles segmentados */
-  --fuente-texto: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', system-ui, Roboto, 'Noto Sans', sans-serif;
-  --fuente-titulos: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', system-ui, Roboto, 'Noto Sans', sans-serif;
+  --relleno-control: #e6ebf0; /* riel de los controles segmentados */
+  --fuente-texto: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'Noto Sans', sans-serif;
+  --fuente-titulos: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'Noto Sans', sans-serif;
   /* More Sugar solo para el nombre «AutiPal» dentro de un texto, como en el manual. */
   --fuente-nombre: 'More Sugar', var(--fuente-texto);
 
@@ -166,26 +185,26 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #000000;
-    --tarjeta: #1c1c1e;
-    --texto: #f5f5f7;
-    --titulo: #f5f5f7;
-    --suave: #a1a1a6;
-    --borde: #2c2c2e;
-    --borde-campo: #8e8e93;
+    --fondo: #0f151a;
+    --tarjeta: #172028;
+    --texto: #e7edf2;
+    --titulo: #e7edf2;
+    --suave: #a9b6c1;
+    --borde: #26323c;
+    --borde-campo: #6e7d8a;
     --acento: #84b3ce; /* azul claro 2169 C: en oscuro, el azul de la marca que se lee */
     --acento-fuerte: #a9cde3;
-    --acento-texto: #04141d;
-    --acento-suave: #16303e;
-    --acento-presionado: #1f4253;
+    --acento-texto: #06141c;
+    --acento-suave: #1b2f3b;
+    --acento-presionado: #23404f;
     --marca-2: #5c93b5;
     --aviso: #2e2512;
     --aviso-borde: #d29a2c;
     --problema: #ff8f85;
     --problema-suave: #3a1b18;
-    --barra: rgba(22, 22, 24, 0.78);
-    --separador: rgba(84, 84, 88, 0.6);
-    --relleno-control: #2c2c2e;
+    --barra: rgba(15, 21, 26, 0.82);
+    --separador: rgba(110, 125, 138, 0.55);
+    --relleno-control: #22303a;
     --fondo-nino: #1e2023;
     /* Los pictogramas tienen trazo negro: su fondo es claro también en tema oscuro. */
     --opcion-fondo: #e4e4e1;

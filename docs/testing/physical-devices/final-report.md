@@ -147,3 +147,40 @@ Todo esto es **emulado**. En la Galaxy Tab A9+ física hay que medir la carga y 
 
 Ninguna incidencia nueva. La suite sigue en verde: no se tocó código de la aplicación.
 
+## 9. Etapa 3, lote L1: tokens del concepto A, Atkinson Hyperlegible y movimiento (15 de diciembre de 2026)
+
+Luis aprobó la propuesta con sus cinco decisiones: concepto A, la familia solo ve participación en el estudio, el perfil de familia vive en la tableta de la clínica, se usa Atkinson Hyperlegible y los lotes van en orden.
+
+**Qué cambió:**
+- Los tokens actuales de `src/styles.css` y `src/diseno/sistema.css` tienen los valores del concepto A, en claro y en oscuro. No se creó un segundo sistema.
+- El texto del adulto usa Atkinson Hyperlegible, servida desde `assets/fonts`, con su licencia OFL y su fila en `items/licencias.csv`.
+- **Hallazgo corregido:** el ajuste propio «Reducir movimiento» solo ponía en cero las duraciones de la capa Sinapsis. Las transiciones de `styles.css` seguían activas, porque solo las apagaba la preferencia del sistema operativo. Ahora el ajuste lo apaga todo.
+- `contar()` ya no anima cifras: muestra el valor final (decisión E2-05).
+- En la tableta en vertical, las teselas de «Gráficas y redes» partían el texto palabra por palabra; ahora el título va arriba y la descripción debajo.
+
+**Pruebas nuevas:**
+- `contraste.test.js`: 13 pares por tema contra su mínimo de WCAG; los colores del niño, intactos.
+- `estimulos-cm.test.js`: huella de las 101 declaraciones con `var(--cm)` de antes del rediseño, objetivo de 2,5 cm y opciones de 2 a 4 cm.
+- `movimiento.test.js`.
+- Una más en `hallazgos-tableta.test.js`, y `creditos.test.js` ampliada.
+- Se comprobó que las pruebas de contraste y de centímetros **fallan** si se altera un color o un tamaño, y vuelven a pasar al revertirlo.
+
+**Verificado en emulación** (perfil de la Galaxy Tab A9+, 1280 × 800 y 800 × 1280 a DPR 1,5, y escritorio de 1440 px; temas claro y oscuro):
+- axe, WCAG 2.1 AA: 0 violaciones en las siete pantallas.
+- 0 errores de consola y 0 desbordes en las 21 rutas.
+- Con «Reducir movimiento», 0 animaciones vivas y 0 transiciones calculadas en Inicio, Actividades y Evolución.
+
+**Rendimiento, emulado** (4G lento y CPU ×4; mediana de 4 repeticiones, antes y después):
+
+| Medida | Antes | Después |
+| --- | --- | --- |
+| Primera carga | 20,2 s | 20,0 s |
+| Bytes | 4 362 672 | 4 400 673 (+0,87 %) |
+| Suma de las 7 navegaciones | 1453 ms | 1325 ms |
+
+Ninguna navegación empeora más de un 10 %; la de Panel es la que más sube (+9 %).
+
+**Queda para la Galaxy Tab A9+ física:** cómo se ve Atkinson en la pantalla real, los colores del tema oscuro con el brillo de la tableta, la autoprueba después del cambio y TalkBack.
+
+Suite: **838 de 838**.
+

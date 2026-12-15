@@ -9,11 +9,11 @@
   /* Superficies: lienzo, panel y panel elevado. */
   --nb-lienzo: var(--fondo);
   --nb-panel: var(--tarjeta);
-  --nb-panel-2: #f9fafc;
+  --nb-panel-2: #f8fafb;
   --nb-tinta: #0d2a3b; /* azul muy oscuro para el instrumento científico (fondo del mapa) */
   --nb-tinta-texto: #e8f0f5;
   --nb-tinta-suave: #a9c3d3;
-  --nb-linea: #d9e2e9;
+  --nb-linea: #dce3e9;
   --nb-linea-fuerte: #9fb3c2;
 
   /* Profundidad: tres niveles, sombras azuladas y suaves. */
@@ -40,10 +40,10 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --nb-panel-2: #1f2326;
+    --nb-panel-2: #1c2730;
     --nb-tinta: #0a1c27;
-    --nb-linea: #34393e;
-    --nb-linea-fuerte: #5a636b;
+    --nb-linea: #2b3843;
+    --nb-linea-fuerte: #5c6b78;
     --nb-dato: #84b3ce;
     --nb-dato-banda: rgba(132, 179, 206, 0.2);
     --nb-dato-2: #a9c3d3;
@@ -68,6 +68,22 @@
   --nb-rapido: 0ms;
   --nb-medio: 0ms;
   --nb-lento: 0ms;
+}
+
+/* El ajuste propio «Reducir movimiento» apaga todo lo animado, igual que la preferencia del sistema
+   (styles.css): transiciones, animaciones CSS, desplazamiento suave y transiciones entre vistas.
+   Antes de la etapa 3 solo ponía en cero las duraciones de esta capa (hallazgo del lote L1). */
+:root[data-movimiento='reducido'] *,
+:root[data-movimiento='reducido'] *::before,
+:root[data-movimiento='reducido'] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+:root[data-movimiento='reducido']::view-transition-group(*),
+:root[data-movimiento='reducido']::view-transition-old(*),
+:root[data-movimiento='reducido']::view-transition-new(*) {
+  animation: none !important;
 }
 
 /* ---------- Componentes ---------- */
@@ -471,6 +487,11 @@
 .nb-tesela span {
   color: var(--suave);
   font-size: var(--letra-chica);
+}
+/* Tesela sin icono (bloque «Gráficas y redes»): título arriba y descripción debajo, a todo el ancho.
+   Con dos columnas, en una tableta en vertical el texto se partía palabra por palabra (lote L1). */
+.nb-tesela-sin-icono {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* ---------- Lista de elementos (pendientes, actividad reciente, sesiones) ---------- */
@@ -1062,4 +1083,9 @@ html[data-contraste='alto'] .adulto a {
    normal. Dentro de un formulario en rejilla (con gap) ese margen la encimaba sobre los botones. */
 :is(.formulario-motor, [data-generar], .ficha-manual) > .acciones + .ayuda {
   margin-top: 0;
+}
+
+/* Separación entre el bloque «Gráficas y redes» y lo que sigue (lote L1). */
+.graficas-redes {
+  margin-bottom: var(--esp-4);
 }

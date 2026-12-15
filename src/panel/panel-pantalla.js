@@ -95,7 +95,7 @@ function fichaDeLaSesion(historial, k, state) {
 // Este bloque las reúne en el perfil del niño (el panel) y en la vista de cada sesión.
 export function graficasYRedesHTML(codigo, { enSesion = false } = {}) {
   const c = encodeURIComponent(codigo);
-  const tesela = (href, titulo, linea, dato) => `<a class="nb-tesela" href="${href}" data-grafica="${dato}"><span class="nb-tesela-titulo">${titulo}</span><span class="nb-tesela-linea">${linea}</span></a>`;
+  const tesela = (href, titulo, linea, dato) => `<a class="nb-tesela nb-tesela-sin-icono" href="${href}" data-grafica="${dato}"><strong class="nb-tesela-titulo">${titulo}</strong><span class="nb-tesela-linea">${linea}</span></a>`;
   return `<section class="nb-seccion graficas-redes" aria-labelledby="graficas-titulo" data-graficas-redes>
     <header><h2 id="graficas-titulo">Gráficas y redes</h2></header>
     <div class="nb-mosaico">
