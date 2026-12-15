@@ -1,6 +1,13 @@
 # Propuesta de la etapa 2: AutiPal como recorrido guiado
 
-**Estado:** propuesta para la aprobación de Luis Nazariego Santome. **No está implementada.** Nada de esto cambia la aplicación hasta que se apruebe y se haga por lotes (sección E).
+**Estado:** **aprobada por Luis el 15 de diciembre de 2026**, con estas decisiones de la sección 0:
+- Concepto A.
+- En el estudio, la familia solo ve participación.
+- El perfil de familia vive en la tableta de la clínica.
+- Se usa Atkinson Hyperlegible.
+- Los lotes van en orden.
+
+Se implementa por lotes (sección E). Luis pidió además más modelos que robustezcan cada decisión y propuestas para distinguir a AutiPal: están en `innovacion.md`, y los lotes L10 a L13 se agregaron a la sección E.
 **Rama:** `revision-especialistas`. **Fecha:** 15 de diciembre de 2026.
 **Archivos de esta propuesta:**
 
@@ -391,6 +398,10 @@ Cada lote es un commit (o dos) en `revision-especialistas`, con sus pruebas, la 
 | L6 · Visualizaciones | `nb-serie`, red de indicadores dibujada, línea de tiempo de bandas | Tabla equivalente para lector de pantalla; frases solo de R15 y R17 | Medio |
 | L7 · Catálogo de modelos | Vista de usuarios con 18 componentes; vista de especialistas con los 27 | Ningún componente `ninguno` aparece en la vista de usuarios | Bajo |
 | L8 · Vista de familia | Resumen con plantillas cerradas, registro y ACT-20 | La familia no ve modelos, recomendaciones ni otro niño; en el estudio, solo participación | Medio |
+| L10 · Robustez de la decisión (MOD-28) | Margen, sensibilidad a la previa y predicción beta-binomial en cada recomendación de dificultad o apoyo. **Hecho** | `robustez.test.js` (resultados cerrados y escenario ficticio E4) | Bajo |
+| L11 · Calibración del motor (MOD-29) | Comparar lo observado con el intervalo predicho | Proporción dentro del intervalo con datos sintéticos de calibración conocida | Bajo |
+| L12 · Concordancia de evidencia | Lo que dicen MOD-03, 07, 08 y 12 junto a cada recomendación, sin cambiarla | Ningún modelo descriptivo entra en `modelos` (R7) | Medio |
+| L13 · Caso único | Fases A y B con inicio aleatorizado, prueba de aleatorización y Tau-U | Resultados contra ejemplos publicados; revisión de especialistas y ética | Alto |
 | L9 · Movimiento y cierre | View Transitions, dibujo de gráficas, pase emulado completo (tabletas, computadoras, axe, sin conexión), medición contra la línea base y documentación | Las de la sección C, más la comparación de rendimiento | Bajo |
 
 Cada lote actualiza `issues.md`, `protocol.md` y `final-report.md` cuando corresponde, y separa lo verificado en emulación de lo que queda para la tableta.

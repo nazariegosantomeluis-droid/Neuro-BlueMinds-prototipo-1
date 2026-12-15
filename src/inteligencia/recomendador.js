@@ -6,6 +6,7 @@
 // Son para la SESIÓN SIGUIENTE y las decide el profesional; dentro de la sesión, la única adaptación
 // automática sigue siendo la regla C8 con su envolvente C9, sin cambios. Ninguna recomendación sale
 // de comparar al niño con otros niños: solo se usa su propio historial.
+import { robustezDificultad } from './robustez.js';
 import { sha256 } from '../huella.js';
 import { PARAMETROS_MOTOR as M, VERSION_MOTOR, huellaDelMotor, dato } from './parametros.js';
 import { REGLAS, aplicarReglas } from './reglas.js';
@@ -53,7 +54,10 @@ export function nueva(campos) {
 function deActividad(d, ficha, ultimaSesion) {
   const out = [];
   const bandas = (ficha?.bandas ?? []).map((b) => b.id);
-  const comun = { actividad: d.actividad, banda: d.banda, bandas, datos: d.datos, ancla: ultimaSesion };
+  // MOD-28 (lote L10): qué tan firme es la decisión de precisión. Describe; no entra en «modelos»
+  // porque no respalda la recomendación (R7) ni la cambia.
+  const robustez = robustezDificultad(d);
+  const comun = { actividad: d.actividad, banda: d.banda, bandas, datos: d.datos, ancla: ultimaSesion, ...(robustez.disponible ? { robustez } : {}) };
   const evaluar = (que) => ({ criterio: que, sesiones: M.evaluacion.sesiones, medida: 'precision_sin_apoyo_y_omisiones' });
   if (d.estado === 'calidad_baja')
     out.push(nueva({ ...comun, regla: 'REC-07', tipo: 'datos', que: `Revisar las condiciones de la sesión antes de decidir sobre ${d.actividad}: calibración de la pantalla, autoprueba de la tableta y entorno; repetir la banda ${d.banda}.`, porque: d.razones.join(' '), evidencia: REGLAS_RECOMENDACION['REC-07'].fundamento, incertidumbre: incertidumbre('alta', 'Con calidad baja no se sabe si el desempeño refleja la tarea o un problema de la sesión.'), esperado: 'Una sesión con calidad de 0.80 o más.', evaluacion: evaluar('La calidad de la sesión siguiente es de 0.80 o más.'), modelos: ['MOD-25'] }));

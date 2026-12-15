@@ -2,7 +2,7 @@
 
 Etapa 7 (motor de inteligencia adaptativa). **Este archivo lo genera `node tools/catalogo-ampliado.mjs` desde `src/inteligencia/registro-modelos.js`; no se edita a mano.** `test/inteligencia.test.js` comprueba que cada componente del registro esté aquí.
 
-Amplía el catálogo de la etapa 4 (`docs/modelos/catalogo.md`, los 12 modelos del anexo M, con sus diez campos) a 27 componentes evaluados. Que un componente esté en la lista **no** quiere decir que se use: la lista también registra lo que se evaluó y se descartó, y por qué.
+Amplía el catálogo de la etapa 4 (`docs/modelos/catalogo.md`, los 12 modelos del anexo M, con sus diez campos) a 28 componentes evaluados (27 hasta la etapa 2; MOD-28 se agregó en la etapa 3, lote L10). Que un componente esté en la lista **no** quiere decir que se use: la lista también registra lo que se evaluó y se descartó, y por qué.
 
 ## Reglas comunes
 
@@ -18,7 +18,7 @@ Amplía el catálogo de la etapa 4 (`docs/modelos/catalogo.md`, los 12 modelos d
 | Estado | Componentes |
 | --- | --- |
 | Implementado en el motor adaptativo | 8 |
-| Implementado (cálculo y prueba sintética), visible en #modelos | 10 |
+| Implementado (cálculo y prueba sintética), visible en #modelos | 11 |
 | Estructura lista; espera datos reales para estimarse | 4 |
 | Diseñado y documentado; no implementado | 4 |
 | Evaluado y descartado por ahora | 1 |
@@ -547,3 +547,25 @@ Componentes que el motor usa para recomendar: MOD-17, MOD-18, MOD-19, MOD-20, MO
 | Incertidumbre | Probabilidades posteriores por ensayo. |
 | Validación | Contra los episodios marcados. |
 | Limitaciones | Riesgo de leer «atención» donde hay otra cosa; no se implementa hasta cumplir la sección 6.3 del plan de evolución. |
+
+### MOD-28. Robustez de la decisión de dificultad
+
+| Campo | Contenido |
+| --- | --- |
+| Estado | Implementado (cálculo y prueba sintética), visible en #modelos |
+| Uso | Solo describe: no recomienda |
+| Tipo | Educativo |
+| Módulo | `src/inteligencia/robustez.js` |
+| Problema que resuelve | ¿Qué tan firme es la decisión de precisión de MOD-20? ¿Cambiaría con pocas respuestas más o con otra previa? |
+| Fundamento | Análisis de sensibilidad bayesiano: margen hasta el umbral de certeza, cuatro previas Beta enteras (uniforme, escéptica, inclinada hacia abajo e inclinada hacia arriba) y predicción beta-binomial posterior de las próximas 10 respuestas (Gelman et al., 2013). |
+| Datos necesarios | Los mismos de MOD-20: aciertos y errores sin apoyo en la banda. |
+| Tamaño mínimo | El de MOD-20 (12 respuestas). |
+| Supuestos | Ensayos intercambiables dentro de la banda; las cuatro previas cubren supuestos razonables. |
+| Entrenamiento | No aplica. |
+| Calibración | La predicción se compara después con lo observado (calibración del motor, lote L11). |
+| Incertidumbre | Es en sí un análisis de la incertidumbre: margen, previas e intervalo predictivo del 80 %. |
+| Validación | Prueba técnica con resultados cerrados (beta-binomial uniforme = 1/11). En el piloto: proporción de bloques cuyo resultado cae dentro del intervalo predictivo. |
+| Limitaciones | Solo analiza la precisión: las omisiones, el apoyo, la tendencia y la calidad que MOD-20 también usa quedan fuera. No cambia la recomendación ni la respalda (R7). No describe una capacidad del niño. |
+
+**Hallazgo al implementarlo (15 de diciembre de 2026).** Con la ventana de 20 respuestas, el umbral alto de cada banda y la certeza de 0,8, toda decisión «parece fácil» queda a 1 o 2 errores de cambiar, con 2, 3, 4 o 6 opciones (`test/robustez.test.js`). Subir exige casi todo acierto: es prudencia del motor, no un error. Se lleva a la revisión de especialistas, que deben decidir si esa prudencia es la deseada o si conviene otra ventana.
+

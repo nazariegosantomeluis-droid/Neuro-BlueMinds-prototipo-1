@@ -117,12 +117,13 @@ test('biblioteca educativa: lo experimental se distingue y las compuertas de ACT
   for (const campo of ['Habilidad', 'Complejidad', 'Adaptaciones', 'Materiales', 'Variantes', 'Revisión', 'Procedencia']) assert.match(h, new RegExp(`<dt>${campo}</dt>`));
 });
 
-test('catálogo de modelos: 27 componentes, ninguno validado con niños, ningún exploratorio recomienda', () => {
-  assert.equal(MODELOS.length, 27);
+test('catálogo de modelos: 28 componentes, ninguno validado con niños, ningún exploratorio recomienda', () => {
+  // 27 hasta la etapa 2; MOD-28 (robustez de la decisión, lote L10) es descriptivo y no recomienda.
+  assert.equal(MODELOS.length, 28);
   assert.ok(!MODELOS.some((m) => m.tipo === 'exploratorio' && m.uso === 'recomendaciones'));
   const h = catalogoModelosHTML();
-  assert.equal((h.match(/data-modelo=/g) ?? []).length, 27);
-  assert.equal((h.match(/No validado con niños/g) ?? []).length, 27);
+  assert.equal((h.match(/data-modelo=/g) ?? []).length, 28);
+  assert.equal((h.match(/No validado con niños/g) ?? []).length, 28);
   assert.match(h, /Validados con niños<\/dt><dd class="nb-kpi-valor">0</);
   assert.equal((h.match(new RegExp(USO_MODELO.recomendaciones, 'g')) ?? []).length - 1, MODELOS.filter((m) => m.uso === 'recomendaciones').length, 'la etiqueta solo en los que recomiendan (más la opción del filtro)');
   for (const campo of ['Propósito', 'Datos', 'Requisitos', 'Funcionamiento', 'Resultado', 'No puede concluir', 'Implementación', 'Validación']) assert.match(h, new RegExp(`<dt>${campo}</dt>`));

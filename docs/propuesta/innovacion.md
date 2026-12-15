@@ -1,0 +1,76 @@
+# Propuestas para que AutiPal se distinga, y modelos que robustecen cada decisión
+
+**Estado:** propuesta (etapa 3), pedida por Luis el 15 de diciembre de 2026. Lo implementado se marca como tal; lo demás espera aprobación por lotes.
+**Regla que no cambia:** no se afirma que AutiPal sea superior a otra plataforma sin un estudio que lo muestre. Este documento dice **en qué** podría distinguirse y **cómo demostrarlo**.
+
+## 1. Dónde está el hueco
+
+**Lo que se puede saber de otras plataformas desde fuera.** Jade («Learning Through Play») se describe en su ficha de la App Store y en HundrED así:
+- Miles de juegos de emparejamiento y memoria.
+- Informes de «atención, motivación, impulsividad» y desarrollo cognitivo.
+- Juego adaptativo, sin decir cómo se adapta.
+- Se llama a sí misma «basada en evidencia», sin citar estudios.
+
+Esto describe su comunicación pública, no la calidad de su producto, que no evaluamos.
+
+De «Tekne» y «Trecken» no encontré información pública verificable. No se comparan hasta tener una fuente.
+
+**Lo que dice la evidencia sobre la IA en intervenciones para el autismo.** Una revisión sistemática de 2026 (Akemoğlu et al., *Autism*, [doi:10.1177/13623613261470855](https://doi.org/10.1177/13623613261470855)) encontró 13 estudios:
+- Solo 2 cumplían los estándares del What Works Clearinghouse y 5 los cumplían con reservas.
+- Las fallas más comunes eran el control experimental, la fidelidad, la medición del resultado y la suficiencia de los datos.
+- La mayoría de las herramientas funcionaban con un adulto en el ciclo (*human-in-the-loop*).
+
+**El hueco, entonces,** no son más juegos ni más IA. Es **medición confiable, explicable y comprobable** con el profesional en el centro. Ahí AutiPal ya tiene ventaja de diseño:
+- Tiempo de respuesta por cuadro.
+- Estímulos calibrados en centímetros.
+- Calidad del dato.
+- Reglas explicables con incertidumbre.
+- Nada de inferir emociones ni atención.
+
+Las propuestas siguientes llevan esa ventaja más lejos.
+
+## 2. Modelos que robustecen cada decisión
+
+Principio: un modelo **no** decide por el profesional ni respalda una recomendación hasta pasar el camino de validación (`modelos-auditoria.md`, 3.2). Lo que sí puede hacer desde ya es **decir qué tan firme es cada decisión**, **qué esperar después** y **si el motor acierta en lo que espera**.
+
+| Lote | Componente | Qué hace | Estado |
+| --- | --- | --- | --- |
+| L10 | **MOD-28 · Robustez de la decisión** | Para cada recomendación de dificultad o apoyo dice tres cosas: con cuántas respuestas en contra cambiaría la decisión, si la decisión se sostiene con cuatro previas bayesianas distintas, y cuántos aciertos se esperan en las próximas 10 respuestas (intervalo del 80 %). Etiqueta «Margen estrecho» o «Margen amplio» | **Implementado**: `src/inteligencia/robustez.js`, 10 pruebas y el escenario ficticio E4 |
+| L11 | **MOD-29 · Calibración del motor** | Cuando llega la sesión siguiente, compara lo observado con el intervalo que predijo MOD-28. Con el tiempo responde: «¿el motor acierta en lo que espera?» (por ejemplo, 8 de cada 10 resultados dentro del intervalo del 80 %). Si se equivoca sistemáticamente, se ve antes de que nadie confíe en él | Propuesto. Esfuerzo bajo: usa MOD-26 y MOD-28 |
+| L12 | **Concordancia de evidencia** | En cada recomendación, una línea con lo que dicen los modelos descriptivos: tendencia (MOD-07), puntos de cambio (MOD-08), curva de adquisición (MOD-03) y red bayesiana de la sesión (MOD-12). Por ejemplo: «3 de 4 apuntan en el mismo sentido; MOD-08 marca un cambio hacia abajo hace 2 sesiones». No cambia la recomendación: le da al profesional una segunda lectura | Propuesto. Esfuerzo medio |
+| L13 | **Diseños de caso único dentro de AutiPal** | El único modo responsable de decir «esta estrategia funcionó con este niño». El terapeuta planea fases A (línea base) y B (estrategia) con inicio aleatorizado, y AutiPal analiza con la prueba de aleatorización y Tau-U, que combina el no solapamiento entre fases con la tendencia y corrige la tendencia de la línea base (Parker et al., 2011, [doi:10.1016/j.beth.2010.08.006](https://doi.org/10.1016/j.beth.2010.08.006)). Se ha usado con niños autistas mínimamente verbales y una aplicación de tableta (Saul y Norbury, 2021, [doi:10.3389/fpsyg.2021.621920](https://doi.org/10.3389/fpsyg.2021.621920)); allí el resultado fue nulo, y el diseño permitió decirlo con claridad. Convierte la comparación descriptiva de MOD-26 en una evaluación causal **dentro del niño** | Propuesto. Esfuerzo alto. Necesita revisión de especialistas y del comité de ética |
+| Después del piloto | MOD-12 como respaldo de REC-01; MOD-15 (previas jerárquicas de BKT); MOD-13 (logística) | Ver `modelos-auditoria.md`, 3.1 | Esperan datos con consentimiento |
+
+**Hallazgo de MOD-28 que conviene llevar a los especialistas.** Con la ventana de 20 respuestas, el umbral alto de cada banda y la certeza de 0,8, **toda** decisión «parece fácil» queda a 1 o 2 errores de cambiar, con cualquier número de opciones. Subir de banda exige casi todo acierto. Es prudencia, no un error, pero ahora se ve, y los especialistas pueden decidir si la quieren así.
+
+## 3. Propuestas de producto
+
+Ordenadas por la relación entre lo que aportan y lo que cuestan. Ninguna promete un efecto clínico.
+
+| # | Propuesta | Qué la hace distinta | Esfuerzo | Riesgo | Cómo se demuestra |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Certificado de medición por sesión** | Cada sesión lleva un sello verificable:<br>• pantalla calibrada (cm por px)<br>• autoprueba (Hz y cuadros perdidos)<br>• latencia táctil del modelo de tableta<br>• calidad del dato<br>• versión del motor y huella de las fichas<br>Un especialista sabe si puede confiar en una cifra antes de leerla. Casi todo existe ya: falta reunirlo en una vista y en la exportación | Bajo | Bajo | Revisión de especialistas; auditoría de exportaciones |
+| 2 | **«¿De dónde sale este número?»** | Desde cualquier cifra (una precisión, una banda, una recomendación), un toque lleva a los ensayos que la producen, con su hora, estímulo, respuesta y tiempo | Medio | Bajo | Prueba técnica: cada cifra reproduce su cálculo |
+| 3 | **Fiabilidad publicada** | En el piloto (abril a octubre de 2027), medir y publicar la fiabilidad test-retest (ICC) de cada indicador. La evidencia directa en tableta con niños pequeños autistas es limitada (ICC de 0,28 a 0,88, según el resumen del proyecto). Publicarla con preregistro sería una contribución en sí | Medio (está en el protocolo) | Medio: puede salir baja | Artículo preregistrado |
+| 4 | **Caso único integrado** (L13) | Ver la sección 2 | Alto | Medio | Estándares de diseño de caso único; revisión de especialistas |
+| 5 | **Calibración visible del motor** (L11) | El motor dice qué espera y después muestra si acertó. Es transparencia que se puede medir | Bajo | Bajo | Proporción de resultados dentro del intervalo |
+| 6 | **Ruta del niño y resumen para familias** | Ya aprobadas (L4, L5 y L8): recorrido guiado y lenguaje sencillo con plantillas cerradas, sin IA | Medio | Medio | Prueba de comprensión con familias |
+| 7 | **Puente a la vida diaria** | ACT-20 «Lo uso en mi día» en el perfil de familia: la familia registra dónde vio la habilidad y el mapa separa «en la tableta» de «en casa». Programa la generalización en lugar de esperarla (Stokes y Baer, 1977) | Medio | Medio: es observación, no medición | Revisión de especialistas; el piloto |
+| 8 | **Adaptación cultural verificable** | Estímulos fotografiados en contextos mexicanos, revisados por especialistas con índice de validez de contenido (CVI) por ítem, que ya existe en la revisión | Medio | Bajo | CVI por ítem |
+| 9 | **Privacidad como característica** | Sin nube por omisión, cifrado local, auditoría y la IA apagada salvo consentimiento por niño. Para escuelas y clínicas es un argumento de adopción concreto | Bajo (existe) | Bajo | Revisión legal (pendiente) |
+| 10 | **Exportación para investigación** | Exportar en el formato que usan los análisis de caso único y metaanálisis (series por fase con metadatos), para que otros puedan reanalizar | Bajo | Bajo | Que un tercero reproduzca un análisis |
+
+**Lo que propongo no hacer**, aunque otras plataformas lo anuncien:
+- Puntuaciones de «atención», «motivación» o «impulsividad» inferidas del juego.
+- Comparar niños entre sí.
+- Recompensas animadas en la pantalla del niño.
+- Un agente conversacional que hable con el niño.
+
+Todo eso choca con las reglas del proyecto y con la evidencia de la sección 0.1 de la propuesta.
+
+## 4. Orden sugerido
+
+1. **Seguir con L2 a L9**, tal como se aprobaron.
+2. **Intercalar L11** (calibración del motor) y **la propuesta 1** (certificado de medición), que son baratas y refuerzan la confianza en las cifras.
+3. **L12** (concordancia) después de L6, cuando ya estén los componentes de visualización.
+4. **L13** (caso único) en cuanto los especialistas y el comité de ética lo aprueben. Es la que más distinguiría a AutiPal y la que más cuidado necesita.

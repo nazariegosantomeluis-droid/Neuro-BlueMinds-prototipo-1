@@ -184,3 +184,21 @@ Ninguna navegación empeora más de un 10 %; la de Panel es la que más sube (+9
 
 Suite: **838 de 838**.
 
+## 10. Etapa 3, lote L10: robustez de cada decisión (MOD-28)
+
+A pedido de Luis («más modelos para robustecer cada decisión»), cada recomendación de dificultad o apoyo dice ahora qué tan firme es:
+- Cuántas respuestas en contra la cambiarían.
+- Si se sostiene con cuatro previas bayesianas distintas.
+- Cuántos aciertos se esperan en las próximas 10 respuestas.
+
+**No cambia ninguna recomendación ni la respalda** (uso «descriptivo»; R7 intacta).
+
+**Hallazgo:** con la ventana de 20 respuestas y la certeza de 0,8, toda decisión «parece fácil» queda a 1 o 2 errores de cambiar. Es prudencia del motor; se lleva a la revisión de especialistas.
+
+**Verificado:**
+- 10 pruebas, entre ellas la beta-binomial uniforme (1/11 exacto) y el escenario ficticio E4, cuyas recomendaciones REC-03 llevan el análisis.
+- Ninguna recomendación de datos lleva el análisis.
+- La demostración por defecto no produce recomendaciones de dificultad, así que la vista se comprobó con las pruebas de la ficha HTML y con el escenario E4.
+
+Las propuestas de producto y los lotes L11 a L13 están en `docs/propuesta/innovacion.md`.
+

@@ -8,7 +8,7 @@
 | Uso en el registro | Estado | Cuántos | Componentes |
 | --- | --- | --- | --- |
 | `recomendaciones` (respaldan el motor) | `motor` | 8 | MOD-17, 18, 19, 20, 21, 22, 25 y 26 |
-| `descriptivo` (solo describen) | `implementado` | 10 | MOD-01 a 08, 10 y 12 |
+| `descriptivo` (solo describen) | `implementado` | 11 | MOD-01 a 08, 10, 12 y 28 (MOD-28, agregado en el lote L10) |
 | `descriptivo` | `requiere_datos` | 3 | MOD-09, 11 y 13 |
 | `ninguno` | `documentado` | 4 | MOD-14, 15, 23 y 27 |
 | `ninguno` | `descartado` | 1 | MOD-16 |
@@ -39,6 +39,7 @@ En la columna «¿Alimenta el motor?», «Sí» significa que el componente apar
 | MOD-07 | Tendencia con filtro de Kalman | No | 4 sesiones de un indicador | Ninguna; alimenta la gráfica de evolución | Se queda |
 | MOD-08 | Puntos de cambio | No | 3 sesiones por tramo | Ninguna; marca dónde cambió el nivel | Se queda |
 | MOD-10 | Red de indicadores | No | 15 sesiones | Ninguna; exploratoria | Se queda y se dibuja como red (B.6) |
+| MOD-28 | Robustez de la decisión de dificultad (lote L10) | No: describe junto a REC-02 a REC-06 sin entrar en `modelos` | Los mismos de MOD-20 | Ninguna automática; dice qué tan firme es la decisión de dificultad o apoyo | Se queda; aparece dentro de cada recomendación |
 | MOD-12 | Red bayesiana de estado en la sesión | No | Señales de la sesión y la banda del panel; calidad de 0,80 | Ninguna automática; señal para mirar la sesión | Se queda, solo para el terapeuta |
 | MOD-09 | Cambio fiable (RCI) | No | Línea base y fiabilidad test-retest del piloto | Ninguna hasta tener la fiabilidad | Sale del catálogo de usuarios hasta tener datos; aparece en la vista de especialistas |
 | MOD-11 | Teoría de respuesta al ítem (Rasch) | No | Banco calibrado con muchos niños | Ninguna | Igual que MOD-09 |
@@ -52,7 +53,7 @@ En la columna «¿Alimenta el motor?», «Sí» significa que el componente apar
 
 **REC-01 (pausa), REC-11 (definir objetivos) y REC-12 (registrar el contexto)** no citan ningún modelo: son reglas sobre omisiones, terminaciones y datos que faltan.
 
-**Resultado en la vista de usuarios:** 18 fichas (8 que respaldan el motor y 10 que describen), con una línea al final: «9 componentes más esperan datos del piloto o están en diseño; los revisan los especialistas». Nada queda expuesto sin uso.
+**Resultado en la vista de usuarios:** 19 fichas (8 que respaldan el motor y 11 que describen), con una línea al final: «9 componentes más esperan datos del piloto o están en diseño; los revisan los especialistas». Nada queda expuesto sin uso.
 
 ## 3. Plan para conectar más modelos como apoyo a la decisión
 

@@ -435,6 +435,7 @@
   "src/inteligencia/recomendador.js",
   "src/inteligencia/registro-modelos.js",
   "src/inteligencia/reglas.js",
+  "src/inteligencia/robustez.js",
   "src/latencia.js",
   "src/menu-terapeuta.js",
   "src/modelos/aprendizaje.js",
