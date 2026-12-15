@@ -8,10 +8,10 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
 | Id | Gravedad | Origen | Paso | Resumen | Estado |
 | --- | --- | --- | --- | --- | --- |
 | DISP-01 | Crítica | E | P-15 | Sin conexión la aplicación se quedaba en «Cargando…» | Verificada (E) |
-| DISP-02 | Media | E | P-11 | Campos de los filtros a 14 px: Safari en iPhone y iPad amplía la página al tocarlos | Corregida; verificada (E); falta F |
-| DISP-03 | Media | E | P-13 | Nodos del mapa de habilidades con zona de toque menor de 24 px | Corregida; verificada (E) en tabletas; en teléfonos queda parcial |
+| DISP-02 | Media | E | P-11 | Campos de los filtros y selectores del padrón a 14 px: Safari en iPhone y iPad amplía la página al tocarlos | Corregida; verificada (E); falta F |
+| DISP-03 | Media | E | P-13 | Nodos del mapa de habilidades con zona de toque menor de 24 px | Corregida; verificada (E) en tabletas y computadoras; en teléfonos queda parcial (16–17 px, con alternativa) |
 | DISP-04 | Baja | E | P-04 | Navegación superior a 40 px y tres enlaces sueltos de 17 a 25 px | Verificada (E) |
-| DISP-05 | Baja | E | P-11 | Tarjetas de actividad del formulario a 40 px de alto en el teléfono | Verificada (E) |
+| DISP-05 | Baja | E | P-11 | Pastillas, opciones de banda y de actividad y casillas a 40 px de alto | Verificada (E) |
 | DISP-06 | Baja | E | P-18 | Con texto «muy grande», las tarjetas de Evolución ocupan más que la pantalla del teléfono | Verificada (E) |
 | DISP-07 | **Crítica en teléfonos** | E | P-12 | Sin calibrar, la estimación supone una tableta de 10" y en un teléfono los estímulos salen a la mitad (opción de 1,0 cm en lugar de 2) | **Requiere decisión**; el aviso se reforzó |
 | DISP-08 | **Alta en teléfonos en horizontal** | E | P-12 | La comprobación de pantalla no incluye la tarea de referencia: con menos de unos 7,5 cm de alto, el objetivo de 2,5 cm queda en parte fuera de la pantalla | **Requiere decisión** |
@@ -20,6 +20,7 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
 | DISP-11 | Media | E | P-10 | Al saltar a una sección de Ajustes, la barra fija de arriba tapa su título (WCAG 2.4.11) | Verificada (E) |
 | DISP-12 | Media | E | P-04 | «Ir a → Nueva sesión» (`#inicio?ir=nueva-sesion`) no baja hasta la sección: el foco va al título, pero la página se queda arriba | Verificada (E) |
 | DISP-13 | Baja | E | P-20 | La primera carga pide 4,3 MB sin comprimir (186 peticiones); con un 4G lento emulado tarda unos 20 s | Abierta: medir en físico con compresión |
+| DISP-14 | Baja | E | P-04 | En una tableta en vertical (641 a 810 px) la barra de siete pestañas no cabe (851 px) y «Ajustes» queda cortada | Verificada (E) a 712 y 810 px; residuo a 641 px |
 
 ---
 
@@ -44,9 +45,11 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
 
 ## DISP-02 · Ampliación al tocar los filtros (Media · E · P-11) · Corregida
 
-- **Obtenido:** los selectores y el buscador de Actividades y de Modelos tenían 14 px de letra. Safari para iOS y iPadOS amplía la página al enfocar un campo con menos de 16 px.
-- **Corrección:** `.nb-filtros :is(input, select) { font-size: 1rem; }` en `src/diseno/sistema.css`. La etiqueta se queda chica.
-- **Prueba repetida (E):** la letra medida en los 10 perfiles es de 16 px.
+- **Obtenido:** los selectores y el buscador de Actividades y de Modelos, y los selectores de banda y de modo del padrón de Niños (encontrados en el pase 2), tenían 14 px de letra. Safari para iOS y iPadOS amplía la página al enfocar un campo con menos de 16 px.
+- **Corrección:** `font-size: 1rem` en `.nb-filtros :is(input, select)` y en `.adulto .nino-tabla select` (`src/diseno/sistema.css`). La etiqueta se queda chica.
+- **Prueba repetida (E):**
+  - Pase 2: quedaba solo el selector del padrón.
+  - Pase 3: 0 campos de menos de 16 px en iPad, iPhone y escritorio.
 - **Falta F:** que la ampliación ya no ocurra solo puede confirmarse en Safari real (paso P-11).
 - **Prueba automática:** `test/dispositivos.test.js`.
 
@@ -56,7 +59,9 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
   - Los nodos de dominio miden de 13 a 16 px en tabletas y 7 px en teléfonos.
   - Las habilidades miden unos 17 px en tabletas y 9 px en teléfonos (el SVG se reduce para caber).
 - **Corrección:** un círculo invisible de toque (radio de 22 y 24 unidades) en cada nodo. El dibujo y las etiquetas no cambian.
-- **Prueba repetida (E):** en `results.md`, sección 3.
+- **Prueba repetida (E, pase 2):**
+  - En tabletas y computadoras, los 45 nodos quedan entre 24 y 44 px (antes medían de 13 a 20 px).
+  - En teléfonos en vertical miden de 16 a 17 px (antes, de 7 a 9 px).
 - **Lo que queda:** en el teléfono, sin acercar, la zona sigue por debajo de 44 px. Se acepta por la excepción de WCAG 2.5.8 (existe un control equivalente):
   - La vista «Perfil» lista las mismas habilidades con botones grandes.
   - El mapa se puede acercar con pellizco o con sus botones.
@@ -73,9 +78,18 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
   - Los enlaces dentro de una frase (por ejemplo «Niños inscritos» en un texto de ayuda) se dejan como texto, según la excepción de WCAG para enlaces en línea.
 - **Prueba automática:** `test/dispositivos.test.js`.
 
-## DISP-05 · Tarjetas de actividad de 40 px (Baja · E · P-11) · Verificada (E)
+## DISP-05 · Controles de 40 px (Baja · E · P-11) · Verificada (E)
 
-- **Corrección:** `min-height: var(--toque)` en la etiqueta que envuelve cada opción de actividad.
+- **Obtenido:** en el pase 1, las tarjetas de actividad del formulario medían 40 px. En el pase 2, además, 15 controles por perfil medían 40 px:
+  - las pastillas de contraste, de tamaño de texto y de decisión;
+  - las opciones de banda;
+  - la casilla «Modo experto».
+- **Causa:** una regla tardía, `.adulto .chip span { min-height: 2.5rem }` en `styles.css`, anulaba `--toque`, y las etiquetas de las casillas no tenían alto mínimo.
+- **Corrección:**
+  - `.adulto .chip span` usa `var(--toque)`.
+  - Toda etiqueta del adulto que contiene una casilla o un radio tiene `min-height: var(--toque)`.
+- **Prueba repetida (E, pase 3):** 0 controles entre 24 y 43 px fuera del mapa.
+- **axe-core, después del cambio:** 0 violaciones en las siete pantallas.
 
 ## DISP-06 · Tarjetas de Evolución con texto muy grande (Baja · E · P-18) · Verificada (E)
 
@@ -171,3 +185,12 @@ Formato y gravedades: `protocol.md`, secciones 8 y 9.
   1. Cargar `items-posteriores.json` solo al abrir una actividad de uso posterior.
   2. Medir P-20 en físico con la vista previa privada o con un servidor que comprima.
 - **Nota:** `tools/servir-local.mjs` tampoco comprime. En una red local eso no importa, pero no sirve para medir la red lenta.
+
+## DISP-14 · Barra superior cortada en tabletas en vertical (Baja · E · P-04) · Verificada (E)
+
+- **Obtenido:** las siete pestañas necesitan 851 px. A 712 px (Galaxy Tab S4) y 810 px (iPad), «Ajustes» quedaba cortada y había que deslizar la barra de lado sin indicación visible.
+- **Corrección:** como en el teléfono (fase 3), entre 40 y 60 rem Biblioteca y Modelos salen de la barra, salvo cuando son la página actual, y siguen en «Ir a» del inicio. El espaciado de las pestañas se compacta en ese rango.
+- **Prueba repetida (E):**
+  - Cabe a 641, 712, 810, 960 y 1080 px.
+  - Con Modelos como página actual cabe a 712 px y más.
+- **Residuo:** a 641 px, con una pestaña secundaria activa, la barra todavía se desplaza de lado. No hay tabletas comunes con ese ancho en vertical.

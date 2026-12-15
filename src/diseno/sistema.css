@@ -966,11 +966,13 @@ html[data-contraste='alto'] .adulto a {
 }
 /* Fase 4 (DISP-02): los campos de los filtros a 16 px; con menos, Safari en iPhone y iPad amplía
    la página al tocarlos. La etiqueta se queda chica. */
-.nb-filtros :is(input, select) {
+.nb-filtros :is(input, select),
+.adulto .nino-tabla select {
   font-size: 1rem;
 }
-/* Fase 4 (DISP-05): las opciones de actividad del formulario de sesión, 44 px de alto en el teléfono. */
-.adulto label:has(> input[name='actividad']) {
+/* Fase 4 (DISP-05): toda etiqueta con una casilla o un radio (opciones de actividad y de banda,
+   pastillas, casillas) tiene 44 px de alto; es su zona de toque. */
+.adulto label:has(> input[type='radio'], > input[type='checkbox']) {
   min-height: var(--toque);
 }
 /* Fase 4 (DISP-07): aviso de pantalla sin calibrar, visible y no solo en gris. */
@@ -986,5 +988,16 @@ html[data-contraste='alto'] .adulto a {
 @media (min-width: 40.01rem) {
   .adulto :is(.nb-grupo-ajustes[id], [data-ir], .nb-ajustes section[id]) {
     scroll-margin-top: calc(var(--toque) + var(--esp-6));
+  }
+}
+/* Fase 4 (DISP-14): en tabletas en vertical (de 40 a 60 rem) las siete pestañas no caben (851 px) y
+   «Ajustes» quedaba cortada. Como en el teléfono, Biblioteca y Modelos salen de la barra (se llega
+   desde «Ir a» en el inicio), salvo cuando son la página actual. */
+@media (min-width: 40.01rem) and (max-width: 60rem) {
+  .adulto .nav a[data-nav='secundaria']:not([aria-current='page']) {
+    display: none;
+  }
+  .adulto .nav a {
+    padding: 0 0.6rem;
   }
 }

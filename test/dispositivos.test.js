@@ -25,8 +25,15 @@ test('DISP-04: la navegación y los enlaces sueltos tienen 44 px de zona de toqu
   assert.match(leer('src/app.js'), /<a class="nb-enlace" href="#sesiones">Ver sesión por sesión<\/a>/);
 });
 
+test('DISP-05: pastillas y etiquetas de casillas y radios con 44 px de alto', () => {
+  assert.match(leer('src/styles.css'), /\.adulto \.chip span \{\s*min-height: var\(--toque\);/);
+  assert.match(regla(leer('src/diseno/sistema.css'), ".adulto label:has(> input[type='radio'], > input[type='checkbox'])"), /min-height: var\(--toque\)/);
+  assert.doesNotMatch(leer('src/styles.css'), /\.adulto \.chip span \{\s*min-height: 2\.5rem/);
+});
+
 test('DISP-02: los campos de los filtros tienen 16 px (Safari no amplía la página al tocarlos)', () => {
-  assert.match(regla(leer('src/diseno/sistema.css'), '.nb-filtros :is(input, select)'), /font-size: 1rem;/);
+  const css = leer('src/diseno/sistema.css');
+  assert.match(css, /\.nb-filtros :is\(input, select\),\s*\.adulto \.nino-tabla select \{\s*font-size: 1rem;/);
 });
 
 test('DISP-03: cada nodo del mapa tiene una zona de toque invisible; el dibujo no cambia', () => {
@@ -65,4 +72,11 @@ test('DISP-12: el salto a una sección del inicio se hace después de subir la p
   assert.ok(subir > 0);
   assert.ok(app.indexOf('  irA(irInicio);') > subir, 'irA va después de scrollTo(0, 0)');
   assert.ok(!/irA\(new URLSearchParams\(query\)\.get\('ir'\)\);\n  \}\n  scrollTo\(0, 0\);/.test(app));
+});
+
+test('DISP-14: en tabletas en vertical la barra deja fuera los destinos secundarios salvo el actual', () => {
+  assert.match(leer('src/diseno/sistema.css'), /@media \(min-width: 40\.01rem\) and \(max-width: 60rem\) \{\s*\.adulto \.nav a\[data-nav='secundaria'\]:not\(\[aria-current='page'\]\) \{\s*display: none;/);
+  // Siguen alcanzables desde el inicio.
+  const centro = leer('src/inicio-centro.js');
+  for (const destino of ['#biblioteca', '#modelos']) assert.ok(centro.includes(destino), destino);
 });

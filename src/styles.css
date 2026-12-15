@@ -3004,7 +3004,7 @@ body {
 }
 
 .adulto .chip span {
-  min-height: 2.5rem;
+  min-height: var(--toque);
   border: 0;
   border-radius: 0;
   background: var(--relleno-control);

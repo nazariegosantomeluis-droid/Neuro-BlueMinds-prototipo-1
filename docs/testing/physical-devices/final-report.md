@@ -18,8 +18,8 @@ Documentos de esta fase:
   - Las herramientas para probar en dispositivos reales sin publicar nada: un servidor local seguro y la ficha del dispositivo.
   - Un pase **emulado** con 10 perfiles (cuatro modelos en dos orientaciones, más portátil y escritorio).
   - Pruebas de persistencia, sin conexión, red lenta, interrupción, preferencias, descargas, errores y estados vacíos.
-- **Trece incidencias encontradas en emulación:**
-  - **Ocho verificadas o corregidas.**
+- **Catorce incidencias encontradas en emulación:**
+  - **Nueve verificadas o corregidas** (DISP-01 a 06, 11, 12 y 14).
   - **Dos requieren decisión** porque tocan la medición: DISP-07 y DISP-08, las dos solo en teléfonos.
   - **Tres abiertas de gravedad baja u observación** (DISP-09, DISP-10 y DISP-13).
 - **Recomendación:** apto para que los especialistas lo revisen **en tableta** con datos ficticios. **No apto** todavía para la pantalla del niño en teléfonos. Falta la prueba física de las tabletas antes de cualquier uso con niños (sección 7).
@@ -34,7 +34,7 @@ Esta fase es **validación técnica**: comprueba si la aplicación funciona, si 
 | --- | --- | --- |
 | `tools/servir-local.mjs` (nuevo) | Servidor estático para dispositivos reales: solo localhost por omisión; en la red local exige HTTPS; no sale de la raíz; no sirve `.git`, `node_modules`, `dist-revision` ni `docs/servidor`; solo lee | No |
 | `src/ficha-dispositivo.js` (nuevo) y Ajustes → Tableta y revisión | Ficha copiable con modelo, sistema, navegador, pantalla, escala, calibración, contexto seguro, trabajador de servicio y persistencia. No lee personas, niños ni sesiones | No |
-| `src/diseno/sistema.css`, `src/styles.css` | DISP-02, 04, 05 y 11: letra de 16 px en los filtros; zonas de toque de 44 px; margen al saltar a una sección | No |
+| `src/diseno/sistema.css`, `src/styles.css` | DISP-02, 04, 05, 11 y 14: letra de 16 px en los filtros y en el padrón; zonas de toque de 44 px (navegación, enlaces sueltos, pastillas, casillas y radios); margen al saltar a una sección; barra de tableta en vertical sin pestañas cortadas | No |
 | `src/inteligencia/mapa-pantalla.js`, `aprendizaje.css` | DISP-03 y 06: zona de toque invisible en los nodos del mapa; tarjetas de Evolución con ancho máximo | No |
 | `src/inicio.js`, `src/inicio-centro.js` | DISP-07: aviso «Pantalla sin calibrar» destacado y pendiente «Atender» (solo texto) | No |
 | `src/app.js` | DISP-12: el salto a una sección del inicio va después de subir la página; la ficha del dispositivo se conecta a Ajustes | No |
@@ -45,13 +45,29 @@ Pruebas automáticas nuevas:
 
 - `test/servir-local.test.js` (3): rutas, argumentos y servidor real en un puerto efímero.
 - `test/ficha-dispositivo.test.js` (3).
-- `test/dispositivos.test.js` (7): las correcciones y la **preservación** de los tamaños de los estímulos y de la estimación sin calibrar.
+- `test/dispositivos.test.js` (9): las correcciones y la **preservación** de los tamaños de los estímulos y de la estimación sin calibrar.
 
 ## 4. Pruebas
 
 Las cifras vienen de `results.md`. Lo que se midió con instrumentos se distingue de lo observado.
 
-PENDIENTE_TABLA_PRUEBAS
+| Prueba | Resultado | Tipo |
+| --- | --- | --- |
+| Suite automática (`npm test`) | **796 de 796** (antes 781; 15 nuevas). Ninguna prueba existente se borró ni se debilitó, incluidas las de seguridad de la herramienta de construcción (`construirRevision('/')`, la marca `.autipal-revision`) | Instrumental |
+| Ítems y licencias (`npm run check-items`) | Sin errores | Instrumental |
+| 15 rutas × 10 perfiles (pase 2) | 0 errores de consola · 0 desbordamientos horizontales · pintado máximo de 160 ms | Instrumental (E) |
+| Toque y legibilidad (pase 3, después de corregir) | 0 controles entre 24 y 43 px y 0 campos de menos de 16 px fuera del mapa, en iPad, iPhone y escritorio | Instrumental (E) |
+| Foco con teclado | 305 elementos por perfil: ninguno tapado y todos con indicador visible | Instrumental (E) |
+| axe-core, WCAG 2.1 AA (después de todas las correcciones) | 0 violaciones en las siete pantallas a 1440 y 390 px; 0 errores en 21 rutas | Instrumental (E) |
+| Estímulos en tabletas y computadoras (24 sesiones) | Objetivo de 2,50 a 2,63 cm y opciones de 2,19 a 4,21 cm (4,00 como máximo calibrado); todo dentro de la pantalla; menú con pulsación larga; 0 animaciones | Calculado (E) |
+| Estímulos en teléfonos | Sin calibrar, de 1,00 a 1,76 cm (**DISP-07**). Calibrado en horizontal, el objetivo se sale en parte (**DISP-08**). En vertical, calibrado, aparece el aviso de que no caben | Calculado (E) |
+| Persistencia al cerrar y reabrir | Supera: PIN, niño, 12 sesiones y contraste conservados | Instrumental (E) |
+| Sin conexión | Supera después de DISP-01: arranque, siete pantallas, sesión de demostración y vuelta de la red | Instrumental (E) |
+| Red lenta (sin compresión, CPU × 4) | Navegación por debajo de 0,4 s; primera carga de 20 s con 4G lento y 72 s con 3G (DISP-13) | Instrumental (E) |
+| Descargas, archivo inválido, estados vacíos y rutas inexistentes | Todo supera; mensajes claros, sin pantalla en blanco | Instrumental (E) |
+| Contraste alto, texto muy grande y movimiento reducido en el teléfono | Sin desplazamiento horizontal; 0 transiciones con movimiento reducido | Instrumental (E) |
+| Saltos a secciones | El título ya no queda tapado y «Nueva sesión» sí baja (DISP-11 y DISP-12) | Instrumental (E) |
+| **Cualquier prueba física** | **Pendiente** | — |
 
 ## 5. Dispositivos pendientes
 

@@ -161,3 +161,15 @@ Gasto en Claude: **0 USD**.
 - Se mantienen pendientes las pruebas en dispositivos físicos (fase 4), la revisión legal (fase 9), la revisión de especialistas y la prueba real con Claude.
 
 Gasto en Claude: **0 USD**.
+
+## Actualización 2026-12-15: fase 4 (dispositivos)
+
+Detalle en `docs/testing/physical-devices/final-report.md`.
+
+- **Pruebas físicas:** ninguna todavía; los cinco tipos de dispositivo están pendientes. Se entregan el protocolo, un servidor local seguro (`tools/servir-local.mjs`) y la ficha del dispositivo en Ajustes.
+- **Pase emulado:** 10 perfiles. Encontró 14 incidencias:
+  - 9 verificadas o corregidas;
+  - 2 que requieren decisión porque tocan la medición (DISP-07 y DISP-08, solo en teléfonos);
+  - 3 abiertas de gravedad baja.
+- **Suite:** **796 de 796**.
+- **Recomendación:** apto para la revisión por especialistas en tableta con datos ficticios. La pantalla del niño no debe usarse en teléfonos.
