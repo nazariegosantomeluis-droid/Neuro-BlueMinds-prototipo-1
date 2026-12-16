@@ -280,6 +280,16 @@ function contextoHTML(guardado) {
     ${c.fecha ? `<p class="meta">Guardado el ${fecha(c.fecha)}.</p>` : ''}`;
 }
 
+// MOD-29 (lote L11): calibración del motor con este niño.
+export function calibracionHTML(c) {
+  if (!c) return '';
+  return `<section aria-labelledby="ap-calibracion" data-calibracion="${esc(c.estado)}"><h2 id="ap-calibracion">¿Acierta el motor en lo que espera?</h2>
+      <p>${esc(c.lectura)}</p>
+      ${c.n ? `<p class="meta">${c.dentro} de ${c.n} dentro del intervalo del ${Math.round(100 * c.esperado)} %${c.ic ? ` (intervalo de Wilson ${Math.round(100 * c.ic[0])} a ${Math.round(100 * c.ic[1])} %)` : ''}.</p>` : ''}
+      <p class="meta">${esc(c.componente)} · ${esc(c.limite)}</p>
+    </section>`;
+}
+
 function decisionesHTML(r, guardado) {
   const filas = [...guardado.decisiones].sort((a, b) => b.fecha - a.fecha);
   const resumen = Object.entries(r.resumenReglas);
@@ -288,6 +298,7 @@ function decisionesHTML(r, guardado) {
     <section aria-labelledby="ap-dec"><h2 id="ap-dec">Registro</h2>
       ${filas.length ? `<ul class="decisiones">${filas.map((d) => `<li><p><strong>${esc(DECISIONES[d.decision])}</strong> el ${fecha(d.fecha)}: ${esc(d.recomendacion.que)}</p>${d.modificacion ? `<p>Cambio: ${esc(d.modificacion)}</p>` : ''}${d.motivo ? `<p>Motivo: ${esc(d.motivo)}</p>` : ''}${evaluacionHTML(r.evaluaciones[d.id])}<p class="meta">Regla ${esc(d.recomendacion.regla)} · motor ${esc(d.versionMotor)}</p></li>`).join('')}</ul>` : '<p class="mensaje">Todavía no hay decisiones.</p>'}
     </section>
+    ${calibracionHTML(r.calibracion)}
     ${resumen.length ? `<section aria-labelledby="ap-reglas"><h2 id="ap-reglas">Por regla</h2><ul>${resumen.map(([k, s]) => `<li>${esc(k)}: ${s.aceptada} aceptadas, ${s.modificada} modificadas, ${s.rechazada} rechazadas; ${s.descritas} con resultado descrito, ${s.enDireccionEsperada} en la dirección esperada.</li>`).join('')}</ul><p class="ayuda">Sirve para revisar las reglas en la próxima versión del motor. El motor no cambia sus reglas solo.</p></section>` : ''}
     <section aria-labelledby="ap-datos"><h2 id="ap-datos">Datos de aprendizaje de este niño</h2>
       <p class="ayuda">Objetivos, plan, contexto, observaciones y decisiones viven cifrados en esta tableta y no salen en los lotes del estudio.</p>

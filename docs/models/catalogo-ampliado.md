@@ -2,7 +2,7 @@
 
 Etapa 7 (motor de inteligencia adaptativa). **Este archivo lo genera `node tools/catalogo-ampliado.mjs` desde `src/inteligencia/registro-modelos.js`; no se edita a mano.** `test/inteligencia.test.js` comprueba que cada componente del registro esté aquí.
 
-Amplía el catálogo de la etapa 4 (`docs/modelos/catalogo.md`, los 12 modelos del anexo M, con sus diez campos) a 28 componentes evaluados (27 hasta la etapa 2; MOD-28 se agregó en la etapa 3, lote L10). Que un componente esté en la lista **no** quiere decir que se use: la lista también registra lo que se evaluó y se descartó, y por qué.
+Amplía el catálogo de la etapa 4 (`docs/modelos/catalogo.md`, los 12 modelos del anexo M, con sus diez campos) a 29 componentes evaluados (27 hasta la etapa 2; MOD-28 y MOD-29 se agregaron en la etapa 3, lotes L10 y L11). Que un componente esté en la lista **no** quiere decir que se use: la lista también registra lo que se evaluó y se descartó, y por qué.
 
 ## Reglas comunes
 
@@ -18,7 +18,7 @@ Amplía el catálogo de la etapa 4 (`docs/modelos/catalogo.md`, los 12 modelos d
 | Estado | Componentes |
 | --- | --- |
 | Implementado en el motor adaptativo | 8 |
-| Implementado (cálculo y prueba sintética), visible en #modelos | 11 |
+| Implementado (cálculo y prueba sintética), visible en #modelos | 12 |
 | Estructura lista; espera datos reales para estimarse | 4 |
 | Diseñado y documentado; no implementado | 4 |
 | Evaluado y descartado por ahora | 1 |
@@ -568,4 +568,23 @@ Componentes que el motor usa para recomendar: MOD-17, MOD-18, MOD-19, MOD-20, MO
 | Limitaciones | Solo analiza la precisión: las omisiones, el apoyo, la tendencia y la calidad que MOD-20 también usa quedan fuera. No cambia la recomendación ni la respalda (R7). No describe una capacidad del niño. |
 
 **Hallazgo al implementarlo (15 de diciembre de 2026).** Con la ventana de 20 respuestas, el umbral alto de cada banda y la certeza de 0,8, toda decisión «parece fácil» queda a 1 o 2 errores de cambiar, con 2, 3, 4 o 6 opciones (`test/robustez.test.js`). Subir exige casi todo acierto: es prudencia del motor, no un error. Se lleva a la revisión de especialistas, que deben decidir si esa prudencia es la deseada o si conviene otra ventana.
+
+### MOD-29. Calibración del motor
+
+| Campo | Contenido |
+| --- | --- |
+| Estado | Implementado (cálculo y prueba sintética), visible en #modelos |
+| Uso | Solo describe: no recomienda |
+| Tipo | Educativo |
+| Módulo | `src/inteligencia/calibracion.js` |
+| Problema que resuelve | ¿Acierta el motor en lo que espera con este niño? ¿Caen alrededor de 8 de cada 10 resultados dentro del intervalo del 80 % que predijo MOD-28? |
+| Fundamento | Calibración de predicciones probabilísticas con validación hacia adelante: en cada punto del historial se predice solo con los datos anteriores y se compara con las 10 respuestas siguientes en la misma banda. |
+| Datos necesarios | El historial de cada actividad: respuestas sin apoyo por banda. |
+| Tamaño mínimo | 10 predicciones comprobables. |
+| Supuestos | Las predicciones seguidas comparten respuestas, así que no son independientes. |
+| Entrenamiento | No aplica: no se ajusta nada. |
+| Calibración | Es en sí la calibración del motor. |
+| Incertidumbre | La proporción de resultados dentro del intervalo, con su intervalo de Wilson. Es orientativo, por la dependencia entre predicciones. |
+| Validación | Prueba técnica con datos sintéticos de calibración conocida. Con un proceso estable cae cerca del 80 % (20 semillas). Con un cambio brusco se marca «estrecho». En el piloto: la proporción por niño y por actividad. |
+| Limitaciones | Describe al motor, no al niño. No cambia recomendaciones ni parámetros: el motor no se ajusta solo. |
 

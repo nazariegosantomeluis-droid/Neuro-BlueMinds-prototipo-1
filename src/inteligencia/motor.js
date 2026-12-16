@@ -6,6 +6,7 @@
 // Contrato: analizar(entrada) → salida. No toca el DOM, no escribe nada y no llama a la red. Recibe el
 // historial de UN niño; si llega una sesión de otro niño, se niega (no se comparan niños entre sí ni
 // se usan datos de un niño para otro).
+import { calibracionDelMotor } from './calibracion.js';
 import { VERSION_MOTOR, huellaDelMotor } from './parametros.js';
 import { cargarMapa, cobertura } from './mapa.js';
 import { construirPerfil } from './perfil.js';
@@ -40,6 +41,8 @@ export function analizar({ historial = [], fichas = {}, mapa, nino = null, guard
     reglas,
     cobertura: cobertura(mapa),
     anomalias: anomalias(perfil.observaciones),
+    // MOD-29 (lote L11): ¿acierta el motor en lo que espera con este niño? Describe; no cambia nada.
+    calibracion: calibracionDelMotor(perfil.observaciones, fichas),
     evaluaciones,
     resumenReglas: resumenPorRegla(decisiones, evaluaciones),
   };

@@ -288,3 +288,26 @@ Siempre se añade que los umbrales son propuestas sin validar. La clasificación
 
 Suite: **871 de 871**.
 
+## 15. Etapa 3, lote L11: calibración del motor (MOD-29)
+
+**¿Acierta el motor en lo que espera con este niño?** En cada punto del historial, con solo los datos anteriores, se calcula lo que MOD-28 habría predicho para las 10 respuestas siguientes en la misma banda, y se compara con lo que pasó. Se muestra en Plan → Decisiones. **Describe al motor, no al niño, y no cambia nada:** el motor no se ajusta solo.
+
+**Pruebas** (`calibracion.test.js`, 5, con datos sintéticos y semilla fija):
+- Un proceso estable queda cerca del 80 % en 20 semillas.
+- Un cambio brusco se marca «estrecho».
+- Con pocas predicciones no juzga.
+- No mira el futuro: las predicciones pasadas no cambian al agregar datos.
+- No respalda recomendaciones (R7).
+
+**Escenarios ficticios de revisión:**
+
+| Escenario | Resultado |
+| --- | --- |
+| E1, E2, E3 y E5 | Compatible (12/12, 11/11, 10/10 y 11/12) |
+| E4, omisiones y variabilidad | Estrecho: 5 de 11. El motor se equivoca más de lo que dice, como cabe esperar con ese perfil |
+| E6 y E7 | No juzga: datos insuficientes y de baja calidad |
+
+**Catálogo:** 29 componentes, de los que 20 están en uso.
+
+Suite: **876 de 876**.
+
