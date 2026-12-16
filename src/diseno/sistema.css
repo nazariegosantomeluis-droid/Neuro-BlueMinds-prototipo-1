@@ -1169,3 +1169,164 @@ html[data-contraste='alto'] .adulto a {
 .familia .nb-seccion {
   overflow-x: auto;
 }
+
+/* ---------- Lote L4: navegación de seis destinos, ruta de cada niño y franja de actividades ---------- */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.nav a[data-destino='nueva-sesion'] {
+  --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v8M8 12h8'/%3E%3C/svg%3E");
+}
+.adulto .nb-ajustes-enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  min-height: var(--toque);
+  padding: 0 var(--esp-3);
+  margin: 0 0 var(--esp-3) auto;
+  float: right;
+  border-radius: var(--radio-control);
+  color: var(--acento);
+  font-weight: 700;
+  text-decoration: none;
+}
+.adulto .nb-ajustes-enlace::before {
+  content: '';
+  width: var(--icono-tam);
+  height: var(--icono-tam);
+  background: currentColor;
+  mask: var(--icono-ajustes) center / contain no-repeat;
+}
+.adulto .nb-ajustes-enlace[aria-current='page'] {
+  background: var(--acento-suave);
+}
+.adulto .nb-ajustes-enlace:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.nb-rutas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-3);
+}
+.nb-ruta-fila {
+  display: grid;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border-radius: var(--radio);
+  background: var(--nb-panel);
+  box-shadow: var(--nb-sombra-1);
+}
+@media (min-width: 60rem) {
+  .nb-ruta-fila {
+    grid-template-columns: 11rem minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+.nb-ruta-nino {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+.nb-ruta-nino svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+}
+.nb-ruta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+}
+.nb-ruta li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--esp-1);
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--suave);
+}
+.nb-ruta li::before {
+  content: '';
+  position: absolute;
+  top: 0.8125rem;
+  left: -50%;
+  width: 100%;
+  height: 4px;
+  background: var(--borde);
+}
+.nb-ruta li:first-child::before {
+  display: none;
+}
+.nb-ruta li[data-estado='hecho']::before,
+.nb-ruta li[data-estado='actual']::before {
+  background: var(--acento);
+}
+.nb-ruta-punto {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--tarjeta);
+  border: 2px solid var(--borde-campo);
+  color: var(--acento-texto);
+}
+.nb-ruta li[data-estado='hecho'] .nb-ruta-punto {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+.nb-ruta li[data-estado='actual'] .nb-ruta-punto {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 4px var(--acento-suave);
+}
+.nb-ruta li[data-estado='actual'] {
+  color: var(--texto);
+  font-weight: 700;
+}
+.nb-ruta-punto svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.nb-franja {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+.nb-chip-actividad {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  min-height: var(--toque);
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  font-size: var(--letra-chica);
+  text-decoration: none;
+}
+.nb-chip-actividad:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}

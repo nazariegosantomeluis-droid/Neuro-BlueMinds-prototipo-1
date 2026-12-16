@@ -477,6 +477,7 @@
   "src/revision.css",
   "src/revision.js",
   "src/revision/escenarios.js",
+  "src/ruta-nino.js",
   "src/rutinas.js",
   "src/sesiones.js",
   "src/sondas.js",

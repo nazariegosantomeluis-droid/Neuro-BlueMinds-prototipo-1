@@ -23,13 +23,21 @@ const fichas = Object.fromEntries(readdirSync(new URL('../fichas/', import.meta.
 const mapa = j('config/mapa-habilidades.json');
 const items = j('items/items.json').items;
 
-test('navegación: cinco destinos principales (barra inferior del teléfono) y dos secundarios', () => {
-  assert.deepEqual(NAVEGACION.filter(([, , g]) => g === 'principal').map(([id]) => id), ['inicio', 'ninos', 'sesiones', 'galeria', 'ajustes']);
-  assert.deepEqual(NAVEGACION.filter(([, , g]) => g === 'secundaria').map(([id]) => id), ['biblioteca', 'modelos']);
+test('navegación: cinco destinos principales (barra inferior del teléfono) y uno secundario, en el orden del recorrido', () => {
+  // Etapa 3, lote L4 (propuesta aprobada, A.4): Inicio, Niños, Nueva sesión, Sesiones, Actividades y
+  // Modelos. Ajustes pasa a un enlace propio; Biblioteca se abre desde Actividades.
+  assert.deepEqual(NAVEGACION.filter(([, , g]) => g === 'principal').map(([id]) => id), ['inicio', 'ninos', 'nueva-sesion', 'sesiones', 'galeria']);
+  assert.deepEqual(NAVEGACION.filter(([, , g]) => g === 'secundaria').map(([id]) => id), ['modelos']);
   const h = navHTML('modelos');
-  assert.equal((h.match(/<a href="#/g) ?? []).length, 7);
-  assert.match(h, /href="#modelos" data-nav="secundaria" aria-current="page">Modelos/);
+  const barra = h.slice(h.indexOf('<nav class="nav"'), h.indexOf('</nav>'));
+  assert.equal((barra.match(/<a href="#/g) ?? []).length, 6, 'seis destinos en la barra');
+  assert.equal((h.match(/data-ajustes-enlace/g) ?? []).length, 1, 'y el enlace de Ajustes fuera de la barra');
+  assert.match(h, /href="#modelos" data-nav="secundaria" data-destino="modelos" aria-current="page">Modelos/);
+  assert.match(h, /href="#inicio\?ir=nueva-sesion" data-nav="principal" data-destino="nueva-sesion"/);
+  assert.match(h, /<a class="nb-ajustes-enlace" href="#ajustes" data-ajustes-enlace >Ajustes<\/a>/);
   assert.equal((h.match(/aria-current/g) ?? []).length, 1);
+  assert.match(navHTML('biblioteca'), /data-destino="galeria" aria-current="page">Actividades/, 'la biblioteca es parte de Actividades');
+  assert.match(navHTML('ajustes'), /href="#ajustes" data-ajustes-enlace aria-current="page"/);
   const css = leer('src/diseno/sistema.css');
   assert.match(css, /\.adulto \.nav a\[data-nav='secundaria'\] \{\s*display: none;/, 'en el teléfono solo los cinco principales');
   assert.match(css, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);

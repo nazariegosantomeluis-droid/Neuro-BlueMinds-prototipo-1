@@ -36,7 +36,43 @@ export function recientesDe(sesiones = [], { etiqueta = (s) => s.codigo_nino ?? 
 }
 
 // datos: { modo, entorno, ninos, sesiones, pendientes, recientes, planHref, persistente }
-export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos = 0, sesiones = 0, pendientes = [], recientes = [], planHref = '#ninos' }) {
+// Ruta de un niño (lote L4): pasos con icono, texto y aria-current="step"; nunca solo color.
+const MARCA_HECHO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export function rutaHTML(ruta) {
+  const actual = ruta.pasos.find((p) => p.estado === 'actual');
+  return `<ol class="nb-ruta" aria-label="Ruta: ${actual ? `paso actual, ${esc(actual.nombre)}` : 'todos los pasos hechos'}">${ruta.pasos
+    .map((p) => `<li data-paso="${esc(p.id)}" data-estado="${p.estado}"${p.estado === 'actual' ? ' aria-current="step"' : ''}><span class="nb-ruta-punto">${p.estado === 'hecho' ? MARCA_HECHO : ''}</span><span class="nb-ruta-nombre">${esc(p.nombre)}${p.estado === 'hecho' ? '<span class="visualmente-oculto"> (hecho)</span>' : ''}</span></li>`)
+    .join('')}</ol>`;
+}
+
+// Franja «Rutas de los niños» (lote L4). rutas: [{ etiqueta, iconoHTML, ruta }]; ya escapado lo que haga falta.
+export function rutasHTML(rutas = [], { total = rutas.length } = {}) {
+  if (!rutas.length) return '';
+  return `<section class="nb-seccion" aria-labelledby="rutas-titulo" data-rutas>
+      <header><h2 id="rutas-titulo">Rutas de los niños</h2>${total > rutas.length ? `<a class="nb-enlace" href="#ninos">Ver los ${total}</a>` : ''}</header>
+      <p class="ayuda">Dónde va el trabajo con cada niño. No es un orden de desarrollo: el siguiente paso se puede saltar.</p>
+      <ul class="nb-rutas">${rutas
+        .map((r) => `<li class="nb-ruta-fila" data-ruta-nino="${esc(r.ruta.codigo)}">
+          <div class="nb-ruta-nino">${r.iconoHTML ?? ''}<strong>${esc(r.etiqueta)}</strong></div>
+          ${rutaHTML(r.ruta)}
+          <a class="boton" href="${esc(r.ruta.siguiente.href)}" data-siguiente-paso>${esc(r.ruta.siguiente.texto)}</a>
+        </li>`)
+        .join('')}</ul>
+    </section>`;
+}
+
+// Franja «Todas las actividades» (lote L4): las del catálogo y los prototipos, con su estado.
+export function actividadesFranjaHTML(actividades = []) {
+  if (!actividades.length) return '';
+  return `<section class="nb-seccion" aria-labelledby="todas-actividades-titulo" data-todas-actividades>
+      <header><h2 id="todas-actividades-titulo">Todas las actividades</h2><a class="nb-enlace" href="#galeria">Abrir Actividades</a></header>
+      <ul class="nb-franja">${actividades
+        .map((a) => `<li><a href="${esc(a.href)}" class="nb-chip-actividad" data-actividad-franja="${esc(a.id)}"><strong>${esc(a.id)}</strong> ${esc(a.nombre)}${a.estado ? ` <span class="nb-tono" data-tono="atencion">${esc(a.estado)}</span>` : ''}</a></li>`)
+        .join('')}</ul>
+    </section>`;
+}
+
+export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos = 0, sesiones = 0, pendientes = [], recientes = [], planHref = '#ninos', rutas = [], totalRutas = rutas.length, actividades = [] }) {
   const estado = [
     ['Modo de uso', NOMBRE_MODO[modo] ?? modo],
     ['Niños', ninos ? String(ninos) : 'ninguno'],
@@ -59,6 +95,7 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
     <dl class="nb-kpis" data-centro-estado>
       ${estado.map(([k, v]) => `<div class="nb-kpi"><dt class="nb-kpi-etiqueta">${esc(k)}</dt><dd class="nb-kpi-valor">${esc(v)}</dd></div>`).join('')}
     </dl>
+    ${rutasHTML(rutas, { total: totalRutas })}
     ${
       pendientes.length
         ? `<section class="nb-seccion" aria-labelledby="pendientes-titulo" data-pendientes>
@@ -69,6 +106,7 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
            </section>`
         : '<p class="nb-info" data-sin-pendientes>No hay nada pendiente en esta tableta.</p>'
     }
+    ${actividadesFranjaHTML(actividades)}
     <section class="nb-seccion" aria-labelledby="accesos-titulo">
       <header><h2 id="accesos-titulo">Ir a</h2></header>
       <ul class="nb-mosaico" data-accesos>${accesos.map(([href, ic, t, d]) => `<li><a class="nb-tesela" href="${esc(href)}">${icono(ic)}<strong>${esc(t)}</strong><span>${esc(d)}</span></a></li>`).join('')}</ul>

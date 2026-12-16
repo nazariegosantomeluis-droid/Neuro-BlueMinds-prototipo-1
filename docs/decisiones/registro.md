@@ -161,4 +161,6 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | E3-09 | No integrar en `main` hasta que se cumplan las seis condiciones de `docs/deployment/plan-de-integracion.md` | `main` se publica abierto en GitHub Pages y el repositorio es público | Integrar ya |
 | E3-10 | En la entrada, «Terapeuta» va marcada de inicio | La pregunta siempre se hace, pero el flujo del profesional no cambia | Obligar a elegir en cada entrada, que añadiría un paso al terapeuta |
 | E3-11 | La familia solo abre `#familia` y `#creditos`; ni siquiera Ajustes. Sus preferencias de lectura llegan en L8 dentro de su espacio | Ajustes contiene personas, modos y datos de toda la tableta | Darle una versión recortada de Ajustes |
+| E3-12 | Paso «Revisión» de la ruta = el profesional decidió sobre alguna recomendación; «Evolución» = 3 sesiones o más | Son las únicas señales que ya existen y que el profesional produce; ningún modelo decide el paso | Inferir la revisión de la calidad del dato |
+| E3-13 | El Panel y el Plan se mantienen como rutas propias, señaladas dentro de «Niños», hasta el lote L5 | Moverlos ahora rompería enlaces sin dar el perfil con pestañas que los reemplaza | Redirigir `#panel` ya |
 

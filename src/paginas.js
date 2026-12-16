@@ -62,15 +62,19 @@ export const bandaRevisionHTML = () =>
 // Navegación (fase 3). Cinco destinos principales (los que caben en la barra inferior del teléfono)
 // y dos secundarios que en el teléfono se alcanzan desde el inicio y desde cada niño. «Actividades» es
 // la galería convertida en biblioteca educativa; «Biblioteca» guarda recursos, variantes y prototipos.
+// Etapa 3, lote L4 (propuesta aprobada, A.4): seis destinos del terapeuta en el orden del recorrido.
+// «Ajustes» pasa a un enlace propio en la cabecera; «Biblioteca» (recursos y variantes) se abre desde
+// Actividades y desde el Inicio. [id, nombre, grupo, enlace].
 export const NAVEGACION = Object.freeze([
-  ['inicio', 'Inicio', 'principal'],
-  ['ninos', 'Niños', 'principal'],
-  ['sesiones', 'Sesiones', 'principal'],
-  ['galeria', 'Actividades', 'principal'],
-  ['biblioteca', 'Biblioteca', 'secundaria'],
-  ['modelos', 'Modelos', 'secundaria'],
-  ['ajustes', 'Ajustes', 'principal'],
+  ['inicio', 'Inicio', 'principal', '#inicio'],
+  ['ninos', 'Niños', 'principal', '#ninos'],
+  ['nueva-sesion', 'Nueva sesión', 'principal', '#inicio?ir=nueva-sesion'],
+  ['sesiones', 'Sesiones', 'principal', '#sesiones'],
+  ['galeria', 'Actividades', 'principal', '#galeria'],
+  ['modelos', 'Modelos', 'secundaria', '#modelos'],
 ]);
+// Rutas que se señalan con otro destino de la barra (la biblioteca es parte de Actividades).
+const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', panel: 'ninos', aprendizaje: 'ninos', clinico: 'ninos' };
 
 // «Saltar al contenido» lleva el foco al título de la pantalla (app.js lo atiende sin cambiar la ruta).
 export const navHTML = (actual) => `
@@ -78,8 +82,9 @@ export const navHTML = (actual) => `
   ${bandaRevisionHTML()}
   ${marcaHTML()}
   <nav class="nav" aria-label="Secciones">
-    ${NAVEGACION.map(([id, label, grupo]) => `<a href="#${id}" data-nav="${grupo}" ${id === actual ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
-  </nav>`;
+    ${NAVEGACION.map(([id, label, grupo, href]) => `<a href="${href}" data-nav="${grupo}" data-destino="${id}" ${id === (DESTINO_DE[actual] ?? actual) ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
+  </nav>
+  <a class="nb-ajustes-enlace" href="#ajustes" data-ajustes-enlace ${actual === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</a>`;
 
 // Cabecera de página (fase 3): rótulo pequeño, título, una línea que dice para qué sirve y, si hace
 // falta, acciones. Todo el texto llega ya escapado. «Saltar al contenido» enfoca este h1 (app.js).

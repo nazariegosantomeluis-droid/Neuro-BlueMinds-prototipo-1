@@ -254,3 +254,23 @@ Suite: **855 de 855**.
 
 Suite: **863 de 863**.
 
+## 13. Etapa 3, lote L4: navegación de seis destinos e Inicio con la ruta de cada niño
+
+**Qué cambió:**
+- **Navegación del terapeuta:** Inicio · Niños · Nueva sesión · Sesiones · Actividades · Modelos. En el teléfono, la barra inferior lleva los cinco primeros. Ajustes queda como enlace propio en la cabecera. La Biblioteca se señala dentro de Actividades. El Panel y el Plan se señalan dentro de Niños.
+- **Inicio:** una franja «Rutas de los niños» con la ruta de cada niño, en siete pasos (Inscrito, Plan, Actividades, Sesión, Registro, Revisión y Evolución), y un botón con su siguiente paso. La calculan reglas fijas sobre datos que ya existen (`src/ruta-nino.js`), no un modelo ni la IA. En el modo de estudio la ruta solo tiene Inscrito, Sesión y Registro. Avisa que no es un orden de desarrollo.
+- **Inicio:** una franja «Todas las actividades» con las 20 actividades; ACT-18, ACT-19 y ACT-20 marcadas como prototipo.
+- **La ruta no depende del color:** cada paso lleva su marca, su texto, «(hecho)» para lectores de pantalla y `aria-current="step"`.
+
+**Pruebas:**
+- `ruta-nino.test.js`, con 5 pruebas: la regla de cada paso, que solo cuentan los datos de ese niño, el modo de estudio, la accesibilidad del dibujo y el Inicio.
+- La prueba de la navegación (`rediseno.test.js`) se actualizó a la navegación aprobada, con la misma exigencia: orden exacto, seis destinos, una sola página marcada, y la biblioteca y Ajustes en su lugar.
+
+**Verificado en emulación** (Galaxy Tab A9+ en las dos orientaciones y escritorio): axe da 0 violaciones en las siete pantallas, con 0 errores y 0 desbordes en las 21 rutas.
+
+**Pendiente de mejorar (L9):**
+- El tramo de la ruta se pinta por paso hecho, aunque el anterior no lo esté. El niño ficticio tiene sesiones sin plan.
+- La posición del enlace de Ajustes.
+
+Suite: **868 de 868**.
+

@@ -15,9 +15,10 @@ import { CLAVE_MODO_CLINICO, leerModoClinico, modoDeUso } from './modo-uso.js';
 import { renderModelos } from './modelos/modelos-pantalla.js';
 import { renderAprendizaje, cargarMapaHabilidades } from './inteligencia/aprendizaje-pantalla.js';
 import { resumenLongitudinal } from './panel/resumen-longitudinal.js';
-import { borrarDelNino as borrarAprendizaje, guardarGeneralizacion } from './inteligencia/almacen-aprendizaje.js';
+import { borrarDelNino as borrarAprendizaje, guardarGeneralizacion, leerTodo as leerAprendizaje } from './inteligencia/almacen-aprendizaje.js';
 import { entornoDe, cargarEscenario, CLAVE_ESCENARIO, MARCA_FICTICIA } from './revision/escenarios.js';
 import { centroHTML, pendientesDe, recientesDe } from './inicio-centro.js';
+import { rutaDelNino } from './ruta-nino.js';
 import { renderBiblioteca, leerVariantes } from './biblioteca/biblioteca-pantalla.js';
 import { renderPrototipo, CLAVE_REGISTROS_PROTOTIPO } from './biblioteca/prototipo-pantalla.js';
 import { pedirTarea, consentimientoIA } from './ia/asistente.js';
@@ -77,7 +78,7 @@ import { CLAVE_MODO_EXPERTO, fijarModoExperto, leerModoExperto, modoExpertoActiv
 import { crearMenu, ordenRegistro, menuHTML, mantenerPulsado, bloqueoDe } from './menu-terapeuta.js';
 import { AVISO_SIN_REVISION, revisadaClinicamente } from './revision-estado.js';
 import { NINO_KEY, NINO_COLUMNS, DEMO, NINO_DEMO, conHistoria, participante, esNinoDemo } from './ninos.js';
-import { renderNinos, confirmarNino } from './ninos-pantalla.js';
+import { renderNinos, confirmarNino, iconoSVG } from './ninos-pantalla.js';
 import { renderPanel } from './panel/panel-pantalla.js';
 import { crearAlmacen, abrirIDB, memoriaIDB } from './almacen.js';
 import { crearAuditoria, AUDITORIA_KEY, AUDITORIA_COLUMNS } from './auditoria.js';
@@ -575,6 +576,20 @@ function datosCentro() {
     pendientes: pendientesDe({ sesiones: filas, ninos: padron, salidaAviso: enRevision() ? null : (salida?.aviso?.() ?? null), persistente: state.persistente, calibrada: aptitudNino().calibracion.estado === 'valida', pantallaNino: aptitudNino(), entorno: state.entorno, escenario: prefs.get(CLAVE_ESCENARIO, ''), estudio: enEstudio() }),
     recientes: recientesDe(filas, { etiqueta }),
     planHref: planNino ? `#aprendizaje?nino=${encodeURIComponent(planNino.codigo)}` : '#ninos',
+    // Lote L4: la ruta de cada niño (hasta 12; el resto, en Niños) y todas las actividades.
+    rutas: padron.slice(0, 12).map((n) => {
+      const ap = leerAprendizaje(almacen.storage, n.codigo);
+      return { etiqueta: esNinoDemo(n) ? `${abreviar(n.codigo)} (ficticio)` : `${nombreNino(n)} ${abreviar(n.codigo)}`, iconoHTML: iconoSVG(n), ruta: rutaDelNino({ codigo: n.codigo, objetivos: ap.objetivos, sesiones: filas, decisiones: ap.decisiones, estudio: enEstudio() }) };
+    }),
+    totalRutas: padron.length,
+    actividades: [
+      ...Object.values(state.fichas ?? {})
+        .filter((f) => /^ACT-\d+$/.test(f.id ?? ''))
+        .sort((a, b) => a.id.localeCompare(b.id, 'es', { numeric: true }))
+        .map((f) => ({ id: f.id, nombre: f.nombre, href: `#galeria?actividad=${encodeURIComponent(f.id)}&ver=items` })),
+      ...(state.pausa?.id ? [{ id: state.pausa.id, nombre: state.pausa.nombre ?? 'Pausa guiada', href: '#galeria' }] : []),
+      ...[['ACT-18', 'Mi rutina'], ['ACT-19', 'Elige y pide'], ['ACT-20', 'Lo uso en mi día']].map(([id, nombre]) => ({ id, nombre, href: `#prototipo?actividad=${id}`, estado: 'Prototipo' })),
+    ],
   };
 }
 
