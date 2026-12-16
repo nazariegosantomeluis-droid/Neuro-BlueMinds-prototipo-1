@@ -84,6 +84,8 @@ function enlazarCatalogoModelos(root) {
 import { INDICADORES_SERIE } from './datos.js';
 import { resumenParaRedactar, pedirBorrador, configuracionValida, DEFINICION_TAREAS, tareasDisponibles, condicionesParaRedactar } from './redactor.js';
 import { seriesDelNino } from '../panel/panel.js';
+import { redSVG } from './red-grafica.js';
+import { NOMBRES } from '../indicadores/parametros.js';
 import { PREGUNTAS, resultadoDelPlan } from '../clinico/n-de-1.js';
 import { modelosDelNino as calcularEnEsteHilo } from './datos.js';
 import { PARAMETROS_RED, VERSION_RED } from './estado.js';
@@ -222,7 +224,7 @@ function actividadHTML(act, r, ficha) {
             .map(([k, v]) => `<li data-senal="${k}">${v ? 'Sí' : 'No'}: ${esc(PARAMETROS_RED.senales[k].texto)}. <span class="contribucion">${contribucion(r.estado.contribuciones?.[k])}</span></li>`)
             .join('')}</ul>`
         : noDisponible(r.estado),
-      `Red bayesiana ${VERSION_RED}: parámetros propuestos, sin validar con datos. Probabilidades orientativas; no deciden nada.`,
+      `Red bayesiana ${VERSION_RED}: parámetros propuestos, sin validar con datos. Probabilidades orientativas; no deciden nada. Es una señal para mirar la sesión, no un estado del niño.`,
       'estado',
       r.estado.disponible,
     ),
@@ -231,20 +233,24 @@ function actividadHTML(act, r, ficha) {
   return `<section class="modelos-actividad" aria-labelledby="mod-${act}"><h2 id="mod-${act}">${esc(act)} · ${esc(ficha?.nombre ?? '')}</h2>${apoyo}${rejillaHTML(t)}</section>`;
 }
 
-function globalHTML(m) {
+export function globalHTML(m) {
+  // Lote L6: la red dibujada (grosor = magnitud, estilo = signo) y, debajo, la tabla equivalente.
   const red = m.red.disponible
-    ? `<table class="tabla-modelo"><thead><tr><th>Par</th><th>Correlación parcial</th><th>IC 95 %</th></tr></thead><tbody>${m.red.aristas
+    ? `${redSVG(m.red, { nombre: (id) => NOMBRES[id] ?? id })}<table class="tabla-modelo"><caption class="visualmente-oculto">Pares de indicadores de la red</caption><thead><tr><th>Par</th><th>Correlación parcial</th><th>IC 95 %</th></tr></thead><tbody>${m.red.aristas
         .filter((a) => a.estable)
         .map((a) => `<tr><td>${a.a} — ${a.b}</td><td>${num(a.peso, 2)}</td><td>${a.ic ? `${num(a.ic[0], 2)} a ${num(a.ic[1], 2)}` : '—'}</td></tr>`)
         .join('') || '<tr><td colspan="3">Ningún par con intervalo que deje fuera el 0.</td></tr>'}</tbody></table><p class="n">${m.red.n} sesiones</p>`
     : noDisponible(m.red);
+  // Lote L6 (propuesta B.6): la predicción entrenada se dice como frecuencia y con su calibración; sin un
+  // modelo entrenado con datos reales no se muestra la tarjeta, solo una línea que dice cuándo aparecerá.
+  const deDiez = (p) => Math.round(p * 10);
   const pred = m.prediccion.disponible
-    ? `<div class="datos"><div class="dato"><span class="dato-etiqueta">Probabilidad de terminar antes la próxima sesión</span><span class="dato-valor">${pct(m.prediccion.probabilidad)}</span><span class="ic">Modelo de ${esc(m.prediccion.fecha ?? '')}: AUC ${num(m.prediccion.auc, 2)}, Brier ${num(m.prediccion.brier, 3)}, ${m.prediccion.n} sesiones</span></div></div>`
-    : noDisponible(m.prediccion);
+    ? `<div class="datos"><div class="dato"><span class="dato-etiqueta">Terminar antes la próxima sesión</span><span class="dato-valor">${pct(m.prediccion.probabilidad)}</span><span class="ic">Modelo de ${esc(m.prediccion.fecha ?? '')}: AUC ${num(m.prediccion.auc, 2)}, Brier ${num(m.prediccion.brier, 3)}, ${m.prediccion.n} sesiones</span></div></div><p class="g-lectura" data-frecuencia>De cada 10 sesiones con señales parecidas, en unas ${deDiez(m.prediccion.probabilidad)} se terminó antes. Es una señal para mirar la sesión, no un estado del niño.</p>`
+    : '';
   return `<section class="modelos-actividad" aria-labelledby="mod-global"><h2 id="mod-global">Entre actividades</h2>${rejillaHTML([
     tarjeta('Red de indicadores', red, 'Correlaciones parciales con contracción (M13), solo los pares estables. Exploratoria: con un solo niño es inestable y no indica causa.', 'red', m.red.disponible),
-    tarjeta('Predicción entrenada', pred, 'Regresión logística entrenada fuera de la tableta con datos reales (M8.3). Orientativa.', 'prediccion', m.prediccion.disponible),
-  ])}</section>`;
+    ...(m.prediccion.disponible ? [tarjeta('Predicción entrenada', pred, 'Regresión logística entrenada fuera de la tableta con datos reales (M8.3). Orientativa.', 'prediccion', true)] : []),
+  ])}${m.prediccion.disponible ? '' : '<p class="meta" data-prediccion-oculta>La predicción de terminar antes (MOD-13) aparecerá cuando haya un modelo entrenado y calibrado con datos reales.</p>'}</section>`;
 }
 
 // ctx: { state, nino, historial, modo, banco, modeloPrediccion, fiabilidad, servicio (config/redactor.json),

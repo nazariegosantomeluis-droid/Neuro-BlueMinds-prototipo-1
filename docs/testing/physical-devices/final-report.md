@@ -427,3 +427,36 @@ Capturas: `docs/design/redesign/despues/perfil-*.png`.
 **Pendiente en la tableta física:** recorrer las pestañas con el dedo y con TalkBack, y confirmar que la barra de secciones se desplaza a los lados sin esconder la sección actual.
 
 Suite: **914 de 914**.
+
+## 20. L6: visualizaciones
+
+**Serie de un indicador (`nb-serie`, en el Panel):** se conserva la gráfica que ya tenía la banda por sesión, el n, el intervalo y la tabla de datos. Se agregan tres cosas:
+- La última sesión se dibuja como **rombo**, una forma distinta y no solo otro color.
+- Debajo va una **lectura en lenguaje claro** que sigue la decisión P16: «dentro de su variación habitual»; «por arriba» o «por abajo» solo con dos sesiones seguidas del mismo lado; con una sola fuera, que no basta para compararla. Siempre termina con «Es una descripción, no una causa». Las frases son simétricas (R15) y nunca dicen «sin cambio» (R17).
+- La tabla tiene una columna nueva, «Respecto de la franja», y la leyenda incluye el rombo.
+
+**Red de indicadores (MOD-10, en Modelos del niño):** se dibuja como red, solo con los pares estables. El grosor es la magnitud, y el signo se ve en el estilo de la línea (continua o discontinua), no solo en el color. Incluye la leyenda, los nombres de los indicadores y la lectura «Es exploratoria: no indica causas». La tabla de pares se conserva debajo como alternativa para lector de pantalla. Sigue pidiendo 15 sesiones: con el niño de demostración (12) no aparece, y lo cubren las pruebas automáticas.
+
+**Bandas por actividad (en el Panel, fuera del estudio):** una gráfica de escalones con la banda con que empezó cada sesión, una línea discontinua con las bandas recorridas dentro de la sesión, y una lista de cambios en texto que sirve también para lector de pantalla. Quién decidió sale de reglas sobre lo guardado, nunca de un modelo:
+- **Durante la sesión:** la escalera de la familiarización, o la regla C8. Si la sesión no guardó su registro, la lista lo dice.
+- **Entre sesiones:** el motor, solo si hay una decisión del profesional que coincide en actividad, banda y fechas. Si no, el profesional al preparar la sesión.
+- **La forma dice quién decidió:** un rombo es el motor y un cuadrado es el profesional.
+
+**Predicciones:**
+- **MOD-13** (terminar antes) ya no muestra una tarjeta «No disponible». Hay una línea que dice que aparecerá con un modelo entrenado y calibrado. Con modelo, se dice como frecuencia: «De cada 10 sesiones con señales parecidas, en unas N se terminó antes».
+- **MOD-12** agrega «Es una señal para mirar la sesión, no un estado del niño». No se dice como frecuencia, porque sus parámetros son propuestos y no estimados.
+- La familia sigue sin acceso a ninguna de estas pantallas.
+
+**Mapa de habilidades:** no cambió. Cada estado ya tenía una forma propia que se lee sin color, y la «Lista» es la alternativa con teclado.
+
+**Hallazgo corregido:** COD-05. El resumen para la familia de L8 no aplicaba P16. Ahora usa la misma lectura que las gráficas.
+
+**Pase emulado (no es prueba física), en tableta vertical con tema claro y oscuro:**
+- Panel: 8 series con rombo y las lecturas «dentro», «una_fuera» y «arriba».
+- 3 líneas de bandas con escalera, cambio del profesional y C8.
+- Modelos sin la tarjeta de predicción.
+- axe da 0 violaciones, con 0 desbordes y 0 errores.
+
+Capturas: `docs/design/redesign/despues/serie-l6.png` y `bandas-act02-l6.png`.
+
+Suite: **923 de 923**.

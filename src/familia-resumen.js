@@ -5,7 +5,8 @@
 // y quién lo compartió. El desempeño se describe respecto de la propia variación habitual del niño, con
 // las frases neutrales y simétricas de las decisiones R15 y R17 (nunca «progreso» o «retroceso»).
 // Fuera del modo de estudio: en el estudio la familia solo ve la participación (decisión 2 de la etapa 2).
-import { bandaDeVariacion } from './panel/panel.js';
+import { bandaDeVariacion, ladoFuera } from './panel/panel.js';
+import { lecturaDeSerie } from './panel/graficas.js';
 import { nuevaGeneralizacion } from './inteligencia/almacen-aprendizaje.js';
 
 export const CLAVE_RESUMEN_FAMILIA = 'neuro-blueminds.familia.resumen';
@@ -15,8 +16,9 @@ export const MINIMO_POR_SESION = 5;
 export const PIE_FAMILIA = 'Se compara solo con él o ella misma, nunca con otros niños. No es una evaluación ni un diagnóstico: si algo no queda claro, pregúntale al terapeuta.';
 export const FRASES = Object.freeze({
   dentro: 'En la última sesión estuvo dentro de su variación habitual.',
-  arriba: 'En la última sesión estuvo por arriba de su variación habitual.',
-  abajo: 'En la última sesión estuvo por abajo de su variación habitual.',
+  arriba: 'En las dos últimas sesiones estuvo por arriba de su variación habitual.',
+  abajo: 'En las dos últimas sesiones estuvo por abajo de su variación habitual.',
+  una_fuera: 'La última sesión fue distinta de lo habitual; una sola sesión no basta para describirlo.',
   insuficiente: 'Todavía no hay sesiones suficientes para compararla con su propia variación.',
 });
 
@@ -35,12 +37,14 @@ export function valoresPorSesion(observaciones, actividad) {
 }
 
 // ¿La última sesión, fuera de la línea base, está dentro, arriba o abajo de la banda de las 5 primeras?
+// Decisión P16, la misma regla que el Panel y sus gráficas (lecturaDeSerie): «por arriba» o «por abajo»
+// solo si la última sesión y la anterior salen hacia el mismo lado. Una sola sesión fuera no se compara.
 export function lugarRespectoDeSuVariacion(valores) {
   if (valores.length < SESIONES_LINEA_BASE + 1) return 'insuficiente';
   const banda = bandaDeVariacion(valores.slice(0, SESIONES_LINEA_BASE));
   if (!banda) return 'insuficiente';
-  const ultimo = valores.at(-1);
-  return ultimo > banda.maximo ? 'arriba' : ultimo < banda.minimo ? 'abajo' : 'dentro';
+  const lectura = lecturaDeSerie(valores.map((v) => ({ valor: v, banda, fuera: ladoFuera(v, banda) })));
+  return lectura === 'sin_dato' || lectura === 'sin_base' ? 'insuficiente' : lectura;
 }
 
 export function borradorResumen({ codigo, sesiones = [], observaciones = [], objetivos = [], nombreActividad = (id) => id, nombreHabilidad = (id) => id }) {

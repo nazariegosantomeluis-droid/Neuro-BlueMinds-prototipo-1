@@ -9,6 +9,7 @@
 // - Se muestran fuera del modo de estudio: en el estudio el panel solo usa sus frases fijas
 //   (Arquitectura 8.3).
 import { esc } from '../html.js';
+import { PARAMETROS as P } from '../indicadores/parametros.js';
 
 const N = (x) => x !== null && x !== undefined && Number.isFinite(x);
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -73,6 +74,30 @@ export function intervaloSVG({ nombre, unidad = '', valor, inferior = null, supe
   return `<figure class="grafica grafica-intervalo" data-grafica="intervalo"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(etiqueta)}"><title>${esc(etiqueta)}</title>${partes.join('')}</svg></figure>`;
 }
 
+// ---------- Lectura de una serie en lenguaje claro (lote L6) ----------
+// Decisión P16 (Modelo 6.4; MOD-11): «por arriba» o «por abajo» solo cuando la última sesión y la
+// anterior salen de la franja hacia el mismo lado; una sesión suelta fuera no lleva frase de
+// comparación. R15: frases simétricas, sin calificar el sentido. R17: nunca «sin cambio».
+// puntos: [{ valor, banda, fuera: 'arriba' | 'abajo' | null }] en orden de sesión (fuera ya calculado
+// con la banda de la línea base, también la binomial de A4 y A5).
+export const LECTURAS_SERIE = Object.freeze({
+  sin_dato: 'La última sesión no tiene este indicador.',
+  sin_base: 'Todavía no hay línea base completa: los valores se muestran sin compararlos.',
+  dentro: 'La última sesión está dentro de su variación habitual.',
+  una_fuera: 'La última sesión quedó fuera de la franja. Una sola sesión no se compara: hacen falta dos seguidas del mismo lado.',
+  arriba: 'Por arriba de su variación habitual en la última sesión y en la anterior.',
+  abajo: 'Por abajo de su variación habitual en la última sesión y en la anterior.',
+});
+export const PIE_LECTURA = 'Es una descripción, no una causa.';
+export function lecturaDeSerie(puntos, { consecutivas = P.bandaVariacion.sesionesConsecutivas } = {}) {
+  const ultimo = puntos.at(-1);
+  if (!ultimo || !N(ultimo.valor)) return 'sin_dato';
+  if (!ultimo.banda) return 'sin_base';
+  if (!ultimo.fuera) return 'dentro';
+  const tramo = puntos.slice(-consecutivas);
+  return tramo.length === consecutivas && tramo.every((p) => N(p.valor) && p.fuera === ultimo.fuera) ? ultimo.fuera : 'una_fuera';
+}
+
 // ---------- Evolución de un indicador a lo largo de las sesiones ----------
 // puntos: [{ sesion: número, valor, inferior, superior, n, banda: {minimo, maximo} | null }]
 // (un punto con valor null es una sesión sin dato). Las sesiones de la línea base se marcan aparte.
@@ -125,17 +150,25 @@ export function evolucionSVG({ titulo, unidad = '', puntos, proporcion = false, 
     }
     if (N(p.inferior) && N(p.superior)) g.push(`<line class="g-ic" x1="${cx}" x2="${cx}" y1="${r1(y(p.inferior))}" y2="${r1(y(p.superior))}"/>`);
     const desc = `Sesión ${p.sesion}: ${formato(p.valor, u)}${u ? ` ${u}` : ''}${N(p.inferior) && N(p.superior) ? ` (intervalo de 95 % de ${formato(p.inferior, u)} a ${formato(p.superior, u)})` : ''}${N(p.n) ? `, n = ${p.n}` : ''}`;
-    g.push(`<g class="g-marca"><circle class="g-golpe" cx="${cx}" cy="${r1(y(p.valor))}" r="12"/><circle class="g-punto${p.base ? ' g-base' : ''}" cx="${cx}" cy="${r1(y(p.valor))}" r="4.5"/><title>${esc(desc)}</title></g>`);
+    // La última sesión con dato se dibuja como rombo: se distingue por la forma, no solo por el color.
+    const cy = r1(y(p.valor));
+    const marca = p === conDato.at(-1)
+      ? `<path class="g-punto g-ultima" d="M${cx} ${r1(cy - 6.5)}L${r1(cx + 6.5)} ${cy}L${cx} ${r1(cy + 6.5)}L${r1(cx - 6.5)} ${cy}Z"/>`
+      : `<circle class="g-punto${p.base ? ' g-base' : ''}" cx="${cx}" cy="${cy}" r="4.5"/>`;
+    g.push(`<g class="g-marca"><circle class="g-golpe" cx="${cx}" cy="${cy}" r="12"/>${marca}<title>${esc(p === conDato.at(-1) ? `Última sesión. ${desc}` : desc)}</title></g>`);
   }
   for (const p of puntos) g.push(`<text class="g-tick" x="${r1(x(p.sesion))}" y="${H - 8}" text-anchor="middle">${p.sesion}</text>`);
   const resumen = `${titulo}${u ? ` en ${u}` : ''}: ${conDato.map((p) => `sesión ${p.sesion} ${formato(p.valor, u)}`).join('; ')}.`;
+  const LADO = { arriba: 'Por arriba', abajo: 'Por abajo' };
   const filas = puntos
-    .map((p) => `<tr><td>${p.sesion}</td><td>${esc(formato(p.valor, u))}</td><td>${N(p.inferior) && N(p.superior) ? `${esc(formato(p.inferior, u))} a ${esc(formato(p.superior, u))}` : '—'}</td><td>${N(p.n) ? p.n : '—'}</td><td>${p.banda ? `${esc(formato(p.banda.minimo, u))} a ${esc(formato(p.banda.maximo, u))}` : '—'}</td></tr>`)
+    .map((p) => `<tr><td>${p.sesion}</td><td>${esc(formato(p.valor, u))}</td><td>${N(p.inferior) && N(p.superior) ? `${esc(formato(p.inferior, u))} a ${esc(formato(p.superior, u))}` : '—'}</td><td>${N(p.n) ? p.n : '—'}</td><td>${p.banda ? `${esc(formato(p.banda.minimo, u))} a ${esc(formato(p.banda.maximo, u))}` : '—'}</td><td>${!N(p.valor) || !p.banda ? '—' : LADO[p.fuera] ?? 'Dentro'}</td></tr>`)
     .join('');
-  return `<figure class="grafica grafica-evolucion" data-grafica="evolucion">${cabecera}
+  const lectura = lecturaDeSerie(puntos);
+  return `<figure class="grafica grafica-evolucion nb-serie" data-grafica="evolucion" data-lectura="${lectura}">${cabecera}
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(resumen)}">${g.join('')}</svg>
+    <p class="g-lectura">${esc(LECTURAS_SERIE[lectura])} ${esc(PIE_LECTURA)}</p>
     ${nota ? `<p class="g-nota">${esc(nota)}</p>` : ''}
-    <details class="g-tabla"><summary>Ver los datos</summary><table><thead><tr><th>Sesión</th><th>Valor</th><th>Intervalo de 95 %</th><th>n</th><th>Variación habitual</th></tr></thead><tbody>${filas}</tbody></table></details></figure>`;
+    <details class="g-tabla"><summary>Ver los datos</summary><table><thead><tr><th scope="col">Sesión</th><th scope="col">Valor</th><th scope="col">Intervalo de 95 %</th><th scope="col">n</th><th scope="col">Variación habitual</th><th scope="col">Respecto de la franja</th></tr></thead><tbody>${filas}</tbody></table></details></figure>`;
 }
 
 // ---------- Distribución de los tiempos de respuesta de una sesión ----------

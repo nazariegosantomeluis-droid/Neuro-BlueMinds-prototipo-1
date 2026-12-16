@@ -364,3 +364,13 @@ Etapa 2 (propuesta de rediseño, 15 de diciembre): no abre incidencias. DISP-13 
 - **Qué pasaba:** la cuenta de cada estado tenía opacidad 0,75 y quedaba en 3,8:1, por debajo de 4,5:1.
 - **Corrección:** sin opacidad y en negrita. Una prueba impide volver a atenuarla.
 - **Estado:** corregida (E).
+
+### COD-05 · El resumen para la familia decía «por arriba» o «por abajo» con una sola sesión fuera de la franja (gravedad alta; hallazgo en código durante L6, 15 de diciembre de 2026)
+
+- **Qué pasaba:** L8 comparaba solo la última sesión con la variación habitual. Si esa sesión salía de la franja, la familia leía «En la última sesión estuvo por arriba de su variación habitual». Eso contradice la decisión P16 (Modelo 6.4; MOD-11): el Panel solo describe un lado cuando la sesión y la anterior salen de la franja hacia el mismo lado. Con una banda de 3 MAD, una sesión suelta fuera puede ser ruido.
+- **Por qué no se vio antes:** la prueba de L8 daba por buena la frase. No estaba conectada con la regla del Panel.
+- **Causa raíz:** dos implementaciones de la misma lectura, una sin la regla de las dos sesiones.
+- **Corrección:** una sola función, `lecturaDeSerie` (`src/panel/graficas.js`), que usan las gráficas del Panel y el resumen para la familia. Con una sola sesión fuera, la familia lee «La última sesión fue distinta de lo habitual; una sola sesión no basta para describirlo», sin decir el lado. Con dos seguidas, lee «En las dos últimas sesiones estuvo por arriba (o por abajo) de su variación habitual».
+- **Prueba:** la prueba de L8 ahora exige `una_fuera` con una sesión suelta y con dos sesiones hacia lados opuestos, y `arriba` o `abajo` solo con dos seguidas. Las pruebas de L6 cubren lo mismo en las gráficas.
+- **Alcance:** el resumen no llegó a ninguna familia real: solo existe en esta rama, con datos ficticios. Un resumen ya compartido con la frase anterior queda como se compartió; se puede retirar y volver a compartir.
+- **Estado:** corregida (E).

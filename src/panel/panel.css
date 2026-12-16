@@ -104,6 +104,17 @@
   fill: var(--tarjeta);
   stroke: var(--acento);
 }
+.grafica .g-punto.g-ultima {
+  fill: var(--texto);
+  stroke: var(--tarjeta);
+  stroke-width: 1.5;
+}
+.grafica .g-lectura {
+  margin: 0.35rem 0 0;
+  font-size: var(--letra-chica);
+  color: var(--texto);
+  max-width: var(--medida);
+}
 .grafica .g-golpe {
   fill: transparent;
 }
@@ -169,4 +180,59 @@
 .panel-terapeuta .grafica-histograma {
   max-width: 26rem;
   margin: 0.5rem 0 0.75rem;
+}
+
+/* Grafo de indicadores de Modelos (lote L6). El signo se ve por el estilo de la línea, no solo por el color. */
+.grafica-grafo svg {
+  max-width: 22rem;
+  margin: 0 auto;
+}
+.grafica .g-arista {
+  stroke: var(--acento);
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.grafica .g-arista.g-negativa {
+  stroke: var(--texto);
+  stroke-dasharray: 6 5;
+}
+.grafica .g-nodo circle {
+  fill: var(--tarjeta);
+  stroke: var(--acento);
+  stroke-width: 2;
+}
+.grafica .g-nodo text {
+  fill: var(--texto);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Bandas por actividad (lote L6). Quién decidió se ve por la forma del punto, no solo por el color. */
+.grafica-bandas svg {
+  max-width: 30rem;
+}
+.grafica .g-escalon {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.grafica .g-recorrido {
+  stroke: var(--texto);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+  opacity: 0.7;
+}
+.grafica .g-punto.g-motor,
+.grafica .g-punto.g-profesional {
+  fill: var(--texto);
+}
+.grafica .g-cambios {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  font-size: var(--letra-chica);
+  max-width: var(--medida);
+}
+.grafica .g-cambios li + li {
+  margin-top: 0.2rem;
 }

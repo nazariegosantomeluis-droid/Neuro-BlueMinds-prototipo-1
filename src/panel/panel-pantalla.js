@@ -5,6 +5,7 @@ import { esc, navHTML } from '../paginas.js';
 import { iconoSVG } from '../ninos-pantalla.js';
 import { nombreNino, abreviar } from '../ninos.js';
 import { historialDelNino, historialHTML, sesionHTML, evolucionHTML, texto, marcaRegistro } from './panel.js';
+import { bandasHTML } from './bandas.js';
 import { fichaDeCalidad, fichaHTML } from '../clinico/ficha-calidad.js';
 
 // ---------- Fase 3: seguimiento longitudinal ----------
@@ -22,6 +23,7 @@ export const LEYENDA_EVOLUCION = `
   <ul class="nb-leyenda" data-leyenda>
     <li><svg viewBox="0 0 28 16" aria-hidden="true"><circle cx="14" cy="8" r="4" fill="currentColor"/></svg>Un punto por sesión (medición)</li>
     <li><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M14 1v14" stroke="currentColor" stroke-width="2"/></svg>Intervalo de 95 % (incertidumbre)</li>
+    <li><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M14 1.5L20.5 8L14 14.5L7.5 8Z" fill="currentColor"/></svg>Última sesión (rombo)</li>
     <li><svg viewBox="0 0 28 16" aria-hidden="true"><rect x="1" y="4" width="26" height="8" fill="currentColor" opacity="0.2"/></svg>Variación habitual en la línea base</li>
   </ul>`;
 
@@ -107,7 +109,7 @@ export function graficasYRedesHTML(codigo, { enSesion = false } = {}) {
   </section>`;
 }
 
-export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null, cabeceraNino = null }) {
+export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null, cabeceraNino = null, decisiones = () => [] }) {
   const plantillas = state.plantillas;
   const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
   const titulo = `<h1 data-plantilla="ETQ-01">${esc(plantillas ? texto(plantillas, 'ETQ-01') : 'Panel del terapeuta')}</h1>`;
@@ -140,11 +142,13 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
     : '';
   // Gráficas de evolución: solo fuera del modo de estudio.
   const evolucion = !enSesion && (clinico ? evolucionHTML(historial, { config: state.sesion, fichas: state.fichas }) : '');
+  // Lote L6: línea de tiempo de bandas por actividad, con quién decidió cada cambio (fuera del estudio).
+  const bandas = !enSesion && clinico ? bandasHTML(historial, { decisiones: decisiones(nino.codigo), fichas: state.fichas }) : '';
   const cuerpo = enSesion
     ? `${clinico ? fichaDeLaSesion(historial, k, state) : ''}${sesionHTML(plantillas, historial, k, { config: state.sesion, fichas: state.fichas, reglas: reglasDe(state.items), resultados: resultados(nino.codigo), graficas: clinico })}
        <div class="acciones"><a class="boton" href="${esc(base)}" data-plantilla="ETQ-17">${esc(texto(plantillas, 'ETQ-17'))}</a></div>
        ${clinico ? graficasYRedesHTML(nino.codigo, { enSesion: true }) : ''}`
-    : `${evolucion ? `<section class="nb-seccion panel-evolucion" aria-label="Evolución de los indicadores">${evolucion.replace('</p>', `</p>${LEYENDA_EVOLUCION}`)}</section>` : ''}
+    : `${evolucion ? `<section class="nb-seccion panel-evolucion" aria-label="Evolución de los indicadores">${evolucion.replace('</p>', `</p>${LEYENDA_EVOLUCION}`)}</section>` : ''}${bandas}
        <section class="nb-seccion panel-sesiones" aria-labelledby="panel-sesiones-titulo"><header><h2 id="panel-sesiones-titulo">Sesiones del periodo</h2>${historial.length > 4 ? periodoHTML : ''}</header>
        ${historialHTML(plantillas, historial.slice(desde), { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${desde + i}` })}</section>`;
   app.innerHTML = `

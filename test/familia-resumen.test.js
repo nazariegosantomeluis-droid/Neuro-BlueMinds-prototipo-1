@@ -18,8 +18,14 @@ test('la última sesión se describe respecto de su propia variación, con frase
   // Misma banda que el panel (mediana ± 3 MAD escalada de las 5 primeras sesiones; P8 y R17).
   const base = [0.4, 0.6, 0.5, 0.7, 0.5];
   assert.equal(lugarRespectoDeSuVariacion([...base, 0.55]), 'dentro');
-  assert.equal(lugarRespectoDeSuVariacion([...base, 1]), 'arriba');
-  assert.equal(lugarRespectoDeSuVariacion([...base, 0]), 'abajo');
+  // Decisión P16: una sola sesión fuera no se compara; hacen falta dos seguidas del mismo lado.
+  assert.equal(lugarRespectoDeSuVariacion([...base, 1]), 'una_fuera');
+  assert.equal(lugarRespectoDeSuVariacion([...base, 0]), 'una_fuera');
+  assert.equal(lugarRespectoDeSuVariacion([...base, 0.55, 1]), 'una_fuera');
+  assert.equal(lugarRespectoDeSuVariacion([...base, 1, 0]), 'una_fuera', 'dos fuera, pero hacia lados opuestos');
+  assert.equal(lugarRespectoDeSuVariacion([...base, 1, 1]), 'arriba');
+  assert.equal(lugarRespectoDeSuVariacion([...base, 0, 0]), 'abajo');
+  assert.doesNotMatch(FRASES.una_fuera, /arriba|abajo/);
   for (const f of Object.values(FRASES)) assert.doesNotMatch(f, /progres|retroces|mejor|peor|bien|mal\b/i, f);
   assert.match(PIE_FAMILIA, /nunca con otros niños/);
   assert.match(PIE_FAMILIA, /No es una evaluación ni un diagnóstico/);
@@ -27,11 +33,14 @@ test('la última sesión se describe respecto de su propia variación, con frase
 
 test('el borrador usa solo plantillas cerradas y los datos de ESE niño', () => {
   const sesiones = [{ codigo_nino: 'A-07', inicio: '2026-01-02T10:00:00Z' }, { codigo_nino: 'B-02', inicio: '2026-01-03T10:00:00Z' }, { codigo_nino: 'A-07', inicio: '2026-01-09T10:00:00Z' }];
-  const o = [4, 6, 5, 7, 5, 10].map((k, i) => obs('ACT-05', k, i));
+  // Dos sesiones seguidas por arriba de la franja (P16).
+  const o = [4, 6, 5, 7, 5, 10, 10].map((k, i) => obs('ACT-05', k, i));
   const b = borradorResumen({ codigo: 'A-07', sesiones, observaciones: o, objetivos: [{ id: 'O1', codigo: 'A-07', estado: 'activo', habilidad: 'HAB-1' }, { id: 'O2', codigo: 'B-02', estado: 'activo', habilidad: 'HAB-2' }], nombreActividad: () => 'Sonido e imagen', nombreHabilidad: (id) => (id === 'HAB-1' ? 'Pedir lo que quiere' : 'Otra') });
   assert.match(b.lineas[0].texto, /tuvo 2 sesiones con el terapeuta/);
   assert.deepEqual(b.lineas.map((l) => l.id), ['participacion', 'objetivo:O1', 'actividad:ACT-05']);
-  assert.equal(b.lineas[2].texto, `Sonido e imagen: 6 sesiones. ${FRASES.arriba}`);
+  assert.equal(b.lineas[2].texto, `Sonido e imagen: 7 sesiones. ${FRASES.arriba}`);
+  const una = borradorResumen({ codigo: 'A-07', sesiones, observaciones: o.slice(0, 6), nombreActividad: () => 'Sonido e imagen' });
+  assert.equal(una.lineas.at(-1).texto, `Sonido e imagen: 6 sesiones. ${FRASES.una_fuera}`, 'una sola sesión fuera no se compara');
   assert.doesNotMatch(JSON.stringify(b), /B-02|Otra/, 'nunca otro niño');
   assert.deepEqual(valoresPorSesion([obs('ACT-05', 5, 0), { ...obs('ACT-05', 5, 1), secuencia: [{ banda: 'B1', acierto: true }] }], 'ACT-05'), [0.5]);
 });
