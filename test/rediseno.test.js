@@ -129,11 +129,22 @@ test('catálogo de modelos: 28 componentes, ninguno validado con niños, ningún
   // 27 hasta la etapa 2; MOD-28 (robustez de la decisión, lote L10) es descriptivo y no recomienda.
   assert.equal(MODELOS.length, 28);
   assert.ok(!MODELOS.some((m) => m.tipo === 'exploratorio' && m.uso === 'recomendaciones'));
+  // Lote L7: la vista de los usuarios muestra solo los 19 en uso (8 respaldan el motor y 11 describen);
+  // los 9 que esperan datos o están en diseño no quedan expuestos sin uso.
+  const enUsoN = MODELOS.filter((m) => m.estado === 'motor' || m.estado === 'implementado').length;
+  assert.equal(enUsoN, 19);
   const h = catalogoModelosHTML();
-  assert.equal((h.match(/data-modelo=/g) ?? []).length, 28);
-  assert.equal((h.match(/No validado con niños/g) ?? []).length, 28);
+  assert.equal((h.match(/data-modelo=/g) ?? []).length, 19);
+  assert.equal((h.match(/No validado con niños/g) ?? []).length, 19);
   assert.match(h, /Validados con niños<\/dt><dd class="nb-kpi-valor">0</);
   assert.equal((h.match(new RegExp(USO_MODELO.recomendaciones, 'g')) ?? []).length - 1, MODELOS.filter((m) => m.uso === 'recomendaciones').length, 'la etiqueta solo en los que recomiendan (más la opción del filtro)');
+  assert.doesNotMatch(h, new RegExp(USO_MODELO.ninguno), 'ningún componente sin uso a la vista');
+  for (const id of ['MOD-09', 'MOD-11', 'MOD-13', 'MOD-14', 'MOD-15', 'MOD-16', 'MOD-23', 'MOD-24', 'MOD-27']) assert.doesNotMatch(h, new RegExp(`data-modelo="${id}"`), id);
+  assert.match(h, /data-modelos-fuera>9 componentes más esperan datos del piloto/);
+  // En el entorno de revisión, los especialistas ven los 9 aparte, con lo que los desbloquearía.
+  const r = catalogoModelosHTML(MODELOS, { revision: true });
+  assert.equal((r.match(/data-modelo-pendiente=/g) ?? []).length, 9);
+  assert.equal((r.match(/data-modelo=/g) ?? []).length, 19);
   for (const campo of ['Propósito', 'Datos', 'Requisitos', 'Funcionamiento', 'Resultado', 'No puede concluir', 'Implementación', 'Validación']) assert.match(h, new RegExp(`<dt>${campo}</dt>`));
 });
 

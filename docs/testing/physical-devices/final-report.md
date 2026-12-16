@@ -274,3 +274,17 @@ Suite: **863 de 863**.
 
 Suite: **868 de 868**.
 
+## 14. F4 (nivel de evidencia) y L7 (catálogo de modelos para usuarios)
+
+**F4:** cada recomendación dice de dónde viene la práctica que propone, con símbolos y texto, nunca solo con color:
+- ◆◆◆ Práctica basada en evidencia en autismo: solo REC-03 y REC-05, el apoyo y su desvanecimiento, que están en la lista de Hume et al. (2021).
+- ◆◆◇ Evidencia en otras poblaciones: REC-08, la práctica distribuida.
+- ◆◇◇ Principio de medición o de práctica clínica.
+- ◇◇◇ Propuesta del equipo sin validar.
+
+Siempre se añade que los umbrales son propuestas sin validar. La clasificación está en el paquete para los especialistas (sección 4) para que la confirmen, junto con el hallazgo de MOD-28. Prueba: `evidencia.test.js`, con 3 pruebas.
+
+**L7:** el catálogo de Modelos muestra solo los **19 componentes en uso**: 8 que respaldan el motor y 11 que describen, entre ellos MOD-28. Los 9 que esperan datos del piloto, los no implementados y el descartado ya no se exponen sin uso: una línea dice que existen, y en el entorno de revisión los especialistas los ven aparte, plegados, con lo que los desbloquearía. Prueba: `rediseno.test.js`, actualizada con el conteo exacto de 19, los 9 identificadores ausentes y la vista de especialistas.
+
+Suite: **871 de 871**.
+

@@ -658,7 +658,7 @@ function route() {
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
     const hash = location.hash;
     leerRedactor(almacen.storage).then((redactor) =>
-      renderModelos(app, { state, nino, historial: historia, modo: modoActual(), consentimientoIA: (codigo) => consentimientoIA(almacen.storage, codigo), banco: state.banco, modeloPrediccion: state.modeloPrediccion, fiabilidad: null, servicio: state.redactorServicio, redactor, planes: nino ? leerPlanes(almacen.storage).filter((p) => p.codigo === nino.codigo) : [], calcular: calcularModelos, vigente: () => location.hash === hash, auditar, ir: new URLSearchParams(query).get('ir') }),
+      renderModelos(app, { state, nino, historial: historia, modo: modoActual(), entorno: state.entorno, consentimientoIA: (codigo) => consentimientoIA(almacen.storage, codigo), banco: state.banco, modeloPrediccion: state.modeloPrediccion, fiabilidad: null, servicio: state.redactorServicio, redactor, planes: nino ? leerPlanes(almacen.storage).filter((p) => p.codigo === nino.codigo) : [], calcular: calcularModelos, vigente: () => location.hash === hash, auditar, ir: new URLSearchParams(query).get('ir') }),
     );
   } else if (ruta === 'aprendizaje') {
     // Etapa 7: motor de inteligencia adaptativa (src/inteligencia/). Fuera del modo de estudio.

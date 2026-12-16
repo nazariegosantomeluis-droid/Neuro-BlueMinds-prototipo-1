@@ -15,7 +15,15 @@ export const USO_MODELO = Object.freeze({
 });
 const TIPO_MODELO = { educativo: 'Educativo', exploratorio: 'Exploratorio' };
 
-export function catalogoModelosHTML(modelos = MODELOS) {
+// Lote L7 (propuesta aprobada, D): la vista de los usuarios muestra solo los componentes EN USO
+// (respaldan el motor o están implementados y describen). Los que esperan datos del piloto, los no
+// implementados y el descartado no quedan expuestos sin uso: en el entorno de revisión de especialistas
+// aparecen aparte, plegados, con lo que los desbloquearía. Todos siguen en docs/models/catalogo-ampliado.md.
+export const enUso = (m) => m.estado === 'motor' || m.estado === 'implementado';
+
+export function catalogoModelosHTML(todos = MODELOS, { revision = false } = {}) {
+  const modelos = todos.filter(enUso);
+  const pendientes = todos.filter((m) => !enUso(m));
   const cuenta = (f) => modelos.filter(f).length;
   const ficha = (m) => `
     <li class="nb-ficha" data-modelo="${esc(m.id)}" data-uso="${esc(m.uso)}" data-tipo="${esc(m.tipo)}"${m.tipo === 'exploratorio' || m.uso !== 'recomendaciones' ? ' data-experimental' : ''}>
@@ -35,18 +43,28 @@ export function catalogoModelosHTML(modelos = MODELOS) {
     </li>`;
   return `
     <dl class="nb-kpis">
-      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Componentes</dt><dd class="nb-kpi-valor">${modelos.length}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Componentes en uso</dt><dd class="nb-kpi-valor">${modelos.length}</dd></div>
       <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Respaldan recomendaciones</dt><dd class="nb-kpi-valor">${cuenta((m) => m.uso === 'recomendaciones')}</dd></div>
       <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Solo describen</dt><dd class="nb-kpi-valor">${cuenta((m) => m.uso === 'descriptivo')}</dd></div>
       <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Validados con niños</dt><dd class="nb-kpi-valor">0</dd></div>
     </dl>
     <p class="nb-info">Ningún modelo está validado con niños. Los exploratorios solo describen y nunca deciden: la regla R7 del motor bloquea cualquier recomendación que cite un componente que no esté habilitado para recomendar.</p>
     <form class="nb-filtros" data-filtros-modelos role="search" aria-label="Filtrar modelos">
-      <label>Uso<select name="uso"><option value="">Todos</option>${Object.entries(USO_MODELO).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
+      <label>Uso<select name="uso"><option value="">Todos</option>${Object.entries(USO_MODELO).filter(([k]) => k !== 'ninguno').map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
       <label>Tipo<select name="tipo"><option value="">Todos</option>${Object.entries(TIPO_MODELO).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
       <p class="meta" role="status" data-cuenta-modelos>${modelos.length} componentes.</p>
     </form>
     <ul class="nb-catalogo" data-catalogo-modelos>${modelos.map(ficha).join('')}</ul>
+    ${
+      revision && pendientes.length
+        ? `<details class="nb-seccion" data-modelos-pendientes><summary>Esperan datos del piloto o están en diseño (${pendientes.length}): para los especialistas</summary>
+        <p class="ayuda">No se usan en la aplicación. Cada uno dice qué lo desbloquearía.</p>
+        <ul class="nb-lista">${pendientes.map((m) => `<li data-modelo-pendiente="${esc(m.id)}"><span class="nb-lista-titulo">${esc(m.id)} · ${esc(m.nombre)}</span><span class="meta">${esc(ESTADOS_MODELO[m.estado] ?? m.estado)}. Necesita: ${esc(m.minimo)}. ${esc(m.limitaciones)}</span></li>`).join('')}</ul>
+      </details>`
+        : pendientes.length
+          ? `<p class="meta" data-modelos-fuera>${pendientes.length} componentes más esperan datos del piloto o están en diseño; no se usan en la aplicación y los revisan los especialistas.</p>`
+          : ''
+    }
     <p class="meta">Detalle y referencias: docs/models/catalogo-ampliado.md.</p>`;
 }
 
@@ -242,7 +260,7 @@ export async function renderModelos(app, ctx) {
     return null;
   }
   if (!nino) {
-    app.innerHTML = `<div class="adulto ancho modelos">${cabecera}${catalogoModelosHTML()}</div>`;
+    app.innerHTML = `<div class="adulto ancho modelos">${cabecera}${catalogoModelosHTML(MODELOS, { revision: ctx.entorno === 'revision' })}</div>`;
     enlazarCatalogoModelos(app);
     return null;
   }
