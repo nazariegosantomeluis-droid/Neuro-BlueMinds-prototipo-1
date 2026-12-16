@@ -6,6 +6,7 @@
 // Contrato: analizar(entrada) → salida. No toca el DOM, no escribe nada y no llama a la red. Recibe el
 // historial de UN niño; si llega una sesión de otro niño, se niega (no se comparan niños entre sí ni
 // se usan datos de un niño para otro).
+import { concordanciaDe } from './concordancia.js';
 import { calibracionDelMotor } from './calibracion.js';
 import { VERSION_MOTOR, huellaDelMotor } from './parametros.js';
 import { cargarMapa, cobertura } from './mapa.js';
@@ -34,7 +35,11 @@ export function analizar({ historial = [], fichas = {}, mapa, nino = null, guard
     generado: ahora,
     perfil,
     plan,
-    recomendaciones: recomendaciones.map((r) => ({ ...r, decidida: decididas.has(r.id) })),
+    // L12: segunda lectura con MOD-07 y MOD-08 junto a las recomendaciones de dificultad o apoyo.
+    recomendaciones: recomendaciones.map((r) => {
+      const c = concordanciaDe(r, perfil.observaciones);
+      return { ...r, ...(c ? { concordancia: c } : {}), decidida: decididas.has(r.id) };
+    }),
     bloqueadas: [...bloqueadas, ...oportunidades.bloqueadas],
     oportunidades: { ...oportunidades, alternativas: oportunidades.alternativas.map((a) => ({ ...a, decidida: decididas.has(a.id) })) },
     panorama: panorama(perfil, objetivos),

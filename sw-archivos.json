@@ -423,6 +423,7 @@
   "src/inteligencia/bkt.js",
   "src/inteligencia/calibracion.js",
   "src/inteligencia/calidad.js",
+  "src/inteligencia/concordancia.js",
   "src/inteligencia/decisiones.js",
   "src/inteligencia/dificultad.js",
   "src/inteligencia/evidencia.js",

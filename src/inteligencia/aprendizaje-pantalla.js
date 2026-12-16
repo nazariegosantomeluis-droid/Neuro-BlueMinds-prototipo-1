@@ -70,6 +70,17 @@ export function evidenciaEtiquetaHTML(regla) {
   return `<p class="rec-evidencia" data-evidencia="${esc(e.id)}"><span aria-hidden="true">${ICONO_EVIDENCIA[e.id]}</span> ${esc(e.nombre)}</p>`;
 }
 
+// L12: qué dicen otros componentes descriptivos sobre la misma serie.
+const MARCA_LECTURA = { coincide: '✓ Coincide', discrepa: '✗ En contra', neutra: '– Neutra', sin_datos: '… Sin datos' };
+export function concordanciaHTML(c) {
+  return `<section class="rec-concordancia" data-concordancia="${c.discrepan ? 'discrepa' : c.coinciden ? 'coincide' : 'neutra'}">
+      <h4>Qué dicen otros modelos</h4>
+      <p>${esc(c.resumen)}</p>
+      <ul>${c.lecturas.map((l) => `<li data-lectura="${esc(l.estado)}"><strong>${esc(MARCA_LECTURA[l.estado])}</strong> · ${esc(l.componente)}: ${esc(l.texto)}</li>`).join('')}</ul>
+      <p class="meta">${esc(c.limite)}</p>
+    </section>`;
+}
+
 export function robustezHTML(rb) {
   return `<section class="rec-robustez" data-robustez="${esc(rb.firmeza)}">
       <h4>Qué tan firme es</h4>
@@ -95,6 +106,7 @@ export function recomendacionHTML(r, { decision = null, evaluacion = null } = {}
       <h4>Evidencia</h4><p class="rec-nivel-evidencia" data-nivel-evidencia="${esc(evidenciaDe(r.regla).id)}"><strong>${esc(evidenciaDe(r.regla).nombre)}.</strong> ${esc(evidenciaDe(r.regla).detalle)} ${esc(evidenciaDe(r.regla).umbrales)} <em>${esc(evidenciaDe(r.regla).estado)}</em></p><p>${esc(r.fundamento || r.evidencia)}</p>${r.evidencia && r.evidencia !== r.fundamento ? `<p>${esc(r.evidencia)}</p>` : ''}
       <h4>Incertidumbre</h4><p>${esc(INCERTIDUMBRE[r.incertidumbre?.nivel] ?? '')}. ${esc(r.incertidumbre?.detalle ?? '')}</p>
       ${r.robustez?.disponible ? robustezHTML(r.robustez) : ''}
+      ${r.concordancia ? concordanciaHTML(r.concordancia) : ''}
       <h4>Qué se espera observar</h4><p>${esc(r.esperado)}</p>
       <h4>Cómo se sabrá si sirvió</h4><p>${esc(ev.criterio ?? '')}${ev.sesiones ? ` (${ev.sesiones} ${ev.sesiones === 1 ? 'sesión' : 'sesiones'})` : ''}</p>
       <p class="meta">Regla ${esc(r.regla)} · motor ${esc(r.version)}${modelos ? ` · componentes: ${esc(modelos)}` : ''}</p>

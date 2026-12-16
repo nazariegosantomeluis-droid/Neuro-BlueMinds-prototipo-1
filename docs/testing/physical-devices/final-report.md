@@ -311,3 +311,24 @@ Suite: **871 de 871**.
 
 Suite: **876 de 876**.
 
+## 16. Etapa 3, lote L12: concordancia de evidencia
+
+Junto a cada recomendación de dificultad o apoyo (REC-02 a REC-05), una sección «Qué dicen otros modelos» aplica dos componentes descriptivos a la **misma serie**, la precisión sin apoyo por sesión en esa actividad y banda:
+- **MOD-07, tendencia con filtro de Kalman.**
+- **MOD-08, puntos de cambio en las últimas 3 sesiones.**
+
+Cada lectura dice si coincide con lo que supone la recomendación, si va en contra o si es neutra, con un símbolo y un texto («✓ Coincide», «✗ En contra», «– Neutra»). Si alguna va en contra, dice: «conviene mirar el registro antes de decidir». **No cambia ni respalda la recomendación** (R7).
+
+**Lo que queda fuera de L12:** MOD-03 (curva de adquisición por ítem) y MOD-12 (red bayesiana de la sesión). Necesitan datos por ítem o por indicador que el motor no calcula en esta vista; se suman cuando se calculen en el mismo hilo.
+
+**Pruebas** (`concordancia.test.js`, 5, con series sintéticas):
+- Una precisión que sube coincide con «subir» y va en contra de «bajar».
+- Un cambio de nivel reciente hacia arriba va en contra de «bajar».
+- Sin sesiones suficientes no hay lectura.
+- Solo aplica a REC-02 a REC-05.
+- La serie usa solo esa actividad y esa banda.
+
+**Escenarios ficticios:** solo E4 tiene recomendaciones de este tipo, y son de la banda B1, que tiene 3 sesiones. Por eso dicen «Todavía no hay sesiones suficientes»: es lo correcto.
+
+Suite: **881 de 881**.
+
