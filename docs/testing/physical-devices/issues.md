@@ -351,3 +351,16 @@ Etapa 2 (propuesta de rediseño, 15 de diciembre): no abre incidencias. DISP-13 
 - **Datos ya guardados:** no se modifican. Un registro anterior puede seguir mostrando el día previo; solo afecta a registros de demostración hechos con esta rama.
 - **Prueba:** dos pruebas fijan la zona `America/Mexico_City` y fallaban antes de la corrección.
 - **Estado:** corregida (E). Falta comprobarla en la tableta física: registrar un uso con la fecha de hoy después de las 18:00 y ver que conserva el día.
+
+### A11Y-05 · Tabla longitudinal del Panel inalcanzable con el teclado en tableta vertical (gravedad media; hallazgo en el pase emulado de L5, 15 de diciembre de 2026)
+
+- **Qué pasaba:** a 800 px la tabla por habilidad del Panel se desplaza a los lados, pero su contenedor no podía recibir el foco. Quien usa teclado o un lector de pantalla no podía ver las columnas ocultas (axe: `scrollable-region-focusable`). Las otras dos tablas anchas, la del catálogo y la de registros de prototipos, tenían el mismo defecto.
+- **Por qué no se vio antes:** los pases anteriores auditaban el Panel a 1440 px, donde la tabla cabe.
+- **Corrección:** las tres tablas anchas son una región con nombre y `tabindex="0"`. Una prueba revisa todo `src/` para que ninguna tabla ancha nueva lo olvide.
+- **Estado:** corregida (E). Falta comprobarla con TalkBack en la tableta física.
+
+### A11Y-06 · El número de cada filtro del mapa de habilidades no llegaba al contraste AA (gravedad baja; hallazgo en el pase emulado de L5)
+
+- **Qué pasaba:** la cuenta de cada estado tenía opacidad 0,75 y quedaba en 3,8:1, por debajo de 4,5:1.
+- **Corrección:** sin opacidad y en negrita. Una prueba impide volver a atenuarla.
+- **Estado:** corregida (E).

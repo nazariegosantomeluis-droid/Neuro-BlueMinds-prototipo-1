@@ -29,18 +29,18 @@ import { asistenteHTML, enlazarAsistente } from '../ia/asistente-pantalla.js';
 import { hoyLocal } from '../fecha-local.js';
 
 export const VISTAS = [
-  ['resumen', 'Perfil', 'oportunidad'],
-  ['mapa', 'Mapa', 'mapa'],
-  ['recomendaciones', 'Recomendaciones', 'ia'],
-  ['evolucion', 'Evolución', 'evolucion'],
-  ['plan', 'Plan', 'plan'],
-  ['generalizacion', 'Lo uso en mi día', 'oportunidad'],
-  ['contexto', 'Contexto', 'recurso'],
-  ['familia', 'Para la familia', 'recurso'],
-  ['decisiones', 'Decisiones', 'lista'],
-  ['informe', 'Informe', 'informe'],
-  ['asistente', 'Asistente IA', 'ia'],
-  ['habilidades', 'Lista', 'lista'],
+  ['resumen', 'Perfil', 'oportunidad', 'Perfil de aprendizaje'],
+  ['mapa', 'Mapa', 'mapa', 'Mapa de habilidades'],
+  ['recomendaciones', 'Recomendaciones', 'ia', 'Recomendaciones'],
+  ['evolucion', 'Evolución', 'evolucion', 'Evolución por periodo'],
+  ['plan', 'Plan', 'plan', 'Objetivos y plan'],
+  ['generalizacion', 'Lo uso en mi día', 'oportunidad', 'Lo uso en mi día'],
+  ['contexto', 'Contexto', 'recurso', 'Contexto'],
+  ['familia', 'Para la familia', 'recurso', 'Para la familia'],
+  ['decisiones', 'Decisiones', 'lista', 'Decisiones'],
+  ['informe', 'Informe', 'informe', 'Informe'],
+  ['asistente', 'Asistente IA', 'ia', 'Asistente IA'],
+  ['habilidades', 'Lista', 'lista', 'Lista de habilidades'],
 ];
 
 export { ETIQUETA_PROCEDENCIA };
@@ -381,7 +381,10 @@ function generalizacionHTML(guardado, mapa, act20, gate) {
 // ctx: { nino, historial, modo, fichas, storage, persona, auditar, preparar, descargar, params, ahora, mapa? }
 export async function renderAprendizaje(app, ctx) {
   const vista = VISTAS.some(([v]) => v === ctx.params?.get('vista')) ? ctx.params.get('vista') : 'resumen';
-  const cab = (h) => `<div class="adulto ancho aprendizaje">${navHTML('ninos')}<h1>Plan de aprendizaje</h1>${h}</div>`;
+  // Lote L5: dentro del perfil del niño la cabecera común lleva la ruta y las pestañas, y el título es la sección.
+  const cabeceraNino = ctx.nino && ctx.modo !== 'estudio' ? (ctx.cabeceraNino?.(vista) ?? '') : '';
+  const titulo = cabeceraNino ? (VISTAS.find(([v]) => v === vista)?.[3] ?? 'Plan de aprendizaje') : 'Plan de aprendizaje';
+  const cab = (h) => `<div class="adulto ancho aprendizaje">${navHTML('ninos')}${cabeceraNino}<h1>${esc(titulo)}</h1>${h}</div>`;
   if (ctx.modo === 'estudio') {
     app.innerHTML = cab('<p class="mensaje">En el modo de estudio el motor adaptativo no se usa: el Protocolo fija lo que se hace en cada sesión.</p>');
     return null;
@@ -430,8 +433,8 @@ export async function renderAprendizaje(app, ctx) {
       <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${guardado.objetivos.filter((o) => o.estado === 'activo').length}">${guardado.objetivos.filter((o) => o.estado === 'activo').length}</span><span class="nb-kpi-etiqueta">objetivos activos</span></li>
       <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${pendientes}">${pendientes}</span><span class="nb-kpi-etiqueta">propuestas por decidir</span></li>
     </ul>
-    <p class="meta"><a href="#panel?nino=${encodeURIComponent(codigo)}">Panel</a> · <a href="#modelos?nino=${encodeURIComponent(codigo)}">Modelos</a></p></div>
-    ${segmentosHTML(codigo, vista)}
+    ${cabeceraNino ? '' : `<p class="meta"><a href="#panel?nino=${encodeURIComponent(codigo)}">Panel</a> · <a href="#modelos?nino=${encodeURIComponent(codigo)}">Modelos</a></p>`}</div>
+    ${cabeceraNino ? '' : segmentosHTML(codigo, vista)}
     <div id="contenido" class="vista-motor" data-vista="${vista}">${cuerpo}</div>
     <p class="pie-motor">Motor adaptativo ${esc(r.version)} (propuesta, sin validar con niños). Describe y propone; no diagnostica ni decide.</p>`);
   enlazar(app, { ctx, r, mapa, codigo, vista });

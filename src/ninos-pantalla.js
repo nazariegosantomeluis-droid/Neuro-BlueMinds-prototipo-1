@@ -66,7 +66,7 @@ const TONO_CONSENTIMIENTO = { vigente: 'ok', suspendido: 'atencion', retirado: '
 
 // Fase 3: navegar (panel, plan, modelos) va aparte de cambiar el consentimiento, para que «Retirar» no
 // quede junto a «Panel». En el teléfono la tabla se apila y cada celda dice qué es (data-etiqueta).
-function filaHTML(n, fichas, estudio = null) {
+export function filaHTML(n, fichas, estudio = null) {
   const cambios = estudio
     ? ''
     : n.consentimiento === 'vigente'
@@ -85,7 +85,7 @@ function filaHTML(n, fichas, estudio = null) {
       <td data-etiqueta="Video">${n.video ? 'Autorizado' : 'No'}</td>
       <td data-etiqueta="Consentimiento"><span class="nb-tono" data-tono="${TONO_CONSENTIMIENTO[n.consentimiento] ?? 'neutro'}">${esc(ETIQUETA_CONSENTIMIENTO[n.consentimiento] ?? n.consentimiento)}</span>${cambios ? `<details class="nino-consentimiento"><summary>Cambiar</summary><div class="acciones">${cambios}</div></details>` : ''}</td>
       <td class="nino-fase" data-etiqueta="Fase">${faseHTML(n, fichas, estudio)}</td>
-      <td data-etiqueta="Ir a"><div class="acciones"><a class="boton primario" href="#panel?nino=${encodeURIComponent(n.codigo)}">Panel</a>${estudio ? '' : `<a class="boton" href="#aprendizaje?nino=${c}">Plan</a><a class="boton" href="#modelos?nino=${c}">Modelos</a>`}</div></td>
+      <td data-etiqueta="Ir a"><div class="acciones"><a class="boton primario" href="#perfil?nino=${c}" data-abrir-perfil>Abrir el perfil</a><a class="boton" href="#panel?nino=${encodeURIComponent(n.codigo)}">Panel</a></div></td>
     </tr>`;
 }
 

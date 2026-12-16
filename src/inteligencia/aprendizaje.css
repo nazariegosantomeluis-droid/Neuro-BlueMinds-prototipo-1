@@ -643,7 +643,7 @@
 
 .aprendizaje .nb-herramientas .cuenta {
   font-variant-numeric: tabular-nums;
-  opacity: 0.75;
+  font-weight: 700;
 }
 
 .aprendizaje .historial {

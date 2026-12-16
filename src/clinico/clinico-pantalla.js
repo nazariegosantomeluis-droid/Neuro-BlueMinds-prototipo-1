@@ -60,7 +60,10 @@ export function apoyoHTML(filas, filas2, P) {
 // ahora() }.
 export function renderClinico(app, ctx) {
   const { estudio, ninos, fichas, sesiones, storage, prefs, editSesion, plantillas, params } = ctx;
-  const cabecera = `${navHTML('')}${tituloHTML('Modo clínico', 'Comparación n-de-1 y apoyo marcado por ensayo. Fuera de las sesiones de estudio.')}`;
+  const ninoActual = estudio ? null : (ninos.find((n) => n.codigo === params.get('nino')) ?? null);
+  // Lote L5: con un niño, el modo clínico es una sección de «Evolución» en su perfil.
+  const perfil = ninoActual && ctx.cabeceraNino ? ctx.cabeceraNino(ninoActual) : '';
+  const cabecera = `${navHTML(perfil ? 'ninos' : '')}${perfil}${tituloHTML('Modo clínico', 'Comparación n-de-1 y apoyo marcado por ensayo. Fuera de las sesiones de estudio.')}`;
   if (estudio || !plantillas) {
     app.innerHTML = `<div class="adulto medio">${cabecera}<p class="aviso" data-clinico-apagado>${
       estudio ? 'En modo de estudio estas funciones están apagadas: el Protocolo todavía no las incluye (3.7 y 5.4).' : 'No se pudieron cargar las plantillas del modo clínico (src/clinico/plantillas.json).'

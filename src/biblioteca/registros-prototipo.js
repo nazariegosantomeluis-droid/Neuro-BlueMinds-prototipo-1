@@ -23,7 +23,7 @@ export function registrosPrototipoHTML(filas) {
   const rutinas = filas.filter((r) => r.actividad === 'ACT-18');
   const elecciones = filas.filter((r) => r.actividad === 'ACT-19');
   if (!filas.length) return '<p class="meta" data-sin-registros-prototipo>Todavía no hay registros de ACT-18 ni de ACT-19 en esta tableta.</p>';
-  const tabla = (titulo, cab, cuerpo) => `<div class="tabla-ancha"><table class="catalogo"><caption>${titulo}</caption><thead><tr>${cab.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${cuerpo}</tbody></table></div>`;
+  const tabla = (titulo, cab, cuerpo) => `<div class="tabla-ancha" tabindex="0" role="region" aria-label="${titulo}; se desplaza a los lados"><table class="catalogo"><caption>${titulo}</caption><thead><tr>${cab.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${cuerpo}</tbody></table></div>`;
   return `
     <p class="meta">Registros de demostración${filas.some((r) => r.escenario) ? ' y de escenarios ficticios' : ''}: no son datos clínicos. Detener la actividad no es un error.</p>
     ${rutinas.length ? tabla('ACT-18 «Mi rutina»', ['Fecha', 'Rutina', 'Banda', 'Orden esperado', 'Orden tocado', 'Completa', 'Igual a la rutina', 'Apoyo del primer paso', 'Detenida'], rutinas.map((r) => `<tr><td>${fecha(r.fecha)}</td><td>${esc(r.rutina)}</td><td>${esc(r.banda)}</td><td>${esc(r.orden_esperado)}</td><td>${esc(r.orden_tocado || '—')}</td><td>${si(r.completada)}</td><td>${si(r.correcta)}${r.primer_error ? ` (difiere en el paso ${esc(String(r.primer_error))})` : ''}</td><td>${si(r.apoyo)}</td><td>${si(r.detenida)}</td></tr>`).join('')) : ''}

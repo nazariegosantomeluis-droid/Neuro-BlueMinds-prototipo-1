@@ -74,7 +74,7 @@ export const NAVEGACION = Object.freeze([
   ['modelos', 'Modelos', 'secundaria', '#modelos'],
 ]);
 // Rutas que se señalan con otro destino de la barra (la biblioteca es parte de Actividades).
-const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', panel: 'ninos', aprendizaje: 'ninos', clinico: 'ninos' };
+const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', panel: 'ninos', aprendizaje: 'ninos', clinico: 'ninos', perfil: 'ninos' };
 
 // «Saltar al contenido» lleva el foco al título de la pantalla (app.js lo atiende sin cambiar la ruta).
 export const navHTML = (actual) => `
@@ -278,7 +278,7 @@ function catalogoHTML(catalogo) {
   return `
     <details class="panel ficha">
       <summary>Las ${catalogo.length} actividades del Catálogo · ${con} con prototipo</summary>
-      <div class="tabla-ancha">
+      <div class="tabla-ancha" tabindex="0" role="region" aria-label="Actividades del Catálogo; se desplaza a los lados">
         <table class="catalogo">
           <thead><tr><th scope="col">Actividad</th><th scope="col">Paradigma</th><th scope="col">Estado</th><th scope="col">En este prototipo</th></tr></thead>
           <tbody>

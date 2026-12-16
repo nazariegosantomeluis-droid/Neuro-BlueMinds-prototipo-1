@@ -52,7 +52,7 @@ export function resumenLongitudinalHTML(d, { aprendizaje = '#' } = {}) {
       <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Retención comprobada</dt><dd class="nb-kpi-valor">${ret.length}</dd></div>
       <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Generalización observada</dt><dd class="nb-kpi-valor">${gen}</dd></div>
     </dl>
-    <div class="tabla-ancha"><table class="catalogo nb-tabla-apilable" data-tabla-longitudinal>
+    <div class="tabla-ancha" tabindex="0" role="region" aria-label="Tabla por habilidad; se desplaza a los lados"><table class="catalogo nb-tabla-apilable" data-tabla-longitudinal>
       <caption class="meta">Cada fila es una habilidad. ${naturaleza('medicion', 'Medición')} respuestas e intervalo · ${naturaleza('inferencia', 'Inferencia')} estado, tendencia, retención y generalización.</caption>
       <thead><tr><th scope="col">Habilidad</th><th scope="col">Estado (inferencia)</th><th scope="col">Respuestas</th><th scope="col">Aciertos, IC 95 %</th><th scope="col">Tendencia</th><th scope="col">Retención</th><th scope="col">Generalización</th></tr></thead>
       <tbody>${d.habilidades
@@ -107,11 +107,15 @@ export function graficasYRedesHTML(codigo, { enSesion = false } = {}) {
   </section>`;
 }
 
-export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null }) {
+export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null, cabeceraNino = null }) {
   const plantillas = state.plantillas;
   const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
   const titulo = `<h1 data-plantilla="ETQ-01">${esc(plantillas ? texto(plantillas, 'ETQ-01') : 'Panel del terapeuta')}</h1>`;
-  const cabecera = `${navHTML('ninos')}<header class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">Seguimiento longitudinal</p>${titulo}${nino ? `<div class="nino-celda">${iconoSVG(nino)}<span class="nino-nombre">${esc(nombreNino(nino))}</span> <strong>${esc(abreviar(nino.codigo))}</strong></div>` : ''}</header>`;
+  // Lote L5: con un niño, el Panel es la pestaña «Evolución» de su perfil (cabecera común con su ruta).
+  const perfil = nino && cabeceraNino ? cabeceraNino(nino) : '';
+  const cabecera = perfil
+    ? `${navHTML('ninos')}${perfil}<header class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">Seguimiento longitudinal</p>${titulo}</header>`
+    : `${navHTML('ninos')}<header class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">Seguimiento longitudinal</p>${titulo}${nino ? `<div class="nino-celda">${iconoSVG(nino)}<span class="nino-nombre">${esc(nombreNino(nino))}</span> <strong>${esc(abreviar(nino.codigo))}</strong></div>` : ''}</header>`;
   if (!plantillas || !nino) {
     app.innerHTML = `<div class="adulto ancho panel-terapeuta">${cabecera}${!plantillas ? '<p class="mensaje">No se pudieron cargar las plantillas del panel (src/panel/plantillas.json).</p>' : '<div class="nb-vacio" data-panel-sin-nino><p><strong>Elige un niño.</strong> El panel muestra la evolución de un niño a la vez, desde «Niños inscritos».</p></div>'}<div class="acciones"><a class="boton" href="#ninos">Niños inscritos</a></div></div>`;
     return;
@@ -131,7 +135,7 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
       <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Última sesión</dt><dd class="nb-kpi-valor">${esc(fechaDe(ultima))}</dd></div>
       <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Consentimiento</dt><dd class="nb-kpi-valor">${esc({ vigente: 'Vigente', suspendido: 'Suspendido', retirado: 'Retirado' }[nino.consentimiento] ?? '—')}</dd></div>
     </dl>`;
-  const enlaces = clinico
+  const enlaces = clinico && !perfil
     ? `<div class="acciones panel-enlaces"><a class="boton primario" href="#aprendizaje?nino=${encodeURIComponent(nino.codigo)}" data-enlace-aprendizaje>Plan de aprendizaje</a><a class="boton" href="#aprendizaje?nino=${encodeURIComponent(nino.codigo)}&vista=evolucion">Evolución por periodo</a><a class="boton" href="#modelos?nino=${encodeURIComponent(nino.codigo)}" data-enlace-modelos>Modelos del niño</a><a class="boton" href="#clinico?nino=${encodeURIComponent(nino.codigo)}" data-enlace-clinico>Modo clínico: n-de-1 y apoyo</a></div>`
     : '';
   // Gráficas de evolución: solo fuera del modo de estudio.

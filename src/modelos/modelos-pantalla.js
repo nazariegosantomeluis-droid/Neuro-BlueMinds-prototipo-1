@@ -252,7 +252,10 @@ function globalHTML(m) {
 // (si la pantalla sigue abierta al terminar el cálculo), auditar, fetch }
 export async function renderModelos(app, ctx) {
   const { nino, historial, modo } = ctx;
-  const cabecera = nino
+  // Lote L5: con un niño, Modelos es una pestaña de su perfil.
+  const cabecera = nino && ctx.cabeceraNino
+    ? `${navHTML('ninos')}${ctx.cabeceraNino}${cabeceraHTML({ supra: 'Modelos del niño', titulo: 'Modelos del niño', descripcion: 'Resultados de cada modelo con su intervalo y su n. Describen; no diagnostican ni deciden.', acciones: '<a class="boton" href="#modelos">Catálogo de modelos</a>' })}`
+    : nino
     ? `${navHTML('modelos')}${cabeceraHTML({ supra: 'Modelos del niño', titulo: 'Modelos del niño', descripcion: 'Resultados de cada modelo con su intervalo y su n. Describen; no diagnostican ni deciden.', acciones: `<a class="boton" href="#panel?nino=${encodeURIComponent(nino.codigo)}">Panel</a><a class="boton" href="#modelos">Catálogo de modelos</a>` })}`
     : `${navHTML('modelos')}${cabeceraHTML({ supra: 'Ciencia de la plataforma', titulo: 'Catálogo de modelos', descripcion: 'Qué hace cada modelo, qué datos usa, qué no puede concluir y en qué estado está. Para ver los resultados de un niño, ábrelo desde su panel.' })}`;
   if (modo === 'estudio') {

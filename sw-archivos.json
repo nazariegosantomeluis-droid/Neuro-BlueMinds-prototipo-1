@@ -470,6 +470,7 @@
   "src/panel/resumen-longitudinal.js",
   "src/pausa-guiada.js",
   "src/pausa-permiso.js",
+  "src/perfil-nino.js",
   "src/perfiles.js",
   "src/personas-pantalla.js",
   "src/plan-pantalla.js",

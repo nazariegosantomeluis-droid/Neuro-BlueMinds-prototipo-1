@@ -136,6 +136,8 @@
   gap: var(--esp-3);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
   margin: var(--esp-3) 0;
+  padding: 0;
+  list-style: none;
 }
 
 .nb-kpi {
@@ -1186,13 +1188,15 @@ html[data-contraste='alto'] .adulto a {
   --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v8M8 12h8'/%3E%3C/svg%3E");
 }
 .adulto .nb-ajustes-enlace {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--esp-1);
   min-height: var(--toque);
   padding: 0 var(--esp-3);
-  margin: 0 0 var(--esp-3) auto;
-  float: right;
+  /* Lote L5/L9: en su propia línea, a la derecha y dentro del margen que deja la barra. Con float el
+     contenido de la página se acomodaba a su lado (la cabecera del perfil quedaba recortada). */
+  width: fit-content;
+  margin: calc(var(--esp-4) * -1) 0 var(--esp-2) auto;
   border-radius: var(--radio-control);
   color: var(--acento);
   font-weight: 700;
@@ -1273,8 +1277,10 @@ html[data-contraste='alto'] .adulto a {
 .nb-ruta li:first-child::before {
   display: none;
 }
-.nb-ruta li[data-estado='hecho']::before,
-.nb-ruta li[data-estado='actual']::before {
+/* El tramo se colorea solo si une dos pasos seguidos: el anterior hecho y este hecho o actual. En una
+   ruta no lineal (sesión hecha sin plan) no sugiere una continuidad que no hubo. */
+.nb-ruta li[data-estado='hecho'] + li[data-estado='hecho']::before,
+.nb-ruta li[data-estado='hecho'] + li[data-estado='actual']::before {
   background: var(--acento);
 }
 .nb-ruta-punto {
@@ -1367,4 +1373,124 @@ html[data-contraste='alto'] .adulto a {
 }
 .tabla-compacta tr[data-cambia] td {
   background: var(--acento-suave);
+}
+
+/* ---------- Perfil del niño (lote L5) ----------
+   Una cabecera común para Ruta · Plan · Evolución · Mapa · Modelos · Consentimiento. Las pestañas son
+   enlaces (nav + aria-current), con objetivos de 44 px o más y el estado dicho con texto y forma, no
+   solo con color. */
+.nb-perfil-nino {
+  display: grid;
+  gap: var(--esp-3);
+  margin: var(--esp-3) 0 var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+.nb-perfil-id {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+.nb-perfil-id svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+}
+.nb-perfil-id .nb-supra {
+  margin: 0;
+}
+.nb-perfil-nombre {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--texto);
+}
+.nb-pestanas-nino,
+.nb-subpestanas {
+  display: flex;
+  gap: var(--esp-1);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.nb-pestanas-nino {
+  border-bottom: 1px solid var(--borde);
+}
+.nb-pestanas-nino a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  padding: 0 var(--esp-3);
+  color: var(--suave);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  transition: color var(--nb-rapido) var(--nb-curva), border-color var(--nb-medio) var(--nb-curva);
+}
+.nb-pestanas-nino a:hover {
+  color: var(--texto);
+}
+.nb-pestanas-nino a[aria-current='page'] {
+  color: var(--texto);
+  border-bottom-color: var(--acento);
+}
+.nb-subpestanas a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  color: var(--acento);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nb-subpestanas a[aria-current='page'] {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--acento-texto);
+}
+.nb-pestanas-nino a:focus-visible,
+.nb-subpestanas a:focus-visible {
+  outline: 3px solid var(--foco, var(--acento));
+  outline-offset: 2px;
+}
+/* La ruta grande de la vista «Ruta»: la misma, con pasos más visibles. */
+.nb-ruta-grande .nb-ruta li {
+  font-size: 0.875rem;
+}
+.nb-ruta-grande .nb-ruta-punto {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.nb-ruta-grande .nb-ruta li::before {
+  top: 1.0625rem;
+}
+.nb-ruta-grande {
+  margin: var(--esp-3) 0;
+}
+.nb-consentimiento {
+  display: grid;
+  gap: var(--esp-1);
+}
+.nb-consentimiento > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+.nb-consentimiento-valor {
+  font-weight: 700;
+}
+@media (max-width: 40rem) {
+  .nb-perfil-nino {
+    padding: var(--esp-3);
+  }
+  .nb-perfil-ruta .nb-ruta-nombre {
+    font-size: 0.6875rem;
+  }
 }

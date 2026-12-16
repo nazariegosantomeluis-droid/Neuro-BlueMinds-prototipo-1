@@ -389,3 +389,41 @@ Captura: `docs/design/redesign/despues/familia-l8-800x1280.png`.
 **Pendiente en la tableta física:** compartir y leer el resumen después de bloquear y desbloquear, y registrar un uso después de las 18:00.
 
 Suite: **898 de 898**.
+
+## 19. L5: perfil del niño
+
+**Seis pestañas, una cabecera común:** Ruta · Plan · Evolución · Mapa · Modelos · Consentimiento. No se rehízo ninguna pantalla: Plan de aprendizaje, Panel, Modelos del niño y Modo clínico dibujan la misma cabecera del perfil, con el icono y el código del niño, su ruta, las pestañas y las secciones de la pestaña. Las 12 vistas del plan quedaron repartidas, cada una en exactamente una pestaña; una prueba lo comprueba.
+
+| Pestaña | Secciones |
+| --- | --- |
+| Ruta | Ruta (nueva) · Perfil de aprendizaje · Recomendaciones · Decisiones |
+| Plan | Objetivos y plan · Contexto · Lo uso en mi día · Para la familia |
+| Evolución | Panel longitudinal · Por periodo · Informe · N-de-1 y apoyo |
+| Mapa | Mapa de habilidades · Lista |
+| Modelos | Modelos del niño · Asistente IA |
+| Consentimiento | Consentimiento (nueva) |
+
+- **Direcciones:** las antiguas (`#panel`, `#aprendizaje`, `#modelos`, `#clinico`) siguen funcionando, porque ahora son secciones del perfil. «Niños inscritos» abre el perfil (`#perfil`) y conserva su enlace al Panel.
+- **Pestañas:** son enlaces en un `<nav>` con `aria-current="page"`, no `role="tablist"`, porque cada una cambia de dirección. Lo registra la decisión E3-17.
+- **Ruta:** la ruta grande, el siguiente paso y tres conteos que el texto aclara que no califican al niño. Ningún modelo interviene.
+- **Consentimiento:** vista de solo lectura con la participación, el video, el asistente de IA y el resumen para la familia. Cada consentimiento se sigue cambiando en un único lugar, el de siempre.
+- **Modo de estudio:** quedan Ruta, Evolución (solo el Panel) y Consentimiento, sin ningún enlace al motor. Lo cubren pruebas automáticas; en el navegador emulado no se puede abrir el estudio sin una configuración firmada.
+- **Familia:** sigue sin poder abrir ninguna de estas direcciones.
+
+**Cambios de diseño de paso:**
+- El tramo de la ruta solo se colorea si une dos pasos seguidos. En una ruta no lineal, como una sesión hecha sin plan, ya no sugiere una continuidad que no hubo (pendiente de L9).
+- El enlace de Ajustes va en su propia línea, a la derecha. Antes flotaba y la cabecera del perfil se acomodaba a su lado (pendiente de L9).
+- El código del niño ficticio se leía «DEMO--NIN» y ahora dice «Niño ficticio».
+- Las listas de cifras ya no tienen sangría.
+
+**Hallazgos del pase y su corrección:** A11Y-05 (tablas anchas inalcanzables con el teclado) y A11Y-06 (contraste del número de los filtros del mapa). Las dos ya existían antes de L5.
+
+**Pase emulado (no es prueba física):**
+- **Perfil:** las 10 secciones en tableta vertical (claro y oscuro), en horizontal oscuro y en escritorio. En todas, la pestaña y la sección correctas, un solo h1 y «Niños» marcado en la barra. axe da 0 violaciones, con 0 desbordes, 0 errores y objetivos de 44 px.
+- **Pase general:** 25 rutas a 1440, 1180, 800 y 390 px. 0 desbordes, 0 errores de consola y axe con 0 violaciones en las 25 rutas a 800 px y en las 7 pantallas principales a 1440 px. La ruta más lenta tardó 159 ms en pintarse; el máximo anterior era de 145 ms con 21 rutas.
+
+Capturas: `docs/design/redesign/despues/perfil-*.png`.
+
+**Pendiente en la tableta física:** recorrer las pestañas con el dedo y con TalkBack, y confirmar que la barra de secciones se desplaza a los lados sin esconder la sección actual.
+
+Suite: **914 de 914**.
