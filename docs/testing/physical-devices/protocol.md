@@ -1,6 +1,6 @@
 # Protocolo de prueba en dispositivos físicos (fase 4)
 
-Versión 3.1 · 2026-12-15 · Rama `revision-especialistas`. Cambio de la versión 3.1: línea base de rendimiento para el rediseño (sección 7). Cambios de la versión 3: P-02 (campos de la ficha), P-08 (ver o iniciar, vista de una sola actividad, constructor con las 20) y P-13 (bloque «Gráficas y redes»). Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
+Versión 3.2 · 2026-12-16 · Rama `revision-especialistas`. Cambio de la versión 3.2: pasos P-22 a P-25 para la etapa 3 (perfil del niño, familia, visualizaciones y movimiento). Cambio de la versión 3.1: línea base de rendimiento para el rediseño (sección 7). Cambios de la versión 3: P-02 (campos de la ficha), P-08 (ver o iniciar, vista de una sola actividad, constructor con las 20) y P-13 (bloque «Gráficas y redes»). Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
 
 ## 1. Objetivo y alcance
 
@@ -183,6 +183,19 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
     - **En el iPad, al ampliar con dos dedos:** el aviso «La página está ampliada…». Al volver al tamaño normal, se puede empezar.
     - **Persistencia:** cerrar y reabrir el navegador mantiene la calibración. «Borrar la calibración» vuelve a bloquear.
     - Anotar la línea «Pantalla del niño» de la ficha del dispositivo (P-02).
+
+22. **P-22 Perfil del niño (lote L5).** En la tableta, con el niño ficticio:
+    - «Niños inscritos» → «Abrir el perfil». Recorrer las seis pestañas (Ruta, Plan, Evolución, Mapa, Modelos, Consentimiento) con el dedo y después con TalkBack. TalkBack debe anunciar la pestaña actual («página actual») y el nombre del niño.
+    - En vertical, las pestañas y las secciones bajan de línea: ninguna queda escondida.
+    - Consentimiento: los cuatro estados se leen y ninguno se puede cambiar desde ahí.
+    - Crear un objetivo, recargar la página y comprobar que sigue ahí (COD-02).
+23. **P-23 Espacio de la familia (lote L8).** Compartir el resumen con una nota desde «Para la familia», bloquear, entrar como Familia y leerlo. Registrar un «Lo uso en mi día» **después de las 18:00** con la fecha de hoy y comprobar que conserva el día (COD-04). Entrar de nuevo como terapeuta: el registro aparece como «Reportado por la familia · Reporte de otra persona».
+24. **P-24 Gráficas (lote L6).** En Evolución → Panel longitudinal: la última sesión de cada serie es un rombo, debajo hay una lectura en una frase y «Ver los datos» tiene la columna «Respecto de la franja». En «Bandas por actividad», la lista dice quién decidió cada cambio. Comprobar la legibilidad de los rótulos de las gráficas a distancia de brazo.
+25. **P-25 Movimiento (lote L9).**
+    - Con «Reducir movimiento» apagado: al pasar de Niños al perfil, el cambio de pantalla es un fundido breve (menos de medio segundo), sin destellos. La primera vez que aparece una gráfica, su línea se dibuja una vez; al volver a la misma pantalla aparece completa.
+    - Con «Reducir movimiento» encendido, y aparte con la opción de Android «Quitar animaciones»: nada se mueve.
+    - En la pantalla del niño no hay ninguna transición en ningún caso.
+    - Anotar si la transición se siente lenta o si la pantalla tarda en responder al tocar durante ella.
 
 **Umbrales provisionales:** 7" de diagonal calibrada y 500 px CSS de lado corto. Están pendientes de validación física y hay que anotar cualquier tableta bloqueada o teléfono no bloqueado como incidencia **Crítica**. Interesan sobre todo las tabletas de 7 a 8" y los teléfonos plegables.
 

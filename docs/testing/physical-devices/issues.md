@@ -374,3 +374,24 @@ Etapa 2 (propuesta de rediseño, 15 de diciembre): no abre incidencias. DISP-13 
 - **Prueba:** la prueba de L8 ahora exige `una_fuera` con una sesión suelta y con dos sesiones hacia lados opuestos, y `arriba` o `abajo` solo con dos seguidas. Las pruebas de L6 cubren lo mismo en las gráficas.
 - **Alcance:** el resumen no llegó a ninguna familia real: solo existe en esta rama, con datos ficticios. Un resumen ya compartido con la frase anterior queda como se compartió; se puede retirar y volver a compartir.
 - **Estado:** corregida (E).
+
+### PERF-02 · El módulo de movimiento de L9 hacía más lenta la navegación (gravedad media; hallazgo en la medición emulada de L9, 16 de diciembre de 2026)
+
+- **Qué pasaba:** con 4G lento y la CPU 4 veces más lenta, la suma de las 7 navegaciones pasó de 1550 ms (L1) a 2044 ms, la mediana de 4 corridas. Sin el módulo bajaba a 1489 ms, así que la causa era el módulo.
+- **Causa raíz:** el observador recorría toda la pantalla buscando gráficas y rutas en cada cambio del DOM, también con el movimiento reducido.
+- **Corrección:** solo revisa los nodos que se agregan y no hace nada con el movimiento reducido. Además esconde la línea nueva antes del primer cuadro, para que no aparezca completa, desaparezca y se vuelva a dibujar.
+- **Medición después:** 1507 ms con el módulo frente a 1491 ms sin él (mediana de 3, alternadas). La primera carga sigue en 20,5 s, igual que en L1.
+- **Estado:** corregida (E). Falta medir en la tableta física (P-20).
+
+### A11Y-07 · Pestañas del perfil escondidas a los lados en un teléfono con texto muy grande (gravedad baja; hallazgo en el pase emulado de L9)
+
+- **Qué pasaba:** a 390 px con texto «muy grande», tres pestañas del perfil quedaban fuera de la vista dentro de una barra que se desplazaba a los lados (WCAG 1.4.10, reflujo).
+- **Corrección:** las pestañas y las secciones bajan de línea. Una prueba impide volver a la barra con desplazamiento.
+- **Lo que sigue igual que en L1:** los encabezados de la tabla de Niños y los enlaces de «Por periodo» con texto muy grande. Ninguna página tiene desplazamiento horizontal.
+- **Estado:** corregida (E).
+
+### HER-01 · El arnés de estabilidad no calibraba la tableta después de DISP-07 (herramienta de prueba, sin efecto en la aplicación)
+
+- **Qué pasaba:** las pruebas sin conexión y de interrupción no podían iniciar una sesión, porque «Empezar» estaba desactivado. Era la compuerta DISP-07 funcionando.
+- **Corrección:** el arnés declara la tableta como «no móvil», como Chrome en una tableta Android, la calibra como en `compuerta.py` y vuelve al Inicio antes de recargar.
+- **Resultado:** sin conexión abren las 7 pantallas, arranca una sesión con el niño ficticio y la aplicación se recupera al volver la red, con 0 errores. La interrupción sigue pidiendo el PIN y vuelve al Inicio.

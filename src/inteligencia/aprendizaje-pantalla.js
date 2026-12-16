@@ -21,7 +21,7 @@ import { ETIQUETA_PROCEDENCIA } from './aprendizaje-pantalla-comun.js';
 import { mapaHTML, enlazarMapa } from './mapa-pantalla.js';
 import { evolucionHTML, informeHTML, informeDescargable } from './evolucion-pantalla.js';
 import { icono } from '../diseno/iconos.js';
-import { contar, dibujar, revelar } from '../diseno/movimiento.js';
+import { contar, revelar } from '../diseno/movimiento.js';
 import { cargarBiblioteca } from '../biblioteca/biblioteca-pantalla.js';
 import { puedeUsarse, nivelDe, NOMBRE_NIVEL } from '../biblioteca/compuerta-prototipos.js';
 import { esNinoDemo } from '../ninos.js';
@@ -441,7 +441,8 @@ export async function renderAprendizaje(app, ctx) {
   // Movimiento con propósito: las cifras llegan a su valor, las trayectorias se dibujan en el sentido del
   // tiempo y el contenido de la vista entra en orden de lectura (nada de esto si se pide menos movimiento).
   for (const el of app.querySelectorAll('[data-contar]')) contar(el, Number(el.dataset.contar));
-  for (const el of app.querySelectorAll('[data-linea]')) dibujar(el);
+  // Lote L9: las trayectorias ([data-linea]) se dibujan una sola vez, la primera vez que entran en la vista
+  // (instalarMovimiento en src/diseno/movimiento.js); al volver a esta vista aparecen completas.
   revelar(app.querySelectorAll('.vista-motor > section, .vista-motor > .alternativas, .vista-motor > div'), { paso: 50 });
   if (vista === 'mapa') enlazarMapa(app, { analisis: r, mapa, guardado, fichas: ctx.fichas, codigo, reanalizar: (k) => analizar({ historial: ctx.historial.slice(0, k), fichas: ctx.fichas, mapa, nino: ctx.nino, guardado, estudio: false, ahora }) });
   if (vista === 'asistente') enlazarAsistente(app, { analisis: r, mapa, guardado, fichas: ctx.fichas, biblioteca, codigo, modo: ctx.modo, servicio: ctx.servicio ?? null, redactor, storage: ctx.storage, persona: ctx.persona, auditar: ctx.auditar, volver: () => renderAprendizaje(app, { ...ctx, mapa, params: new URLSearchParams(`nino=${codigo}&vista=asistente`) }) });

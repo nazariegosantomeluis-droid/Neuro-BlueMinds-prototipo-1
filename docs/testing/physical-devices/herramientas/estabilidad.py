@@ -46,11 +46,26 @@ async def persistencia(p, disp):
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
+# Desde DISP-07 (calibración obligatoria) y DISP-08 (sin teléfonos), una sesión con la pantalla del niño
+# solo arranca en una tableta calibrada. Como en la tableta física: Chrome en Android declara «no móvil»
+# en una tableta, y el adulto calibra antes de la primera sesión (lo mismo que compuerta.py).
+TABLETA_REAL = 'if (globalThis.NavigatorUAData) Object.defineProperty(NavigatorUAData.prototype, "mobile", { get: () => false });'
+PX_CM_TAB = 287 / 2.25 / 2.54  # Galaxy Tab S4: 287 ppp y escala 2,25
+async def calibrar(pg):
+    await pg.goto(BASE + 'index.html#calibracion'); await pg.wait_for_selector('#cm-ajuste')
+    await pg.evaluate(f"(() => {{ const r = document.querySelector('#cm-ajuste'); r.value = '{PX_CM_TAB:.1f}'; r.dispatchEvent(new Event('input')); }})()")
+    await pg.check('#cm-confirmo'); await pg.click('#cm-guardar'); await pg.wait_for_timeout(500)
+    estado = await pg.inner_text('[data-cal-estado]')
+    # Vuelve al Inicio: #calibracion no pide PIN, y una recarga ahí no pasaría por el desbloqueo.
+    await pg.goto(BASE + 'index.html#inicio'); await pg.wait_for_timeout(800)
+    return estado
+
 async def sin_conexion(p, b, disp):
     ctx = await b.new_context(**disp, ignore_https_errors=True, service_workers='allow')
-    await ctx.route('https://autipal.local/**', servir)
+    await ctx.route('https://autipal.local/**', servir); await ctx.add_init_script(TABLETA_REAL)
     pg = await ctx.new_page(); err = []; a = {'r': 'offline'}; escuchar(pg, err, a)
     pin = await preparar(pg)
+    calibracion = await calibrar(pg)
     listo = await pg.evaluate("""async () => { const r = await Promise.race([navigator.serviceWorker.ready.then(()=>true), new Promise(s=>setTimeout(()=>s(false), 20000))]);
       return { listo: r, controla: Boolean(navigator.serviceWorker.controller) }; }""")
     if not listo['controla']:
@@ -89,7 +104,7 @@ async def sin_conexion(p, b, disp):
     await desbloquear(pg, pin)
     recupera = await pg.evaluate("document.querySelector('h1')?.textContent?.trim() || null")
     await ctx.close()
-    return {'trabajador': listo, 'cache': cache, 'arranca_sin_red': arranca, 'arranque_ms': t_arranque, 'rutas_sin_red': rutas,
+    return {'calibracion': calibracion, 'trabajador': listo, 'cache': cache, 'arranca_sin_red': arranca, 'arranque_ms': t_arranque, 'rutas_sin_red': rutas,
             'sesion_sin_red_inicia': sesion, 'tras_volver_la_red': recupera, 'errores': err}
 
 async def red_lenta(p, b, disp, nombre, latencia, kbps, cpu):
@@ -128,9 +143,10 @@ async def preparar_desde_formulario(pg):
 async def interrupcion(p, b, disp):
     """Recarga en medio de una sesión: ¿qué queda registrado y cómo vuelve la tableta?"""
     ctx = await b.new_context(**disp, ignore_https_errors=True, service_workers='block')
-    await ctx.route('https://autipal.local/**', servir)
+    await ctx.route('https://autipal.local/**', servir); await ctx.add_init_script(TABLETA_REAL)
     pg = await ctx.new_page(); err = []; a = {'r': 'interrupcion'}; escuchar(pg, err, a)
     pin = await preparar(pg)
+    calibracion = await calibrar(pg)
     antes = await pg.evaluate("document.querySelectorAll('.sesion-tarjeta, [data-sesion]').length")
     await pg.goto(BASE + 'index.html#sesiones'); await pg.wait_for_timeout(800)
     n_antes = await pg.locator('main h2, .nb-panel h2, article h3').count()
@@ -153,7 +169,7 @@ async def interrupcion(p, b, disp):
     texto = await pg.inner_text('main') if await pg.locator('main').count() else await pg.inner_text('body')
     await pg.screenshot(path=str(OUT / 'interrupcion-sesiones.png'), full_page=True)
     await ctx.close()
-    return {'toques_antes_de_recargar': toques, 'pidio_pin': pidio, 'pantalla_tras_recargar': pantalla,
+    return {'calibracion': calibracion, 'toques_antes_de_recargar': toques, 'pidio_pin': pidio, 'pantalla_tras_recargar': pantalla,
             'sesiones_texto': texto[:900], 'errores': err}
 
 async def preferencias(p, b, disp):

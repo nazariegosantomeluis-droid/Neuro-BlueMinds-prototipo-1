@@ -27,7 +27,7 @@ import { rutaDelNino } from './ruta-nino.js';
 import { renderBiblioteca, leerVariantes } from './biblioteca/biblioteca-pantalla.js';
 import { renderPrototipo, CLAVE_REGISTROS_PROTOTIPO } from './biblioteca/prototipo-pantalla.js';
 import { pedirTarea, consentimientoIA } from './ia/asistente.js';
-import { aplicarPreferencia, CLAVE_MOVIMIENTO } from './diseno/movimiento.js';
+import { aplicarPreferencia, instalarMovimiento, CLAVE_MOVIMIENTO } from './diseno/movimiento.js';
 import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor, servicioValido } from './modelos/redactor.js';
 import { modelosDelNino } from './modelos/datos.js';
 
@@ -275,6 +275,9 @@ const sinTiempos = () => Object.values(state.fichas).filter((f) => f.unidadDelBl
 
 async function init() {
   aplicarPreferencia(prefs.get(CLAVE_MOVIMIENTO, '')); // «Reducir el movimiento» de Ajustes (etapa 8G)
+  // Lote L9: transición entre pantallas del adulto, gráficas que se dibujan una vez y relleno de la ruta.
+  // Lo instala el módulo de movimiento; app.js no anima nada (test/longitudinal-mapa.test.js).
+  instalarMovimiento(app);
   aplicarPreferenciasVisuales({ contraste: prefs.get(CLAVE_CONTRASTE, ''), texto: prefs.get(CLAVE_TEXTO, '') }); // contraste y tamaño de texto (fase 3)
   // H8.5 (MASVS-PLATFORM-3): la aplicación no corre dentro de un marco de otra página (protege
   // contra el «clickjacking»; la cabecera frame-ancestors no se puede declarar en una página estática).

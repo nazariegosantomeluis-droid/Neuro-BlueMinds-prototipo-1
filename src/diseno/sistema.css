@@ -1407,12 +1407,13 @@ html[data-contraste='alto'] .adulto a {
   font-weight: 700;
   color: var(--texto);
 }
+/* Las pestañas bajan de línea en lugar de desplazarse: en un teléfono con texto muy grande ninguna
+   queda escondida fuera de la vista (WCAG 1.4.10, reflujo; hallazgo del pase de L9). */
 .nb-pestanas-nino,
 .nb-subpestanas {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--esp-1);
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
 .nb-pestanas-nino {
   border-bottom: 1px solid var(--borde);

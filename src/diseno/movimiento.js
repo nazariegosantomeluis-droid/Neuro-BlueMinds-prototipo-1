@@ -63,3 +63,117 @@ export function transicion(cambiar, doc = globalThis.document) {
   cambiar();
   return null;
 }
+
+// ---------- Lote L9 (docs/propuesta/propuesta.md, B.5) ----------
+// Todo lo que sigue lo instala instalarMovimiento() una vez, al arrancar; app.js no anima nada.
+
+// Nombre de la pantalla de una dirección (#perfil?nino=x → «perfil»).
+const pantallaDe = (hash) => String(hash ?? '').replace(/^#/, '').split('?')[0];
+
+// Cambio de pantalla: fundido y 8 px de desplazamiento con View Transitions, 280 ms. Solo al seguir un
+// enlace del espacio del adulto que cambia de pantalla (entre pestañas de una misma pantalla ya hay
+// un fundido del contenido). Sin soporte o con movimiento reducido, el cambio es instantáneo. Nunca en
+// la pantalla del niño: sus enlaces no están dentro de .adulto.
+export const DURACION_PANTALLA = 280;
+export function debeTransicionar(enlace, { hashActual, doc = globalThis.document } = {}) {
+  if (!enlace?.closest?.('.adulto') || !doc?.startViewTransition || movimientoReducido(doc)) return false;
+  const href = enlace.getAttribute('href') ?? '';
+  if (!href.startsWith('#') || href === hashActual || enlace.target === '_blank' || enlace.hasAttribute('download')) return false;
+  // Un enlace a un elemento de la misma página («Saltar al contenido», #contenido) no es otra pantalla.
+  if (enlace.classList?.contains('saltar') || doc.getElementById?.(href.slice(1).split('?')[0])) return false;
+  return pantallaDe(href) !== pantallaDe(hashActual);
+}
+
+function cambiarDePantalla(href, win, doc) {
+  const vt = doc.startViewTransition(
+    () =>
+      new Promise((listo) => {
+        // La aplicación dibuja la pantalla en su propio «hashchange», registrado antes que este.
+        const fin = () => win.requestAnimationFrame(() => listo());
+        win.addEventListener('hashchange', fin, { once: true });
+        win.setTimeout(listo, 600); // si la dirección no cambia, no se queda esperando
+        win.location.hash = href;
+      }),
+  );
+  vt.ready
+    ?.then(() => {
+      const raiz = doc.documentElement;
+      anima(raiz, [{ opacity: 1 }, { opacity: 0 }], { duration: DURACION.rapido, fill: 'none', pseudoElement: '::view-transition-old(root)' });
+      anima(raiz, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: DURACION_PANTALLA, fill: 'none', pseudoElement: '::view-transition-new(root)' });
+    })
+    .catch(() => {});
+  return vt;
+}
+
+// Gráficas: la línea se dibuja de izquierda a derecha la PRIMERA vez que entra en la vista, 400 ms;
+// las siguientes veces (al volver a la pantalla o redibujarla) aparece completa. Con movimiento
+// reducido aparece completa siempre.
+export const DURACION_GRAFICA = 400;
+const LINEAS = 'svg[role="img"] polyline.g-linea, svg[role="img"] path.g-escalon, [data-linea]';
+const yaVistas = new Set();
+export function claveDeGrafica(linea, hash = globalThis.location?.hash ?? '') {
+  const svg = linea.closest?.('svg');
+  return `${pantallaDe(hash)}|${svg?.getAttribute('aria-label') ?? linea.getAttribute?.('d') ?? linea.getAttribute?.('points') ?? ''}`;
+}
+// Antes del primer cuadro (en el observador de cambios, que corre antes de pintar) se esconde la línea
+// nueva; al entrar en la vista se dibuja. Así nunca se ve completa, desaparece y vuelve a dibujarse.
+function prepararLinea(linea) {
+  const clave = claveDeGrafica(linea);
+  if (yaVistas.has(clave) || !linea.getTotalLength) return false;
+  yaVistas.add(clave);
+  const L = linea.getTotalLength();
+  linea.style.strokeDasharray = `${L}`;
+  linea.style.strokeDashoffset = `${L}`;
+  return true;
+}
+function dibujarLinea(linea) {
+  const L = linea.getTotalLength();
+  const fin = () => {
+    linea.style.strokeDasharray = '';
+    linea.style.strokeDashoffset = '';
+  };
+  const a = movimientoReducido(linea.ownerDocument) ? null : anima(linea, [{ strokeDashoffset: `${L}` }, { strokeDashoffset: '0' }], { duration: DURACION_GRAFICA, fill: 'none' });
+  if (a) a.finished.then(fin, fin);
+  else fin();
+}
+
+// Ruta del niño: el tramo hecho se rellena hasta el paso actual, una vez por niño, 280 ms.
+const rutasVistas = new Set();
+function rellenarRutaUnaVez(ruta) {
+  const clave = ruta.closest?.('[data-ruta-nino]')?.dataset.rutaNino ?? ruta.closest?.('[data-perfil-nino]')?.dataset.perfilNino ?? ruta.getAttribute('aria-label');
+  if (rutasVistas.has(clave)) return;
+  rutasVistas.add(clave);
+  const tramos = ruta.querySelectorAll("li[data-estado='hecho'] + li[data-estado='hecho'], li[data-estado='hecho'] + li[data-estado='actual']");
+  tramos.forEach((li, k) => anima(li, [{ transform: 'scaleX(0)', transformOrigin: 'left center' }, { transform: 'scaleX(1)', transformOrigin: 'left center' }], { duration: DURACION_PANTALLA, delay: Math.min(k * 40, 160), fill: 'backwards', pseudoElement: '::before' }));
+}
+
+// Instala los tres comportamientos. raiz: el contenedor de la aplicación. Solo mira los nodos que se
+// agregan (no recorre toda la pantalla en cada cambio) y no hace nada con movimiento reducido.
+export function instalarMovimiento(raiz, win = globalThis, doc = globalThis.document) {
+  if (!raiz || !doc) return;
+  doc.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const enlace = e.target?.closest?.('a[href^="#"]');
+    if (!debeTransicionar(enlace, { hashActual: win.location.hash, doc })) return;
+    e.preventDefault();
+    cambiarDePantalla(enlace.getAttribute('href'), win, doc);
+  });
+  if (!win.MutationObserver || !win.IntersectionObserver) return;
+  const vista = new win.IntersectionObserver((entradas) => {
+    for (const x of entradas) {
+      if (!x.isIntersecting) continue;
+      vista.unobserve(x.target);
+      dibujarLinea(x.target);
+    }
+  });
+  const revisar = (nodo) => {
+    const lineas = nodo.matches?.(LINEAS) ? [nodo] : nodo.querySelectorAll?.(LINEAS) ?? [];
+    for (const l of lineas) if (prepararLinea(l)) vista.observe(l);
+    const rutas = nodo.matches?.('.nb-ruta') ? [nodo] : nodo.querySelectorAll?.('.nb-ruta') ?? [];
+    for (const r of rutas) rellenarRutaUnaVez(r);
+  };
+  new win.MutationObserver((cambios) => {
+    if (movimientoReducido(doc, win)) return;
+    for (const c of cambios) for (const n of c.addedNodes) if (n.nodeType === 1) revisar(n);
+  }).observe(raiz, { childList: true, subtree: true });
+}

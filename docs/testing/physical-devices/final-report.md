@@ -460,3 +460,37 @@ Suite: **914 de 914**.
 Capturas: `docs/design/redesign/despues/serie-l6.png` y `bandas-act02-l6.png`.
 
 Suite: **923 de 923**.
+
+## 21. L9: movimiento y pase final de la etapa 3
+
+**Movimiento** (todo en `src/diseno/movimiento.js`; `app.js` solo lo instala una vez):
+- **Cambio de pantalla:** fundido con 8 px de desplazamiento y View Transitions, 280 ms. Solo al seguir un enlace del espacio del adulto que cambia de pantalla. No hay transición entre secciones de una misma pantalla, con «Saltar al contenido», con anclas de la página, con el movimiento reducido ni sin soporte del navegador. En la pantalla del niño no hay ninguna, porque sus enlaces no están dentro de `.adulto`.
+- **Gráficas:** la línea se dibuja una sola vez, 400 ms, la primera vez que entra en la vista. Al volver aparece completa. Antes las trayectorias del plan se redibujaban en cada visita.
+- **Ruta del niño:** el tramo hecho se rellena una vez por niño.
+- **Sin `@keyframes`:** se usan Web Animations sobre los pseudo-elementos de la transición, para respetar RNF-05 y la prueba del sistema de diseño.
+
+**Comprobado en emulación, a 800 × 1280:**
+- **Normal:** 1 transición al abrir el perfil y 2 tramos de la ruta rellenados. Las 4 líneas del Panel se dibujan en la primera visita y 0 en la segunda.
+- **Misma pantalla:** cambiar de sección no tiene transición.
+- **Movimiento reducido** (del sistema o el ajuste propio): 0 transiciones y 0 animaciones.
+- **«Saltar al contenido»:** sigue llevando el foco al título sin cambiar la dirección.
+
+**Hallazgos corregidos:**
+- PERF-02: el módulo hacía la navegación un 32 % más lenta; ahora el costo es de +1 %.
+- A11Y-07: pestañas escondidas en el teléfono con texto muy grande.
+- HER-01: el arnés no calibraba después de DISP-07.
+
+**Pase final emulado (no es prueba física):**
+
+| Prueba | Resultado |
+| --- | --- |
+| Suite automática | **931 de 931** |
+| 25 rutas a 1440, 1180, 800 y 390 px | 0 desbordes y 0 errores de consola |
+| axe (WCAG 2.1 AA) en las 25 rutas a 800 px y en las 7 pantallas principales a 1440 px | 0 violaciones en 32 auditorías |
+| Primera carga, 4G lento y CPU ×4 (mediana) | 20,5 s; en L1 era 20,6 s, medido en la misma máquina y el mismo día |
+| Navegación, suma de 7 pantallas, 4G lento y CPU ×4 | 1507 ms; en L1 eran 1550 ms |
+| Bytes de la primera carga | 4,53 MB; en L1 eran 4,40 MB (+3 %) |
+| Sin conexión | 7 pantallas, sesión del niño ficticio y recuperación al volver la red; 0 errores |
+| Estímulos en cm, compuerta de calibración y bloqueo en teléfonos | Sin cambios (pruebas `estimulos-cm`, `compuerta` y DISP-07/08 en verde) |
+
+**Cierre de la etapa 3** (lotes L1 a L9, más L10, L11, L12, F1 y F4). Lo que queda para la tableta física está en los pasos P-22 a P-25 del protocolo, además de P-01 a P-21. Ningún resultado de esta sección es una prueba física ni una validación clínica o educativa.

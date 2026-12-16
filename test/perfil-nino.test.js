@@ -150,3 +150,10 @@ test('el enlace de Ajustes va en su propia línea, sin flotar sobre el contenido
   assert.doesNotMatch(regla, /^\s*float\s*:/m);
   assert.match(regla, /min-height: var\(--toque\)/);
 });
+
+test('las pestañas del perfil bajan de línea en lugar de esconderse a los lados (reflujo)', () => {
+  const css = readFileSync(new URL('../src/diseno/sistema.css', import.meta.url), 'utf8');
+  const regla = css.match(/\.nb-pestanas-nino,\s*\.nb-subpestanas \{[^}]*\}/)?.[0] ?? '';
+  assert.match(regla, /flex-wrap: wrap/);
+  assert.doesNotMatch(regla, /overflow-x/);
+});
