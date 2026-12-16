@@ -159,4 +159,6 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | E3-07 | Luis aprueba L11, L12 y L13 (15 de diciembre). L13, sujeto a especialistas y ética | Decisión de Luis | — |
 | E3-08 | El entorno de revisión se despliega desde `revision-especialistas`, por etiquetas `revision-vN`, con un flujo de GitHub que solo corre si la variable `DESPLEGAR_REVISION` vale `si` | Despliegues estables y explícitos; ninguna clave en el repositorio ni en un chat; no hace falta integrar en `main` | Desplegar en cada envío; desplegar desde `main` |
 | E3-09 | No integrar en `main` hasta que se cumplan las seis condiciones de `docs/deployment/plan-de-integracion.md` | `main` se publica abierto en GitHub Pages y el repositorio es público | Integrar ya |
+| E3-10 | En la entrada, «Terapeuta» va marcada de inicio | La pregunta siempre se hace, pero el flujo del profesional no cambia | Obligar a elegir en cada entrada, que añadiría un paso al terapeuta |
+| E3-11 | La familia solo abre `#familia` y `#creditos`; ni siquiera Ajustes. Sus preferencias de lectura llegan en L8 dentro de su espacio | Ajustes contiene personas, modos y datos de toda la tableta | Darle una versión recortada de Ajustes |
 

@@ -1,5 +1,7 @@
 // Aplicación: pantallas del adulto, sesión del niño y descarga del registro.
 // El motor (src/engine) ejecuta la ficha; aquí solo se arma la sesión y se dibuja.
+import { rutaPermitida, puedeAbrirPantallaNino } from './perfiles.js';
+import { renderFamilia } from './familia-pantalla.js';
 import { mostrarPreparacion } from './carga.js';
 import { createLog, toCSV, toJSON, comoSeExporta, download, VERSION_APP, SESION_COLUMNS, SESION_KEY, REGISTRO_KEY } from './engine/logger.js';
 import { pickItems, pickComposed, rng, seedOf, shuffle, disponibleEnSesion } from './engine/selector.js';
@@ -229,6 +231,11 @@ const aptitudNino = () =>
   });
 // Única decisión para abrir la pantalla del niño: devuelve el motivo del bloqueo o null.
 function pantallaNinoBloqueada() {
+  // Lote L3: la pantalla del niño solo la abre el profesional (nunca el perfil de familia).
+  if (almacen.desbloqueado && almacen.persona && !puedeAbrirPantallaNino(almacen.persona)) {
+    auditar('pantalla_nino_bloqueada', { rol: almacen.persona.rol });
+    return 'La pantalla del niño solo la abre el terapeuta.';
+  }
   const a = aptitudNino();
   if (a.apta) return null;
   auditar('pantalla_nino_bloqueada', { calibracion: a.calibracion.estado, clase: a.clasificacion.clase, diagonal: a.clasificacion.diagonalPulgadas });
@@ -588,11 +595,41 @@ async function asistenteBiblioteca(tarea, datos) {
 }
 
 let rutaAnterior = null;
+// Espacio de la familia (lote L3): solo el niño ligado a su PIN; en el estudio, solo participación.
+function mostrarFamilia() {
+  const persona = almacen.persona;
+  const nino = ninos.rows().find((n) => n.codigo === persona?.codigo) ?? null;
+  renderFamilia(app, {
+    persona,
+    nino,
+    sesiones: sesiones.rows(),
+    estudio: enEstudio(),
+    salir: async () => {
+      auditar('salida', { rol: persona?.rol ?? null });
+      await almacen.bloquear();
+      recargarRegistros();
+      pedirPin();
+    },
+  });
+}
+
 function route() {
   if (state.running) return; // durante un bloque solo se sale con la pausa
   const [ruta, query = ''] = location.hash.slice(1).split('?');
   // Las pantallas con registros de niños piden el PIN (H6.2).
   if (!almacen.desbloqueado && !RUTAS_SIN_DATOS.has(ruta)) return pedirPin();
+  // Lote L3: el perfil de familia solo abre el espacio de su niño. Cualquier otra ruta (también las
+  // que no piden PIN, como la calibración o la pausa) lo devuelve ahí y queda en la auditoría.
+  if (almacen.desbloqueado && !rutaPermitida(almacen.persona, ruta)) {
+    auditar('ruta_denegada', { ruta, rol: almacen.persona?.rol ?? null });
+    history.replaceState(null, '', '#familia');
+    return mostrarFamilia();
+  }
+  if (ruta === 'familia') {
+    if (almacen.persona?.rol === 'familia') return mostrarFamilia();
+    history.replaceState(null, '', '#inicio');
+    return route();
+  }
   state.estudio = enEstudio();
   fijarModoVisible(modoActual());
   let irInicio = null;
@@ -635,7 +672,7 @@ function route() {
         location.hash = '#inicio';
       },
     });
-  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion'), fichaDispositivo: () => leerEntorno({ version: VERSION_APP, modelo: state.modelo, sistema: state.sistema, cmPx: cm.saved() ?? cm.estimated(), calibrada: aptitudNino().calibracion.estado === 'valida', aptitud: aptitudNino(), persistente: state.persistente ?? null, manual: leerManual(prefs.get('nbm.ficha', '')) }), fichaManual: { leer: () => leerManual(prefs.get('nbm.ficha', '')), guardar: (d) => prefs.set('nbm.ficha', JSON.stringify(d)) } });
+  else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), codigosNinos: ninos.rows().map((n) => n.codigo), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion'), fichaDispositivo: () => leerEntorno({ version: VERSION_APP, modelo: state.modelo, sistema: state.sistema, cmPx: cm.saved() ?? cm.estimated(), calibrada: aptitudNino().calibracion.estado === 'valida', aptitud: aptitudNino(), persistente: state.persistente ?? null, manual: leerManual(prefs.get('nbm.ficha', '')) }), fichaManual: { leer: () => leerManual(prefs.get('nbm.ficha', '')), guardar: (d) => prefs.set('nbm.ficha', JSON.stringify(d)) } });
   else if (ruta === 'creditos') renderCreditos(app, state);
   else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {

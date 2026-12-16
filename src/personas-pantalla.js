@@ -31,7 +31,7 @@ import { esc, navHTML, cabeceraHTML } from './paginas.js';
 import { PIN_MINIMO, NOMBRE_MAXIMO, ROLES, generarPin } from './almacen.js';
 import { pinGeneradoHTML } from './bloqueo.js';
 
-const NOMBRE_ROL = { administrador: 'Administrador', terapeuta: 'Terapeuta' };
+const NOMBRE_ROL = { administrador: 'Administrador', terapeuta: 'Terapeuta', familia: 'Familia' };
 const fecha = (iso) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
@@ -139,7 +139,7 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
         <ul class="resumen" data-lista-personas>
           ${personas
             .map(
-              (p) => `<li>${esc(p.nombre)} · ${esc(NOMBRE_ROL[p.rol])}${p.id === yo?.id ? ' (tú)' : ''}${
+              (p) => `<li>${esc(p.nombre)} · ${esc(NOMBRE_ROL[p.rol])}${p.rol === 'familia' ? ` de ${esc(p.codigo ?? '—')}` : ''}${p.id === yo?.id ? ' (tú)' : ''}${
                 admin && p.id !== yo?.id ? ` <button type="button" data-restablecer="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Generar PIN nuevo</button> <button type="button" class="peligro" data-quitar="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Dar de baja</button>` : ''
               }</li>`,
             )
@@ -152,6 +152,8 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
                  <p class="ayuda">La tableta genera su PIN de ${PIN_MINIMO} dígitos y lo muestra una sola vez para que se lo entregues. Para confirmar, escribe el tuyo.</p>
                  <label>Nombre o iniciales <input name="nombre" maxlength="${NOMBRE_MAXIMO}" required autocomplete="off"></label>
                  <label>Rol <select name="rol">${ROLES.map((r) => `<option value="${r}" ${r === 'terapeuta' ? 'selected' : ''}>${NOMBRE_ROL[r]}</option>`).join('')}</select></label>
+                 <label data-solo-familia>Niño de esta familia <select name="codigo"><option value="">Elige el código del niño</option>${(ctx.codigosNinos ?? []).map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></label>
+                 <p class="ayuda" data-solo-familia>Un PIN de familia abre solo el espacio de ese niño: participación y, fuera del estudio, un resumen en lenguaje sencillo. No abre la pantalla del niño ni los datos de otros niños. Registra en Niños el consentimiento de la familia antes de dárselo.</p>
                  ${campoPin('admin', 'Tu PIN (administrador)')}
                  <div class="acciones"><button type="submit" class="primario">Dar de alta</button></div>
                </form>`
@@ -245,6 +247,10 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
   const ocupado = (form, si) => form.querySelectorAll('button').forEach((b) => (b.disabled = si));
   const alta = app.querySelector('[data-alta]');
   if (alta) {
+    // El niño solo se pide para un PIN de familia (lote L3).
+    const verFamilia = () => alta.querySelectorAll('[data-solo-familia]').forEach((el) => (el.hidden = alta.rol.value !== 'familia'));
+    alta.rol.addEventListener('change', verFamilia);
+    verFamilia();
     alta.onsubmit = async (e) => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(alta));
@@ -252,8 +258,8 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
       ocupado(alta, true);
       decir('Un momento…');
       try {
-        const p = await almacen.agregarPersona({ nombre: f.nombre, rol: f.rol, pin }, { pinAdministrador: f.admin });
-        ctx.auditar('persona', { accion: 'alta', id: p.id, nombre: p.nombre, rol: p.rol });
+        const p = await almacen.agregarPersona({ nombre: f.nombre, rol: f.rol, pin, codigo: f.rol === 'familia' ? f.codigo : null }, { pinAdministrador: f.admin });
+        ctx.auditar('persona', { accion: 'alta', id: p.id, nombre: p.nombre, rol: p.rol, ...(p.rol === 'familia' ? { codigo: p.codigo } : {}) });
         await renderPersonas(app, ctx, `${p.nombre} quedó dada de alta. Entrégale su PIN en persona.`, { nombre: p.nombre, pin });
       } catch (err) {
         ocupado(alta, false);

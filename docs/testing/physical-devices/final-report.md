@@ -223,3 +223,34 @@ Las propuestas de producto y los lotes L11 a L13 están en `docs/propuesta/innov
 
 Suite: **855 de 855**.
 
+## 12. Etapa 3, lote L3: perfiles de terapeuta y de familia
+
+**Qué cambió:**
+- **Entrada:** pregunta «¿Quién usa la tableta?», con dos opciones grandes. «Terapeuta» va marcada de inicio, así que el profesional entra como antes. Con «Familia», la lista se limita a los PIN de familia.
+- **Rol `familia`** ligado a **un** código de niño. El administrador lo da de alta en Ajustes → Personas, eligiendo al niño, y la tableta genera su PIN.
+- **Guarda en el enrutador**, antes de cualquier pantalla: la familia solo abre `#familia` y los créditos. Cualquier otra ruta la devuelve a su espacio y queda en la auditoría como `ruta_denegada`. Esto incluye las que no piden PIN, como la calibración y la pausa del niño.
+- **La pantalla del niño** se niega a la familia en la misma compuerta que la calibración.
+- **Espacio de la familia:** el código y el icono del niño, y su participación (fecha, duración, ejercicios y si terminó antes). No muestra desempeño, otros niños, modelos, recomendaciones ni el interruptor del modo experto. En el modo de estudio, solo participación. El resumen en lenguaje sencillo llega en L8.
+
+**Límite honesto:** en esta tableta compartida la separación es de interfaz y de auditoría. La llave por niño (L3b) está en el banco de ideas.
+
+**Hallazgos corregidos:**
+- Una regla global `[hidden] { display: none !important; }`: el atributo `hidden` perdía contra reglas con `display`.
+- La tabla compacta no tenía estilo.
+- El icono del niño salía como texto («estrella»).
+
+**Pruebas:** `perfiles.test.js`, con 8 pruebas, cubre:
+- El rol de familia exige un niño y conserva su código al generar un PIN nuevo.
+- Las 14 rutas prohibidas y las permitidas.
+- La pantalla del niño.
+- La participación sin desempeño y sin otro niño.
+- La guarda antes de cualquier pantalla.
+
+**De extremo a extremo, emulado:**
+- Alta de un PIN de familia desde Ajustes.
+- Entrada como Familia.
+- Once rutas escritas a mano (Inicio, Niños, Sesiones, Modelos, Ajustes, la calibración, la pausa, el plan, el panel, Actividades y el prototipo de ACT-18): todas regresan a `#familia`, y ninguna abre la pantalla del niño.
+- axe da 0 violaciones en la entrada y en el espacio de la familia, en claro y en oscuro, a 800 × 1280.
+
+Suite: **863 de 863**.
+

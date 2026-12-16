@@ -219,6 +219,11 @@
   box-sizing: border-box;
 }
 
+/* Lo que lleva el atributo hidden no se ve, aunque una regla le dé display (hallazgo del lote L2). */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--fondo);

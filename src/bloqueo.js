@@ -5,6 +5,7 @@
 // pantalla del niño: la sesión no se interrumpe y el bloqueo llega al volver al adulto.
 import { esc, marcaHTML, tituloHTML } from './paginas.js';
 import { PIN_MINIMO, PIN_MINIMO_ANTERIOR, pinValido, NOMBRE_MAXIMO, nombreValido, generarPin } from './almacen.js';
+import { PERFILES, personasDelPerfil } from './perfiles.js';
 
 // PIN generado por la tableta (tanda 14): se muestra una sola vez, en dos grupos de 4 para leerlo y
 // anotarlo sin errores. No se guarda en ningún lado ni entra a la auditoría.
@@ -42,13 +43,31 @@ export function crearInactividad({ limiteMs = INACTIVIDAD_MS, ahora = () => Date
 // Pantalla del PIN: crear (primer uso, con el nombre del administrador) o escribirlo. Con varias
 // personas registradas (tanda 13), primero se elige quién es. alCrear(pin, nombre) y
 // alDesbloquear(pin, personaId) devuelven un mensaje de error o null.
-export function renderBloqueo(app, { configurado, personas = [], alCrear, alDesbloquear, mensaje = '' }) {
+// Etapa 3, lote L3: con la tableta configurada, primero se pregunta «¿Quién usa la tableta?»
+// (Terapeuta o Familia, Terapeuta marcado de inicio para no cambiar el flujo del profesional) y la
+// lista de personas se limita a las de ese perfil.
+export function renderBloqueo(app, ctx) {
+  const { configurado, personas = [] } = ctx;
+  const perfil = ctx.perfil === 'familia' ? 'familia' : 'terapeuta';
+  if (!configurado) return renderPin(app, ctx);
+  const delPerfil = personasDelPerfil(personas, perfil);
+  return renderPin(app, { ...ctx, personas: delPerfil, perfil, cambiarPerfil: (p) => renderBloqueo(app, { ...ctx, perfil: p, mensaje: '' }) });
+}
+
+const perfilesHTML = (perfil) => `<fieldset class="nb-perfiles" data-perfiles><legend>¿Quién usa la tableta?</legend>
+  ${Object.entries(PERFILES).map(([id, p]) => `<label class="nb-perfil"><input type="radio" name="perfil" value="${id}"${id === perfil ? ' checked' : ''}><span>${esc(p.nombre)}</span></label>`).join('')}
+</fieldset>`;
+
+function renderPin(app, { configurado, personas = [], alCrear, alDesbloquear, mensaje = '', perfil = 'terapeuta', cambiarPerfil = null }) {
   const elegir = configurado && personas.length > 1;
+  const sinPersonas = configurado && personas.length === 0;
   app.innerHTML = `
     <div class="adulto bloqueo">
       ${marcaHTML()}
       ${tituloHTML(configurado ? 'Escribe tu PIN' : 'Crea el PIN del administrador', configurado ? 'Los registros de este dispositivo están cifrados. Se bloquean tras 5 minutos sin uso.' : `Los registros de los niños se guardan cifrados (${PIN_MINIMO} dígitos o más). Sin un PIN no se pueden leer: no hay forma de recuperarlo. Después, el administrador da de alta a cada terapeuta con su propio PIN.`)}
       <form class="panel" id="form-pin" autocomplete="off">
+        ${configurado ? perfilesHTML(perfil) : ''}
+        ${sinPersonas ? `<p class="nb-info" data-sin-personas>${perfil === 'familia' ? 'Todavía no hay un PIN de familia en esta tableta. El terapeuta lo genera en Ajustes → Personas, ligado al código de tu niño.' : 'No hay terapeutas registrados en esta tableta.'}</p>` : ''}
         ${
           elegir
             ? `<label>¿Quién eres? <select name="persona" required><option value="">Elige tu nombre</option>${personas.map((p) => `<option value="${esc(p.id)}">${esc(p.nombre)}${p.rol === 'administrador' ? ' (administrador)' : ''}</option>`).join('')}</select></label>`
@@ -57,9 +76,9 @@ export function renderBloqueo(app, { configurado, personas = [], alCrear, alDesb
               : ''
         }
         ${configurado ? '' : `<label>Tu nombre o iniciales <input name="nombre" maxlength="${NOMBRE_MAXIMO}" required autocomplete="off"></label><p class="ayuda">La tableta genera tu PIN de ${PIN_MINIMO} dígitos; nadie lo elige.</p>`}
-        ${configurado ? `<label>PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${PIN_MINIMO_ANTERIOR}" required autocomplete="off"></label>` : ''}
+        ${configurado && !sinPersonas ? `<label>PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="${PIN_MINIMO_ANTERIOR}" required autocomplete="off"></label>` : ''}
         <p class="aviso" role="alert" id="pin-mensaje" ${mensaje ? '' : 'hidden'}>${esc(mensaje)}</p>
-        <div class="acciones"><button type="submit" class="primario">${configurado ? 'Desbloquear' : 'Generar mi PIN'}</button></div>
+        ${sinPersonas ? '' : `<div class="acciones"><button type="submit" class="primario">${configurado ? 'Desbloquear' : 'Generar mi PIN'}</button></div>`}
         <p class="ayuda">Sin PIN puedes abrir la galería, los créditos y la calibración.</p>
       </form>
     </div>`;
@@ -95,6 +114,12 @@ export function renderBloqueo(app, { configurado, personas = [], alCrear, alDesb
       };
     };
     form.nombre.focus();
+    return;
+  }
+  for (const r of form.querySelectorAll('input[name="perfil"]')) r.addEventListener('change', () => cambiarPerfil?.(r.value));
+  if (sinPersonas) {
+    form.onsubmit = (e) => e.preventDefault();
+    form.querySelector('input[name="perfil"]:checked')?.focus();
     return;
   }
   form.onsubmit = async (e) => {

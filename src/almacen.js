@@ -30,7 +30,9 @@ export const PBKDF2_ITERACIONES = 600000;
 export const PIN_MINIMO = 8;
 export const PIN_MINIMO_ANTERIOR = 6;
 export const VERSION_ALMACEN = '0.2.0';
-export const ROLES = ['administrador', 'terapeuta'];
+// «familia» (etapa 3, lote L3): ligada a UN código de niño; solo ve el espacio de ese niño (src/perfiles.js).
+export const ROLES = ['administrador', 'terapeuta', 'familia'];
+export const CODIGO_FAMILIA_MAXIMO = 40;
 export const NOMBRE_MAXIMO = 40;
 const META = '__meta__';
 const INTENTOS = '__intentos__';
@@ -139,15 +141,15 @@ export function memoriaIDB() {
 }
 
 const nuevoId = (cripto) => [...cripto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
-const publica = (p) => ({ id: p.id, nombre: p.nombre, rol: p.rol });
+const publica = (p) => ({ id: p.id, nombre: p.nombre, rol: p.rol, ...(p.rol === 'familia' ? { codigo: p.codigo ?? null } : {}) });
 export const nombreValido = (n) => typeof n === 'string' && n.trim().length > 0 && n.trim().length <= NOMBRE_MAXIMO;
 
 // Envoltura de la llave de datos para una persona: su PIN, una sal propia y la llave cifrada con el
 // id de la persona como dato autenticado.
-async function envolver({ id, nombre, rol, pin, bytes, iteraciones, cripto, creada }) {
+async function envolver({ id, nombre, rol, pin, bytes, iteraciones, cripto, creada, codigo = null }) {
   const sal = cripto.getRandomValues(new Uint8Array(16));
   const kek = await derivarLlave(pin, sal, iteraciones, cripto);
-  return { id, nombre: nombre.trim(), rol, sal: aBase64(sal), iteraciones, llave: await cifrar(kek, `persona:${id}`, aBase64(bytes), cripto), creada };
+  return { id, nombre: nombre.trim(), rol, ...(rol === 'familia' ? { codigo } : {}), sal: aBase64(sal), iteraciones, llave: await cifrar(kek, `persona:${id}`, aBase64(bytes), cripto), creada };
 }
 async function desenvolver(persona, pin, cripto) {
   const kek = await derivarLlave(String(pin ?? ''), deBase64(persona.sal), persona.iteraciones, cripto);
@@ -283,14 +285,16 @@ export function crearAlmacen({ db, claves, cripto = globalThis.crypto, ahora = (
     },
     // Alta de una persona. Solo el administrador que abrió la tableta, que confirma su propio PIN
     // (con él se recupera la llave de datos para envolverla con el PIN nuevo).
-    async agregarPersona({ nombre, rol = 'terapeuta', pin }, { pinAdministrador, iteraciones = PBKDF2_ITERACIONES } = {}) {
+    async agregarPersona({ nombre, rol = 'terapeuta', pin, codigo = null }, { pinAdministrador, iteraciones = PBKDF2_ITERACIONES } = {}) {
       const meta = await this._metaDeAdministrador();
       if (!nombreValido(nombre)) throw new Error(`Escribe un nombre de 1 a ${NOMBRE_MAXIMO} caracteres.`);
-      if (!ROLES.includes(rol)) throw new Error('Elige el rol: administrador o terapeuta.');
+      if (!ROLES.includes(rol)) throw new Error('Elige el rol: administrador, terapeuta o familia.');
+      const cod = typeof codigo === 'string' ? codigo.trim() : '';
+      if (rol === 'familia' && (!cod || cod.length > CODIGO_FAMILIA_MAXIMO)) throw new Error('Elige el niño de esta familia: un PIN de familia abre solo el espacio de un niño.');
       if (!pinValido(pin)) throw new Error(`El PIN debe tener al menos ${PIN_MINIMO} dígitos.`);
       if (meta.personas.some((p) => p.nombre.toLowerCase() === nombre.trim().toLowerCase())) throw new Error('Ya hay una persona con ese nombre.');
       const bytes = await this._bytesConPin(meta, pinAdministrador);
-      const p = await envolver({ id: nuevoId(cripto), nombre, rol, pin, bytes, iteraciones, cripto, creada: new Date(ahora()).toISOString() });
+      const p = await envolver({ id: nuevoId(cripto), nombre, rol, pin, bytes, iteraciones, cripto, creada: new Date(ahora()).toISOString(), codigo: rol === 'familia' ? cod : null });
       await db.put(META, { ...meta, personas: [...meta.personas, p] });
       return publica(p);
     },

@@ -33,11 +33,12 @@ export const LINEA_HERRAMIENTA = 'Herramienta de apoyo y medición para el terap
 export const AVISO_PROTOTIPO = 'No es una herramienta diagnóstica.';
 let modoVisible = 'prototipo';
 export const fijarModoVisible = (modo) => (modoVisible = NOMBRE_MODO[modo] ? modo : 'prototipo');
-export const marcaHTML = () => `
+// sinInterruptor (lote L3): el espacio de la familia no muestra el «Modo experto».
+export const marcaHTML = ({ sinInterruptor = false } = {}) => `
   <header class="marca">
     ${FIRMA}
     <span class="marca-etiqueta" data-modo-uso-etiqueta="${modoVisible}">${NOMBRE_MODO[modoVisible]}</span>
-    ${interruptorHTML()}
+    ${sinInterruptor ? '' : interruptorHTML()}
     <p class="marca-linea">${LINEA_HERRAMIENTA}</p>
     <p class="aviso marca-aviso">${AVISO_PROTOTIPO}</p>
   </header>`;
