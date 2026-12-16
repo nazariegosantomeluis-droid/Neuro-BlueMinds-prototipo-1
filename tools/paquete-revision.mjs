@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { PARAMETROS_MOTOR as M, VERSION_MOTOR, umbralesDePrecision } from '../src/inteligencia/parametros.js';
 import { REGLAS } from '../src/inteligencia/reglas.js';
 import { REGLAS_RECOMENDACION } from '../src/inteligencia/recomendador.js';
+import { evidenciaDe, ESTADO_CLASIFICACION } from '../src/inteligencia/evidencia.js';
 import { MODELOS } from '../src/inteligencia/registro-modelos.js';
 import { NIVELES } from '../src/biblioteca/compuerta-prototipos.js';
 import { ESTADOS_VISUALES } from '../src/inteligencia/grafo.js';
@@ -19,7 +20,7 @@ const dom = new Map(mapa.dominios.map((d) => [d.id, d.nombre]));
 const habilidades = mapa.habilidades
   .map((h) => `| ${h.id} | ${c(dom.get(h.dominio))} | ${c(h.nombre)} | ${c(h.definicionOperacional)} | ${c((h.actividades ?? []).map((a) => `${a.id} (${a.peso})`).join(', ') || h.sinActividad || 'Fuera de la tableta')} | ${c(h.estadoValidacion)} | | |`)
   .join('\n');
-const reglasRec = Object.entries(REGLAS_RECOMENDACION).map(([k, r]) => `| ${k} | ${c(r.nombre)} | ${c(r.fundamento)} | | |`).join('\n');
+const reglasRec = Object.entries(REGLAS_RECOMENDACION).map(([k, r]) => `| ${k} | ${c(r.nombre)} | ${c(r.fundamento)} | ${c(evidenciaDe(k).nombre)} | | |`).join('\n');
 const reglas1 = Object.entries(REGLAS).map(([k, t]) => `| ${k} | ${c(t)} | | |`).join('\n');
 const umbrales = [2, 3, 4].map((o) => { const u = umbralesDePrecision(o); return `| ${o} | ${pct(u.azar)} | ${pct(u.bajo)} | ${pct(u.alto)} |`; }).join('\n');
 const actividades = prot.actividades.map((a) => `### ${a.id} «${a.nombre}» (versión ${a.version})\n\n- Objetivo: ${a.objetivo}\n- Respuesta: ${a.respuesta}\n- Corrección: ${a.correccion}\n- Bandas: ${a.bandas.map((b) => `${b.id} ${b.descripcion}`).join('; ') || 'no aplica'}\n- Registro: ${a.registro.join(', ')}\n- Indicadores: ${a.indicadores}\n- Documento: \`${a.referencias[0]}\`\n- Decisión de Cervantes-Saldaña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____\n- Decisión de González Ureña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____\n`).join('\n');
@@ -82,8 +83,12 @@ ${umbrales}
 
 ## 4. Reglas de recomendación
 
-| Regla | Qué propone | Fundamento | Observación | Cambio |
-| --- | --- | --- | --- | --- |
+Nivel de evidencia de la práctica que propone cada regla (F4). ${ESTADO_CLASIFICACION} Se pide confirmarlo o corregirlo. En todas las reglas, los umbrales que las disparan son propuestas sin validar con niños.
+
+**Hallazgo de MOD-28 (robustez de la decisión).** Con la ventana de 20 respuestas, el umbral alto de cada banda y la certeza de 0,8, toda decisión «parece fácil» queda a 1 o 2 errores de cambiar, con 2, 3, 4 o 6 opciones. ¿Es la prudencia deseada para subir de banda, o conviene otra ventana u otra certeza?
+
+| Regla | Qué propone | Fundamento | Nivel de evidencia (propuesto) | Observación | Cambio |
+| --- | --- | --- | --- | --- | --- |
 ${reglasRec}
 
 ## 5. Reglas de seguridad (nivel 1)

@@ -424,6 +424,7 @@
   "src/inteligencia/calidad.js",
   "src/inteligencia/decisiones.js",
   "src/inteligencia/dificultad.js",
+  "src/inteligencia/evidencia.js",
   "src/inteligencia/evolucion-pantalla.js",
   "src/inteligencia/grafo.js",
   "src/inteligencia/longitudinal.js",

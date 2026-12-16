@@ -86,21 +86,25 @@ Relativos al azar g = 1/opciones: bajo = g + 0.3(1 − g), alto = g + 0.8(1 − 
 
 ## 4. Reglas de recomendación
 
-| Regla | Qué propone | Fundamento | Observación | Cambio |
-| --- | --- | --- | --- | --- |
-| REC-01 | Planear pausas y sesiones más cortas | Dos sesiones seguidas terminadas por malestar o cansancio, o las omisiones suben en la segunda mitad. El niño puede detener la actividad sin penalización (sección 8 del plan); la pausa guiada ACT-17 es previsible y la inicia el terapeuta. | | |
-| REC-02 | Bajar un nivel | La banda parece difícil (MOD-20). Bajar un nivel mantiene oportunidades de acierto; no implica falta de capacidad. | | |
-| REC-03 | Ajustar el apoyo sin bajar de banda | La banda más fácil parece difícil: conviene cambiar el apoyo, la modalidad o la duración, no exigir más. | | |
-| REC-04 | Subir un nivel | La banda parece fácil, con poco apoyo y pocas omisiones (MOD-20). | | |
-| REC-05 | Desvanecer el apoyo | Desvanecimiento gradual de apoyos (prompting y prompt fading, práctica basada en evidencia; Steinbrenner et al., 2020). | | |
-| REC-06 | Completar datos | Sin datos suficientes, cualquier cambio sería una suposición. | | |
-| REC-07 | Revisar la calidad del dato | Datos de calidad baja (Modelo 3.4): antes de decidir, revisar calibración, autoprueba y entorno. | | |
-| REC-08 | Repaso para comprobar la retención | Práctica distribuida (Cepeda et al., 2006): un repaso tras días sin práctica muestra si lo aprendido se sostiene. | | |
-| REC-09 | Probar la generalización | Un dominio en la tarea no basta: otra modalidad, otro ejemplar u otra actividad (Catálogo 7.3). | | |
-| REC-10 | Revisar un objetivo | Objetivo activo sin práctica reciente, o con su habilidad consolidada en la tarea. | | |
-| REC-11 | Definir objetivos individualizados | Sin objetivos, el motor solo describe. Los objetivos los fija el profesional según las fortalezas, necesidades y contexto del niño. | | |
-| REC-12 | Registrar el contexto del niño | La personalización usa lo que dicen o confirman quienes conocen al niño, nunca el diagnóstico. | | |
-| OPO-01 | Siguiente mejor oportunidad de aprendizaje | Alternativas ordenadas por criterios explícitos (objetivo activo, calidad del dato, tipo de oportunidad, práctica reciente). No es un itinerario: el profesional elige o propone otra. | | |
+Nivel de evidencia de la práctica que propone cada regla (F4). Clasificación propuesta por el equipo; pendiente de confirmar por los especialistas. Se pide confirmarlo o corregirlo. En todas las reglas, los umbrales que las disparan son propuestas sin validar con niños.
+
+**Hallazgo de MOD-28 (robustez de la decisión).** Con la ventana de 20 respuestas, el umbral alto de cada banda y la certeza de 0,8, toda decisión «parece fácil» queda a 1 o 2 errores de cambiar, con 2, 3, 4 o 6 opciones. ¿Es la prudencia deseada para subir de banda, o conviene otra ventana u otra certeza?
+
+| Regla | Qué propone | Fundamento | Nivel de evidencia (propuesto) | Observación | Cambio |
+| --- | --- | --- | --- | --- | --- |
+| REC-01 | Planear pausas y sesiones más cortas | Dos sesiones seguidas terminadas por malestar o cansancio, o las omisiones suben en la segunda mitad. El niño puede detener la actividad sin penalización (sección 8 del plan); la pausa guiada ACT-17 es previsible y la inicia el terapeuta. | Propuesta del equipo sin validar | | |
+| REC-02 | Bajar un nivel | La banda parece difícil (MOD-20). Bajar un nivel mantiene oportunidades de acierto; no implica falta de capacidad. | Propuesta del equipo sin validar | | |
+| REC-03 | Ajustar el apoyo sin bajar de banda | La banda más fácil parece difícil: conviene cambiar el apoyo, la modalidad o la duración, no exigir más. | Práctica basada en evidencia en autismo | | |
+| REC-04 | Subir un nivel | La banda parece fácil, con poco apoyo y pocas omisiones (MOD-20). | Propuesta del equipo sin validar | | |
+| REC-05 | Desvanecer el apoyo | Desvanecimiento gradual de apoyos (prompting y prompt fading, práctica basada en evidencia; Steinbrenner et al., 2020). | Práctica basada en evidencia en autismo | | |
+| REC-06 | Completar datos | Sin datos suficientes, cualquier cambio sería una suposición. | Principio de medición o de práctica clínica | | |
+| REC-07 | Revisar la calidad del dato | Datos de calidad baja (Modelo 3.4): antes de decidir, revisar calibración, autoprueba y entorno. | Principio de medición o de práctica clínica | | |
+| REC-08 | Repaso para comprobar la retención | Práctica distribuida (Cepeda et al., 2006): un repaso tras días sin práctica muestra si lo aprendido se sostiene. | Evidencia en otras poblaciones | | |
+| REC-09 | Probar la generalización | Un dominio en la tarea no basta: otra modalidad, otro ejemplar u otra actividad (Catálogo 7.3). | Principio de medición o de práctica clínica | | |
+| REC-10 | Revisar un objetivo | Objetivo activo sin práctica reciente, o con su habilidad consolidada en la tarea. | Principio de medición o de práctica clínica | | |
+| REC-11 | Definir objetivos individualizados | Sin objetivos, el motor solo describe. Los objetivos los fija el profesional según las fortalezas, necesidades y contexto del niño. | Principio de medición o de práctica clínica | | |
+| REC-12 | Registrar el contexto del niño | La personalización usa lo que dicen o confirman quienes conocen al niño, nunca el diagnóstico. | Principio de medición o de práctica clínica | | |
+| OPO-01 | Siguiente mejor oportunidad de aprendizaje | Alternativas ordenadas por criterios explícitos (objetivo activo, calidad del dato, tipo de oportunidad, práctica reciente). No es un itinerario: el profesional elige o propone otra. | Propuesta del equipo sin validar | | |
 
 ## 5. Reglas de seguridad (nivel 1)
 

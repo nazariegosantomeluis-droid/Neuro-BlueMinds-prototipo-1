@@ -5,6 +5,7 @@
 // Solo fuera del modo de estudio. Describe y propone para la sesión siguiente; nada de esta pantalla
 // cambia una sesión en curso, la regla C8 ni la envolvente. Todo lo que escribe el profesional va al
 // almacén cifrado de la tableta (src/inteligencia/almacen-aprendizaje.js) y se muestra escapado.
+import { evidenciaDe } from './evidencia.js';
 import { LADOS } from './robustez.js';
 import { esc, navHTML } from '../paginas.js';
 import { analizar } from './motor.js';
@@ -62,6 +63,13 @@ function segmentosHTML(codigo, actual) {
 
 // ---------- Recomendaciones ----------
 // MOD-28: qué tan firme es la decisión (margen, previas y predicción). No cambia la recomendación.
+// F4: de dónde viene la práctica que recomienda la regla (icono y texto, nunca solo color).
+const ICONO_EVIDENCIA = { pbe: '◆◆◆', general: '◆◆◇', consenso: '◆◇◇', propuesta: '◇◇◇' };
+export function evidenciaEtiquetaHTML(regla) {
+  const e = evidenciaDe(regla);
+  return `<p class="rec-evidencia" data-evidencia="${esc(e.id)}"><span aria-hidden="true">${ICONO_EVIDENCIA[e.id]}</span> ${esc(e.nombre)}</p>`;
+}
+
 export function robustezHTML(rb) {
   return `<section class="rec-robustez" data-robustez="${esc(rb.firmeza)}">
       <h4>Qué tan firme es</h4>
@@ -78,12 +86,13 @@ export function recomendacionHTML(r, { decision = null, evaluacion = null } = {}
   return `<article class="recomendacion" data-recomendacion="${esc(r.id)}" data-tipo="${esc(r.tipo)}">
     <p class="rec-tipo"><span>${esc(TIPOS[r.tipo] ?? r.tipo)}</span><span class="etiqueta">${esc(INCERTIDUMBRE[r.incertidumbre?.nivel] ?? '')}</span>${r.robustez?.disponible ? `<span class="etiqueta" data-firmeza="${esc(r.robustez.firmeza)}">${r.robustez.fragil ? 'Margen estrecho' : 'Margen amplio'}</span>` : ''}${decision ? `<span class="etiqueta decidida">${esc(DECISIONES[decision.decision])} el ${fecha(decision.fecha)}</span>` : ''}</p>
     <h3>${esc(r.que)}</h3>
+    ${evidenciaEtiquetaHTML(r.regla)}
     <p class="rec-porque"><strong>Por qué.</strong> ${esc(r.porque)}</p>
     ${r.ventaja ? `<dl class="rec-comparacion"><div><dt>Qué aporta</dt><dd>${esc(r.ventaja)}</dd></div><div><dt>Qué limita</dt><dd>${esc(r.limite)}</dd></div></dl>` : ''}
     <details class="rec-explicacion">
       <summary>Datos, evidencia e incertidumbre</summary>
       <h4>Datos que usó</h4>${datosHTML(r.datos)}
-      <h4>Evidencia</h4><p>${esc(r.fundamento || r.evidencia)}</p>${r.evidencia && r.evidencia !== r.fundamento ? `<p>${esc(r.evidencia)}</p>` : ''}
+      <h4>Evidencia</h4><p class="rec-nivel-evidencia" data-nivel-evidencia="${esc(evidenciaDe(r.regla).id)}"><strong>${esc(evidenciaDe(r.regla).nombre)}.</strong> ${esc(evidenciaDe(r.regla).detalle)} ${esc(evidenciaDe(r.regla).umbrales)} <em>${esc(evidenciaDe(r.regla).estado)}</em></p><p>${esc(r.fundamento || r.evidencia)}</p>${r.evidencia && r.evidencia !== r.fundamento ? `<p>${esc(r.evidencia)}</p>` : ''}
       <h4>Incertidumbre</h4><p>${esc(INCERTIDUMBRE[r.incertidumbre?.nivel] ?? '')}. ${esc(r.incertidumbre?.detalle ?? '')}</p>
       ${r.robustez?.disponible ? robustezHTML(r.robustez) : ''}
       <h4>Qué se espera observar</h4><p>${esc(r.esperado)}</p>

@@ -1330,3 +1330,14 @@ html[data-contraste='alto'] .adulto a {
   outline: 3px solid var(--acento);
   outline-offset: 2px;
 }
+
+/* F4: nivel de evidencia de cada recomendación. */
+.rec-evidencia {
+  margin: 0 0 var(--esp-2);
+  font-size: var(--letra-chica);
+  color: var(--suave);
+}
+.rec-evidencia span {
+  letter-spacing: 0.08em;
+  color: var(--acento);
+}
