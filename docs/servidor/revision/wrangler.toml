@@ -1,5 +1,5 @@
 # Cloudflare Pages · entorno de revisión para especialistas (AutiPal / Neuro-BlueMinds).
-# NO se ha desplegado. Guía completa: docs/deployment/cloudflare-preparation.md.
+# Desplegado con la etiqueta revision-v1 (16 de diciembre de 2026). Guía: docs/deployment/cloudflare-preparation.md.
 #
 # Antes de desplegar:
 #   1. node tools/construir-revision.mjs        (crea dist-revision/, que no se sube al repositorio)
@@ -22,14 +22,14 @@ REDACTOR_MODO = "simulado"
 REDACTOR_ORIGEN = "https://autipal-revision.pages.dev"
 REDACTOR_MAXIMO_DIA = "200"
 ACCESS_EQUIPO = "neuro-blueminds"              # Team domain: neuro-blueminds.cloudflareaccess.com (no es secreto)
-# ACCESS_AUD = "etiqueta-aud-de-la-aplicacion" # Access → Applications → (la app) → Additional settings
+ACCESS_AUD = "6ef7fc576d581af8441c41bac4a52d9308424bd3b4f25fc924fc3fe76c3b4c23" # app «autipal-revision.pages.dev» (no es secreto)
 
 # Despliegues de vista previa (cada uno con su propia URL): asistente apagado.
 [env.preview.vars]
 REDACTOR_MODO = "apagado"
 REDACTOR_ORIGEN = "https://autipal-revision.pages.dev"
 ACCESS_EQUIPO = "neuro-blueminds"
-# ACCESS_AUD = "etiqueta-aud-de-la-aplicacion-de-vistas-previas"
+ACCESS_AUD = "6abf6a752d8d8e2d373e48fec83fc4cfe8be55524d6d3514b70b84f10e5b9314" # app «*.autipal-revision.pages.dev» (no es secreto)
 
 # Solo si algún día se autoriza la IA real (no en esta fase): el libro de gasto atómico es el Durable
 # Object que define y exporta el Worker «autipal-redactor» (Pages no puede definir clases propias).
