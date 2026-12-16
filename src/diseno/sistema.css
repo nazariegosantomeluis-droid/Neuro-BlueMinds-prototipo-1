@@ -1341,3 +1341,30 @@ html[data-contraste='alto'] .adulto a {
   letter-spacing: 0.08em;
   color: var(--acento);
 }
+
+/* F1: laboratorio de reglas (entorno de revisión). */
+.lab-ajuste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-3);
+  margin-bottom: var(--esp-3);
+}
+.lab-ajuste input[type='range'] {
+  grid-column: 1;
+  min-height: var(--toque);
+  accent-color: var(--acento);
+}
+.lab-ajuste output {
+  grid-column: 2;
+  min-width: 3.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.nb-tabla-desplazable {
+  overflow-x: auto;
+}
+.tabla-compacta tr[data-cambia] td {
+  background: var(--acento-suave);
+}

@@ -332,3 +332,29 @@ Cada lectura dice si coincide con lo que supone la recomendación, si va en cont
 
 Suite: **881 de 881**.
 
+## 17. F1: laboratorio de reglas para especialistas
+
+Solo existe en el entorno de revisión, en `#laboratorio`, enlazado desde el Inicio de los escenarios; en cualquier otro entorno la ruta lleva al Inicio. El especialista mueve cinco parámetros de la decisión de dificultad (MOD-20) y ve, con los 7 escenarios ficticios, qué decisiones cambiarían y cómo cambia su margen (MOD-28):
+- la ventana de respuestas;
+- el mínimo para juzgar;
+- la certeza;
+- el umbral alto;
+- el umbral bajo.
+
+Trabaja sobre una **copia**: el motor, su huella y los datos no cambian, y nada se guarda. «Copiar el resumen» deja el texto listo para anotar en el paquete de revisión, y queda en la auditoría.
+
+**Cambio en el motor:** `perfilDeDificultad` y `robustezDificultad` aceptan parámetros opcionales. Sin ellos usan exactamente los de siempre; lo comprueban la huella y la suite completa.
+
+**Ejemplo con los escenarios:** con la certeza en 0,7 y la ventana en 30 respuestas, 2 de 21 decisiones pasan de «parece adecuada» a «parece difícil». Son las de E3-apoyos, en ACT-02 y ACT-07, banda B1.
+
+**Pruebas** (`laboratorio.test.js`, 5):
+- Con los valores del motor no cambia nada.
+- El ejemplo anterior da exactamente esos 2 cambios, sin tocar `PARAMETROS_MOTOR` ni la huella.
+- Los rangos y las incoherencias se rechazan.
+- El aviso de copia de prueba aparece en la pantalla, y la ruta solo existe en revisión.
+- La marca aparece una sola vez.
+
+**De extremo a extremo, en el entorno de revisión armado con `construir-revision`, a 800 × 1280:** cuenta inicial «ninguna de las 21 cambia»; con los cambios, 2 filas marcadas. axe da 0 violaciones, con 0 desbordes y 0 errores. Un hallazgo propio se corrigió: la marca salía dos veces.
+
+Suite: **886 de 886**.
+

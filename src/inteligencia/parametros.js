@@ -76,9 +76,9 @@ export const huellaDelMotor = () => huellaDe({ version: VERSION_MOTOR, parametro
 // Azar de un ensayo: 1/opciones (ACT-13 y ACT-12 no tienen opciones fijas: 0.5).
 export const azarDe = (opciones) => (Number.isFinite(opciones) && opciones > 1 ? 1 / opciones : 0.5);
 
-export function umbralesDePrecision(opciones) {
+export function umbralesDePrecision(opciones, precision = PARAMETROS_MOTOR.precision) {
   const g = azarDe(opciones);
-  const p = PARAMETROS_MOTOR.precision;
+  const p = precision;
   return { azar: g, bajo: g + p.bajoSobreAzar * (1 - g), alto: g + p.altoSobreAzar * (1 - g) };
 }
 

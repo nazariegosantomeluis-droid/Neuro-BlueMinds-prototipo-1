@@ -480,6 +480,8 @@
   "src/revision.css",
   "src/revision.js",
   "src/revision/escenarios.js",
+  "src/revision/laboratorio-pantalla.js",
+  "src/revision/laboratorio.js",
   "src/ruta-nino.js",
   "src/rutinas.js",
   "src/sesiones.js",

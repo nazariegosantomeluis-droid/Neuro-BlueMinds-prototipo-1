@@ -43,9 +43,9 @@ export function ladoPrecision(a, e, u, previa = PREVIAS[0], certeza = M.precisio
 }
 
 // Menor número de respuestas añadidas (aciertos o errores) que cambia el lado; null si pasa del tope.
-function cuantasHasta(a, e, u, { aciertos = 0, errores = 0 }, distinto) {
+function cuantasHasta(a, e, u, { aciertos = 0, errores = 0 }, distinto, certeza = M.precision.certeza) {
   for (let k = 1; k <= TOPE; k += 1) {
-    const { lado } = ladoPrecision(a + aciertos * k, e + errores * k, u);
+    const { lado } = ladoPrecision(a + aciertos * k, e + errores * k, u, PREVIAS[0], certeza);
     if (distinto(lado)) return k;
   }
   return null;
@@ -82,29 +82,30 @@ export function intervaloPredictivo(pmf, nivel = PREDICCION.nivel) {
 }
 
 // perfil: la salida de perfilDeDificultad (MOD-20).
-export function robustezDificultad(perfil) {
+// certeza (F1): solo el laboratorio de reglas pasa otra; el motor usa siempre la suya.
+export function robustezDificultad(perfil, { certeza = M.precision.certeza } = {}) {
   const base = { componente: 'MOD-28', version: VERSION_ROBUSTEZ, disponible: false };
   if (!perfil || !perfil.umbrales || !Number.isInteger(perfil.a) || !Number.isInteger(perfil.e)) return { ...base, motivo: 'Sin datos de precisión.' };
   if (perfil.estado === 'insuficiente' || perfil.estado === 'calidad_baja') return { ...base, motivo: 'MOD-20 no juzga la dificultad con estos datos; no hay decisión que analizar.' };
   const { a, e, umbrales: u } = perfil;
-  const motor = ladoPrecision(a, e, u);
+  const motor = ladoPrecision(a, e, u, PREVIAS[0], certeza);
   const lado = motor.lado;
 
   let margen;
   if (lado === 'facil') {
-    const k = cuantasHasta(a, e, u, { errores: 1 }, (l) => l !== 'facil');
+    const k = cuantasHasta(a, e, u, { errores: 1 }, (l) => l !== 'facil', certeza);
     margen = { hacia: 'errores', k, texto: k === null ? `Haría falta más de ${TOPE} errores seguidos para que deje de parecer fácil.` : `Con ${k} ${k === 1 ? 'error' : 'errores'} más, la precisión dejaría de parecer fácil.` };
   } else if (lado === 'dificil') {
-    const k = cuantasHasta(a, e, u, { aciertos: 1 }, (l) => l !== 'dificil');
+    const k = cuantasHasta(a, e, u, { aciertos: 1 }, (l) => l !== 'dificil', certeza);
     margen = { hacia: 'aciertos', k, texto: k === null ? `Haría falta más de ${TOPE} aciertos seguidos para que deje de parecer difícil.` : `Con ${k} ${k === 1 ? 'acierto' : 'aciertos'} más, la precisión dejaría de parecer difícil.` };
   } else {
-    const subir = cuantasHasta(a, e, u, { aciertos: 1 }, (l) => l === 'facil');
-    const bajar = cuantasHasta(a, e, u, { errores: 1 }, (l) => l === 'dificil');
+    const subir = cuantasHasta(a, e, u, { aciertos: 1 }, (l) => l === 'facil', certeza);
+    const bajar = cuantasHasta(a, e, u, { errores: 1 }, (l) => l === 'dificil', certeza);
     const k = Math.min(subir ?? Infinity, bajar ?? Infinity);
     margen = { hacia: 'cualquiera', k: Number.isFinite(k) ? k : null, subir, bajar, texto: `Para parecer fácil harían falta ${subir ?? `más de ${TOPE}`} aciertos seguidos; para parecer difícil, ${bajar ?? `más de ${TOPE}`} errores seguidos.` };
   }
 
-  const sensibilidad = PREVIAS.map((p) => ({ previa: p.id, nombre: p.nombre, ...ladoPrecision(a, e, u, p) }));
+  const sensibilidad = PREVIAS.map((p) => ({ previa: p.id, nombre: p.nombre, ...ladoPrecision(a, e, u, p, certeza) }));
   const estable = sensibilidad.every((s) => s.lado === lado);
 
   const pmf = betaBinomial(PREDICCION.respuestas, 1 + a, 1 + e);

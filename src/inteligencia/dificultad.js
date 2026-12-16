@@ -18,7 +18,10 @@ export const ESTADOS_DIFICULTAD = {
 
 const pct = (x) => `${Math.round(100 * x)} %`;
 
-export function perfilDeDificultad(obs, { ficha = null, bandaFijada = null } = {}) {
+// parametros (F1): solo el laboratorio de reglas de los especialistas pasa una COPIA modificada; el motor
+// siempre usa PARAMETROS_MOTOR (valor por omisión) y su huella no cambia.
+export function perfilDeDificultad(obs, { ficha = null, bandaFijada = null, parametros = M } = {}) {
+  const P = parametros;
   const conBanda = obs.filter((o) => !o.resumida && o.banda);
   const banda = conBanda.at(-1)?.banda ?? null;
   const bandas = (ficha?.bandas ?? []).map((b) => b.id);
@@ -26,12 +29,12 @@ export function perfilDeDificultad(obs, { ficha = null, bandaFijada = null } = {
   const base = { actividad: obs[0]?.actividad ?? ficha?.id ?? null, banda, indice, totalBandas: bandas.length, fijada: bandaFijada, datos: [], razones: [] };
   if (!banda) return { ...base, estado: 'insuficiente', razones: ['Ninguna sesión con ensayos de esta actividad conserva la banda (las resumidas no la guardan).'] };
 
-  const recientes = conBanda.filter((o) => o.banda === banda).slice(-M.reciente.sesiones);
-  const secuencia = recientes.flatMap((o) => o.secuencia.filter((s) => s.banda === banda)).slice(-M.reciente.respuestas);
+  const recientes = conBanda.filter((o) => o.banda === banda).slice(-P.reciente.sesiones);
+  const secuencia = recientes.flatMap((o) => o.secuencia.filter((s) => s.banda === banda)).slice(-P.reciente.respuestas);
   const a = secuencia.filter((s) => s.acierto).length;
   const e = secuencia.length - a;
   const opciones = mediana(secuencia.map((s) => s.opciones).filter(Boolean));
-  const u = umbralesDePrecision(opciones);
+  const u = umbralesDePrecision(opciones, P.precision);
   const ensayos = recientes.reduce((t, o) => t + o.ensayos, 0);
   const respuestas = recientes.reduce((t, o) => t + o.n, 0);
   const omisiones = ensayos ? recientes.reduce((t, o) => t + o.omisiones, 0) / ensayos : 0;
@@ -52,7 +55,7 @@ export function perfilDeDificultad(obs, { ficha = null, bandaFijada = null } = {
 
   const datos = [
     dato('Banda actual', banda, 'observacion', 'Registro por ensayo'),
-    dato('Respuestas sin apoyo consideradas', `${n} (${a} aciertos)`, 'medido', `Últimas ${M.reciente.respuestas} de hasta ${M.reciente.sesiones} sesiones en ${banda}`),
+    dato('Respuestas sin apoyo consideradas', `${n} (${a} aciertos)`, 'medido', `Últimas ${P.reciente.respuestas} de hasta ${P.reciente.sesiones} sesiones en ${banda}`),
     dato('Precisión sin apoyo', n ? `${pct(a / n)}${ic ? ` (IC 95 %: ${pct(ic[0])} a ${pct(ic[1])})` : ''}` : '—', 'inferencia', 'Intervalo de Wilson'),
     dato('Umbrales de esta banda', `azar ${pct(u.azar)}, bajo ${pct(u.bajo)}, alto ${pct(u.alto)}`, 'hipotesis', 'Parámetros del motor (propuesta)'),
     dato('Probabilidad de estar sobre el umbral alto', pAlto === null ? '—' : pct(pAlto), 'inferencia', 'Posterior Beta(1 + a, 1 + e)'),
@@ -66,18 +69,18 @@ export function perfilDeDificultad(obs, { ficha = null, bandaFijada = null } = {
   ];
   const r = { ...base, n, a, e, opciones, umbrales: u, pAlto, pBajo, ic, omisiones, prematuras, apoyo, calidadMin, tendencia, sesiones: recientes.map((o) => o.sesion_id), datos };
 
-  if (calidadMin !== null && calidadMin + 1e-9 < M.calidadMinima) return { ...r, estado: 'calidad_baja', razones: [`Una de las sesiones recientes tiene calidad ${calidadMin.toFixed(2)}, menor de ${M.calidadMinima}: no se juzga la dificultad con esos datos.`] };
-  if (n < M.reciente.minimo) return { ...r, estado: 'insuficiente', razones: [`Solo ${n} respuestas sin apoyo en ${banda}; hacen falta ${M.reciente.minimo}.`] };
+  if (calidadMin !== null && calidadMin + 1e-9 < P.calidadMinima) return { ...r, estado: 'calidad_baja', razones: [`Una de las sesiones recientes tiene calidad ${calidadMin.toFixed(2)}, menor de ${P.calidadMinima}: no se juzga la dificultad con esos datos.`] };
+  if (n < P.reciente.minimo) return { ...r, estado: 'insuficiente', razones: [`Solo ${n} respuestas sin apoyo en ${banda}; hacen falta ${P.reciente.minimo}.`] };
 
   const razones = [];
   const dificil = [];
-  if (pBajo > M.precision.certeza) dificil.push(`La precisión sin apoyo probablemente está bajo ${pct(u.bajo)} (probabilidad ${pct(pBajo)}).`);
-  if (omisiones >= M.omisiones.dificultad) dificil.push(`Sin respuesta en ${pct(omisiones)} de los ensayos. Puede ser dificultad, cansancio, falta de interés o algo del entorno: no indica falta de capacidad.`);
+  if (pBajo > P.precision.certeza) dificil.push(`La precisión sin apoyo probablemente está bajo ${pct(u.bajo)} (probabilidad ${pct(pBajo)}).`);
+  if (omisiones >= P.omisiones.dificultad) dificil.push(`Sin respuesta en ${pct(omisiones)} de los ensayos. Puede ser dificultad, cansancio, falta de interés o algo del entorno: no indica falta de capacidad.`);
   if (dificil.length) return { ...r, estado: 'demasiado_dificil', razones: dificil };
 
-  const facil = pAlto > M.precision.certeza;
-  if (facil && apoyo !== null && apoyo >= M.apoyo.alto) razones.push(`Acierta mucho, pero con apoyo en ${pct(apoyo)} de los ensayos: antes de subir conviene retirar apoyo.`);
-  if (facil && omisiones >= M.omisiones.aviso) razones.push(`Acierta mucho, pero no responde en ${pct(omisiones)} de los ensayos.`);
+  const facil = pAlto > P.precision.certeza;
+  if (facil && apoyo !== null && apoyo >= P.apoyo.alto) razones.push(`Acierta mucho, pero con apoyo en ${pct(apoyo)} de los ensayos: antes de subir conviene retirar apoyo.`);
+  if (facil && omisiones >= P.omisiones.aviso) razones.push(`Acierta mucho, pero no responde en ${pct(omisiones)} de los ensayos.`);
   if (facil && tendencia === 'baja') razones.push('Acierta mucho, pero la precisión baja de una sesión a otra.');
   if (facil && !razones.length) return { ...r, estado: 'demasiado_facil', razones: [`La precisión sin apoyo probablemente está sobre ${pct(u.alto)} (probabilidad ${pct(pAlto)}), con pocas omisiones${apoyo === null ? '' : ' y poco apoyo'}.`] };
   return { ...r, estado: 'adecuada', razones: razones.length ? razones : ['La precisión está entre los umbrales o no hay certeza suficiente para decir que es fácil o difícil.'] };

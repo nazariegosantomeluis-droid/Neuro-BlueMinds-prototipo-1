@@ -1,5 +1,7 @@
 // Aplicación: pantallas del adulto, sesión del niño y descarga del registro.
 // El motor (src/engine) ejecuta la ficha; aquí solo se arma la sesión y se dibuja.
+import { renderLaboratorio } from './revision/laboratorio-pantalla.js';
+import { observaciones as observacionesDe } from './inteligencia/observaciones.js';
 import { rutaPermitida, puedeAbrirPantallaNino } from './perfiles.js';
 import { renderFamilia } from './familia-pantalla.js';
 import { mostrarPreparacion } from './carga.js';
@@ -652,6 +654,26 @@ function route() {
   else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
   else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() }) && !pantallaNinoBloqueada()) renderPausa();
   else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state, new URLSearchParams(query));
+  else if (ruta === 'laboratorio') {
+    // F1: solo en el entorno de revisión de especialistas, con los escenarios ficticios.
+    if (!enRevision()) {
+      history.replaceState(null, '', '#inicio');
+      return route();
+    }
+    renderLaboratorio(app, {
+      fichas: state.fichas,
+      auditar,
+      cargarEscenarios: async () => {
+        const indice = state.escenarios ?? (await (await fetch('config/escenarios/indice.json', { cache: 'no-store' })).json());
+        return Promise.all(
+          indice.escenarios.map(async (m) => {
+            const e = await (await fetch(`config/escenarios/${encodeURIComponent(m.id)}.json`, { cache: 'no-store' })).json();
+            return { id: m.id, titulo: m.titulo, observaciones: observacionesDe(historialDelNino({ codigo: NINO_DEMO, sesiones: e.historia.sesiones, ensayos: e.historia.ensayos, fichas: state.fichas, items: state.items })) };
+          }),
+        );
+      },
+    });
+  }
   else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null, clinico: enClinico() });
   else if (ruta === 'modelos') {
     const nino = ninos.rows().find((n) => n.codigo === new URLSearchParams(query).get('nino'));
@@ -839,6 +861,7 @@ function escenariosHTML() {
           : '<p class="mensaje">No se pudo cargar la lista de escenarios (config/escenarios/indice.json).</p>'
       }
       <p class="meta" role="status" data-demo-estado>${actual ? `Escenario cargado: ${esc(lista.find((e) => e.id === actual)?.titulo ?? actual)}.` : 'Todavía no se cargó ningún escenario.'}</p>
+      <p class="ayuda">¿Los umbrales de dificultad son los adecuados? Pruébalos con todos los escenarios a la vez, sin tocar el motor: <a href="#laboratorio" data-ir-laboratorio>Laboratorio de reglas</a>.</p>
     </section>`;
 }
 
