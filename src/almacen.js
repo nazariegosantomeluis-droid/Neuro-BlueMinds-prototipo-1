@@ -164,9 +164,15 @@ export function crearAlmacen({ db, claves, cripto = globalThis.crypto, ahora = (
   let cola = Promise.resolve();
   let error = null;
 
+  // Al desbloquear se recupera TODO lo guardado, no solo la lista inicial de claves. Hallazgo del lote
+  // L8: lo que se agregó después (plan de aprendizaje, decisiones, ACT-20, IA, variantes, prototipos)
+  // se guardaba cifrado pero no volvía tras recargar. Las claves internas (__meta__, __intentos__) no
+  // son datos. Una clave que no descifra hace fallar el desbloqueo, igual que antes (integridad).
   async function cargar() {
     memoria.clear();
-    for (const k of claves) {
+    const guardadas = (await db.claves?.()) ?? [];
+    const todas = [...new Set([...claves, ...guardadas])].filter((k) => typeof k === 'string' && k !== META && k !== INTENTOS);
+    for (const k of todas) {
       const sobre = await db.get(k);
       if (sobre) memoria.set(k, await descifrar(llave, k, sobre, cripto));
     }

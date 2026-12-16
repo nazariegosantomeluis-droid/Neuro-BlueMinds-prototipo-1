@@ -321,3 +321,16 @@ Etapa 2 (propuesta de rediseño, 15 de diciembre): no abre incidencias. DISP-13 
   - «Red de indicadores» lleva directo a su tarjeta (`#modelos?nino=…&ir=red`).
 - **Prueba repetida (E):** el bloque se ve en el panel (3 accesos) y en la sesión (4). La red de indicadores queda a la vista al llegar. Pruebas: `test/hallazgos-tableta.test.js`.
 - **Pendiente para la etapa 2:** dibujar la red de indicadores como red, con explicación en lenguaje claro.
+
+### COD-02 · Lo agregado desde la etapa 7 se perdía al recargar o bloquear la tableta (gravedad alta; hallazgo en código, 15 de diciembre de 2026)
+
+- **Qué pasaba:** al desbloquear, el almacén cifrado solo volvía a cargar las 9 claves de una lista fija (`app.js`). Lo que se agregó después se escribía cifrado en IndexedDB, pero nunca se leía de vuelta, así que después de recargar la página o bloquear la tableta parecía perdido:
+  - los objetivos, el plan, el contexto, los registros de ACT-20 y las decisiones;
+  - el registro y los consentimientos del asistente de IA;
+  - las variantes de la biblioteca y los registros de los prototipos.
+- **Por qué no se vio antes:** las pruebas y los pases emulados trabajaban dentro de una misma carga de página. La demostración rehace al niño ficticio en cada carga.
+- **Causa raíz:** `cargar()` en `src/almacen.js` iteraba la lista fija.
+- **Corrección:** `cargar()` recupera **todas** las claves guardadas en la base, salvo las internas `__meta__` e `__intentos__`. Todo sigue cifrado, con la misma regla de integridad: una clave que no descifra hace fallar el desbloqueo. Los datos escritos antes de la corrección **no se perdieron**, porque estaban en IndexedDB: vuelven en el siguiente desbloqueo.
+- **Prueba:** `test/almacen-recarga.test.js`, con 3 pruebas: todo vuelve al desbloquear, sigue cifrado, las claves internas no se exponen y lo borrado no vuelve. Antes de la corrección, la primera fallaba.
+- **Estado:** corregida (E). Falta comprobarla en la tableta física: crear un objetivo, recargar y ver que sigue ahí.
+
