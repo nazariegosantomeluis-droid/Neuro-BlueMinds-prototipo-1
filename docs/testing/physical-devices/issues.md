@@ -334,3 +334,20 @@ Etapa 2 (propuesta de rediseño, 15 de diciembre): no abre incidencias. DISP-13 
 - **Prueba:** `test/almacen-recarga.test.js`, con 3 pruebas: todo vuelve al desbloquear, sigue cifrado, las claves internas no se exponen y lo borrado no vuelve. Antes de la corrección, la primera fallaba.
 - **Estado:** corregida (E). Falta comprobarla en la tableta física: crear un objetivo, recargar y ver que sigue ahí.
 
+
+### COD-03 · «Lo uso en mi día» contado por la familia no se podía guardar (gravedad media; hallazgo en el recorrido emulado de L8, 15 de diciembre de 2026)
+
+- **Qué pasaba:** el formulario nuevo de la familia mandaba el registro como «observación directa». El almacén lo rechaza, con razón: un reporte de la familia no es una observación del profesional. La familia veía un mensaje técnico sobre «Reporte de otra persona» que no podía resolver, porque ella no elige el tipo de evidencia.
+- **Por qué no se vio antes:** las pruebas de L8 cubrían el resumen y la pantalla, pero no el guardado del registro de la familia. Apareció en el recorrido de extremo a extremo antes del commit.
+- **Corrección:** el registro se arma en una función pura, `usoFamiliar` (`src/familia-resumen.js`), que fija siempre `fuente: familia` y `evidencia: reporte`, y solo acepta habilidades de objetivos activos. La regla del almacén no cambió.
+- **Prueba:** `test/familia-resumen.test.js` comprueba la fuente, la evidencia, la actividad ACT-20, el rechazo de habilidades ajenas y que la validación del almacén sigue aplicándose.
+- **Estado:** corregida (E) antes de llegar al repositorio. Verificado en emulación: el terapeuta lo ve como «Reportado por la familia · Reporte de otra persona · demostración».
+
+### COD-04 · Las fechas de «Lo uso en mi día» se guardaban un día antes en México (gravedad media; hallazgo en el recorrido emulado de L8, 15 de diciembre de 2026)
+
+- **Qué pasaba:** el calendario entrega «2026-11-20» sin hora. `Date.parse` lo lee como medianoche UTC, que en México (UTC−6) es el 19 a las 18:00. Todo registro de ACT-20, del terapeuta o de la familia, aparecía con el día anterior. Además, el valor y el máximo del calendario salían de la fecha UTC: después de las 18:00 proponían el día siguiente. Lo mismo pasaba con la fecha de la ficha del dispositivo.
+- **Por qué no se vio antes:** las pruebas corren en UTC, donde no hay diferencia. El navegador emulado usa la zona de México.
+- **Corrección:** una fecha sin hora se guarda como el mediodía local de ese día (`almacen-aprendizaje.js`). Los calendarios y la ficha usan la fecha local (`src/fecha-local.js`). Las marcas de tiempo con hora completa, como el inicio de las sesiones, no cambian.
+- **Datos ya guardados:** no se modifican. Un registro anterior puede seguir mostrando el día previo; solo afecta a registros de demostración hechos con esta rama.
+- **Prueba:** dos pruebas fijan la zona `America/Mexico_City` y fallaban antes de la corrección.
+- **Estado:** corregida (E). Falta comprobarla en la tableta física: registrar un uso con la fecha de hoy después de las 18:00 y ver que conserva el día.

@@ -2,6 +2,7 @@
 // paso P-02). Reúne lo que hay que registrar de cada dispositivo sin escribirlo a mano. Solo describe
 // el equipo y el navegador: no lleva personas, niños, PIN ni datos de sesiones. No se envía a ningún
 // lado; se copia al portapapeles para pegarla en results.md.
+import { hoyLocal } from './fecha-local.js';
 
 const si = (v) => (v === null || v === undefined ? 'desconocido' : v ? 'sí' : 'no');
 
@@ -72,7 +73,7 @@ export async function leerEntorno(extra, w = globalThis) {
     }
   }
   return {
-    fecha: new Date().toISOString().slice(0, 10),
+    fecha: hoyLocal(),
     version: extra.version,
     modelo: extra.modelo ?? '',
     sistema: extra.sistema ?? '',

@@ -358,3 +358,34 @@ Trabaja sobre una **copia**: el motor, su huella y los datos no cambian, y nada 
 
 Suite: **886 de 886**.
 
+
+## 18. L8: espacio de la familia
+
+**Resumen para la familia** (vista «Para la familia» del perfil, solo fuera del estudio):
+- El terapeuta genera un borrador con plantillas cerradas, sin IA. Cada línea describe una actividad respecto de la variación habitual del propio niño, con las frases neutrales de R15 y R17. Nunca dice «progreso» ni «retroceso», y nunca compara con otros niños.
+- Quita las líneas que no quiera compartir y puede añadir una nota con sus palabras, de hasta 500 caracteres. No puede reescribir las frases.
+- Al compartir, la familia ve solo eso, con la fecha y quién lo compartió. Puede retirarlo. Las dos acciones quedan en la auditoría.
+- Para decir «dentro», «por encima» o «por debajo» de la variación habitual hacen falta 6 sesiones; con menos, la línea lo dice.
+
+**«Lo uso en mi día» para la familia:**
+- La familia cuenta cuándo vio en casa algo que se trabaja. Solo puede elegir habilidades de los objetivos activos.
+- Se guarda siempre como reporte de la familia, nunca como observación directa.
+- Sigue la compuerta de ACT-20: en demostración se marca como tal, y en el estudio no aparece.
+
+**Preferencias de lectura:** tema, tamaño de texto y movimiento, dentro del espacio de la familia, que sigue sin acceso a Ajustes.
+
+**Dos fallos encontrados y corregidos antes del commit, en el recorrido emulado:**
+- COD-03: el registro de la familia se rechazaba porque se mandaba como observación directa.
+- COD-04: en México las fechas de ACT-20 quedaban un día antes. Ya ocurría con el formulario del terapeuta.
+
+**De extremo a extremo, a 800 × 1280, en emulación:**
+- El terapeuta crea un objetivo, comparte el resumen con una nota y da de alta a la familia.
+- La familia entra después de recargar, ve el resumen y la nota, y registra un uso con la fecha correcta.
+- El terapeuta lo ve como «Reportado por la familia · Reporte de otra persona».
+- axe da 0 violaciones en las dos pantallas, con 0 desbordes y 0 errores de consola.
+
+Captura: `docs/design/redesign/despues/familia-l8-800x1280.png`.
+
+**Pendiente en la tableta física:** compartir y leer el resumen después de bloquear y desbloquear, y registrar un uso después de las 18:00.
+
+Suite: **898 de 898**.

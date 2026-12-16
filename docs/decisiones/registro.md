@@ -164,3 +164,6 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | E3-12 | Paso «Revisión» de la ruta = el profesional decidió sobre alguna recomendación; «Evolución» = 3 sesiones o más | Son las únicas señales que ya existen y que el profesional produce; ningún modelo decide el paso | Inferir la revisión de la calidad del dato |
 | E3-13 | El Panel y el Plan se mantienen como rutas propias, señaladas dentro de «Niños», hasta el lote L5 | Moverlos ahora rompería enlaces sin dar el perfil con pestañas que los reemplaza | Redirigir `#panel` ya |
 
+| E3-14 | El resumen para la familia usa plantillas cerradas, sin IA, y el terapeuta solo puede quitar líneas o añadir una nota | Lo que lee la familia no puede contener interpretaciones que nadie revisó; las frases son las de R15 y R17 | Texto libre del terapeuta; resumen generado por el asistente |
+| E3-15 | Un registro de la familia es siempre «Reporte de otra persona» | Es la regla del almacén de aprendizaje: solo el profesional aporta observación directa | Dejar que la familia elija el tipo de evidencia |
+| E3-16 | Una fecha de calendario sin hora se guarda como el mediodía local; los registros anteriores no se migran | Conserva el día elegido en cualquier zona del continente; migrar tocaría datos guardados | Guardar la cadena «AAAA-MM-DD»; corregir los registros viejos |

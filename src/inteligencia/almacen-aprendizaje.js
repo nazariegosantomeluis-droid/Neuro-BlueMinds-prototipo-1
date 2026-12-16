@@ -141,6 +141,14 @@ export const APOYOS = { ninguno: 'Sin apoyo', visual: 'Apoyo visual', gestual: '
 export const FUENTES = { profesional: 'Observado por el profesional', familia: 'Reportado por la familia', docente: 'Reportado por el docente' };
 export const EVIDENCIAS = { directa: 'Observación directa', reporte: 'Reporte de otra persona', producto: 'Producto o registro escrito (no se guarda el archivo)' };
 
+// Un campo <input type="date"> entrega «AAAA-MM-DD» sin hora. Date.parse lo lee como medianoche UTC, que en
+// México (UTC−6) cae el día anterior. Se guarda el mediodía local de ese día: queda en la fecha elegida en
+// cualquier zona horaria del continente. Las marcas con hora completa se leen sin cambio.
+function instanteDeFecha(fecha) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha ?? '');
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12).getTime() : Date.parse(fecha ?? '');
+}
+
 export function nuevaGeneralizacion({ codigo, habilidad, contexto, situacion, apoyo, observacion = '', fuente, fecha, evidencia, persona = null }, mapa, ahora = Date.now()) {
   if (!codigo) throw new AprendizajeError('Falta el código del niño.');
   if (!mapa.habilidades.some((h) => h.id === habilidad)) throw new AprendizajeError('Elige una habilidad del mapa.');
@@ -149,7 +157,7 @@ export function nuevaGeneralizacion({ codigo, habilidad, contexto, situacion, ap
   if (!FUENTES[fuente]) throw new AprendizajeError('Elige la fuente de la información.');
   if (!EVIDENCIAS[evidencia]) throw new AprendizajeError('Elige el tipo de evidencia.');
   if (fuente !== 'profesional' && evidencia === 'directa') throw new AprendizajeError('Un reporte de la familia o del docente no es una observación directa del profesional: elige «Reporte de otra persona».');
-  const t = Date.parse(fecha ?? '');
+  const t = instanteDeFecha(fecha);
   if (!Number.isFinite(t) || t > ahora + 86400000) throw new AprendizajeError('Escribe una fecha válida que no esté en el futuro.');
   if (!texto(situacion)) throw new AprendizajeError('Describe la situación en pocas palabras.');
   return { id: `G-${ahora.toString(36)}`, tipo: 'generalizacion', actividad: 'ACT-20', codigo, habilidad, contexto: CONTEXTOS[contexto], situacion: texto(situacion), nivel: APOYOS[apoyo], apoyo, observacion: texto(observacion, 500), texto: texto(observacion, 500), fuente, evidencia, fecha: t, registrado: ahora, persona };

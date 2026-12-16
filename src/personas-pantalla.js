@@ -79,7 +79,13 @@ export function aplicarPreferenciasVisuales({ contraste = '', texto = '' } = {},
 const opcionesHTML = (nombre, opciones, actual) =>
   opciones.map(([v, l]) => `<label class="chip"><input type="radio" name="${nombre}" value="${v}" data-preferencia="${nombre}"${(actual ?? '') === v ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('');
 
-function preferenciasHTML(ctx) {
+// Lote L8: también las usa el espacio de la familia (contraste, tamaño del texto y movimiento).
+export function enlazarPreferencias(root, ctx) {
+  root.querySelector('[data-reducir-movimiento]')?.addEventListener('change', (e) => ctx.movimiento?.fijar(e.target.checked ? 'reducido' : ''));
+  for (const r of root.querySelectorAll('[data-preferencia]')) r.addEventListener('change', () => ctx.preferencias?.[r.dataset.preferencia]?.fijar(r.value));
+}
+
+export function preferenciasHTML(ctx) {
   const p = ctx.preferencias ?? {};
   return `
       <section class="panel" aria-labelledby="accesibilidad-titulo">
@@ -323,8 +329,7 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
       await renderPersonas(app, ctx, activo ? 'Redactor con IA activado.' : 'Redactor con IA apagado.');
     };
   }
-  app.querySelector('[data-reducir-movimiento]')?.addEventListener('change', (e) => ctx.movimiento.fijar(e.target.checked ? 'reducido' : ''));
-  for (const r of app.querySelectorAll('[data-preferencia]')) r.addEventListener('change', () => ctx.preferencias?.[r.dataset.preferencia]?.fijar(r.value));
+  enlazarPreferencias(app, ctx);
   // Datos (exportar, importar recibos o la configuración): el mismo componente del inicio.
   ctx.bindRegistro?.(app, () => renderPersonas(app, ctx));
   const seccion = ctx.seccion && GRUPOS_AJUSTES.some(([id]) => id === ctx.seccion) ? app.querySelector(`#ajustes-${ctx.seccion}`) : null;

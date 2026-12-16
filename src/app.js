@@ -1,5 +1,7 @@
 // Aplicación: pantallas del adulto, sesión del niño y descarga del registro.
 // El motor (src/engine) ejecuta la ficha; aquí solo se arma la sesión y se dibuja.
+import { puedeUsarse } from './biblioteca/compuerta-prototipos.js';
+import { leerResumenCompartido, usoFamiliar } from './familia-resumen.js';
 import { renderLaboratorio } from './revision/laboratorio-pantalla.js';
 import { observaciones as observacionesDe } from './inteligencia/observaciones.js';
 import { rutaPermitida, puedeAbrirPantallaNino } from './perfiles.js';
@@ -614,20 +616,43 @@ async function asistenteBiblioteca(tarea, datos) {
 let rutaAnterior = null;
 // Espacio de la familia (lote L3): solo el niño ligado a su PIN; en el estudio, solo participación.
 function mostrarFamilia() {
+  renderFamilia(app, contextoFamilia());
+}
+
+// Lote L8: lo que ve y puede hacer la familia, siempre de SU niño.
+function contextoFamilia() {
   const persona = almacen.persona;
   const nino = ninos.rows().find((n) => n.codigo === persona?.codigo) ?? null;
-  renderFamilia(app, {
+  const codigo = nino?.codigo ?? null;
+  const ap = codigo ? leerAprendizaje(almacen.storage, codigo) : { objetivos: [], registros: [] };
+  const mapa = state.mapa;
+  const nombreHabilidad = (id) => mapa?.habilidades?.find((h) => h.id === id)?.nombre ?? id;
+  const act20 = { id: 'ACT-20', revision: state.prototipos?.actividades?.find((a) => a.id === 'ACT-20')?.revision ?? null };
+  const gate = codigo && !enEstudio() ? puedeUsarse(act20, { modo: modoActual(), conNino: !esNinoDemo(nino) }) : { permitido: false, motivo: 'No disponible en el estudio.' };
+  const habilidades = [...new Set(ap.objetivos.filter((o) => o.estado === 'activo').map((o) => o.habilidad))].map((id) => ({ id, nombre: nombreHabilidad(id) }));
+  return {
     persona,
     nino,
     sesiones: sesiones.rows(),
     estudio: enEstudio(),
+    resumen: codigo && !enEstudio() ? leerResumenCompartido(almacen.storage, codigo) : null,
+    uso: { ...gate, habilidades, registros: ap.registros.filter((g) => g.tipo === 'generalizacion' && g.fuente === 'familia').sort((a, b) => b.fecha - a.fecha).map((g) => ({ ...g, nombreHabilidad: nombreHabilidad(g.habilidad) })) },
+    preferencias: preferenciasVisuales(),
+    movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } },
+    recargar: () => contextoFamilia(),
+    registrarUso: (d) => {
+      if (!gate.permitido || !mapa) throw new Error(gate.motivo || 'No disponible.');
+      const g = usoFamiliar(d, { codigo, mapa, habilidades, persona });
+      guardarGeneralizacion(almacen.storage, { ...g, demostracion: esNinoDemo(nino) });
+      auditar('familia_uso_en_el_dia', { codigo, habilidad: g.habilidad, contexto: g.contexto });
+    },
     salir: async () => {
       auditar('salida', { rol: persona?.rol ?? null });
       await almacen.bloquear();
       recargarRegistros();
       pedirPin();
     },
-  });
+  };
 }
 
 function route() {

@@ -5,6 +5,7 @@
 // Solo fuera del modo de estudio. Describe y propone para la sesión siguiente; nada de esta pantalla
 // cambia una sesión en curso, la regla C8 ni la envolvente. Todo lo que escribe el profesional va al
 // almacén cifrado de la tableta (src/inteligencia/almacen-aprendizaje.js) y se muestra escapado.
+import { borradorResumen, compartirResumen, leerResumenCompartido, retirarResumen, NOTA_MAXIMA, ResumenError } from '../familia-resumen.js';
 import { evidenciaDe } from './evidencia.js';
 import { LADOS } from './robustez.js';
 import { esc, navHTML } from '../paginas.js';
@@ -25,6 +26,7 @@ import { cargarBiblioteca } from '../biblioteca/biblioteca-pantalla.js';
 import { puedeUsarse, nivelDe, NOMBRE_NIVEL } from '../biblioteca/compuerta-prototipos.js';
 import { esNinoDemo } from '../ninos.js';
 import { asistenteHTML, enlazarAsistente } from '../ia/asistente-pantalla.js';
+import { hoyLocal } from '../fecha-local.js';
 
 export const VISTAS = [
   ['resumen', 'Perfil', 'oportunidad'],
@@ -34,6 +36,7 @@ export const VISTAS = [
   ['plan', 'Plan', 'plan'],
   ['generalizacion', 'Lo uso en mi día', 'oportunidad'],
   ['contexto', 'Contexto', 'recurso'],
+  ['familia', 'Para la familia', 'recurso'],
   ['decisiones', 'Decisiones', 'lista'],
   ['informe', 'Informe', 'informe'],
   ['asistente', 'Asistente IA', 'ia'],
@@ -320,12 +323,40 @@ function decisionesHTML(r, guardado) {
     <details class="componentes"><summary>Componentes analíticos (${Object.keys(ESTADOS_MODELO).length} estados)</summary><p>El catálogo completo está en docs/models/catalogo-ampliado.md. Solo los componentes «Implementado en el motor» pueden respaldar recomendaciones.</p></details>`;
 }
 
+// ---------- Lote L8: resumen para la familia (plantillas cerradas, revisado y compartido por el terapeuta) ----------
+function borradorDe(r, guardado, ctx, mapa, codigo) {
+  const nombreActividad = (id) => (ctx.fichas?.[id]?.nombre ? `${id} · ${ctx.fichas[id].nombre}` : id);
+  const nombreHabilidad = (id) => mapa.habilidades.find((h) => h.id === id)?.nombre ?? id;
+  return borradorResumen({ codigo, sesiones: (ctx.historial ?? []).map((h) => h.sesion).filter(Boolean), observaciones: r.perfil.observaciones, objetivos: guardado.objetivos, nombreActividad, nombreHabilidad });
+}
+
+export function paraLaFamiliaHTML(borrador, compartido) {
+  const hoy = compartido
+    ? `<section aria-labelledby="fam-hoy" data-resumen-compartido><h2 id="fam-hoy">Lo que ve la familia ahora</h2>
+        <p class="meta">Compartido el ${esc(new Date(compartido.fecha).toLocaleDateString('es-MX'))}${compartido.por ? ` por ${esc(compartido.por)}` : ''}.</p>
+        <ul>${compartido.lineas.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${compartido.nota ? `<p><strong>Nota:</strong> ${esc(compartido.nota)}</p>` : ''}
+        <div class="acciones"><button type="button" class="peligro" data-retirar-resumen>Dejar de compartir</button></div></section>`
+    : '<p class="nb-info" data-sin-resumen>Todavía no compartes ningún resumen con la familia: en su espacio solo ve la participación.</p>';
+  return `
+    <p class="entradilla">Un resumen en lenguaje sencillo para el espacio de la familia. Lo arman plantillas cerradas, sin IA: describe con qué trabajó y dónde estuvo la última sesión respecto de su propia variación habitual. Nunca compara con otros niños ni califica de progreso o retroceso. Quita lo que no quieras compartir y, si quieres, añade una nota con tus palabras.</p>
+    ${hoy}
+    <form class="formulario-motor" data-form-familia>
+      <fieldset><legend>Borrador (elige qué compartir)</legend>
+        ${borrador.lineas.map((l) => `<label class="chip-linea"><input type="checkbox" name="linea" value="${esc(l.id)}" checked> <span>${esc(l.texto)}</span></label>`).join('')}
+      </fieldset>
+      <label class="campo">Nota para la familia (opcional, sin datos que identifiquen)<textarea name="nota" rows="3" maxlength="${NOTA_MAXIMA}"></textarea></label>
+      <p class="ayuda">${esc(borrador.pie)}</p>
+      <p class="error-campo" role="alert" hidden></p>
+      <div class="acciones"><button type="submit" class="primario">Compartir con la familia</button></div>
+    </form>`;
+}
+
 // ---------- ACT-20 «Lo uso en mi día» ----------
 function generalizacionHTML(guardado, mapa, act20, gate) {
   const registros = guardado.registros.filter((g) => g.tipo === 'generalizacion').sort((a, b) => b.fecha - a.fecha);
   const nombre = (id) => mapa.habilidades.find((h) => h.id === id)?.nombre ?? id;
   const opcion = (obj) => Object.entries(obj).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = hoyLocal();
   return `
     <p class="entradilla">Registra cuándo y dónde el niño usó fuera de la tableta una habilidad trabajada. Es una observación con su fuente, no una medición estandarizada.</p>
     <div class="nb-compuerta"><strong>${esc(act20.id)} · ${esc(NOMBRE_NIVEL[nivelDe(act20)])}</strong><span>${esc(gate.permitido ? gate.motivo || 'Revisada por los especialistas.' : gate.motivo)}</span></div>
@@ -387,6 +418,7 @@ export async function renderAprendizaje(app, ctx) {
     generalizacion: () => generalizacionHTML(guardado, mapa, act20, gate20),
     asistente: () => asistenteHTML({ analisis: r, guardado, storage: ctx.storage, codigo, modo: ctx.modo, servicio: ctx.servicio ?? null, redactor, biblioteca }),
     contexto: () => contextoHTML(guardado),
+    familia: () => paraLaFamiliaHTML(borradorDe(r, guardado, ctx, mapa, codigo), leerResumenCompartido(ctx.storage, codigo)),
     decisiones: () => decisionesHTML(r, guardado),
   }[vista]();
   const pendientes = r.recomendaciones.filter((x) => !x.decidida).length + (r.oportunidades?.alternativas ?? []).filter((x) => !x.decidida).length;
@@ -431,7 +463,7 @@ function enlazar(app, { ctx, r, mapa, codigo, vista }) {
       fn(new FormData(form));
       volver();
     } catch (err) {
-      if (!(err instanceof A.AprendizajeError || err instanceof DecisionError)) throw err;
+      if (!(err instanceof A.AprendizajeError || err instanceof DecisionError || err instanceof ResumenError)) throw err;
       msg.hidden = false;
       msg.textContent = err.message;
     }
@@ -490,6 +522,22 @@ function enlazar(app, { ctx, r, mapa, codigo, vista }) {
         auditar('aprendizaje_contexto', { codigo });
       }),
     );
+  if (f('form[data-form-familia]')) {
+    const form = f('form[data-form-familia]');
+    form.addEventListener(
+      'submit',
+      conError(form, (d) => {
+        const borrador = borradorDe(r, A.leerTodo(ctx.storage, codigo), ctx, mapa, codigo);
+        compartirResumen(ctx.storage, codigo, { borrador, elegidas: d.getAll('linea'), nota: d.get('nota') ?? '', persona, ahora: ctx.ahora?.() ?? Date.now() });
+        auditar('familia_resumen_compartido', { codigo, lineas: d.getAll('linea').length });
+      }),
+    );
+  }
+  f('[data-retirar-resumen]')?.addEventListener('click', () => {
+    retirarResumen(ctx.storage, codigo);
+    auditar('familia_resumen_retirado', { codigo });
+    volver();
+  });
   if (f('form[data-generalizacion]'))
     f('form[data-generalizacion]').addEventListener(
       'submit',
