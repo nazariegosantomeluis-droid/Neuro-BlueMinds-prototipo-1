@@ -54,6 +54,14 @@ const PARES = [
   ['nb-dato', 'tarjeta', 4.5],
   ['borde-campo', 'tarjeta', 3],
   ['borde-campo', 'fondo', 3],
+  // Rediseño R1: el espacio de la familia (acento propio sobre su fondo, sus tarjetas y su tono suave).
+  ['fam-acento', 'tarjeta', 4.5],
+  ['fam-acento', 'fam-fondo', 4.5],
+  ['fam-acento', 'fam-suave', 4.5],
+  ['acento-texto', 'fam-acento', 4.5],
+  ['texto', 'fam-fondo', 4.5],
+  ['suave', 'fam-fondo', 4.5],
+  ['suave', 'fam-suave', 4.5],
 ];
 
 for (const [nombre, t] of [['claro', claro], ['oscuro', oscuro]]) {

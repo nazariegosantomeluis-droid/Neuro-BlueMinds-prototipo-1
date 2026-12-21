@@ -6,6 +6,7 @@
 import { esc, marcaHTML, tituloHTML } from './paginas.js';
 import { PIN_MINIMO, PIN_MINIMO_ANTERIOR, pinValido, NOMBRE_MAXIMO, nombreValido, generarPin } from './almacen.js';
 import { PERFILES, personasDelPerfil } from './perfiles.js';
+import { icono } from './diseno/iconos.js';
 
 // PIN generado por la tableta (tanda 14): se muestra una sola vez, en dos grupos de 4 para leerlo y
 // anotarlo sin errores. No se guarda en ningún lado ni entra a la auditoría.
@@ -54,15 +55,17 @@ export function renderBloqueo(app, ctx) {
   return renderPin(app, { ...ctx, personas: delPerfil, perfil, cambiarPerfil: (p) => renderBloqueo(app, { ...ctx, perfil: p, mensaje: '' }) });
 }
 
+// Rediseño R1: dos tarjetas de espacio, con icono y una línea de lo que ve cada uno (el texto no
+// depende del color: el perfil elegido lleva además una marca y el borde grueso).
 const perfilesHTML = (perfil) => `<fieldset class="nb-perfiles" data-perfiles><legend>¿Quién usa la tableta?</legend>
-  ${Object.entries(PERFILES).map(([id, p]) => `<label class="nb-perfil"><input type="radio" name="perfil" value="${id}"${id === perfil ? ' checked' : ''}><span>${esc(p.nombre)}</span></label>`).join('')}
+  ${Object.entries(PERFILES).map(([id, p]) => `<label class="nb-perfil" data-espacio="${id}"><input type="radio" name="perfil" value="${id}"${id === perfil ? ' checked' : ''}><span class="nb-perfil-icono">${icono(id)}</span><span class="nb-perfil-texto"><span class="nb-perfil-nombre-rol">${esc(p.nombre)}</span><span class="nb-perfil-desc">${esc(p.descripcion)}</span></span><span class="nb-perfil-marca" aria-hidden="true"></span></label>`).join('')}
 </fieldset>`;
 
 function renderPin(app, { configurado, personas = [], alCrear, alDesbloquear, mensaje = '', perfil = 'terapeuta', cambiarPerfil = null }) {
   const elegir = configurado && personas.length > 1;
   const sinPersonas = configurado && personas.length === 0;
   app.innerHTML = `
-    <div class="adulto bloqueo">
+    <div class="adulto bloqueo" data-espacio-entrada="${configurado ? perfil : 'terapeuta'}">
       ${marcaHTML()}
       ${tituloHTML(configurado ? 'Escribe tu PIN' : 'Crea el PIN del administrador', configurado ? 'Los registros de este dispositivo están cifrados. Se bloquean tras 5 minutos sin uso.' : `Los registros de los niños se guardan cifrados (${PIN_MINIMO} dígitos o más). Sin un PIN no se pueden leer: no hay forma de recuperarlo. Después, el administrador da de alta a cada terapeuta con su propio PIN.`)}
       <form class="panel" id="form-pin" autocomplete="off">

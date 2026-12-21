@@ -36,6 +36,11 @@
   --nb-lento: 360ms;
   --nb-curva: cubic-bezier(0.2, 0.7, 0.2, 1);
   --nb-curva-salida: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Rediseño R1: identidad del espacio de la familia (verde azulado sereno). Solo en .familia. */
+  --fam-acento: #22695c;
+  --fam-suave: #e3f1ec;
+  --fam-fondo: #f4f7f3;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -52,6 +57,9 @@
     --nb-sombra-1: 0 1px 2px rgba(0, 0, 0, 0.4);
     --nb-sombra-2: 0 4px 16px rgba(0, 0, 0, 0.45);
     --nb-sombra-3: 0 18px 48px rgba(0, 0, 0, 0.55);
+    --fam-acento: #8ccbb9;
+    --fam-suave: #173029;
+    --fam-fondo: #0f1714;
   }
 }
 
@@ -929,7 +937,8 @@ html[data-contraste='alto'] .adulto a {
 
 /* Tarjetas de datos como lista de definiciones (dt/dd) sin la sangría del navegador ni el ancho de
    lectura (60ch) que styles.css da a las listas de texto. */
-.adulto .nb-kpis {
+.adulto .nb-kpis,
+.adulto .nb-rutas {
   max-width: none;
 }
 .nb-tabla-apilable caption {
@@ -1234,7 +1243,7 @@ html[data-contraste='alto'] .adulto a {
 }
 @media (min-width: 60rem) {
   .nb-ruta-fila {
-    grid-template-columns: 11rem minmax(0, 1fr) auto;
+    grid-template-columns: 10rem minmax(0, 1fr) auto;
     align-items: center;
   }
 }
@@ -1251,10 +1260,14 @@ html[data-contraste='alto'] .adulto a {
 .nb-ruta {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 2px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  /* Rediseño R2: cada paso tiene un ancho mínimo para que su nombre no se encime con el de al lado;
+     si no caben, la ruta se desplaza de lado en vez de apretar los nombres. */
+  grid-auto-columns: minmax(4.5rem, 1fr);
   grid-auto-flow: column;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 .nb-ruta li {
   position: relative;
@@ -1494,4 +1507,459 @@ html[data-contraste='alto'] .adulto a {
   .nb-perfil-ruta .nb-ruta-nombre {
     font-size: 0.6875rem;
   }
+}
+
+/* ---------- Rediseño R1: espacios separados (terapeuta y familia) y acordeón animado ---------- */
+
+/* Rótulo del espacio en la cabecera: icono y texto, nunca solo color. */
+.nb-espacio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.2em 0.7em 0.2em 0.5em;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-size: var(--letra-chica);
+  font-weight: 700;
+  color: var(--acento);
+  background: var(--acento-suave);
+  white-space: nowrap;
+}
+.nb-espacio .nb-icono {
+  inline-size: 1.15em;
+  block-size: 1.15em;
+}
+
+/* Entrada: dos tarjetas de espacio con icono, nombre y lo que ve cada uno. */
+.bloqueo .nb-perfiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--esp-3);
+}
+.bloqueo .nb-perfil {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  place-items: start;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: calc(var(--toque) * 2);
+  padding: var(--esp-3) var(--esp-4);
+  text-align: start;
+  font-weight: 400;
+  border-radius: var(--nb-radio-l);
+  transition: border-color var(--nb-rapido) var(--nb-curva), box-shadow var(--nb-medio) var(--nb-curva), transform var(--nb-rapido) var(--nb-curva);
+}
+.bloqueo .nb-perfil:hover {
+  box-shadow: var(--nb-sombra-2);
+}
+.bloqueo .nb-perfil:active {
+  transform: scale(0.99);
+}
+.nb-perfil-icono {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 14px;
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+.nb-perfil-icono .nb-icono {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+.nb-perfil[data-espacio='familia'] .nb-perfil-icono {
+  background: var(--fam-suave);
+  color: var(--fam-acento);
+}
+.nb-perfil-texto {
+  display: grid;
+  gap: 0.15rem;
+}
+.nb-perfil-nombre-rol {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--texto);
+}
+.nb-perfil-desc {
+  font-size: var(--letra-chica);
+  color: var(--suave);
+  line-height: 1.4;
+}
+/* La marca del elegido: un círculo que se rellena con una palomita (forma, no solo color). */
+.nb-perfil-marca {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--borde-campo);
+  display: grid;
+  place-items: center;
+}
+.nb-perfil:has(input:checked) .nb-perfil-marca {
+  border-color: var(--acento);
+  background: var(--acento);
+}
+.nb-perfil:has(input:checked) .nb-perfil-marca::after {
+  content: '';
+  inline-size: 0.45rem;
+  block-size: 0.8rem;
+  border: solid var(--acento-texto);
+  border-width: 0 2.5px 2.5px 0;
+  rotate: 45deg;
+  translate: 0 -1px;
+}
+.bloqueo .nb-perfil:has(input:checked) {
+  color: inherit;
+  border-width: 2px;
+}
+.bloqueo .nb-perfil[data-espacio='familia']:has(input:checked) {
+  border-color: var(--fam-acento);
+  background: var(--fam-suave);
+  box-shadow: inset 0 0 0 1.5px var(--fam-acento);
+}
+.bloqueo .nb-perfil[data-espacio='familia']:has(input:checked) .nb-perfil-marca {
+  border-color: var(--fam-acento);
+  background: var(--fam-acento);
+}
+.bloqueo[data-espacio-entrada='familia'] #form-pin .primario {
+  background: var(--fam-acento);
+  border-color: var(--fam-acento);
+}
+
+/* Espacio de la familia: su propio acento y fondo; el texto y las tarjetas siguen los del adulto. */
+.adulto.familia {
+  --acento: var(--fam-acento);
+  --acento-suave: var(--fam-suave);
+}
+:root:has(.adulto.familia) body {
+  background: var(--fam-fondo);
+}
+.adulto.familia .nb-espacio {
+  color: var(--fam-acento);
+  background: var(--fam-suave);
+}
+.fam-portada {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--esp-4);
+  align-items: center;
+  margin: var(--esp-4) 0;
+  padding: var(--esp-4);
+  border-radius: var(--nb-radio-l);
+  background: var(--tarjeta);
+  box-shadow: var(--nb-sombra-1);
+  border-inline-start: 6px solid var(--fam-acento);
+}
+.fam-portada h1 {
+  margin: 0.1rem 0 0.3rem;
+}
+.fam-portada .nb-descripcion {
+  margin: 0;
+}
+.fam-portada-icono {
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border-radius: 50%;
+  background: var(--fam-suave);
+}
+.fam-portada-icono svg {
+  inline-size: 2.6rem;
+  block-size: 2.6rem;
+}
+.fam-seccion {
+  padding: var(--esp-4);
+  border-radius: var(--nb-radio-l);
+  background: var(--tarjeta);
+  box-shadow: var(--nb-sombra-1);
+}
+.fam-cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+}
+.fam-cifra {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'icono valor' 'icono rotulo';
+  column-gap: var(--esp-3);
+  align-items: center;
+  padding: var(--esp-3);
+  border-radius: 14px;
+  background: var(--fam-suave);
+}
+.fam-cifra-icono {
+  grid-area: icono;
+  color: var(--fam-acento);
+}
+.fam-cifra-icono .nb-icono {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+.fam-cifra-valor {
+  grid-area: valor;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+.fam-cifra-rotulo {
+  grid-area: rotulo;
+  font-size: var(--letra-chica);
+  color: var(--suave);
+}
+.fam-grafica {
+  margin: 0 0 var(--esp-3);
+}
+.fam-grafica svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  block-size: auto;
+}
+.fam-barra {
+  fill: var(--fam-acento);
+}
+.fam-base {
+  stroke: var(--nb-linea-fuerte);
+  stroke-width: 1;
+}
+.fam-barra-num {
+  fill: var(--texto);
+  font-size: 9px;
+  font-weight: 700;
+}
+.fam-barra-eje {
+  fill: var(--suave);
+  font-size: 8px;
+}
+.fam-salir {
+  margin-top: var(--esp-5, 2rem);
+}
+
+/* Acordeón (details/summary): el contenido se despliega con una transición breve que respeta
+   «Reducir movimiento» y prefers-reduced-motion (docs/design/motion-system.md). */
+.nb-acordeon {
+  border-radius: 14px;
+  background: var(--nb-panel-2);
+  margin: var(--esp-3) 0;
+}
+.nb-acordeon > summary {
+  padding: var(--esp-2) var(--esp-3);
+  font-weight: 700;
+  color: var(--acento);
+  cursor: pointer;
+  border-radius: 14px;
+}
+/* La flecha que gira es la de todos los «summary» del adulto (styles.css). */
+.nb-acordeon > summary:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+.nb-acordeon-cuerpo {
+  padding: 0 var(--esp-3) var(--esp-3);
+}
+.nb-acordeon::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+.nb-acordeon:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nb-acordeon::details-content {
+    transition: block-size var(--nb-medio) var(--nb-curva), content-visibility var(--nb-medio) allow-discrete;
+  }
+}
+
+@media (max-width: 30rem) {
+  .fam-portada {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .marca .nb-espacio span {
+    white-space: normal;
+  }
+}
+.fam-portada .nb-supra {
+  margin: 0;
+  font-size: var(--letra-chica);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fam-acento);
+}
+
+/* Rediseño R2: acciones de la cabecera del inicio, con icono. */
+.nb-cabecera-acciones .boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.nb-cabecera-acciones .nb-icono {
+  inline-size: 1.2em;
+  block-size: 1.2em;
+}
+.nb-ruta:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+/* ---------- Rediseño R3: tablero visual del niño (dona, histograma y barras) ----------
+   Categóricos validados (validate_palette.js, vecinos): azul, naranja y violeta; «No válida» en gris
+   neutro. El texto nunca va en el color de la serie: la leyenda lleva nombre y número. */
+:root {
+  --serie-1: #257de0;
+  --serie-2: #f47230;
+  --serie-3: #6a4ce2;
+  --serie-neutra: #9aa5b1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --serie-1: #338ced;
+    --serie-2: #e76624;
+    --serie-3: #9887ef;
+    --serie-neutra: #5f6c78;
+  }
+}
+.nb-tablero-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--esp-4);
+}
+.nb-tablero-grafica {
+  margin: 0;
+  padding: var(--esp-4);
+  border-radius: var(--nb-radio-l);
+  background: var(--nb-panel);
+  box-shadow: var(--nb-sombra-1);
+}
+.nb-tablero-grafica figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.4em;
+  margin-bottom: var(--esp-3);
+}
+.nb-tablero-pregunta {
+  flex-basis: 100%;
+  font-size: var(--letra-chica);
+  color: var(--suave);
+}
+.nb-dona {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr);
+  gap: var(--esp-4);
+  align-items: center;
+}
+.nb-dona svg {
+  inline-size: 100%;
+  block-size: auto;
+}
+.nb-dona-parte {
+  stroke: var(--nb-panel);
+  stroke-width: 2;
+}
+.nb-dona-centro {
+  font-size: 22px;
+  font-weight: 700;
+  fill: var(--texto);
+}
+.nb-dona-sub {
+  font-size: 10px;
+  fill: var(--suave);
+}
+.nb-tablero-leyenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-2);
+}
+.nb-tablero-leyenda li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'muestra nombre' 'muestra valor';
+  column-gap: var(--esp-2);
+  align-items: center;
+  font-size: var(--letra-chica);
+}
+.nb-muestra {
+  grid-area: muestra;
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  border-radius: 4px;
+  background: var(--muestra);
+}
+.nb-tablero-nombre {
+  grid-area: nombre;
+  color: var(--texto);
+}
+.nb-tablero-valor {
+  grid-area: valor;
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+}
+.nb-barra-fondo {
+  fill: var(--nb-panel-2);
+}
+.nb-barra-dato {
+  fill: var(--nb-dato);
+}
+.nb-barra-ic {
+  stroke: var(--texto);
+  stroke-width: 1.5;
+}
+.nb-barra-rotulo,
+.nb-barra-n {
+  fill: var(--texto);
+}
+@media (max-width: 30rem) {
+  .nb-dona {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .nb-dona svg {
+    max-inline-size: 10rem;
+  }
+}
+.nb-uso-actividades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-2);
+}
+.nb-uso-actividades li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'nombre n' 'barra barra';
+  gap: 0.2rem var(--esp-2);
+  font-size: var(--letra-chica);
+}
+.nb-uso-nombre {
+  grid-area: nombre;
+  color: var(--texto);
+}
+.nb-uso-n {
+  grid-area: n;
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+}
+.nb-uso-barra {
+  grid-area: barra;
+  display: block;
+  block-size: 0.6rem;
+  border-radius: 4px;
+  background: var(--nb-panel-2);
+}
+.nb-uso-barra > span {
+  display: block;
+  block-size: 100%;
+  border-radius: 4px;
+  background: var(--nb-dato);
+}
+.nb-consultorio .nb-kpis {
+  margin-bottom: var(--esp-4);
 }

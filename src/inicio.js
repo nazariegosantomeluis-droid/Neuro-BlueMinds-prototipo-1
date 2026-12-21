@@ -290,13 +290,18 @@ export function renderInicio(app, ctx, msg = '') {
   // Mientras la ficha no tenga revisor y fecha, la actividad solo sirve para demostración y pruebas.
   const sinRevision = lista ? ctx.avisoSinRevision(ficha) : '';
 
+  // Rediseño R2: «Inicio» y «Nueva sesión» son dos vistas de la misma pantalla. El centro de
+  // orientación y el formulario de la sesión ya no van uno debajo del otro: cada destino de la barra
+  // muestra lo suyo y el otro queda oculto (sigue en el documento para no perder lo elegido).
+  const vista = ctx.vista === 'sesion' ? 'sesion' : 'centro';
+  const enSesion = vista === 'sesion';
   app.innerHTML = `
-    <div class="adulto medio">
-      ${navHTML('inicio')}
+    <div class="adulto medio" data-vista-inicio="${vista}">
+      ${navHTML(enSesion ? 'nueva-sesion' : 'inicio')}
       ${msg ? `<p class="mensaje aviso-inicio" role="alert" tabindex="-1" data-aviso-inicio>${esc(msg)}</p>` : ''}
-      ${ctx.centroHTML ? ctx.centroHTML() : tituloHTML('Preparar el bloque', 'Elige la actividad y sus ajustes.')}
-      <section class="nb-seccion" data-ir="nueva-sesion" aria-labelledby="nueva-sesion-titulo">
-      <header><h2 id="nueva-sesion-titulo">Nueva sesión</h2></header>
+      ${enSesion ? '<header class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra"><a class="nb-enlace" href="#inicio">Inicio</a> · Recorrido de la sesión</p><h1 id="nueva-sesion-titulo">Nueva sesión</h1></header>' : ctx.centroHTML ? ctx.centroHTML() : tituloHTML('Preparar el bloque', 'Elige la actividad y sus ajustes.')}
+      <section class="nb-seccion nueva-sesion" data-ir="nueva-sesion" aria-labelledby="nueva-sesion-titulo"${enSesion ? '' : ' hidden'}>
+      ${enSesion ? '' : '<header><h2 id="nueva-sesion-titulo">Nueva sesión</h2></header>'}
       ${pasosHTML([0, 2, 3])}
       <p class="meta nueva-sesion-ayuda">Aquí eliges la actividad, sus ajustes y el participante. El objetivo se elige en el plan de aprendizaje de cada niño; el registro, la revisión y el cierre llegan al terminar.</p>
       ${avisoImagenesHTML()}
@@ -343,7 +348,7 @@ export function renderInicio(app, ctx, msg = '') {
       }
       </div>
       </section>
-      <section class="nb-seccion herramientas" data-ir="datos" aria-labelledby="datos-titulo">
+      <section class="nb-seccion herramientas" data-ir="datos" aria-labelledby="datos-titulo"${enSesion ? ' hidden' : ''}>
         <header><h2 id="datos-titulo">Datos y revisión</h2></header>
         ${ctx.expertosHTML?.() ?? ''}
         <details class="nb-panel datos-tableta" data-datos-tableta${msg || state.estudio ? ' open' : ''}>

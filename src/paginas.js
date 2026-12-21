@@ -7,6 +7,7 @@ import { actividadesVisibles, interruptorHTML } from './modo-experto.js';
 import { NOMBRE_MODO } from './modo-uso.js';
 import { ETIQUETAS_REVISION, revisadaClinicamente, filtrarPorEstado, notasDe, textoFiguras } from './revision-estado.js';
 import { actividadesDelCatalogo, catalogoEducativoHTML, enlazarCatalogo } from './catalogo-educativo.js';
+import { icono } from './diseno/iconos.js';
 
 export { esc };
 
@@ -44,9 +45,12 @@ export const AVISO_PROTOTIPO = 'No es una herramienta diagnóstica.';
 let modoVisible = 'prototipo';
 export const fijarModoVisible = (modo) => (modoVisible = NOMBRE_MODO[modo] ? modo : 'prototipo');
 // sinInterruptor (lote L3): el espacio de la familia no muestra el «Modo experto».
-export const marcaHTML = ({ sinInterruptor = false } = {}) => `
+// Rediseño R1: cada espacio dice dónde estás (terapeuta o familia) con icono y texto, no solo color.
+const ESPACIOS = Object.freeze({ terapeuta: 'Espacio del terapeuta', familia: 'Espacio de la familia' });
+export const marcaHTML = ({ sinInterruptor = false, espacio = '' } = {}) => `
   <header class="marca">
     ${FIRMA}
+    ${espacio in ESPACIOS ? `<span class="nb-espacio" data-espacio-etiqueta="${espacio}">${icono(espacio)}<span>${ESPACIOS[espacio]}</span></span>` : ''}
     <span class="marca-etiqueta" data-modo-uso-etiqueta="${modoVisible}">${NOMBRE_MODO[modoVisible]}</span>
     ${sinInterruptor ? '' : interruptorHTML()}
     <p class="marca-linea">${LINEA_HERRAMIENTA}</p>
@@ -90,7 +94,7 @@ const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', panel: 'ninos'
 export const navHTML = (actual) => `
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   ${bandaRevisionHTML()}
-  ${marcaHTML()}
+  ${marcaHTML({ espacio: 'terapeuta' })}
   <nav class="nav" aria-label="Secciones">
     ${NAVEGACION.map(([id, label, grupo, href]) => `<a href="${href}" data-nav="${grupo}" data-destino="${id}" ${id === (DESTINO_DE[actual] ?? actual) ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
   </nav>

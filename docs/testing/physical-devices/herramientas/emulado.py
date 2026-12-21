@@ -80,7 +80,7 @@ async def medir_estimulos(pg, cm_fisico):
 async def sesion_nino(pg, actividad, banda, cm_fisico, nombre, tactil):
     """Sesión de demostración con pocos ensayos; mide los estímulos sin tocar sus tamaños."""
     res = {'actividad': actividad, 'banda': banda, 'mediciones': [], 'aviso': None, 'inicio': False, 'pausa_menu': None}
-    await pg.goto(BASE + 'index.html#inicio'); await pg.wait_for_selector('#inicio [type=submit]')
+    await pg.goto(BASE + 'index.html#inicio?ir=nueva-sesion'); await pg.wait_for_selector('#inicio [type=submit]')
     await pg.evaluate("document.querySelectorAll('#inicio details').forEach(d => { d.open = true; })")
     await pg.check(f'#inicio [name=actividad][value={actividad}]', force=True); await pg.wait_for_timeout(400)
     await pg.select_option('#inicio select[name=participante]', 'DEMO'); await pg.wait_for_timeout(300)

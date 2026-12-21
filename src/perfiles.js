@@ -9,8 +9,8 @@
 // exige una llave por niño (lote L3b, pendiente de su propia revisión de seguridad).
 
 export const PERFILES = Object.freeze({
-  terapeuta: Object.freeze({ nombre: 'Terapeuta', roles: Object.freeze(['administrador', 'terapeuta']) }),
-  familia: Object.freeze({ nombre: 'Familia', roles: Object.freeze(['familia']) }),
+  terapeuta: Object.freeze({ nombre: 'Terapeuta', roles: Object.freeze(['administrador', 'terapeuta']), descripcion: 'Inscribe a los niños, prepara y dirige las sesiones, y revisa los datos y los modelos.' }),
+  familia: Object.freeze({ nombre: 'Familia', roles: Object.freeze(['familia']), descripcion: 'Ve cuándo trabajó su niño y lo que el terapeuta le comparte. Nada más de la tableta.' }),
 });
 
 // Rutas que puede abrir la familia. Todo lo demás la devuelve a #familia (y queda en la auditoría).

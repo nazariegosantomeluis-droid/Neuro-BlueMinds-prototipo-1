@@ -56,7 +56,7 @@ async def recargar(pg, pin):
 async def estado_inicio(pg):
     # Pasar por otra ruta obliga a dibujar el inicio de nuevo (misma dirección = sin cambio de ruta).
     await pg.goto(BASE + 'index.html#creditos'); await pg.wait_for_timeout(300)
-    await pg.goto(BASE + 'index.html#inicio'); await pg.wait_for_timeout(900)
+    await pg.goto(BASE + 'index.html#inicio?ir=nueva-sesion'); await pg.wait_for_timeout(900)
     await pg.evaluate("document.querySelectorAll('#inicio details').forEach(d => { d.open = true; })")
     return await pg.evaluate("""() => { const b = document.querySelector('#inicio [type=submit]');
       return { boton_desactivado: b ? b.disabled : null, aviso: document.querySelector('[data-pantalla-nino-bloqueada]')?.textContent.trim().replace(/\\s+/g,' ') || null,
@@ -64,7 +64,7 @@ async def estado_inicio(pg):
 
 async def forzar_inicio(pg, actividad='ACT-01'):
     """Intento de saltarse la compuerta: quitar el «disabled» y enviar el formulario a mano."""
-    await pg.goto(BASE + 'index.html#inicio'); await pg.wait_for_timeout(900)
+    await pg.goto(BASE + 'index.html#inicio?ir=nueva-sesion'); await pg.wait_for_timeout(900)
     await pg.evaluate("document.querySelectorAll('#inicio details').forEach(d => { d.open = true; })")
     await pg.check(f'#inicio [name=actividad][value={actividad}]', force=True); await pg.wait_for_timeout(300)
     await pg.select_option('#inicio select[name=participante]', 'DEMO'); await pg.fill('#inicio input[name=ensayos]', '3')

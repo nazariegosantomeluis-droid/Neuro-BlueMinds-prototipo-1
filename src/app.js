@@ -560,7 +560,7 @@ function irA(id) {
   const destino = app.querySelector(`[data-ir="${CSS.escape(id)}"]`);
   if (!destino) return;
   destino.scrollIntoView({ block: 'start', behavior: document.documentElement.dataset.movimiento === 'reducido' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  const h = destino.querySelector('h2');
+  const h = destino.querySelector('h1, h2');
   if (h) {
     h.tabIndex = -1;
     h.focus({ preventScroll: true });
@@ -747,7 +747,7 @@ function route() {
     const params = new URLSearchParams(query);
     const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
-    renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio'; }, descargar: (nombre, texto, tipo = 'application/json') => download(nombre, texto, tipo), servicio: state.redactorServicio, leerRedactor: () => leerRedactor(almacen.storage), cabeceraNino: (vista) => cabeceraDelNino(nino, 'aprendizaje', vista) });
+    renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio?ir=nueva-sesion'; }, descargar: (nombre, texto, tipo = 'application/json') => download(nombre, texto, tipo), servicio: state.redactorServicio, leerRedactor: () => leerRedactor(almacen.storage), cabeceraNino: (vista) => cabeceraDelNino(nino, 'aprendizaje', vista) });
   } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null, resumenLongitudinal: enEstudio() ? null : async (nino, historial) => resumenLongitudinal({ historial, fichas: state.fichas, mapa: await cargarMapaHabilidades(), nino, storage: almacen.storage, estudio: enEstudio() }), cabeceraNino: (nino) => cabeceraDelNino(nino, 'panel'), decisiones: (codigo) => leerAprendizaje(almacen.storage, codigo).decisiones });
   else if (ruta === 'biblioteca') renderBiblioteca(app, { modo: modoActual(), fichas: state.fichas, pausa: state.pausa, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params: new URLSearchParams(query), asistente: state.redactorServicio ? asistenteBiblioteca : null });
   else if (ruta === 'prototipo') renderPrototipo(app, { modo: modoActual(), storage: almacen.storage, auditar, params: new URLSearchParams(query), motivoPantallaNino: () => (aptitudNino().apta ? null : aptitudNino().mensaje), pantallaNino: pantallaNinoBloqueada });
@@ -767,7 +767,7 @@ function route() {
       ahora: () => Date.now(),
       preparar: (campos) => {
         state.form = { ...state.form, ...campos, experto: '' };
-        location.hash = '#inicio';
+        location.hash = '#inicio?ir=nueva-sesion';
       },
     });
   else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), codigosNinos: ninos.rows().map((n) => n.codigo), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion'), fichaDispositivo: () => leerEntorno({ version: VERSION_APP, modelo: state.modelo, sistema: state.sistema, cmPx: cm.saved() ?? cm.estimated(), calibrada: aptitudNino().calibracion.estado === 'valida', aptitud: aptitudNino(), persistente: state.persistente ?? null, manual: leerManual(prefs.get('nbm.ficha', '')) }), fichaManual: { leer: () => leerManual(prefs.get('nbm.ficha', '')), guardar: (d) => prefs.set('nbm.ficha', JSON.stringify(d)) } });
@@ -798,8 +798,10 @@ function route() {
     // DISP-18: «Iniciar con un niño» desde Actividades llega con la actividad ya elegida.
     const pedida = new URLSearchParams(query).get('actividad');
     if (pedida && state.fichas[pedida] && !state.session) state.form = { ...state.form, actividad: pedida };
-    renderInicio();
     irInicio = new URLSearchParams(query).get('ir');
+    // Rediseño R2: «Nueva sesión» es su propia vista; los demás saltos (datos, escenarios) van al centro.
+    vistaInicio = irInicio === 'nueva-sesion' ? 'sesion' : 'centro';
+    renderInicio();
   }
   scrollTo(0, 0);
   if (rutaAnterior !== null && ruta !== rutaAnterior) enfocarTitulo();
@@ -815,11 +817,14 @@ function route() {
 const avisoSinRevision = (ficha) => (!revisadaClinicamente(ficha) ? AVISO_SIN_REVISION : '');
 
 // La pantalla de inicio se dibuja en inicio.js; aquí está lo que necesita de la aplicación.
+// vistaInicio: 'centro' (#inicio) o 'sesion' (#inicio?ir=nueva-sesion). Los avisos de start() la conservan.
+let vistaInicio = 'centro';
 const renderInicio = (msg = '') =>
   dibujarInicio(
     app,
     {
       state,
+      vista: vistaInicio,
       volumen,
       calibrada: aptitudNino().calibracion.estado === 'valida',
       aptitud: aptitudNino(),

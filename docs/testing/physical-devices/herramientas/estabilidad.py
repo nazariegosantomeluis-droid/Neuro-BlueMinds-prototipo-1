@@ -88,7 +88,7 @@ async def sin_conexion(p, b, disp):
     # Una sesión corta de demostración sin red.
     a['r'] = 'offline:sesion'
     sesion = None
-    await pg.goto(BASE + 'index.html#inicio'); await pg.wait_for_timeout(1500)
+    await pg.goto(BASE + 'index.html#inicio?ir=nueva-sesion'); await pg.wait_for_timeout(1500)
     if await pg.locator('#inicio [type=submit]').count():
         await pg.check('#inicio [name=actividad][value=ACT-01]', force=True); await pg.wait_for_timeout(300)
         await pg.select_option('#inicio select[name=participante]', 'DEMO'); await pg.fill('#inicio input[name=ensayos]', '2')
@@ -150,7 +150,7 @@ async def interrupcion(p, b, disp):
     antes = await pg.evaluate("document.querySelectorAll('.sesion-tarjeta, [data-sesion]').length")
     await pg.goto(BASE + 'index.html#sesiones'); await pg.wait_for_timeout(800)
     n_antes = await pg.locator('main h2, .nb-panel h2, article h3').count()
-    await pg.goto(BASE + 'index.html#inicio'); await pg.wait_for_selector('#inicio [type=submit]')
+    await pg.goto(BASE + 'index.html#inicio?ir=nueva-sesion'); await pg.wait_for_selector('#inicio [type=submit]')
     await pg.check('#inicio [name=actividad][value=ACT-01]', force=True); await pg.wait_for_timeout(300)
     await pg.select_option('#inicio select[name=participante]', 'DEMO'); await pg.fill('#inicio input[name=ensayos]', '5')
     await pg.click('#inicio [type=submit]')

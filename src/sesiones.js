@@ -1,5 +1,6 @@
 // Página «Sesiones»: las sesiones guardadas en este dispositivo, con el resumen de cada bloque
 // y la descarga de cada sesión. Solo lee el registro; no cambia nada de lo medido.
+import { consultorioHTML, resumenConsultorio } from './consultorio.js';
 import { filasVisibles } from './modo-experto.js';
 import { toCSV, download } from './engine/logger.js';
 import { paraExportar } from './engine/quality.js';
@@ -227,6 +228,7 @@ export function renderSesiones(app, ctx) {
     <div class="adulto medio">
       ${navHTML('sesiones')}
       ${cabeceraHTML({ supra: 'Registro de esta tableta', titulo: 'Sesiones', descripcion: 'Cada sesión con lo que se midió, el apoyo marcado y lo que falta. Nada se envía a ningún servidor.', acciones: '<a class="boton primario" href="#inicio?ir=nueva-sesion">Nueva sesión</a>' })}
+      ${consultorioHTML(resumenConsultorio({ sesiones: sesiones.rows(), ninos: padron, ensayos, ahora: Date.now() }), { fichas: state.fichas })}
       ${pasosHTML([4, 5, 6, 7])}
       <p class="meta sesiones-ayuda">Después de preparar la sesión en el inicio (perfil, objetivo, actividad y adaptaciones), aquí quedan su ejecución, el registro del terapeuta, la revisión y el cierre.</p>
       <div class="inicio-columnas">

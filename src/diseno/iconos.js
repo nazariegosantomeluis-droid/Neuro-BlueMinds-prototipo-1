@@ -19,6 +19,12 @@ export const ICONOS = Object.freeze({
   candado: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   cubo: svg('<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12 4 7.5M12 12v9"/>'),
   recurso: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/>'),
+  // Espacios de entrada (rediseño R1): el profesional y la familia.
+  terapeuta: svg('<circle cx="9" cy="7" r="3.2"/><path d="M3.5 20c.6-3.6 2.8-5.6 5.5-5.6 1.4 0 2.6.5 3.6 1.4"/><path d="M14 20v-3.5M17 20v-6M20 20v-8.5"/>'),
+  familia: svg('<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M12 18.5s-3-1.9-3-3.9a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2-3 3.9-3 3.9z"/>'),
+  ayuda: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17v.01"/>'),
+  tiempo: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  calendario: svg('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
 });
 
 export const icono = (nombre) => ICONOS[nombre] ?? '';

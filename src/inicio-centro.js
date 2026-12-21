@@ -40,7 +40,8 @@ export function recientesDe(sesiones = [], { etiqueta = (s) => s.codigo_nino ?? 
 const MARCA_HECHO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export function rutaHTML(ruta) {
   const actual = ruta.pasos.find((p) => p.estado === 'actual');
-  return `<ol class="nb-ruta" aria-label="Ruta: ${actual ? `paso actual, ${esc(actual.nombre)}` : 'todos los pasos hechos'}">${ruta.pasos
+  // tabindex: si los pasos no caben, la ruta se desplaza de lado y debe poder hacerlo el teclado.
+  return `<ol class="nb-ruta" tabindex="0" aria-label="Ruta: ${actual ? `paso actual, ${esc(actual.nombre)}` : 'todos los pasos hechos'}">${ruta.pasos
     .map((p) => `<li data-paso="${esc(p.id)}" data-estado="${p.estado}"${p.estado === 'actual' ? ' aria-current="step"' : ''}><span class="nb-ruta-punto">${p.estado === 'hecho' ? MARCA_HECHO : ''}</span><span class="nb-ruta-nombre">${esc(p.nombre)}${p.estado === 'hecho' ? '<span class="visualmente-oculto"> (hecho)</span>' : ''}</span></li>`)
     .join('')}</ol>`;
 }
@@ -91,6 +92,7 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
       <p class="nb-supra">${entorno === 'revision' ? 'Entorno de revisión · datos ficticios' : 'Centro de orientación'}</p>
       <h1>Inicio</h1>
       <p class="nb-descripcion">Qué hay en esta tableta, qué falta atender y por dónde seguir.</p>
+      <div class="acciones nb-cabecera-acciones" data-centro-acciones><a class="boton primario" href="#inicio?ir=nueva-sesion">${icono('cubo')}Preparar una sesión</a><a class="boton" href="#ninos">${icono('lista')}Niños inscritos</a></div>
     </header>
     <dl class="nb-kpis" data-centro-estado>
       ${estado.map(([k, v]) => `<div class="nb-kpi"><dt class="nb-kpi-etiqueta">${esc(k)}</dt><dd class="nb-kpi-valor">${esc(v)}</dd></div>`).join('')}
