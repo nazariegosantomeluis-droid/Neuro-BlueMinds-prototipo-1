@@ -30,6 +30,16 @@ const FIRMA = `
 // del modo experto. Debajo, la línea que describe la herramienta y el aviso de que no diagnostica,
 // siempre visibles.
 export const LINEA_HERRAMIENTA = 'Herramienta de apoyo y medición para el terapeuta';
+// Calibración: límites del ajuste fino (DISP-21). La regla de 5 cm siempre cabe en la pantalla.
+export const CAL_MIN = 20;
+export const CAL_MAX = 120;
+export const TARJETA_CM = 8.56;
+export const REGLA_CM = 5;
+export function limiteDelAjuste(anchoPx) {
+  const max = Math.floor((anchoPx / (REGLA_CM + 0.2)) * 10) / 10;
+  return Math.max(CAL_MIN, Math.min(CAL_MAX, Number.isFinite(max) ? max : CAL_MAX));
+}
+
 export const AVISO_PROTOTIPO = 'No es una herramienta diagnóstica.';
 let modoVisible = 'prototipo';
 export const fijarModoVisible = (modo) => (modoVisible = NOMBRE_MODO[modo] ? modo : 'prototipo');
@@ -444,11 +454,12 @@ export function renderCalibracion(app, { estimated, saved, preview, save, reset,
         <div class="regla" role="img" aria-label="Regla de 5 centímetros">
           ${[0, 1, 2, 3, 4, 5].map((i) => `<span style="left: calc(var(--cm) * ${i})">${i}</span>`).join('')}
         </div>
-        <div class="cal-tarjeta" role="img" aria-label="Rectángulo del tamaño de una tarjeta estándar, 8,56 por 5,4 centímetros"><span>8,56 cm</span></div>
+        <div class="cal-tarjeta" role="img" aria-label="Rectángulo del tamaño de una tarjeta estándar, 8,56 por 5,4 centímetros (cm)"><span>8,56 cm</span></div>
+        <p class="meta" data-tarjeta-no-cabe hidden>Con este ajuste la tarjeta ya no cabe en la pantalla: compara con la regla de 5 cm (centímetros) de arriba.</p>
         <label>Ajuste fino <input type="range" min="20" max="120" step="0.1" value="${px}" id="cm-ajuste"></label>
         <div class="acciones">
-          <button type="button" data-paso="-0.1" aria-label="Restar 0.1 px por centímetro">− 0.1</button>
-          <button type="button" data-paso="0.1" aria-label="Sumar 0.1 px por centímetro">+ 0.1</button>
+          <button type="button" data-paso="-0.1" aria-label="Restar 0.1 píxeles por centímetro">− 0.1</button>
+          <button type="button" data-paso="0.1" aria-label="Sumar 0.1 píxeles por centímetro">+ 0.1</button>
         </div>
         <p class="meta" id="cm-valor"></p>
         <label class="casilla cal-confirmar"><input type="checkbox" id="cm-confirmo"> Comprobé con una regla o una tarjeta real que la medida coincide</label>
@@ -482,16 +493,32 @@ export function renderCalibracion(app, { estimated, saved, preview, save, reset,
   };
   const show = () => {
     app.querySelector('#cm-valor').textContent =
-      `${px.toFixed(1)} px por centímetro · valor estimado para este dispositivo: ${estimated.toFixed(1)}` + (saved ? ' · hay un valor guardado' : '');
+      `${px.toFixed(1)} px (píxeles) por centímetro · valor estimado para este dispositivo: ${estimated.toFixed(1)}` + (saved ? ' · hay un valor guardado' : '');
+  };
+  // Hallazgo de la revisión (DISP-21): con el ajuste al máximo la tarjeta salía de la pantalla. El
+  // máximo es lo que deja caber la regla de 5 cm; si la tarjeta de 8,56 cm ya no cabe, se oculta y se
+  // dice que se compare con la regla (nunca se compara con algo cortado).
+  const tarjeta = app.querySelector('.cal-tarjeta');
+  const ancho = () => tarjeta.parentElement.clientWidth || globalThis.innerWidth || 800;
+  const ajustarLimites = () => {
+    const max = limiteDelAjuste(ancho());
+    ajuste.max = String(max);
+    const cabe = px * TARJETA_CM <= ancho();
+    tarjeta.hidden = !cabe;
+    app.querySelector('[data-tarjeta-no-cabe]').hidden = cabe;
+    return max;
   };
   const set = (v) => {
     px = Math.min(120, Math.max(20, Math.round(v * 10) / 10));
+    px = Math.min(px, ajustarLimites()); // DISP-21: además, que la regla de 5 cm quepa en esta pantalla
     ajuste.value = px;
     preview(px);
     estado.textContent = '';
     confirmo.checked = false; // cada ajuste nuevo hay que volver a comprobarlo
+    ajustarLimites();
     show();
   };
+  globalThis.addEventListener?.('resize', () => app.contains(ajuste) && set(px));
   ajuste.oninput = () => set(Number(ajuste.value));
   for (const b of app.querySelectorAll('[data-paso]')) b.onclick = () => set(px + Number(b.dataset.paso));
   app.querySelector('#cm-guardar').onclick = () => {
@@ -515,6 +542,7 @@ export function renderCalibracion(app, { estimated, saved, preview, save, reset,
     mostrarAptitud();
     estado.textContent = 'Calibración borrada. La pantalla del niño queda bloqueada hasta calibrar de nuevo.';
   };
+  ajustarLimites();
   show();
   mostrarAptitud();
 }

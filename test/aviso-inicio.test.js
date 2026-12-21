@@ -25,5 +25,7 @@ test('el aviso del inicio va arriba, debajo del título, y recibe el foco', () =
 test('el inicio enseña los dos gestos de la esquina', () => {
   const inicio = leer('src/inicio.js');
   assert.match(inicio, /mantén pulsado casi un segundo el botón de la esquina superior derecha/);
-  assert.match(inicio, /Al final, cuando aparece la pantalla de cierre, toca dos veces ese mismo botón/);
+  // DISP-23: el cierre tiene un botón propio y visible para el adulto.
+  assert.match(inicio, /Al final, cuando aparece la pantalla de cierre, toca dos veces el botón «Para el adulto»/);
+  assert.match(leer('src/app.js'), /class="adulto-fin" id="adulto"/);
 });

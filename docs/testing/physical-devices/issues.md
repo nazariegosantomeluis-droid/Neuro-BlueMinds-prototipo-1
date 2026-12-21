@@ -395,3 +395,53 @@ Etapa 2 (propuesta de rediseño, 15 de diciembre): no abre incidencias. DISP-13 
 - **Qué pasaba:** las pruebas sin conexión y de interrupción no podían iniciar una sesión, porque «Empezar» estaba desactivado. Era la compuerta DISP-07 funcionando.
 - **Corrección:** el arnés declara la tableta como «no móvil», como Chrome en una tableta Android, la calibra como en `compuerta.py` y vuelve al Inicio antes de recargar.
 - **Resultado:** sin conexión abren las 7 pantallas, arranca una sesión con el niño ficticio y la aplicación se recupera al volver la red, con 0 errores. La interrupción sigue pidiendo el PIN y vuelve al Inicio.
+
+## Revisión de Josesito en la plataforma publicada (20 de diciembre de 2026)
+
+Hallazgos del documento «Cositas a revisar», en el entorno de revisión (`revision-v2`). Cada uno marcado «hallazgo de revisión».
+
+### DISP-21 · El ajuste fino de la calibración sacaba la tarjeta de la pantalla (gravedad baja; hallazgo de revisión)
+- **Qué pasaba:** el ajuste llegaba a 120 px (píxeles) por centímetro y el rectángulo de la tarjeta de 8,56 cm crecía fuera del panel.
+- **Corrección:** el ajuste no pasa de lo que deja caber la regla de 5 cm en esa pantalla. Si la tarjeta ya no cabe, se oculta y un aviso pide comparar con la regla, para no comparar nunca con algo cortado. El valor guardado y la prueba de que la calibración no cambia siguen intactos (rango de 20 a 120).
+- **Estado:** corregida (E). Falta comprobarla en la tableta física.
+
+### DISP-22 · La autoprueba rechazaba un reloj que sí cumplía: «mide de 1 ms en 1 ms (el máximo es 1 ms)» (gravedad media; hallazgo de revisión)
+- **Causa raíz:** la resolución del reloj se calcula restando dos lecturas grandes de `performance.now()`. Por redondeo de punto flotante, la resta da 1,0000000002 ms y la comparación «> 1» la rechazaba, aunque en pantalla se leía «1 ms».
+- **Corrección:** tolerancia de una millonésima de milisegundo. Además, los motivos se escriben completos, con cada abreviatura explicada: «ms (milisegundos)», «Hz (hercios)».
+- **Prueba:** `test/autoprueba.test.js` falla con el código anterior.
+- **Estado:** corregida (E). La tableta de Josesito debería pasar la autoprueba al repetirla.
+
+### DISP-23 · Al terminar el bloque no se encontraba cómo salir (gravedad media; hallazgo de revisión)
+- **Qué pasaba:** en la pantalla de cierre, con el pictograma «terminar», el acceso del adulto era un «⋯» tenue en la esquina que había que tocar dos veces.
+- **Corrección:** abajo a la derecha hay un botón con texto: «Para el adulto · tocar 2 veces». Sigue pidiendo dos toques, para que un toque del niño no lo abra. Pasa axe en tema claro y oscuro. El Inicio explica este gesto.
+- **Estado:** corregida (E).
+
+### DISP-24 · La pausa había que mantenerla 2 o 3 s (gravedad media; hallazgo de revisión)
+- **Causa probable:** el botón mide 1,2 cm. El mínimo movimiento del dedo lo sacaba del botón (`pointerleave`) y la cuenta de 0,8 s volvía a empezar.
+- **Corrección:** el botón captura el puntero, así que solo se cancela al soltar o si el sistema cancela el toque. Mientras se mantiene, aparece un anillo: el toque se está contando. La duración sigue en 0,8 s.
+- **Prueba:** en emulación, el menú se abre aunque el dedo se salga del botón. Prueba automática en `test/menu-terapeuta.test.js`.
+- **Estado:** corregida (E). Falta comprobarla con el dedo en la tableta física.
+
+### DISP-25 · «Lo fijé a 10 ejercicios y nunca pararon» (gravedad media; hallazgo de revisión, no reproducido)
+- **Lo que se comprobó:** en emulación, un bloque de ACT-04 con 10 ensayos termina en la pantalla de cierre, y el resumen dice «de 10 ensayos». Los primeros toques son la referencia motora.
+- **Causa más probable:** con un niño inscrito (no con «Demostración»), la sesión sigue el plan fijo de su fase. En la familiarización ese plan es una escalera de **10 ensayos por banda** (B1, B2, B3), más otros bloques: «10» se convierte en 30 o más.
+- **Corrección:**
+  - El plan de la sesión dice el total de ensayos («entre X y Y»).
+  - El menú del terapeuta dice en qué ensayo va el bloque («ensayo 4 de 10»).
+  - El plan explica la referencia motora.
+- **Pendiente:** preguntar a Josesito qué participante eligió, para confirmar la causa.
+
+### DISP-26 · Texto encimado sobre los botones en la ficha de una actividad (gravedad baja; hallazgo de revisión)
+- **Causa raíz:** la regla general `.acciones + .ayuda` subía la ayuda con margen negativo. Ya había causado DISP-17, que se corrigió solo en tres formularios.
+- **Corrección:** ninguna regla sube la ayuda. Una prueba revisa las dos hojas de estilo.
+- **Medido:** la ayuda queda 8 px debajo de los botones (antes, 12 px encima).
+- **Estado:** corregida (E).
+
+### DISP-27 · «Solo en un ejercicio se escucha audio» (gravedad baja; hallazgo de revisión)
+- **Causa:** casi todas las actividades empiezan en la modalidad «V» (solo visual, sin voz), la primera opción. Solo ACT-05 (Sonido e imagen) es siempre con voz. No es una falla del audio: la etiqueta «V · solo visual» no decía que no habla.
+- **Corrección:** las opciones dicen «Sin voz (V, solo visual)» y «Con voz (AV, audiovisual: dice la consigna)», con una ayuda debajo.
+- **Pendiente aparte:** faltan 63 grabaciones de consignas. Mientras falten se usa la voz del navegador.
+- **Estado:** corregida (E).
+
+### Respuesta a la pregunta de la referencia motora
+El círculo que aparece, se toca y cambia de lugar es la referencia motora (RF-03). Corre **una vez por sesión**, no antes de cada actividad. Mide la rapidez del toque para no confundirla con la rapidez de comprensión. En el modo experto de la demostración no se hace.

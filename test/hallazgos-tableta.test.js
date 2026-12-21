@@ -29,8 +29,8 @@ const galeria = (q) => {
 test('DISP-17: la ayuda tras los botones no se encima dentro de un formulario en rejilla', () => {
   const css = leer('src/diseno/sistema.css');
   assert.match(css, /:is\(\.formulario-motor, \[data-generar\], \.ficha-manual\) > \.acciones \+ \.ayuda \{\s*margin-top: 0;/);
-  // La regla general sigue para el flujo normal (no se cambió).
-  assert.match(leer('src/styles.css'), /\.acciones \+ \.ayuda \{\s*margin-top: calc\(-1 \* var\(--esp-3\)\);/);
+  // DISP-26: la regla general ya tampoco sube la ayuda (su margen negativo era la causa de raíz).
+  assert.match(leer('src/styles.css'), /\.acciones \+ \.ayuda \{\s*margin-top: var\(--esp-2\);/);
 });
 
 test('DISP-18: cada actividad se ve como adulto y aparte se inicia con un niño (con compuerta)', () => {
@@ -105,4 +105,15 @@ test('Gráficas y redes: cada tesela pone el título arriba y la descripción de
   assert.equal((perfil.match(/class="nb-tesela nb-tesela-sin-icono"/g) ?? []).length, 3);
   assert.match(perfil, /<strong class="nb-tesela-titulo">Evolución por habilidad<\/strong>/);
   assert.match(leer('src/diseno/sistema.css'), /\.nb-tesela-sin-icono \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+});
+
+// Revisión de Josesito (2026-12-20): DISP-26, la ayuda de la ficha de una actividad se encimaba sobre
+// «Volver a Actividades» e «Iniciar con un niño». Se corrige en el origen: ninguna regla sube la ayuda.
+test('DISP-26: ninguna regla sube la ayuda que va después de los botones', () => {
+  for (const ruta of ['src/styles.css', 'src/diseno/sistema.css']) {
+    const css = readFileSync(new URL(`../${ruta}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of css.matchAll(/([^{}]*\.acciones\s*\+\s*\.ayuda[^{}]*)\{([^}]*)\}/g)) {
+      assert.doesNotMatch(m[2], /margin(-top)?\s*:\s*calc\(-|margin(-top)?\s*:\s*-/, `${ruta}: ${m[1].trim()}`);
+    }
+  }
 });

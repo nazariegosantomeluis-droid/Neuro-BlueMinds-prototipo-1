@@ -80,7 +80,7 @@ import { crearDemo, borrarDemo, hayDemo } from './demo.js';
 import { AVISO_VOZ_GRABADA } from './voz-grabada.js';
 import { PAUSA_SOLO_EXPERTO, pausaGuiadaPermitida } from './pausa-permiso.js';
 import { CLAVE_MODO_EXPERTO, fijarModoExperto, leerModoExperto, modoExpertoActivo } from './modo-experto.js';
-import { crearMenu, ordenRegistro, menuHTML, mantenerPulsado, bloqueoDe } from './menu-terapeuta.js';
+import { progresoDelBloque, crearMenu, ordenRegistro, menuHTML, mantenerPulsado, bloqueoDe } from './menu-terapeuta.js';
 import { AVISO_SIN_REVISION, revisadaClinicamente } from './revision-estado.js';
 import { NINO_KEY, NINO_COLUMNS, DEMO, NINO_DEMO, conHistoria, participante, esNinoDemo } from './ninos.js';
 import { renderNinos, confirmarNino, iconoSVG } from './ninos-pantalla.js';
@@ -1794,6 +1794,8 @@ async function ejecutarBloque({ ficha, banda: bandaDeFicha, modalidad, trials, s
   const env = browserEnv({ framePeriod: periodo, audio });
   const view = pantalla.createView(stage, state.images, { ficha, banda: bandaDeFicha, modalidad });
   let ensayo = 0;
+  // DISP-25: el menú del terapeuta dice cuántos ensayos van y cuántos tiene el bloque.
+  s.progresoBloque = { actividad: ficha.id, nombre: ficha.nombre, banda, total: trials.length };
   // Pausa: la del terapeuta (pulsación prolongada) o la que ofrece la regla con una señal de
   // regulación (aviso). Abre el menú del terapeuta; devuelve 'continuar' o 'terminar'.
   const atenderPausa = async (aviso = '') => {
@@ -2002,6 +2004,7 @@ function abrirMenu(wrap, { s, ficha = null, enReferencia = false, enRutina = fal
             hayCambios: menu.estado.cambios.length > 0,
             bandaFija: Boolean(bloqueoDe('fijar_banda', s.modo ?? null, cfg)),
             uso: usoMs !== null ? minutos(usoMs) : '',
+            progreso: !enReferencia && !enRutina && s.progresoBloque && ensayo ? progresoDelBloque({ ...s.progresoBloque, ensayo }) : '',
             aviso: [aviso, limite ? LIMITE_MSG : ''].filter(Boolean).join(' '),
           })}
           <label for="volumen-pausa">Volumen de la voz <output data-volumen-valor>${volumen()} %</output>
@@ -2129,11 +2132,14 @@ function renderPausa(msg = '') {
 // ---------- Fin de bloque ----------
 
 // Igual para todos los niños, sin importar el desempeño.
+// Hallazgo de la revisión (DISP-23): al terminar el bloque, el acceso del adulto era el «⋯» tenue de la
+// esquina y no se encontraba. Ahora es un botón con texto, abajo; sigue pidiendo dos toques para que un
+// toque del niño no lo abra.
 function renderFin() {
   app.innerHTML = `
     <div class="nino fin">
       <img class="terminar" alt="" src="${PICTO_FIN}">
-      <button type="button" class="esquina" id="adulto" aria-label="Resumen para el adulto: tocar dos veces">${ICONO_ADULTO}</button>
+      <button type="button" class="adulto-fin" id="adulto" aria-label="Para el adulto: tocar dos veces para ver el resumen">${ICONO_ADULTO}<span>Para el adulto · tocar 2 veces</span></button>
     </div>`;
   twoTaps(app.querySelector('#adulto'), renderResumen);
 }

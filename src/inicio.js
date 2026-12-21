@@ -12,7 +12,8 @@ import { DEMO, nombreNino, abreviar } from './ninos.js';
 import { REF_MIN_APARICIONES, REF_MAX_APARICIONES } from './engine/referencia.js';
 import { pasosHTML } from './inicio-centro.js';
 
-export const MODALIDADES = { V: 'V · solo visual', AV: 'AV · visual con voz' };
+// DISP-27: «V» y «AV» sin explicar hacían pensar que el audio fallaba. La etiqueta dice primero si habla.
+export const MODALIDADES = { V: 'Sin voz (V, solo visual)', AV: 'Con voz (AV, audiovisual: dice la consigna)' };
 
 // Un bloque armado por composición (ACT-07) tiene tantos ensayos como sus secuencias. Una banda
 // puede fijar su propio máximo (ACT-12 y ACT-13: el largo de sus programas).
@@ -140,7 +141,7 @@ function bloqueHTML(ficha, f, volumen) {
     <fieldset class="chips">
       <legend>Modalidad</legend>
       ${ficha.modalidades.map((m) => chipHTML('modalidad', m, MODALIDADES[m], m === modalidad)).join('')}
-      ${ficha.modalidades.length === 1 ? `<p class="ayuda">${NOTA_MODALIDAD[ficha.modalidades[0]]}</p>` : ''}
+      ${ficha.modalidades.length === 1 ? `<p class="ayuda">${NOTA_MODALIDAD[ficha.modalidades[0]]}</p>` : '<p class="ayuda" data-ayuda-modalidad>Con «Sin voz» la actividad no habla: la consigna solo se ve. Elige «Con voz» para que también se escuche.</p>'}
     </fieldset>
     <label id="campo-volumen" for="volumen-inicio" ${modalidad === 'AV' ? '' : 'hidden'}>Volumen de la voz <output data-volumen-valor>${volumen} %</output>
       <input type="range" id="volumen-inicio" min="0" max="100" value="${volumen}" data-volumen>
@@ -317,7 +318,7 @@ export function renderInicio(app, ctx, msg = '') {
             : ''
         }
         <p class="mensaje" role="alert"></p>
-        ${lista ? '<p class="ayuda">Durante la sesión, para pausar o terminar, mantén pulsado casi un segundo el botón de la esquina superior derecha: se abre el menú del terapeuta. Al final, cuando aparece la pantalla de cierre, toca dos veces ese mismo botón para ver el resumen y llenar los registros.</p>' : ''}
+        ${lista ? '<p class="ayuda">Durante la sesión, para pausar o terminar, mantén pulsado casi un segundo el botón de la esquina superior derecha: aparece un anillo alrededor del botón y, al cumplirse el segundo, se abre el menú del terapeuta, donde ves cuántos ensayos van. Al final, cuando aparece la pantalla de cierre, toca dos veces el botón «Para el adulto», abajo a la derecha, para ver el resumen y llenar los registros.</p>' : ''}
         <div class="barra-empezar">
           <p class="barra-resumen">
             <strong>${lista ? `${esc(ficha.id)} · ${esc(ficha.nombre)}` : 'Elige una actividad'}</strong>

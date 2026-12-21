@@ -126,10 +126,18 @@ const EN_CURSO = {
 // bloque». aviso: el de los 15 minutos, si ya se llegó (INV-8).
 // bandaFija: modo con dificultad fija (INV-7). Entonces no se ofrecen controles que nunca funcionarían
 // (revisión integral, USA-01).
-export function menuHTML({ donde = 'bloque', bandas = [], banda = null, adaptacion = false, hayCambios = false, uso = '', aviso = '', bandaFija = false }) {
+// DISP-25: cuántos ensayos van del bloque en curso. El ensayo en que se pausó queda como interrumpido y
+// al reanudar sigue el siguiente; por eso se dice «van» y no «faltan» exactos.
+export function progresoDelBloque({ actividad, nombre = '', banda = '', ensayo, total }) {
+  if (!(ensayo > 0) || !(total > 0)) return '';
+  return `${actividad}${nombre ? ` ${nombre}` : ''}${banda ? `, banda ${banda}` : ''}: ensayo ${Math.min(ensayo, total)} de ${total}`;
+}
+
+export function menuHTML({ donde = 'bloque', bandas = [], banda = null, adaptacion = false, hayCambios = false, uso = '', aviso = '', bandaFija = false, progreso = '' }) {
   return `
     <div class="menu-terapeuta">
       <p class="meta">Sesión en pausa${uso ? ` · ${esc(uso)} de uso` : ''}. ${EN_CURSO[donde]}</p>
+      ${progreso ? `<p class="menu-progreso" data-menu-progreso><strong>${esc(progreso)}</strong></p>` : ''}
       ${aviso ? `<p class="aviso" role="alert">${esc(aviso)}</p>` : ''}
       <div class="acciones"><button type="button" class="primario" data-menu="continuar">Reanudar</button>
         <button type="button" data-menu="episodio">Marcar episodio de desregulación</button></div>
@@ -159,6 +167,10 @@ export function menuHTML({ donde = 'bloque', bandas = [], banda = null, adaptaci
 }
 
 // Pulsación prolongada: la acción ocurre si el dedo se queda PULSACION_MS sobre el botón.
+// Hallazgo de la revisión (DISP-24): en la tableta había que mantener 2 o 3 s. Con un botón de 1,2 cm,
+// el mínimo movimiento del dedo lo sacaba del botón («pointerleave») y la cuenta volvía a empezar. Ahora
+// el botón captura el puntero: solo se cancela al soltar o si el sistema cancela el toque. Mientras se
+// mantiene, la clase «pulsando» muestra un anillo alrededor del botón: el toque se está contando.
 export function mantenerPulsado(boton, accion, ms = PULSACION_MS) {
   let t = null;
   const cancelar = () => {
@@ -169,11 +181,17 @@ export function mantenerPulsado(boton, accion, ms = PULSACION_MS) {
   boton.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
+    try {
+      if (e.pointerId !== undefined) boton.setPointerCapture?.(e.pointerId);
+    } catch {
+      // sin captura, sigue funcionando como antes
+    }
     boton.classList.add('pulsando');
     t = setTimeout(() => {
       cancelar();
       accion();
     }, ms);
   });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) boton.addEventListener(ev, cancelar);
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) boton.addEventListener(ev, cancelar);
+  boton.addEventListener('contextmenu', (e) => e.preventDefault());
 }

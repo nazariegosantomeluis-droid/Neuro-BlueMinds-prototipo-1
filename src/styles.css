@@ -699,9 +699,11 @@ button:disabled {
   border-top: 1px solid var(--borde);
 }
 
-/* Indicación junto al botón principal (por ejemplo, cómo pausar). */
+/* Indicación junto al botón principal (por ejemplo, cómo pausar). Hallazgo de la revisión (DISP-26):
+   el margen negativo de antes encimaba la ayuda sobre los botones cuando estos no tenían margen debajo
+   (ficha de una actividad; antes, DISP-17 en tres formularios). Ahora nunca sube: va justo debajo. */
 .acciones + .ayuda {
-  margin-top: calc(-1 * var(--esp-3));
+  margin-top: var(--esp-2);
 }
 
 .sesion-actual {
@@ -1570,6 +1572,30 @@ details.panel > summary + * {
 .esquina svg {
   width: 55%;
   height: 55%;
+}
+
+/* Cierre del bloque (DISP-23): el acceso del adulto se ve y dice qué hacer. Sin animación. */
+.adulto-fin {
+  position: absolute;
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 2px solid var(--control);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--marco); /* texto con contraste AA sobre el fondo del niño; el borde sigue tenue */
+  font: 600 1rem/1.2 var(--fuente-texto, system-ui);
+}
+.adulto-fin svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.adulto-fin.armado {
+  box-shadow: 0 0 0 3px var(--control);
 }
 
 .esquina.armado {
@@ -2500,6 +2526,23 @@ form.sesion-nino [aria-labelledby='grupo-bloque'],
 .esquina.pulsando {
   opacity: 1;
   box-shadow: 0 0 0 3px var(--control);
+}
+/* DISP-24: mientras el adulto mantiene el dedo, aparece un anillo alrededor del botón (RNF-05: 200 ms);
+   el menú se abre al completar la pulsación. Solo ocurre con el dedo del adulto encima. */
+.esquina::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid var(--control);
+  transform: scale(0.4);
+  opacity: 0;
+  pointer-events: none;
+}
+.esquina.pulsando::after {
+  transform: scale(1);
+  opacity: 1;
+  transition: transform 200ms ease-out, opacity 200ms ease-out;
 }
 
 .menu-terapeuta .chips {

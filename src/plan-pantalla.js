@@ -6,9 +6,27 @@ import { planDeSesion, bloqueFase2 } from './fases.js';
 import { modoDe } from './ninos.js';
 
 export const NOMBRE_MODO = { familiarizacion: 'Familiarización', fase1: 'Fase 1: medición estable', fase2: 'Fase 2: comparación de modalidades', fase3: 'Fase 3: uso con apoyo', cierre: 'Cierre' };
-const MODALIDAD = { V: 'visual (V)', AV: 'con voz (AV)', mixta: 'V y AV mezcladas' };
+const MODALIDAD = { V: 'sin voz (V)', AV: 'con voz (AV)', mixta: 'con voz y sin voz mezcladas (AV y V)' };
 
 // historial: modalidades que abrieron las sesiones de fase 2 anteriores del niño.
+// DISP-25: cuántos ensayos tiene la sesión. La escalera se detiene en la primera banda no aprobada, así
+// que su máximo es el número de bandas por los ensayos de cada una.
+export function totalDeEnsayos(bloques) {
+  let fijos = 0;
+  let maximo = 0;
+  for (const b of bloques) {
+    if (b.tipo === 'escalera') maximo += b.bandas.length * b.ensayosPorBanda;
+    else fijos += b.ensayos ?? 0;
+  }
+  return { fijos, maximo };
+}
+const totalTexto = (bloques) => {
+  const { fijos, maximo } = totalDeEnsayos(bloques);
+  if (!maximo) return `${fijos} ensayos`;
+  const minimo = bloques.filter((b) => b.tipo === 'escalera').reduce((x, b) => x + b.ensayosPorBanda, 0); // cada escalera hace al menos su primera banda
+  return `entre ${fijos + minimo} y ${fijos + maximo} ensayos (la escalera se detiene en la primera banda no aprobada)`;
+};
+
 export function planNinoHTML({ nino, config, fichas, historial = [], temas = null, tema = TEMA_GENERAL }) {
   const modo = modoDe(nino);
   const fase2 = modo === 'fase2' ? { version: fichas[config.fase2.actividad]?.fase2?.version ?? 'protocolo', numero: historial.length + 1, primera: 'V' } : null;
@@ -32,10 +50,11 @@ export function planNinoHTML({ nino, config, fichas, historial = [], temas = nul
     <div class="plan-nino-cuerpo">
       <p><strong>Sesión completa</strong> · ${esc(NOMBRE_MODO[modo])}</p>
       <ol class="plan-pasos">
-        <li>Rutina de inicio y referencia motora</li>
+        <li>Rutina de inicio y referencia motora: un círculo aparece y el niño lo toca, una vez por sesión. Mide la rapidez del toque para no confundirla con la rapidez de comprensión.</li>
         ${bloques.map((b) => `<li>${linea(b)}</li>`).join('')}
         <li>Rutina de cierre y registros del terapeuta</li>
       </ol>
+      <p class="plan-total" data-plan-total><strong>En total: ${totalTexto(bloques)}.</strong> Durante la sesión, el menú del terapeuta dice en qué ensayo va cada bloque.</p>
       ${notaFase2}
       ${
         config.modos[modo]?.escalera

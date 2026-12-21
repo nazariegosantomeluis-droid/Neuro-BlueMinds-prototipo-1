@@ -128,3 +128,37 @@ test('modo con dificultad fija: sin controles de banda ni de adaptación, con un
   const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
   assert.match(app, /bandaFija: Boolean\(bloqueoDe\('fijar_banda', s\.modo \?\? null, cfg\)\),/);
 });
+
+test('DISP-24: un pequeño movimiento del dedo no cancela la pulsación; soltar sí', async () => {
+  const eventos = {};
+  let capturado = null;
+  const boton = { classList: { add() {}, remove() {} }, addEventListener: (ev, fn) => (eventos[ev] = fn), setPointerCapture: (id) => (capturado = id) };
+  let abierto = 0;
+  mantenerPulsado(boton, () => abierto++, 30);
+  const ev = { preventDefault() {}, stopPropagation() {}, pointerId: 7 };
+  eventos.pointerdown(ev);
+  assert.equal(capturado, 7, 'el botón captura el puntero');
+  assert.equal(eventos.pointerleave, undefined, 'salir del botón ya no cancela');
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(abierto, 1);
+  eventos.pointerdown(ev);
+  eventos.pointercancel(ev);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(abierto, 1, 'si el sistema cancela el toque, no se abre');
+});
+
+test('DISP-25: el menú dice en qué ensayo del bloque va la sesión', async () => {
+  const { progresoDelBloque, menuHTML } = await import('../src/menu-terapeuta.js');
+  const p = progresoDelBloque({ actividad: 'ACT-04', nombre: 'Oración', banda: 'B1', ensayo: 4, total: 10 });
+  assert.equal(p, 'ACT-04 Oración, banda B1: ensayo 4 de 10');
+  assert.equal(progresoDelBloque({ actividad: 'ACT-04', ensayo: 0, total: 10 }), '');
+  assert.equal(progresoDelBloque({ actividad: 'ACT-04', ensayo: 12, total: 10 }), 'ACT-04: ensayo 10 de 10');
+  assert.match(menuHTML({ progreso: p }), /data-menu-progreso><strong>ACT-04 Oración, banda B1: ensayo 4 de 10/);
+  assert.doesNotMatch(menuHTML({}), /data-menu-progreso/);
+});
+
+test('DISP-25: el plan de la sesión dice cuántos ensayos tiene en total', async () => {
+  const { totalDeEnsayos } = await import('../src/plan-pantalla.js');
+  assert.deepEqual(totalDeEnsayos([{ tipo: 'escalera', bandas: ['B1', 'B2', 'B3'], ensayosPorBanda: 10 }, { tipo: 'bloque', ensayos: 20 }]), { fijos: 20, maximo: 30 });
+  assert.deepEqual(totalDeEnsayos([{ tipo: 'bloque', ensayos: 12 }, { tipo: 'bloque', ensayos: 8 }]), { fijos: 20, maximo: 0 });
+});

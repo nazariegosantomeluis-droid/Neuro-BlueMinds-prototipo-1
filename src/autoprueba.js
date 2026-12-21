@@ -20,6 +20,7 @@ export const VERSION_AUTOPRUEBA = '0.1.0';
 export const AUTOPRUEBA_KEY = 'neuro-blueminds.autoprueba';
 export const DURACION_MS = 3000;
 export const CRITERIOS = { perdidosMax: 0.02, periodoMaxMs: PERIODO_MAX_MS, relojMaxMs: 1 };
+export const TOLERANCIA_RELOJ_MS = 1e-6;
 // Indicadores que dependen de los tiempos.
 export const INDICADORES_DE_TIEMPO = ['A2', 'A3', 'A6', 'A7'];
 
@@ -43,9 +44,12 @@ export function evaluarAutoprueba({ marcas, resolucionMs, audioMs = null }) {
   const perdidos = pasos.reduce((s, k) => s + (k - 1), 0);
   const cuadros = pasos.reduce((s, k) => s + k, 0);
   const proporcion = perdidos / cuadros;
-  if (periodo > CRITERIOS.periodoMaxMs) motivos.push(`la pantalla dibuja a ${Math.round(1000 / periodo)} Hz (menos de ${Math.round(1000 / CRITERIOS.periodoMaxMs)} Hz)`);
-  if (proporcion >= CRITERIOS.perdidosMax) motivos.push(`perdió ${(100 * proporcion).toFixed(1)} % de los cuadros (el máximo es ${100 * CRITERIOS.perdidosMax} %)`);
-  if (!(resolucionMs > 0) || resolucionMs > CRITERIOS.relojMaxMs) motivos.push(`el reloj del navegador mide de ${r(resolucionMs, 3) ?? '—'} ms en ${r(resolucionMs, 3) ?? '—'} ms (el máximo es ${CRITERIOS.relojMaxMs} ms)`);
+  if (periodo > CRITERIOS.periodoMaxMs) motivos.push(`la pantalla se redibuja ${Math.round(1000 / periodo)} veces por segundo (${Math.round(1000 / periodo)} Hz, hercios); hacen falta al menos ${Math.round(1000 / CRITERIOS.periodoMaxMs)}`);
+  if (proporcion >= CRITERIOS.perdidosMax) motivos.push(`perdió el ${(100 * proporcion).toFixed(1)} % de los cuadros de la pantalla, los que no alcanzó a dibujar a tiempo (el máximo es ${100 * CRITERIOS.perdidosMax} %)`);
+  // Hallazgo de la revisión (DISP-22): restar dos lecturas grandes del reloj da, por redondeo de punto
+  // flotante, 1,0000000002 ms aunque el reloj mida exactamente de 1 en 1 ms; se rechazaba un reloj
+  // que cumple. La tolerancia es de una millonésima de milisegundo.
+  if (!(resolucionMs > 0) || resolucionMs > CRITERIOS.relojMaxMs + TOLERANCIA_RELOJ_MS) motivos.push(`el reloj del navegador mide en pasos de ${r(resolucionMs, 3) ?? '—'} ms (milisegundos); para medir tiempos de respuesta hace falta que mida en pasos de ${CRITERIOS.relojMaxMs} ms o menos`);
   return {
     apta: !motivos.length,
     motivos,

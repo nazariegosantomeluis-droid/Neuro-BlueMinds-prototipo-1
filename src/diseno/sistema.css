@@ -1081,8 +1081,8 @@ html[data-contraste='alto'] .adulto a {
   }
 }
 
-/* Fase 4 (DISP-17): «.acciones + .ayuda» sube la ayuda con un margen negativo pensado para el flujo
-   normal. Dentro de un formulario en rejilla (con gap) ese margen la encimaba sobre los botones. */
+/* Fase 4 (DISP-17): dentro de un formulario en rejilla (con gap) la ayuda no necesita margen propio.
+   Desde DISP-26 la regla general ya no sube la ayuda, así que nada se encima en ningún caso. */
 :is(.formulario-motor, [data-generar], .ficha-manual) > .acciones + .ayuda {
   margin-top: 0;
 }

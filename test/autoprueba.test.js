@@ -84,3 +84,18 @@ test('el panel no compara los tiempos de una sesión en otra tableta con su lín
   const cmp = (html) => [...html.matchAll(/data-plantilla="(CMP-\d+)"/g)].length;
   assert.ok(cmp(b) <= cmp(a));
 });
+
+test('DISP-22: un reloj que mide exactamente de 1 en 1 ms pasa aunque la resta dé 1,0000000002', async () => {
+  const { evaluarAutoprueba, resolucionDelReloj } = await import('../src/autoprueba.js');
+  const marcas = Array.from({ length: 181 }, (_, i) => i * 16.667);
+  assert.equal(evaluarAutoprueba({ marcas, resolucionMs: 1.0000000002 }).apta, true);
+  assert.equal(evaluarAutoprueba({ marcas, resolucionMs: 1 }).apta, true);
+  assert.equal(evaluarAutoprueba({ marcas, resolucionMs: 1.01 }).apta, false, 'un reloj más grueso sigue sin pasar');
+  // Lecturas reales de un reloj de 1 ms con valores grandes: la resta no es exactamente 1.
+  let t = 123456789.1;
+  const lecturas = () => (t += 0.5, Math.floor(t * 1) / 1 + 0.1);
+  assert.equal(evaluarAutoprueba({ marcas, resolucionMs: resolucionDelReloj(lecturas, 200) }).apta, true);
+  const motivo = evaluarAutoprueba({ marcas, resolucionMs: 2 }).motivos[0];
+  assert.match(motivo, /ms \(milisegundos\)/, 'la abreviatura se explica');
+  assert.doesNotMatch(motivo, /mide de .* en .* ms/);
+});
