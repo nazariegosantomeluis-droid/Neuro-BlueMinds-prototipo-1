@@ -32,7 +32,15 @@ export function fuentesDe({ analisis, mapa, guardado, fichas, biblioteca, codigo
   };
 }
 
-export function asistenteHTML({ analisis, guardado, storage, codigo, modo, servicio, redactor, biblioteca }) {
+// Rediseño R7: las diez tareas (sin quitar ni añadir ninguna) en tres grupos por lo que busca el
+// terapeuta. Las demás pantallas abren la tarea indicada (vista=asistente&tarea=…).
+export const GRUPOS_TAREAS = Object.freeze([
+  ['Entender los datos', 'Explicaciones y resúmenes de lo que ya registró la tableta.', ['explicar_recomendacion', 'resumir_sesiones', 'interpretar_patrones', 'informe_longitudinal']],
+  ['Planear', 'Borradores para decidir el siguiente paso con el niño.', ['proponer_actividades', 'plan_educativo', 'oportunidades_generalizacion']],
+  ['Preparar materiales', 'Variantes, consignas y apoyos; no usan datos del niño.', ['variantes', 'adaptar_instrucciones', 'apoyos_visuales']],
+]);
+
+export function asistenteHTML({ analisis, guardado, storage, codigo, modo, servicio, redactor, biblioteca, pedida = null, recomendacion = null }) {
   const consentido = consentimientoIA(storage, codigo);
   const recs = [...analisis.recomendaciones, ...(analisis.oportunidades?.alternativas ?? [])];
   const protos = (biblioteca?.prototipos?.actividades ?? []).filter((a) => a.tipo !== 'registro');
@@ -47,20 +55,25 @@ export function asistenteHTML({ analisis, guardado, storage, codigo, modo, servi
     <div class="nb-compuerta"><strong>Consentimiento</strong><span>${consentido ? `Registrado el ${new Date(consentido.fecha).toLocaleDateString('es-MX')}. ` : 'Las tareas que usan datos del niño necesitan que registres que informaste a la familia y que aceptó. '}Las tareas de actividades (variantes, instrucciones, apoyos) no usan datos del niño. Antes de activar un proveedor externo, revisa los requisitos legales y el contrato (docs/privacy/data-governance.md).</span>
       <div class="acciones"><button type="button" data-consentimiento="${consentido ? '0' : '1'}">${consentido ? 'Retirar el consentimiento' : 'Registrar el consentimiento de la familia'}</button></div></div>
     <form class="formulario-motor asistente-seleccion" data-seleccion>
-      <label class="campo">Recomendación (para «Explicar»)<select name="recomendacion">${recs.map((x) => `<option value="${esc(x.id)}">${esc(x.que.slice(0, 90))}</option>`).join('')}</select></label>
+      <label class="campo">Recomendación (para «Explicar»)<select name="recomendacion">${recs.map((x) => `<option value="${esc(x.id)}"${x.id === recomendacion ? ' selected' : ''}>${esc(x.que.slice(0, 90))}</option>`).join('')}</select></label>
       <label class="campo">Actividad (para variantes, instrucciones y apoyos)<select name="actividad">${protos.map((a) => `<option value="${esc(a.id)}">${esc(a.id)} ${esc(a.nombre)}</option>`).join('')}</select></label>
       <label class="campo">Categoría de pictogramas (opcional)<input name="categoria" maxlength="60" placeholder="Alimentos"></label>
     </form>
-    <ul class="asistente-tareas">${Object.entries(TAREAS_EDUCATIVAS)
-      .map(([k, t]) => {
-        const d = disponibilidad(k, { modo, servicio, local: redactor, storage, codigo });
-        return `<li class="nb-panel" data-tarea="${k}"><h3>${esc(t.titulo)}</h3><p class="meta">${t.usaNino ? 'Usa datos del niño (sin identificadores)' : 'No usa datos del niño'}${t.local ? ' · tiene versión local sin IA' : ''}</p>
+    ${GRUPOS_TAREAS.map(
+      ([grupo, descripcion, claves]) => `<details class="nb-acordeon asistente-grupo" data-grupo-tareas${claves.includes(pedida) || (!pedida && grupo === GRUPOS_TAREAS[0][0]) ? ' open' : ''}>
+      <summary>${esc(grupo)} <span class="meta">(${claves.length})</span></summary>
+      <div class="nb-acordeon-cuerpo"><p class="meta">${esc(descripcion)}</p><ul class="asistente-tareas">${claves
+        .map((k) => {
+          const t = TAREAS_EDUCATIVAS[k];
+          const d = disponibilidad(k, { modo, servicio, local: redactor, storage, codigo });
+          return `<li class="nb-panel" data-tarea="${k}"${k === pedida ? ' data-tarea-pedida' : ''}><h3>${esc(t.titulo)}</h3><p class="meta">${t.usaNino ? 'Usa datos del niño (sin identificadores)' : 'No usa datos del niño'}${t.local ? ' · tiene versión local sin IA' : ''}</p>
           <div class="acciones"><button type="button" class="primario" data-pedir="${k}"${d.si ? '' : ' disabled'}>${icono('ia')} Pedir al asistente</button>${t.local ? `<button type="button" data-local="${k}">Versión local (sin IA)</button>` : ''}</div>
           ${d.si ? '' : `<p class="ayuda">${esc(d.motivo)}</p>`}
           <details data-previa="${k}"><summary>Ver lo que se enviaría</summary><pre></pre></details>
           <div class="asistente-resultado" data-resultado="${k}" aria-live="polite"></div></li>`;
-      })
-      .join('')}</ul>
+        })
+        .join('')}</ul></div></details>`,
+    ).join('')}
     <details class="nb-panel"><summary>Registro de tareas (sin contenido)</summary>${usos.length ? `<ul>${usos.map((u) => `<li>${new Date(u.fecha).toLocaleString('es-MX')} · ${esc(TAREAS_EDUCATIVAS[u.tarea]?.titulo ?? u.tarea)} · ${u.modo === 'ia' ? (u.simulado ? 'SIMULADA' : `IA${u.proveedor ? ` (${esc(u.proveedor)})` : ''}`) : 'local'}${u.traza?.modelo ? ` · ${esc(u.traza.modelo)}` : ''}${u.traza?.version_prompt ? ` · prompt ${esc(u.traza.version_prompt)}` : ''}${u.traza?.tokens_entrada?.valor ? ` · ${esc(String(u.traza.tokens_entrada.valor))}+${esc(String(u.traza.tokens_salida?.valor ?? '?'))} tokens (${esc(u.traza.tokens_entrada.origen ?? '')})` : ''}${u.revision ? ` · revisión: ${esc(u.revision)}` : ''} · ${u.ok ? 'correcta' : `sin resultado${u.estado ? ` (${esc(String(u.estado))})` : ''}`}${u.bytes ? ` · ${u.bytes} bytes` : ''}</li>`).join('')}</ul>` : '<p>Sin tareas todavía.</p>'}</details>`;
 }
 
@@ -77,6 +90,14 @@ export function resultadoHTML(res) {
 }
 
 export function enlazarAsistente(app, ctx) {
+  // Rediseño R7: si se llegó desde otra pantalla con una tarea elegida, se lleva ahí la vista y el foco.
+  const pedida = app.querySelector('[data-tarea-pedida]');
+  if (pedida) {
+    const h = pedida.querySelector('h3');
+    h.tabIndex = -1;
+    pedida.scrollIntoView({ block: 'start' });
+    h.focus({ preventScroll: true });
+  }
   const sel = () => Object.fromEntries(new FormData(app.querySelector('[data-seleccion]')));
   const fuentes = () => fuentesDe({ ...ctx, seleccion: sel() });
   const opciones = { modo: ctx.modo, servicio: ctx.servicio, local: ctx.redactor, storage: ctx.storage, codigo: ctx.codigo, actividadesValidas: Object.keys(ctx.fichas ?? {}) };

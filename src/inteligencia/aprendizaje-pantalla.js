@@ -419,7 +419,7 @@ export async function renderAprendizaje(app, ctx) {
     habilidades: () => habilidadesHTML(r, mapa, codigo),
     plan: () => planHTML(r, mapa, guardado, ctx.params?.get('habilidad')),
     generalizacion: () => generalizacionHTML(guardado, mapa, act20, gate20),
-    asistente: () => asistenteHTML({ analisis: r, guardado, storage: ctx.storage, codigo, modo: ctx.modo, servicio: ctx.servicio ?? null, redactor, biblioteca }),
+    asistente: () => asistenteHTML({ analisis: r, guardado, storage: ctx.storage, codigo, modo: ctx.modo, servicio: ctx.servicio ?? null, redactor, biblioteca, pedida: ctx.params?.get?.('tarea') ?? null, recomendacion: ctx.params?.get?.('recomendacion') ?? null }),
     contexto: () => contextoHTML(guardado),
     familia: () => paraLaFamiliaHTML(borradorDe(r, guardado, ctx, mapa, codigo), leerResumenCompartido(ctx.storage, codigo)),
     decisiones: () => decisionesHTML(r, guardado),

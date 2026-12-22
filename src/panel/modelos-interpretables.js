@@ -52,7 +52,14 @@ export function rachasSVG(res) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(etiqueta)}">${g.join('')}</svg>`;
 }
 
-export function modelosInterpretablesHTML(historial) {
+// Rediseño R7: atajos al asistente desde donde surge la pregunta (abren la tarea ya elegida).
+export const atajosAsistenteHTML = (codigo) => {
+  if (!codigo) return '';
+  const a = (tarea, texto) => `<a class="boton" href="#aprendizaje?nino=${encodeURIComponent(codigo)}&vista=asistente&tarea=${tarea}" data-asistente-contexto>${esc(texto)}</a>`;
+  return `<div class="nb-atajos-asistente" data-atajos-asistente><p class="meta">¿Quieres un borrador para revisar? El asistente usa estos mismos datos, sin el código del niño, y todo lo que propone pasa por ti.</p><div class="acciones">${a('resumir_sesiones', 'Resumir las sesiones')}${a('interpretar_patrones', 'Ayuda para interpretar patrones')}${a('informe_longitudinal', 'Borrador del informe')}</div></div>`;
+};
+
+export function modelosInterpretablesHTML(historial, { codigo = null } = {}) {
   if (!historial.length) return '';
   const p = prestamoEntreActividades(aciertosPorActividad(historial));
   const r = rachasPorSesion(historial);
@@ -76,5 +83,6 @@ export function modelosInterpretablesHTML(historial) {
       ${ficha('MOD-30', 'Préstamo entre actividades', '¿Qué porcentaje es más estable cuando una actividad tiene pocas respuestas?', prestamo)}
       ${ficha('MOD-31', 'Rachas de aciertos y errores', '¿Los errores de cada sesión se reparten al azar o vienen juntos?', rachas)}
     </div>
+    ${atajosAsistenteHTML(codigo)}
   </section>`;
 }

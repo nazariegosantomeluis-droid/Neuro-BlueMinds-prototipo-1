@@ -2163,3 +2163,21 @@ html[data-contraste='alto'] .adulto a {
   border-radius: 0;
   border-top: 2px dashed var(--suave);
 }
+
+/* ---------- Rediseño R7: el asistente donde surge la pregunta ---------- */
+.nb-atajos-asistente {
+  margin-top: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--nb-radio-l);
+  border: 1.5px dashed var(--nb-linea-fuerte);
+}
+.nb-atajos-asistente .acciones {
+  margin: var(--esp-2) 0 0;
+}
+.asistente-grupo .asistente-tareas {
+  margin: 0;
+}
+[data-tarea-pedida] {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}

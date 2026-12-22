@@ -53,7 +53,7 @@ test('el tablero no usa verde ni rojo para el resultado y define sus colores en 
   assert.doesNotMatch(html, /#(?:0aac23|008a17|ec4647|dc3c3d)|\bverde\b|\brojo\b/i);
   const css = leer('src/diseno/sistema.css');
   for (const v of ['--serie-1', '--serie-2', '--serie-3', '--serie-neutra']) assert.equal((css.match(new RegExp(`${v}: #`, 'g')) ?? []).length, 2, `${v} en claro y en oscuro`);
-  assert.match(leer('src/panel/panel-pantalla.js'), /\$\{clinico \? tableroHTML\(historial, \{ fichas: state\.fichas \}\) \+ modelosInterpretablesHTML\(historial\) : ''\}/, 'solo fuera del modo de estudio');
+  assert.match(leer('src/panel/panel-pantalla.js'), /\$\{clinico \? tableroHTML\(historial, \{ fichas: state\.fichas \}\) \+ modelosInterpretablesHTML\(historial, \{ codigo: nino\?\.codigo \?\? null \}\) : ''\}/, 'solo fuera del modo de estudio');
 });
 
 test('resumen del consultorio: solo cuentas de uso, sin códigos de niños ni resultados', () => {

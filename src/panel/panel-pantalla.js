@@ -150,7 +150,7 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
     ? `${clinico ? fichaDeLaSesion(historial, k, state) : ''}${sesionHTML(plantillas, historial, k, { config: state.sesion, fichas: state.fichas, reglas: reglasDe(state.items), resultados: resultados(nino.codigo), graficas: clinico })}
        <div class="acciones"><a class="boton" href="${esc(base)}" data-plantilla="ETQ-17">${esc(texto(plantillas, 'ETQ-17'))}</a></div>
        ${clinico ? graficasYRedesHTML(nino.codigo, { enSesion: true }) : ''}`
-    : `${clinico ? tableroHTML(historial, { fichas: state.fichas }) + modelosInterpretablesHTML(historial) : ''}${evolucion ? `<section class="nb-seccion panel-evolucion" aria-label="Evolución de los indicadores">${evolucion.replace('</p>', `</p>${LEYENDA_EVOLUCION}`)}</section>` : ''}${bandas}
+    : `${clinico ? tableroHTML(historial, { fichas: state.fichas }) + modelosInterpretablesHTML(historial, { codigo: nino?.codigo ?? null }) : ''}${evolucion ? `<section class="nb-seccion panel-evolucion" aria-label="Evolución de los indicadores">${evolucion.replace('</p>', `</p>${LEYENDA_EVOLUCION}`)}</section>` : ''}${bandas}
        <section class="nb-seccion panel-sesiones" aria-labelledby="panel-sesiones-titulo"><header><h2 id="panel-sesiones-titulo">Sesiones del periodo</h2>${historial.length > 4 ? periodoHTML : ''}</header>
        ${historialHTML(plantillas, historial.slice(desde), { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${desde + i}` })}</section>`;
   app.innerHTML = `
