@@ -445,3 +445,69 @@ Hallazgos del documento «Cositas a revisar», en el entorno de revisión (`revi
 
 ### Respuesta a la pregunta de la referencia motora
 El círculo que aparece, se toca y cambia de lugar es la referencia motora (RF-03). Corre **una vez por sesión**, no antes de cada actividad. Mide la rapidez del toque para no confundirla con la rapidez de comprensión. En el modo experto de la demostración no se hace.
+
+
+## Revisión de Luis del 20 de diciembre de 2026 · rediseño R1 a R8
+
+Hallazgos de la revisión de la plataforma desplegada (`revision-v2`) y de la emulación hecha al rediseñar. Todo se verificó en emulación: **falta confirmarlo en la Galaxy Tab A9+** (pasos P-26 a P-29 del protocolo). El pase emulado está en `final-report.md`, sección 22.
+
+### RED-01 · Terapeuta y familia no se distinguían bien (gravedad media; hallazgo de revisión)
+- **Causa:** la entrada tenía dos casillas iguales y el espacio de la familia usaba los colores y la cabecera del terapeuta.
+- **Corrección (R1, `4fddc4a`):**
+  - En la entrada, dos tarjetas con icono, nombre y lo que ve cada espacio.
+  - Un rótulo en la cabecera («Espacio del terapeuta» / «Espacio de la familia»).
+  - El espacio de la familia tiene su propia paleta (contraste AA comprobado), una portada, cifras de participación y una gráfica de minutos.
+- **Estado:** corregida (E).
+
+### RED-02 · El Inicio era una sola pantalla larguísima (gravedad media; hallazgo de revisión)
+- **Causa:** el centro de orientación, el formulario de la sesión y los datos estaban uno debajo del otro (4 820 px a 1280 de ancho).
+- **Corrección (R2, `4fddc4a`):** «Nueva sesión» es su propia vista (`#inicio?ir=nueva-sesion`) y la barra marca cuál está abierta. Desde el plan, «Preparar» abre esa vista.
+- **Estado:** corregida (E).
+
+### RED-03 · Los nombres de la ruta de cada niño se enciman (gravedad baja; hallazgo de emulación)
+- **Causa:** la fila de la ruta tenía un ancho máximo de lectura (`--medida`). A 1280 px, siete pasos cabían en unos 150 px.
+- **Corrección (R2):** la lista de rutas usa todo el ancho. Cada paso tiene un mínimo de 4,5 rem y, si no caben, la ruta se desplaza de lado y se puede recorrer con el teclado.
+- **Estado:** corregida (E).
+
+### RED-04 · El mapa de habilidades era difícil de leer (gravedad media; hallazgo de revisión)
+- **Causa:** en la red radial oscura los nombres quedaban encima de los nodos, los estados se distinguían poco y no se explicaba qué significaba cada uno.
+- **Corrección (R4, `45bc278`):**
+  - El mapa abre «Por dominios»: tarjetas con cada habilidad como botón, su forma de estado y el estado escrito.
+  - La red sigue disponible.
+  - «¿Qué significa cada estado?» explica la escalera de evidencia.
+- **Estado:** corregida (E).
+
+### RED-05 · Faltaba un tutorial y la explicación de las abreviaturas (gravedad media; hallazgo de Josesito)
+- **Corrección (R5, `45bc278`):**
+  - Ayuda y glosario con búsqueda, que incluye los indicadores A1 a A12.
+  - Recorrido guiado de seis pasos en el Inicio: se ofrece la primera vez y se repite desde Ayuda.
+- **Estado:** corregida (E).
+
+### RED-06 · El recorrido no arrancaba después de redibujar el Inicio (gravedad baja; hallazgo de emulación)
+- **Causa:** el propio Inicio se redibuja (por ejemplo, al crear el niño de demostración) sin pasar por app.js, y la invitación quedaba sin enlazar.
+- **Corrección (R5):** inicio.js llama a `ctx.alDibujar` al terminar cada dibujo. Hay una prueba que lo exige.
+- **Estado:** corregida (E).
+
+### RED-07 · Pocas gráficas para el terapeuta y modelos poco interpretables (gravedad media; hallazgo de revisión)
+- **Corrección (R3 `4fddc4a` y R6 `cb69492`):**
+  - «Resumen visual» con dona, histograma y barras con intervalo, en colores validados para daltonismo y sin verde ni rojo.
+  - «Resumen del consultorio» para quien coordina.
+  - Dos modelos interpretables nuevos: MOD-30 (préstamo entre actividades) y MOD-31 (rachas).
+- **Estado:** corregida (E).
+
+### RED-08 · El asistente era una lista de diez tareas sin contexto (gravedad baja; hallazgo de revisión)
+- **Corrección (R7, `5aca932`):**
+  - Las tareas quedan en tres grupos plegables.
+  - Hay atajos desde el panel y desde cada recomendación, que abren la tarea elegida.
+  - Sigue simulado por omisión.
+- **Estado:** corregida (E).
+
+### RED-09 · La ruta del perfil ensanchaba la página en el teléfono (gravedad media; hallazgo de emulación a 390 px)
+- **Causa:** el mínimo de 4,5 rem por paso de RED-03 también se aplicaba a la ruta compacta de la cabecera del perfil. Con 7 pasos, la página quedaba 143 px más ancha que la pantalla en el mapa y en el panel. Además, al abrir «Ver los datos» de las gráficas nuevas, la tabla se salía de la tarjeta.
+- **Corrección (R8):**
+  - La ruta del perfil conserva su reparto anterior, con nombres más chicos en pantallas angostas.
+  - Las tablas de las gráficas van en un contenedor que se desplaza de lado y se alcanza con el teclado.
+- **Estado:** corregida (E). A 390, 800 y 1280 px: 0 desbordes.
+
+### Pendiente de Josesito
+¿Con qué participante probó «fijé 10 ejercicios pero nunca pararon» (DISP-25)? Con un niño inscrito, el plan por fases suma varias bandas de 10. Desde el rediseño, el plan dice el total antes de empezar.

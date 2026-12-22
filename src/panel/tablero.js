@@ -76,7 +76,7 @@ export function donaSVG({ titulo, pregunta, partes, nota = '' }) {
   return `<figure class="grafica nb-tablero-grafica" data-grafica="dona">${cabecera}
     <div class="nb-dona"><svg viewBox="0 0 140 140" role="img" aria-label="${esc(etiqueta)}">${arcos}<text class="nb-dona-centro" x="${cx}" y="${cy - 2}" text-anchor="middle">${total}</text><text class="nb-dona-sub" x="${cx}" y="${cy + 14}" text-anchor="middle">ensayos</text></svg>${leyenda}</div>
     ${nota ? `<p class="g-nota">${esc(nota)}</p>` : ''}
-    <details class="g-tabla"><summary>Ver los datos</summary><table><thead><tr><th scope="col">Tipo</th><th scope="col">Ensayos</th><th scope="col">Porcentaje</th></tr></thead><tbody>${partes.map((p) => `<tr><td>${esc(p.etiqueta)}</td><td>${p.n}</td><td>${pct(p.n / total)}</td></tr>`).join('')}</tbody></table></details></figure>`;
+    <details class="g-tabla"><summary>Ver los datos</summary><div class="nb-tabla-desplazable" tabindex="0" role="region" aria-label="Datos de la gráfica"><table><thead><tr><th scope="col">Tipo</th><th scope="col">Ensayos</th><th scope="col">Porcentaje</th></tr></thead><tbody>${partes.map((p) => `<tr><td>${esc(p.etiqueta)}</td><td>${p.n}</td><td>${pct(p.n / total)}</td></tr>`).join('')}</tbody></table></div></details></figure>`;
 }
 
 // Aciertos por actividad (respuestas utilizables, sin sondas ni omisiones), con Wilson de 95 %.
@@ -123,7 +123,7 @@ export function barrasActividadSVG({ titulo, pregunta, filas, fichas = {} }) {
   const nombre = (a) => (fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a);
   return `<figure class="grafica nb-tablero-grafica" data-grafica="barras">${cabecera}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(etiqueta)}">${g.join('')}</svg>
     <p class="g-nota">La línea sobre cada barra es el intervalo de 95 %: con pocas respuestas es ancho y dos actividades pueden no ser distintas aunque sus barras lo parezcan. Cada actividad mide una tarea distinta: compararlas no dice qué habilidad está «más avanzada».</p>
-    <details class="g-tabla"><summary>Ver los datos</summary><table><thead><tr><th scope="col">Actividad</th><th scope="col">Aciertos</th><th scope="col">Respuestas</th><th scope="col">Porcentaje</th><th scope="col">Intervalo de 95 %</th></tr></thead><tbody>${filas.map((f) => `<tr><td>${esc(nombre(f.actividad))}</td><td>${f.aciertos}</td><td>${f.n}</td><td>${pct(f.p)}</td><td>${pct(f.ic[0])} a ${pct(f.ic[1])}</td></tr>`).join('')}</tbody></table></details></figure>`;
+    <details class="g-tabla"><summary>Ver los datos</summary><div class="nb-tabla-desplazable" tabindex="0" role="region" aria-label="Datos de la gráfica"><table><thead><tr><th scope="col">Actividad</th><th scope="col">Aciertos</th><th scope="col">Respuestas</th><th scope="col">Porcentaje</th><th scope="col">Intervalo de 95 %</th></tr></thead><tbody>${filas.map((f) => `<tr><td>${esc(nombre(f.actividad))}</td><td>${f.aciertos}</td><td>${f.n}</td><td>${pct(f.p)}</td><td>${pct(f.ic[0])} a ${pct(f.ic[1])}</td></tr>`).join('')}</tbody></table></div></details></figure>`;
 }
 
 // El tablero: las tres gráficas de todas las sesiones con ensayos del niño.

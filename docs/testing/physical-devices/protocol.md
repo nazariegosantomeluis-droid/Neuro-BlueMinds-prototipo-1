@@ -1,6 +1,6 @@
 # Protocolo de prueba en dispositivos físicos (fase 4)
 
-Versión 3.2 · 2026-12-16 · Rama `revision-especialistas`. Cambio de la versión 3.2: pasos P-22 a P-25 para la etapa 3 (perfil del niño, familia, visualizaciones y movimiento). Cambio de la versión 3.1: línea base de rendimiento para el rediseño (sección 7). Cambios de la versión 3: P-02 (campos de la ficha), P-08 (ver o iniciar, vista de una sola actividad, constructor con las 20) y P-13 (bloque «Gráficas y redes»). Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
+Versión 3.3 · 2026-12-21 · Rama `revision-especialistas`. Cambio de la versión 3.3: pasos P-26 a P-29 para el rediseño R1 a R7 (espacios, Inicio y Nueva sesión, mapa por dominios, recorrido guiado, tablero y asistente). Cambio de la versión 3.2: pasos P-22 a P-25 para la etapa 3 (perfil del niño, familia, visualizaciones y movimiento). Cambio de la versión 3.1: línea base de rendimiento para el rediseño (sección 7). Cambios de la versión 3: P-02 (campos de la ficha), P-08 (ver o iniciar, vista de una sola actividad, constructor con las 20) y P-13 (bloque «Gráficas y redes»). Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
 
 ## 1. Objetivo y alcance
 
@@ -196,6 +196,31 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
     - Con «Reducir movimiento» encendido, y aparte con la opción de Android «Quitar animaciones»: nada se mueve.
     - En la pantalla del niño no hay ninguna transición en ningún caso.
     - Anotar si la transición se siente lenta o si la pantalla tarda en responder al tocar durante ella.
+
+26. **P-26 Espacios separados (R1).**
+    - En la entrada, las dos tarjetas («Terapeuta» y «Familia») se eligen con el dedo y con TalkBack. TalkBack debe leer el nombre y lo que ve cada espacio.
+    - Entrar como Familia:
+      - Se ve el rótulo «Espacio de la familia», con otro color de fondo.
+      - No aparece la barra del terapeuta.
+      - Al abrir y cerrar «Ver todas las sesiones», el despliegue es breve y sin saltos.
+    - Repetir con «Reducir movimiento»: el despliegue es instantáneo.
+27. **P-27 Inicio, Nueva sesión y recorrido guiado (R2 y R5).**
+    - «Preparar una sesión» abre la vista Nueva sesión y la barra marca «Nueva sesión». Los nombres de la ruta del niño no se enciman, en vertical y en horizontal.
+    - En el recorrido de seis pasos:
+      - Cada tarjeta queda junto a lo que explica y dentro de la pantalla.
+      - «Anterior», «Siguiente» y «Salir» funcionan con el dedo y con TalkBack.
+      - Al terminar, la invitación no vuelve a aparecer.
+    - En Ayuda, buscar «intervalo» y repetir el recorrido.
+28. **P-28 Mapa por dominios y tablero (R3, R4 y R6).**
+    - En Plan → Mapa: tocar una habilidad de una tarjeta abre su ficha al lado (o debajo en vertical). Mover el periodo cambia los estados de las tarjetas, y «Red de relaciones» cambia de vista con un fundido breve.
+    - En el panel del niño, leer a distancia de brazo:
+      - la dona;
+      - el histograma;
+      - las barras con intervalo;
+      - MOD-30;
+      - MOD-31.
+    - Anotar si algún rótulo se lee mal.
+29. **P-29 Asistente en contexto (R7).** Desde el panel, «Ayuda para interpretar patrones» abre esa tarea con su grupo abierto. «Versión local (sin IA)» responde sin red. Comprobar en modo avión que no hay ninguna llamada a un servidor.
 
 **Umbrales provisionales:** 7" de diagonal calibrada y 500 px CSS de lado corto. Están pendientes de validación física y hay que anotar cualquier tableta bloqueada o teléfono no bloqueado como incidencia **Crítica**. Interesan sobre todo las tabletas de 7 a 8" y los teléfonos plegables.
 

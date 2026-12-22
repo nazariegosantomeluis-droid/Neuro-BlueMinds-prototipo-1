@@ -75,3 +75,10 @@ test('resumen del consultorio: solo cuentas de uso, sin códigos de niños ni re
   assert.match(html, /Cuenta ensayos, no resultados/);
   assert.equal(new Date(inicioDeSemana(ahora)).getDay(), 1, 'las semanas empiezan en lunes');
 });
+
+test('RED-09: en el teléfono, las tablas de las gráficas se desplazan de lado y la ruta del perfil no ensancha la página', () => {
+  const html = tableroHTML(historial());
+  assert.equal((html.match(/<div class="nb-tabla-desplazable" tabindex="0" role="region" aria-label="Datos de la gráfica"><table>/g) ?? []).length, 2);
+  const css = leer('src/diseno/sistema.css');
+  assert.match(css, /\.nb-perfil-ruta \.nb-ruta \{\s*grid-auto-columns: minmax\(0, 1fr\);/);
+});

@@ -2181,3 +2181,12 @@ html[data-contraste='alto'] .adulto a {
   outline: 3px solid var(--acento);
   outline-offset: 2px;
 }
+/* La ruta compacta de la cabecera del perfil conserva el reparto anterior (nombres más chicos en
+   pantallas angostas): el mínimo de 4,5 rem ensanchaba la cabecera en el teléfono (RED-09). */
+.nb-perfil-ruta {
+  min-inline-size: 0;
+}
+.nb-perfil-ruta .nb-ruta {
+  grid-auto-columns: minmax(0, 1fr);
+  overflow-x: visible;
+}

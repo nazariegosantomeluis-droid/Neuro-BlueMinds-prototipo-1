@@ -494,3 +494,35 @@ Suite: **923 de 923**.
 | Estímulos en cm, compuerta de calibración y bloqueo en teléfonos | Sin cambios (pruebas `estimulos-cm`, `compuerta` y DISP-07/08 en verde) |
 
 **Cierre de la etapa 3** (lotes L1 a L9, más L10, L11, L12, F1 y F4). Lo que queda para la tableta física está en los pasos P-22 a P-25 del protocolo, además de P-01 a P-21. Ningún resultado de esta sección es una prueba física ni una validación clínica o educativa.
+
+## 22. Rediseño R1 a R8 (revisión de Luis, 20 y 21 de diciembre de 2026)
+
+Encargo: «más organización y mejor flujo; terapeuta y familia separados; animaciones bien puestas; más gráficas (histogramas, pastel) y más modelos interpretables; integrar bien la IA; mejor mapa de habilidades; dejarlo listo para venderse después de la revisión clínica». Decisiones de Luis: piloto pagado con clínicas, dos espacios en la tableta, animación solo para el adulto y recorrido guiado.
+
+| Lote | Commit | Qué cambió |
+| --- | --- | --- |
+| R1–R3 | `4fddc4a` | Espacios separados; Inicio y Nueva sesión como vistas propias; tablero del niño (dona, histograma y barras con intervalo); resumen del consultorio |
+| R4–R5 | `45bc278` | Mapa por dominios con estados explicados; Ayuda y glosario; recorrido guiado de seis pasos |
+| R6 | `cb69492` | MOD-30 (préstamo entre actividades, Beta–Binomial empírico) y MOD-31 (rachas de Wald y Wolfowitz), descriptivos |
+| R7 | `5aca932` | Asistente en tres grupos y con atajos de contexto; sigue simulado |
+| R8 | este lote | Paquete para pilotos pagados (`docs/launch/piloto/`), RED-09 y documentación |
+
+**Pase emulado (no es prueba física):**
+
+| Prueba | Resultado |
+| --- | --- |
+| Suite automática | **964 de 964** |
+| axe (WCAG 2.1 AA), pantallas nuevas en claro y oscuro, a 1280, 800 y 390 px | 0 violaciones |
+| Desbordes a 1280, 800 y 390 px | 0, después de corregir RED-09 |
+| Compuerta de calibración y teléfonos (18 escenarios de `compuerta.py`) | Sin cambios respecto de DISP-07 y DISP-08 |
+| Primera carga, 4G lento y CPU ×4 | 19,8 s; en L9 eran 20,5 s, en la misma máquina |
+| Bytes de la primera carga | 4,63 MB; en L9 eran 4,53 MB (+2 %) |
+| Navegación, suma de 7 pantallas, 4G lento y CPU ×4 | 1 051 ms; en L9 eran 1 507 ms |
+| Sin conexión | Arranca sin red, 7 pantallas y una sesión del niño ficticio; 510 archivos en caché, 0 errores |
+| Persistencia, interrupción y estados vacíos | Sin cambios; 0 errores |
+
+**Qué se mantiene igual:** las dimensiones de los estímulos (2,50 cm; de 2,23 a 4,00 cm), las compuertas DISP-07 y DISP-08, ACT-18 a ACT-20 bloqueadas, el modo de estudio sin motor, el cifrado, la auditoría y el gasto de API en 0 USD.
+
+**Queda para la tableta física:** los pasos P-26 a P-29 del protocolo (versión 3.3), además de P-01 a P-25.
+
+**Capturas:** `docs/design/redesign/r1-r7/`.
