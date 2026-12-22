@@ -5,13 +5,13 @@
 // Estados visuales del mapa. NO son niveles clínicos ni etiquetas de capacidad: describen cuánta
 // evidencia hay en las tareas. Cada uno tiene forma propia (no solo color).
 export const ESTADOS_VISUALES = Object.freeze({
-  sin_informacion: { nombre: 'Sin información suficiente', relleno: 0, trazo: 'discontinuo', marca: null },
-  observacion: { nombre: 'En observación', relleno: 0.15, trazo: 'punteado', marca: null },
-  practica: { nombre: 'En práctica', relleno: 0.35, trazo: 'continuo', marca: null },
-  emergente: { nombre: 'Evidencia emergente', relleno: 0.6, trazo: 'continuo', marca: null },
-  consistente: { nombre: 'Evidencia consistente', relleno: 1, trazo: 'continuo', marca: null },
-  retencion: { nombre: 'Retención observada', relleno: 1, trazo: 'continuo', marca: 'arco' },
-  generalizacion: { nombre: 'Generalización observada', relleno: 1, trazo: 'continuo', marca: 'anillo' },
+  sin_informacion: { nombre: 'Sin información suficiente', relleno: 0, trazo: 'discontinuo', marca: null, descripcion: 'Todavía no hay respuestas de esta habilidad en las actividades de la tableta. No dice nada del niño: solo que no se ha medido.' },
+  observacion: { nombre: 'En observación', relleno: 0.15, trazo: 'punteado', marca: null, descripcion: 'Hay menos de 12 respuestas o solo registros del terapeuta: muy poco para leer una tendencia.' },
+  practica: { nombre: 'En práctica', relleno: 0.35, trazo: 'continuo', marca: null, descripcion: 'Hay respuestas suficientes y la proporción de aciertos todavía es baja o varía mucho entre sesiones.' },
+  emergente: { nombre: 'Evidencia emergente', relleno: 0.6, trazo: 'continuo', marca: null, descripcion: 'Los aciertos empiezan a sostenerse, pero el intervalo de 95 % todavía no supera el criterio de la habilidad.' },
+  consistente: { nombre: 'Evidencia consistente', relleno: 1, trazo: 'continuo', marca: null, descripcion: 'El intervalo de 95 % supera el criterio en la tarea. Es dominio en la tarea de la tableta, no competencia en la vida diaria.' },
+  retencion: { nombre: 'Retención observada', relleno: 1, trazo: 'continuo', marca: 'arco', descripcion: 'Además se mantuvo tras 7 días o más sin practicarla.' },
+  generalizacion: { nombre: 'Generalización observada', relleno: 1, trazo: 'continuo', marca: 'anillo', descripcion: 'Además apareció con otro material, otra actividad, otra modalidad o en otro contexto (por ejemplo, registrado por la familia).' },
 });
 
 export function estadoVisual(h) {

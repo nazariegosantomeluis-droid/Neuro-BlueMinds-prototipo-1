@@ -73,6 +73,8 @@ import { juegoDeSesion } from './activities/categorias.js';
 import { elegirPorEmocion } from './activities/emociones.js';
 import { fijarModoVisible, fijarEntorno, esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
 import { renderInicio as dibujarInicio, maxEnsayos, avisoDeAjuste } from './inicio.js';
+import { ayudaHTML, enlazarAyuda } from './ayuda.js';
+import { iniciarRecorrido } from './recorrido.js';
 import { muestraIndicadores, filasConIndicadoresVisibles, renderSesiones } from './sesiones.js';
 import { pausaGuiada } from './pausa-guiada.js';
 import { renderRevision } from './revision.js';
@@ -772,7 +774,11 @@ function route() {
     });
   else if (ruta === 'ajustes') renderPersonas(app, { almacen, modo: modoActual(), redactor: { servicio: state.redactorServicio, leer: () => leerRedactor(almacen.storage), guardar: (c) => { almacen.storage.setItem(CLAVE_REDACTOR, JSON.stringify({ activo: Boolean(c?.activo), codigo: c?.codigo ?? '' })); auditar('redactor_configurado', { activo: Boolean(c?.activo), servicio: state.redactorServicio ? new URL(state.redactorServicio, location.href).host : null }); } }, revision: enRevision(), fijarModoClinico: (si) => { if (enRevision()) return; prefs.set(CLAVE_MODO_CLINICO, si ? '1' : '0'); fijarModoVisible(modoActual()); auditar('modo_uso', { modo: modoActual() }); }, latencias: state.latencias, modelo: state.modelo, sistema: state.sistema, autoprueba: leerAutoprueba, repetirAutoprueba: () => asegurarAutoprueba({ forzar: true }), auditar, movimiento: { valor: prefs.get(CLAVE_MOVIMIENTO, ''), fijar: (v) => { prefs.set(CLAVE_MOVIMIENTO, v); aplicarPreferencia(v); } }, preferencias: preferenciasVisuales(), codigosNinos: ninos.rows().map((n) => n.codigo), privacidad: { consentimientosIA: ninos.rows().filter((n) => consentimientoIA(almacen.storage, n.codigo)).length }, registroHTML, bindRegistro, seccion: new URLSearchParams(query).get('seccion'), fichaDispositivo: () => leerEntorno({ version: VERSION_APP, modelo: state.modelo, sistema: state.sistema, cmPx: cm.saved() ?? cm.estimated(), calibrada: aptitudNino().calibracion.estado === 'valida', aptitud: aptitudNino(), persistente: state.persistente ?? null, manual: leerManual(prefs.get('nbm.ficha', '')) }), fichaManual: { leer: () => leerManual(prefs.get('nbm.ficha', '')), guardar: (d) => prefs.set('nbm.ficha', JSON.stringify(d)) } });
   else if (ruta === 'creditos') renderCreditos(app, state);
-  else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
+  else if (ruta === 'ayuda') {
+    // Rediseño R5: glosario y ayuda del espacio del terapeuta.
+    app.innerHTML = `<div class="adulto medio ayuda-pagina" id="contenido">${navHTML('ayuda')}${ayudaHTML()}</div>`;
+    enlazarAyuda(app);
+  } else if (ruta === 'latencia') renderLatencia(app, { prueba: new URLSearchParams(query).get('prueba'), modelo: state.modelo, sistema: state.sistema, navegador: navigator.userAgent, pantalla: `${screen.width}x${screen.height} @${devicePixelRatio}x`, version: VERSION_APP, descargar: (nombre, texto) => download(nombre, texto, 'text/csv') });
   else if (ruta === 'calibracion') {
     renderCalibracion(app, {
       estimated: cm.estimated(),
@@ -802,6 +808,12 @@ function route() {
     // Rediseño R2: «Nueva sesión» es su propia vista; los demás saltos (datos, escenarios) van al centro.
     vistaInicio = irInicio === 'nueva-sesion' ? 'sesion' : 'centro';
     renderInicio();
+    // Rediseño R5: recorrido guiado. Se ofrece la primera vez (sin abrirse solo) y se abre cuando la
+    // persona lo pide: con el botón de la invitación o con «Repetir el recorrido» desde Ayuda.
+    if (vistaInicio === 'centro' && new URLSearchParams(query).get('recorrido') === '1') {
+      history.replaceState(null, '', '#inicio');
+      requestAnimationFrame(() => iniciarRecorrido(app, { alTerminar: () => prefs.set('nbm.recorrido', 'visto') }));
+    }
   }
   scrollTo(0, 0);
   if (rutaAnterior !== null && ruta !== rutaAnterior) enfocarTitulo();
@@ -815,6 +827,22 @@ function route() {
 
 // Aviso del inicio mientras la ficha elegida no tenga revisión clínica registrada (Arquitectura 4.4).
 const avisoSinRevision = (ficha) => (!revisadaClinicamente(ficha) ? AVISO_SIN_REVISION : '');
+
+// Rediseño R5: recorrido guiado del Inicio. Solo guarda «visto» (preferencia del dispositivo).
+function enlazarRecorrido() {
+  const invitacion = app.querySelector('[data-recorrido-invitacion]');
+  const visto = () => {
+    prefs.set('nbm.recorrido', 'visto');
+    invitacion?.remove();
+  };
+  const empezar = () => {
+    invitacion?.remove();
+    iniciarRecorrido(app, { alTerminar: visto });
+  };
+  if (prefs.get('nbm.recorrido', '') === 'visto') invitacion?.remove();
+  invitacion?.querySelector('[data-recorrido-empezar]')?.addEventListener('click', empezar);
+  invitacion?.querySelector('[data-recorrido-omitir]')?.addEventListener('click', visto);
+}
 
 // La pantalla de inicio se dibuja en inicio.js; aquí está lo que necesita de la aplicación.
 // vistaInicio: 'centro' (#inicio) o 'sesion' (#inicio?ir=nueva-sesion). Los avisos de start() la conservan.
@@ -841,6 +869,8 @@ const renderInicio = (msg = '') =>
       empezarSesion,
       historialFase2: (codigo) => historialFase2(sesiones.rows(), codigo),
       desbloquearAudio: () => audio.unlock(),
+      // Rediseño R5: la invitación al recorrido se enlaza cada vez que se dibuja el centro.
+      alDibujar: () => vistaInicio === 'centro' && enlazarRecorrido(),
     },
     msg,
   );

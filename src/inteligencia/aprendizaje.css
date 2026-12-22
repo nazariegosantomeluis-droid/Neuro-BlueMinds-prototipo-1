@@ -857,3 +857,156 @@
 .aprendizaje .asistente-seleccion {
   margin: var(--esp-3) 0;
 }
+
+/* ---------- Rediseño R4: mapa por dominios, cambio de vista y escalera de estados ---------- */
+.aprendizaje .mapa-vistas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin: var(--esp-3) 0;
+}
+.aprendizaje .mapa-cuerpo[data-mapa-modo='dominios'] .mapa-lienzo,
+.aprendizaje .mapa-cuerpo[data-mapa-modo='red'] .mapa-dominios {
+  display: none;
+}
+/* El periodo ahora vale para las dos vistas: va sobre el fondo claro de la página. */
+.aprendizaje .mapa > .mapa-periodo {
+  margin: 0 0 var(--esp-3);
+  padding: var(--esp-3);
+  border-radius: 14px;
+  background: var(--nb-panel);
+  box-shadow: var(--nb-sombra-1);
+  color: var(--texto);
+}
+.aprendizaje .mapa > .mapa-periodo output {
+  color: var(--acento);
+  font-weight: 700;
+}
+.aprendizaje .mapa > .mapa-periodo input {
+  accent-color: var(--acento);
+}
+.aprendizaje .mapa-dominios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--esp-3);
+  align-content: start;
+}
+.aprendizaje .mapa-dominio {
+  padding: var(--esp-3);
+  border-radius: var(--nb-radio-l);
+  background: var(--nb-panel);
+  box-shadow: var(--nb-sombra-1);
+  border-block-start: 3px solid var(--nb-dato);
+}
+.aprendizaje .mapa-dominio header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--esp-1) var(--esp-2);
+  margin-bottom: var(--esp-2);
+}
+.aprendizaje .mapa-dominio h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.aprendizaje .mapa-dominio ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-1);
+}
+.aprendizaje .mapa-habilidad {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--esp-2);
+  inline-size: 100%;
+  min-height: var(--toque);
+  padding: var(--esp-1) var(--esp-2);
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  text-align: start;
+  font: inherit;
+  color: var(--texto);
+  cursor: pointer;
+  transition: background-color var(--nb-rapido) var(--nb-curva), border-color var(--nb-rapido) var(--nb-curva);
+}
+.aprendizaje .mapa-habilidad:hover {
+  background: var(--nb-panel-2);
+}
+.aprendizaje .mapa-habilidad[aria-pressed='true'] {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+}
+.aprendizaje .mapa-habilidad[data-relacionado] {
+  border-color: var(--nb-linea-fuerte);
+  border-style: dashed;
+}
+.aprendizaje .mapa-habilidad[data-atenuado] {
+  opacity: 0.45;
+}
+.aprendizaje .mapa-habilidad svg,
+.aprendizaje .mapa-peldanos svg {
+  inline-size: 26px;
+  block-size: 26px;
+  flex-shrink: 0;
+}
+.aprendizaje .mapa-habilidad .g-borde,
+.aprendizaje .mapa-peldanos .g-borde {
+  fill: none;
+  stroke: var(--nb-dato);
+  stroke-width: 2.5;
+}
+.aprendizaje .mapa-habilidad .g-relleno,
+.aprendizaje .mapa-peldanos .g-relleno {
+  fill: var(--nb-dato);
+}
+.aprendizaje .mapa-habilidad .g-marca,
+.aprendizaje .mapa-peldanos .g-marca {
+  fill: none;
+  stroke: var(--nb-dato);
+  stroke-width: 2.5;
+}
+.aprendizaje .mapa-habilidad-texto {
+  display: grid;
+}
+.aprendizaje .mapa-habilidad-nombre {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.aprendizaje .mapa-habilidad-estado {
+  font-size: var(--letra-chica);
+  color: var(--suave);
+}
+.aprendizaje .mapa-peldanos {
+  list-style: none;
+  margin: var(--esp-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-2);
+  counter-reset: peldano;
+}
+.aprendizaje .mapa-peldanos li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--esp-2);
+  align-items: start;
+}
+.aprendizaje .mapa-peldanos li > span {
+  display: grid;
+}
+.aprendizaje .mapa > .mapa-aviso {
+  color: var(--suave);
+  margin: var(--esp-2) 0 0;
+}
+@media (min-width: 56.01rem) {
+  .aprendizaje .mapa-cuerpo[data-mapa-modo='dominios'] .mapa-ficha {
+    position: sticky;
+    top: var(--esp-4);
+    max-block-size: calc(100dvh - 2 * var(--esp-4));
+    overflow-y: auto;
+  }
+}

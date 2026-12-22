@@ -27,6 +27,41 @@ export function leyendaHTML() {
   return `<ul class="mapa-leyenda" aria-label="Estados de evidencia">${Object.entries(ESTADOS_VISUALES).map(([k, e]) => `<li><svg viewBox="-20 -20 40 40" aria-hidden="true">${glifo(k, 11)}</svg>${esc(e.nombre)}</li>`).join('')}</ul>`;
 }
 
+// Rediseño R4: «¿Qué significa cada estado?». La escalera de evidencia con su forma, su nombre y qué
+// hace falta para llegar a cada peldaño, en lenguaje claro. No es un orden de desarrollo del niño.
+export function escaleraHTML() {
+  return `<details class="nb-acordeon mapa-escalera" data-mapa-escalera>
+    <summary>¿Qué significa cada estado?</summary>
+    <div class="nb-acordeon-cuerpo">
+      <p class="ayuda">Cada estado dice cuánta evidencia hay en las actividades de la tableta, de menos a más. No son niveles clínicos ni etiquetas del niño, y una habilidad puede subir o bajar de un periodo a otro.</p>
+      <ol class="mapa-peldanos">${Object.entries(ESTADOS_VISUALES).map(([k, e]) => `<li data-estado="${k}"><svg viewBox="-20 -20 40 40" aria-hidden="true">${glifo(k, 11)}</svg><span><strong>${esc(e.nombre)}</strong><span class="meta">${esc(e.descripcion)}</span></span></li>`).join('')}</ol>
+    </div>
+  </details>`;
+}
+
+// Rediseño R4: vista por dominios. Las mismas habilidades del grafo, agrupadas en tarjetas: cada una
+// es un botón con su forma de estado, su nombre y el estado escrito. Abre la misma ficha.
+export function dominiosHTML({ analisis, mapa, guardado }) {
+  const porId = new Map(analisis.perfil.habilidades.map((h) => [h.id, h]));
+  const conObjetivo = new Set(guardado.objetivos.filter((o) => o.estado === 'activo').map((o) => o.habilidad));
+  return `<div class="mapa-dominios" data-mapa-dominios>${mapa.dominios
+    .map((d) => {
+      const hs = mapa.habilidades.filter((h) => h.dominio === d.id);
+      if (!hs.length) return '';
+      const conDatos = hs.filter((h) => estadoVisual(porId.get(h.id)) !== 'sin_informacion').length;
+      return `<section class="mapa-dominio" data-dominio="${esc(d.id)}" aria-labelledby="dom-${esc(d.id)}">
+        <header><h3 id="dom-${esc(d.id)}">${esc(d.nombre)}</h3><span class="meta">${conDatos} de ${hs.length} con datos</span></header>
+        <ul>${hs
+          .map((h) => {
+            const est = estadoVisual(porId.get(h.id));
+            return `<li><button type="button" class="mapa-habilidad" data-habilidad="${esc(h.id)}" data-estado="${est}"${conObjetivo.has(h.id) ? ' data-objetivo' : ''} aria-pressed="false"><svg viewBox="-20 -20 40 40" aria-hidden="true">${glifo(est, 11)}</svg><span class="mapa-habilidad-texto"><span class="mapa-habilidad-nombre">${esc(h.nombre)}</span><span class="mapa-habilidad-estado">${esc(ESTADOS_VISUALES[est].nombre)}${conObjetivo.has(h.id) ? ' · con objetivo activo' : ''}</span></span></button></li>`;
+          })
+          .join('')}</ul>
+      </section>`;
+    })
+    .join('')}</div>`;
+}
+
 const recta = (a, b, curva = 0) => {
   if (!curva) return `M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
   const mx = (a.x + b.x) / 2 + (b.y - a.y) * curva;
@@ -72,7 +107,14 @@ export function mapaHTML({ analisis, mapa, guardado, total, periodo }) {
       ${Object.entries(ESTADOS_VISUALES).map(([k, e]) => `<button type="button" class="nb-filtro" aria-pressed="false" data-filtro-estado="${k}">${esc(e.nombre)} <span class="cuenta">${conteo[k]}</span></button>`).join('')}
       <button type="button" class="nb-filtro" aria-pressed="false" data-filtro-objetivo>Con objetivo activo <span class="cuenta">${conObjetivo.size}</span></button>
     </div>
-    <div class="mapa-cuerpo">
+    <div class="mapa-vistas" role="group" aria-label="Cómo ver el mapa">
+      <button type="button" class="nb-filtro" data-mapa-vista="dominios" aria-pressed="true">Por dominios</button>
+      <button type="button" class="nb-filtro" data-mapa-vista="red" aria-pressed="false">Red de relaciones</button>
+    </div>
+    ${escaleraHTML()}
+    ${total > 1 ? `<label class="mapa-periodo"><span>Periodo: hasta la sesión <output data-periodo-valor>${periodo}</output> de ${total}</span><input type="range" min="1" max="${total}" value="${periodo}" step="1" data-periodo></label>` : ''}
+    <div class="mapa-cuerpo" data-mapa-modo="dominios">
+      ${dominiosHTML({ analisis, mapa, guardado })}
       <div class="nb-instrumento mapa-lienzo">
         <div class="mapa-controles">
           <button type="button" class="nb-boton-icono" data-zoom="1" aria-label="Acercar">${icono('acercar')}</button>
@@ -84,13 +126,12 @@ export function mapaHTML({ analisis, mapa, guardado, total, periodo }) {
           <circle cx="${ANCHO / 2}" cy="${ALTO / 2}" r="${ALTO * 0.24}" fill="url(#g-centro)"/>
           <g class="aristas">${aristas}</g><g class="dominios">${dominios}</g><g class="nodos">${nodos}</g>
         </svg>
-        ${total > 1 ? `<label class="mapa-periodo"><span>Periodo: hasta la sesión <output data-periodo-valor>${periodo}</output> de ${total}</span><input type="range" min="1" max="${total}" value="${periodo}" step="1" data-periodo></label>` : ''}
-        <p class="mapa-aviso" role="status" aria-live="polite" data-aviso-mapa></p>
       </div>
       <aside class="nb-contexto mapa-ficha" data-ficha data-abierto="true" aria-label="Ficha de la habilidad" tabindex="-1">
-        <div class="nb-vacio">${icono('mapa')}<p><strong>Explora el mapa.</strong> Toca una habilidad para ver su definición, sus datos, su evolución y lo que se recomienda; toca un dominio para abrirlo.</p><p class="ayuda">Los estados describen cuánta evidencia hay en las tareas de la tableta. No son niveles clínicos ni etiquetas del niño.</p></div>
+        <div class="nb-vacio">${icono('mapa')}<p><strong>Explora el mapa.</strong> Toca una habilidad para ver su definición, sus datos, su evolución y lo que se recomienda. En «Red de relaciones», toca un dominio para abrirlo.</p><p class="ayuda">Los estados describen cuánta evidencia hay en las tareas de la tableta. No son niveles clínicos ni etiquetas del niño.</p></div>
       </aside>
     </div>
+    <p class="mapa-aviso" role="status" aria-live="polite" data-aviso-mapa></p>
     ${leyendaHTML()}
   </div>`;
 }
@@ -165,6 +206,7 @@ export function enlazarMapa(root, ctx) {
     const pasan = filtrar(analisis.perfil.habilidades, { ...filtros, objetivos: ctx.guardado.objetivos });
     const activo = filtros.estados.length || filtros.conObjetivo;
     for (const n of svg.querySelectorAll('.nodo')) n.toggleAttribute('data-atenuado', Boolean(activo) && !pasan.has(n.dataset.habilidad));
+    for (const b of root.querySelectorAll('.mapa-habilidad')) b.toggleAttribute('data-atenuado', Boolean(activo) && !pasan.has(b.dataset.habilidad));
     aviso.textContent = activo ? `${pasan.size} habilidades cumplen el filtro.` : '';
   };
 
@@ -178,6 +220,10 @@ export function enlazarMapa(root, ctx) {
     }
     for (const a of svg.querySelectorAll('.arista')) a.toggleAttribute('data-activa', Boolean(id) && (a.dataset.de === id || a.dataset.a === id));
     svg.toggleAttribute('data-con-seleccion', Boolean(id));
+    for (const b of root.querySelectorAll('.mapa-habilidad')) {
+      b.setAttribute('aria-pressed', String(b.dataset.habilidad === id));
+      b.toggleAttribute('data-relacionado', Boolean(id) && rel.has(b.dataset.habilidad) && b.dataset.habilidad !== id);
+    }
     if (!id) return;
     ficha.innerHTML = fichaHTML({ id, analisis, mapa: ctx.mapa, guardado: ctx.guardado, fichas: ctx.fichas, codigo: ctx.codigo });
     ficha.dataset.abierto = 'true';
@@ -185,7 +231,7 @@ export function enlazarMapa(root, ctx) {
     ficha.querySelector('[data-cerrar-ficha]')?.addEventListener('click', () => {
       seleccionar(null);
       ficha.innerHTML = mapaHTMLVacio;
-      svg.querySelector(`[data-habilidad="${CSS.escape(id)}"]`)?.focus();
+      (root.querySelector('[data-mapa-modo="dominios"]') ? root.querySelector(`.mapa-habilidad[data-habilidad="${CSS.escape(id)}"]`) : svg.querySelector(`[data-habilidad="${CSS.escape(id)}"]`))?.focus();
     });
     if (enfocar && globalThis.matchMedia?.('(max-width: 56rem)').matches) ficha.scrollIntoView({ behavior: movimientoReducido(root.ownerDocument) ? 'auto' : 'smooth', block: 'start' });
     if (anunciar) aviso.textContent = `Ficha de ${ctx.mapa.habilidades.find((h) => h.id === id)?.nombre}. ${rel.size - 1} habilidades relacionadas resaltadas.`;
@@ -215,6 +261,22 @@ export function enlazarMapa(root, ctx) {
   };
   for (const n of svg.querySelectorAll('.nodo')) for (const t of ['click', 'keydown']) n.addEventListener(t, (e) => activar(e, () => seleccionar(n.dataset.habilidad)));
   for (const d of svg.querySelectorAll('.nodo-dominio')) for (const t of ['click', 'keydown']) d.addEventListener(t, (e) => activar(e, () => abrirDominio(d.dataset.dominio)));
+  // Vista por dominios (R4): botones normales, abren la misma ficha.
+  for (const b of root.querySelectorAll('.mapa-habilidad')) b.addEventListener('click', () => seleccionar(b.dataset.habilidad));
+  const cuerpo = root.querySelector('.mapa-cuerpo');
+  for (const b of root.querySelectorAll('[data-mapa-vista]'))
+    b.addEventListener('click', () => {
+      const modo = b.dataset.mapaVista;
+      const cambiar = () => {
+        cuerpo.dataset.mapaModo = modo;
+        for (const o of root.querySelectorAll('[data-mapa-vista]')) o.setAttribute('aria-pressed', String(o === b));
+      };
+      const doc = root.ownerDocument;
+      if (doc?.startViewTransition && !movimientoReducido(doc)) doc.startViewTransition(cambiar);
+      else cambiar();
+      aviso.textContent = modo === 'red' ? 'Red de relaciones: arrastra para mover y pellizca para acercar.' : 'Vista por dominios.';
+      if (modo === 'red') revelar(svg.querySelectorAll('.nodo .glifo'), { paso: 12, desde: 0 });
+    });
 
   // Zoom con botones, rueda y teclado.
   for (const b of root.querySelectorAll('[data-zoom]')) b.addEventListener('click', () => (b.dataset.zoom === '0' ? ponerVista({ x: 0, y: 0, w: ANCHO, h: ALTO }) : zoom(b.dataset.zoom === '1' ? 0.7 : 1 / 0.7)));
@@ -294,7 +356,14 @@ export function enlazarMapa(root, ctx) {
       n.dataset.estado = est;
       n.querySelector('.glifo').innerHTML = glifo(est);
       n.setAttribute('aria-label', `${h.nombre}: ${ESTADOS_VISUALES[est].nombre}.`);
+      const b = root.querySelector(`.mapa-habilidad[data-habilidad="${CSS.escape(h.id)}"]`);
+      if (b) {
+        b.dataset.estado = est;
+        b.querySelector('svg').innerHTML = glifo(est, 11);
+        b.querySelector('.mapa-habilidad-estado').textContent = `${ESTADOS_VISUALES[est].nombre}${b.hasAttribute('data-objetivo') ? ' · con objetivo activo' : ''}`;
+      }
     }
+    for (const c of cambios) senalarCambio(root.querySelector(`.mapa-habilidad[data-habilidad="${CSS.escape(c.id)}"] svg`));
     for (const c of cambios) senalarCambio(svg.querySelector(`[data-habilidad="${CSS.escape(c.id)}"] .glifo`));
     aviso.textContent = `Hasta la sesión ${k}: ${cambios.length ? `${cambios.length} habilidades cambiaron de estado` : 'sin cambios de estado'}.`;
     if (seleccion) seleccionar(seleccion, { enfocar: false, anunciar: false });

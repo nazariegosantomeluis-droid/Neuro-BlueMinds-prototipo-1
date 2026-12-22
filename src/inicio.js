@@ -472,6 +472,8 @@ export function renderInicio(app, ctx, msg = '') {
   ctx.bindVolumen(app);
   ctx.bindRegistro(app, () => renderInicio(app, ctx));
   ctx.bindExpertos?.(app, () => renderInicio(app, ctx));
+  // Rediseño R5: enlaces que dependen de la aplicación (invitación al recorrido guiado).
+  ctx.alDibujar?.(app);
   // El aviso que trajo de vuelta al inicio se lee primero (revisión integral, USA-02).
   if (msg) app.querySelector('[data-aviso-inicio]')?.focus();
 }

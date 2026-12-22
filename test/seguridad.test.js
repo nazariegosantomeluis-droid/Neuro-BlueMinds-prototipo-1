@@ -31,7 +31,9 @@ test('MASVS-STORAGE: los datos de niños solo van al almacén cifrado; localStor
   const claves = [...app.matchAll(/prefs\.(?:set|get)\('([^']+)'/g)].map((m) => m[1]);
   // nbm.calibracion (fase 4, DISP-07): px por cm y huella de la pantalla; datos del dispositivo, no de niños.
   // nbm.ficha (fase 4, DISP-15): modelo, sistema y navegador anotados a mano; datos del dispositivo.
-  assert.deepEqual([...new Set(claves)].sort(), ['nbm.calibracion', 'nbm.cm', 'nbm.ficha', 'nbm.sesiones', 'nbm.volumen']);
+  // nbm.recorrido (rediseño R5): solo «visto» cuando el terapeuta ya hizo o descartó el recorrido guiado.
+  assert.deepEqual([...new Set(claves)].sort(), ['nbm.calibracion', 'nbm.cm', 'nbm.ficha', 'nbm.recorrido', 'nbm.sesiones', 'nbm.volumen']);
+  assert.match(app, /prefs\.set\('nbm\.recorrido', 'visto'\)/, 'el recorrido guarda un solo valor fijo, sin datos');
   for (const [f, src] of codigo) {
     if (['src/almacen.js', 'src/engine/logger.js', 'src/app.js', 'src/revision.js', 'src/modo-experto.js'].includes(f)) continue;
     assert.doesNotMatch(src, /localStorage|sessionStorage|indexedDB/, `${f} no guarda nada por su cuenta`);

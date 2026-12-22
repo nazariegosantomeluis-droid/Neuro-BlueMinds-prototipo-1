@@ -1714,7 +1714,7 @@ html[data-contraste='alto'] .adulto a {
 .fam-grafica svg {
   display: block;
   inline-size: 100%;
-  max-inline-size: 40rem;
+  max-inline-size: 30rem;
   block-size: auto;
 }
 .fam-barra {
@@ -1962,4 +1962,150 @@ html[data-contraste='alto'] .adulto a {
 }
 .nb-consultorio .nb-kpis {
   margin-bottom: var(--esp-4);
+}
+
+/* ---------- Rediseño R5: Ayuda, glosario y recorrido guiado ---------- */
+.adulto .nb-enlaces-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--esp-1);
+  margin: calc(var(--esp-4) * -1) 0 var(--esp-2) auto;
+}
+.adulto .nb-enlaces-cabecera .nb-ajustes-enlace {
+  margin: 0;
+}
+.adulto .nb-ayuda-enlace::before {
+  content: none;
+}
+.adulto .nb-ayuda-enlace .nb-icono {
+  inline-size: var(--icono-tam);
+  block-size: var(--icono-tam);
+}
+.nb-invitacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin: 0 0 var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--nb-radio-l);
+  background: var(--acento-suave);
+  border-inline-start: 6px solid var(--acento);
+}
+.nb-invitacion h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.1rem;
+}
+.nb-invitacion p {
+  margin: 0;
+}
+.nb-invitacion .acciones {
+  margin: 0;
+}
+[data-recorrido-objetivo] {
+  outline: 3px solid var(--acento);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+.nb-recorrido {
+  max-inline-size: min(24rem, calc(100vw - 2rem));
+  min-inline-size: min(18rem, calc(100vw - 2rem));
+  padding: var(--esp-4);
+  border: 1.5px solid var(--acento);
+  border-radius: var(--nb-radio-l);
+  background: var(--tarjeta);
+  color: var(--texto);
+  box-shadow: var(--nb-sombra-3);
+}
+.nb-recorrido h2 {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 1.15rem;
+}
+.nb-recorrido p {
+  margin: 0 0 var(--esp-3);
+}
+.nb-recorrido .acciones {
+  margin: 0;
+}
+.nb-recorrido-cuenta {
+  font-size: var(--letra-chica);
+  font-weight: 700;
+  color: var(--acento);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.nb-enlace-boton {
+  background: none;
+  border-color: transparent;
+  color: var(--acento);
+  text-decoration: underline;
+}
+/* Atado al elemento que explica si el navegador sabe posicionar con anclas; si no, tarjeta fija abajo
+   (sin `inset: auto` fuera de @supports, para no dejarlo en la esquina). */
+@supports (position-area: block-end) {
+  .nb-recorrido[popover] {
+    position-anchor: --recorrido;
+    inset: auto;
+    margin: var(--esp-3);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+@supports not (position-area: block-end) {
+  .nb-recorrido[popover] {
+    position: fixed;
+    inset: auto var(--esp-3) var(--esp-3) auto;
+    margin: 0;
+  }
+}
+.nb-recorrido[data-sin-popover] {
+  position: fixed;
+  inset: auto var(--esp-3) var(--esp-3) auto;
+  z-index: 50;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nb-recorrido[popover] {
+    transition: opacity var(--nb-medio) var(--nb-curva), translate var(--nb-medio) var(--nb-curva), display var(--nb-medio) allow-discrete, overlay var(--nb-medio) allow-discrete;
+  }
+  .nb-recorrido[popover]:not(:popover-open) {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  @starting-style {
+    .nb-recorrido[popover]:popover-open {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+}
+.ayuda-buscar {
+  display: grid;
+  gap: var(--esp-1);
+  max-inline-size: 28rem;
+  font-weight: 700;
+}
+.glosario-grupo h2 {
+  margin-top: var(--esp-4);
+}
+.glosario {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+}
+.glosario-termino {
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: 12px;
+  background: var(--nb-panel-2);
+}
+.glosario-termino dt {
+  font-weight: 700;
+}
+.glosario-nombre {
+  font-weight: 400;
+  color: var(--suave);
+}
+.glosario-termino dd {
+  margin: 0.2rem 0 0;
 }

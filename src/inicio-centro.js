@@ -4,6 +4,7 @@
 import { esc } from './html.js';
 import { NOMBRE_MODO } from './modo-uso.js';
 import { icono } from './diseno/iconos.js';
+import { invitacionHTML } from './recorrido.js';
 
 const fecha = (iso) => {
   const t = Date.parse(iso ?? '');
@@ -94,6 +95,7 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
       <p class="nb-descripcion">Qué hay en esta tableta, qué falta atender y por dónde seguir.</p>
       <div class="acciones nb-cabecera-acciones" data-centro-acciones><a class="boton primario" href="#inicio?ir=nueva-sesion">${icono('cubo')}Preparar una sesión</a><a class="boton" href="#ninos">${icono('lista')}Niños inscritos</a></div>
     </header>
+    ${invitacionHTML()}
     <dl class="nb-kpis" data-centro-estado>
       ${estado.map(([k, v]) => `<div class="nb-kpi"><dt class="nb-kpi-etiqueta">${esc(k)}</dt><dd class="nb-kpi-valor">${esc(v)}</dd></div>`).join('')}
     </dl>
