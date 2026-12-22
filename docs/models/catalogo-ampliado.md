@@ -2,7 +2,7 @@
 
 Etapa 7 (motor de inteligencia adaptativa). **Este archivo lo genera `node tools/catalogo-ampliado.mjs` desde `src/inteligencia/registro-modelos.js`; no se edita a mano.** `test/inteligencia.test.js` comprueba que cada componente del registro esté aquí.
 
-Amplía el catálogo de la etapa 4 (`docs/modelos/catalogo.md`, los 12 modelos del anexo M, con sus diez campos) a 29 componentes evaluados (27 hasta la etapa 2; MOD-28 y MOD-29 se agregaron en la etapa 3, lotes L10 y L11). Que un componente esté en la lista **no** quiere decir que se use: la lista también registra lo que se evaluó y se descartó, y por qué.
+Amplía el catálogo de la etapa 4 (`docs/modelos/catalogo.md`, los 12 modelos del anexo M, con sus diez campos) a 31 componentes evaluados (27 hasta la etapa 2; MOD-28 y MOD-29 se agregaron en la etapa 3, lotes L10 y L11; MOD-30 y MOD-31, en el rediseño R6 del 20 de diciembre de 2026). Que un componente esté en la lista **no** quiere decir que se use: la lista también registra lo que se evaluó y se descartó, y por qué.
 
 ## Reglas comunes
 
@@ -588,3 +588,42 @@ Componentes que el motor usa para recomendar: MOD-17, MOD-18, MOD-19, MOD-20, MO
 | Validación | Prueba técnica con datos sintéticos de calibración conocida. Con un proceso estable cae cerca del 80 % (20 semillas). Con un cambio brusco se marca «estrecho». En el piloto: la proporción por niño y por actividad. |
 | Limitaciones | Describe al motor, no al niño. No cambia recomendaciones ni parámetros: el motor no se ajusta solo. |
 
+
+
+### MOD-30. Préstamo entre actividades (Beta–Binomial empírico)
+
+| Campo | Contenido |
+| --- | --- |
+| Estado | Implementado (cálculo y prueba sintética), visible en #modelos y en el panel del niño |
+| Uso | Solo describe: no recomienda |
+| Tipo | Educativo |
+| Módulo | `src/modelos/interpretables.js` |
+| Problema que resuelve | Con pocas respuestas, el porcentaje de una actividad salta mucho (3 de 4 es 75 %). ¿Qué estimación es más estable si se toma en cuenta cómo le va al niño en sus otras actividades? |
+| Fundamento | Contracción de Stein para proporciones (Efron y Morris, 1975, *JASA* 70: 311–319); modelo jerárquico Beta–Binomial con previa empírica (Gelman et al., 2013, *Bayesian Data Analysis*, 3.ª ed., cap. 5). Solo dentro del niño. |
+| Datos necesarios | Aciertos y respuestas por actividad del mismo niño (las mismas respuestas de las barras del tablero). |
+| Tamaño mínimo | 3 actividades con respuestas. |
+| Supuestos | Las actividades del niño son intercambiables. La fuerza de la previa (a + b) se estima por momentos y se acota entre 2 y 40. |
+| Entrenamiento | Previa por momentos; sin iteración. Beta incompleta regularizada por fracción continua (Lentz) y cuantiles por bisección. |
+| Calibración | Pendiente: en el piloto, comparar la estimación con el porcentaje de las sesiones siguientes. |
+| Incertidumbre | Intervalo creíble de 95 % de la Beta posterior de cada actividad; se muestra cuánto se acercó cada una al promedio. |
+| Validación | Prueba técnica: la estimación queda entre el porcentaje bruto y el promedio, y se acerca menos cuanto más respuestas tiene la actividad. |
+| Limitaciones | Si una actividad mide algo muy distinto de las demás, su estimación se acerca de más al promedio. No usa datos de otros niños ni compara al niño con nadie. No respalda recomendaciones (R7). |
+
+### MOD-31. Rachas de aciertos y errores
+
+| Campo | Contenido |
+| --- | --- |
+| Estado | Implementado (cálculo y prueba sintética), visible en #modelos y en el panel del niño |
+| Uso | Solo describe: no recomienda |
+| Tipo | Educativo |
+| Módulo | `src/modelos/interpretables.js` |
+| Problema que resuelve | ¿Los errores de una sesión se reparten al azar o vienen juntos? |
+| Fundamento | Prueba de rachas de Wald y Wolfowitz (1940, *Annals of Mathematical Statistics* 11: 147–162), con aproximación normal y corrección de continuidad. |
+| Datos necesarios | La secuencia de aciertos y errores de la sesión, sin sondas ni omisiones. |
+| Tamaño mínimo | 10 respuestas con al menos un acierto y un error. |
+| Supuestos | Las respuestas están en orden temporal. La prueba no sabe de cambios de actividad o de banda dentro de la sesión. |
+| Entrenamiento | No aplica. |
+| Calibración | No aplica. |
+| Incertidumbre | Estadístico z frente al corte de 95 % (±1,96). |
+| Validación | Prueba técnica con secuencias de rachas conocidas (alternancia perfecta, bloques). |
+| Limitaciones | Errores agrupados no dicen por qué: un tramo difícil, cansancio, una distracción o un cambio de regla. Se lee junto con los registros de la sesión. No respalda recomendaciones (R7). |

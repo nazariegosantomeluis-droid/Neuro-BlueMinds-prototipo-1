@@ -2109,3 +2109,57 @@ html[data-contraste='alto'] .adulto a {
 .glosario-termino dd {
   margin: 0.2rem 0 0;
 }
+
+/* ---------- Rediseño R6: modelos interpretables (MOD-30 y MOD-31) ---------- */
+.nb-prestamo-bruta {
+  fill: var(--nb-panel);
+  stroke: var(--nb-dato);
+  stroke-width: 2;
+}
+.nb-prestamo-estimada {
+  fill: var(--nb-dato);
+  stroke: var(--nb-panel);
+  stroke-width: 2;
+}
+.nb-prestamo-flecha,
+.nb-rachas-tallo {
+  stroke: var(--nb-dato);
+  stroke-width: 2;
+}
+.nb-prestamo-media {
+  stroke: var(--suave);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.nb-rachas-azar {
+  fill: var(--nb-panel-2);
+}
+.nb-leyenda-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-4);
+  margin: var(--esp-2) 0;
+}
+.nb-leyenda-fila li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+.nb-forma {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.nb-forma-hueca {
+  border: 2px solid var(--nb-dato);
+}
+.nb-forma-llena {
+  background: var(--nb-dato);
+}
+.nb-forma-linea {
+  inline-size: 1rem;
+  block-size: 0;
+  border-radius: 0;
+  border-top: 2px dashed var(--suave);
+}

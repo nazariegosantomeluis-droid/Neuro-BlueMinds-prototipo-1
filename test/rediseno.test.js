@@ -125,17 +125,18 @@ test('biblioteca educativa: lo experimental se distingue y las compuertas de ACT
   for (const campo of ['Habilidad', 'Complejidad', 'Adaptaciones', 'Materiales', 'Variantes', 'Revisión', 'Procedencia']) assert.match(h, new RegExp(`<dt>${campo}</dt>`));
 });
 
-test('catálogo de modelos: 29 componentes, ninguno validado con niños, ningún exploratorio recomienda', () => {
+test('catálogo de modelos: 31 componentes, ninguno validado con niños, ningún exploratorio recomienda', () => {
   // 27 hasta la etapa 2; MOD-28 (robustez, L10) y MOD-29 (calibración del motor, L11) describen y no recomiendan.
-  assert.equal(MODELOS.length, 29);
+  // MOD-30 (préstamo entre actividades) y MOD-31 (rachas), rediseño R6: también describen y no recomiendan.
+  assert.equal(MODELOS.length, 31);
   assert.ok(!MODELOS.some((m) => m.tipo === 'exploratorio' && m.uso === 'recomendaciones'));
-  // Lote L7: la vista de los usuarios muestra solo los 20 en uso (8 respaldan el motor y 12 describen);
+  // Lote L7: la vista de los usuarios muestra solo los que están en uso (8 respaldan el motor y 14 describen);
   // los 9 que esperan datos o están en diseño no quedan expuestos sin uso.
   const enUsoN = MODELOS.filter((m) => m.estado === 'motor' || m.estado === 'implementado').length;
-  assert.equal(enUsoN, 20);
+  assert.equal(enUsoN, 22);
   const h = catalogoModelosHTML();
-  assert.equal((h.match(/data-modelo=/g) ?? []).length, 20);
-  assert.equal((h.match(/No validado con niños/g) ?? []).length, 20);
+  assert.equal((h.match(/data-modelo=/g) ?? []).length, 22);
+  assert.equal((h.match(/No validado con niños/g) ?? []).length, 22);
   assert.match(h, /Validados con niños<\/dt><dd class="nb-kpi-valor">0</);
   assert.equal((h.match(new RegExp(USO_MODELO.recomendaciones, 'g')) ?? []).length - 1, MODELOS.filter((m) => m.uso === 'recomendaciones').length, 'la etiqueta solo en los que recomiendan (más la opción del filtro)');
   assert.doesNotMatch(h, new RegExp(USO_MODELO.ninguno), 'ningún componente sin uso a la vista');
@@ -144,7 +145,7 @@ test('catálogo de modelos: 29 componentes, ninguno validado con niños, ningún
   // En el entorno de revisión, los especialistas ven los 9 aparte, con lo que los desbloquearía.
   const r = catalogoModelosHTML(MODELOS, { revision: true });
   assert.equal((r.match(/data-modelo-pendiente=/g) ?? []).length, 9);
-  assert.equal((r.match(/data-modelo=/g) ?? []).length, 20);
+  assert.equal((r.match(/data-modelo=/g) ?? []).length, 22);
   for (const campo of ['Propósito', 'Datos', 'Requisitos', 'Funcionamiento', 'Resultado', 'No puede concluir', 'Implementación', 'Validación']) assert.match(h, new RegExp(`<dt>${campo}</dt>`));
 });
 
