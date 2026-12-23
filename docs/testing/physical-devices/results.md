@@ -9,7 +9,7 @@ Fecha: 2026-12-15 · Rama `revision-especialistas` · Protocolo: `protocol.md` (
 | # | Tipo | Modelo | Sistema | Navegador y versión | Resolución (CSS · escala) | Orientación | Fecha | Tipo de prueba | Estado |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 | iPad o tableta equivalente | *por definir* | iPadOS | Safari | — | vertical y horizontal | — | **Física** | **Pendiente** |
-| F2 | Tableta Android | Samsung Galaxy Tab A9+ | Android (versión por anotar en la ficha) | Chrome, en `autipal-revision.pages.dev` (`revision-v3`) | por anotar en la ficha | vertical y horizontal | 2026-12-15 y 2026-12-23 | **Física (informada por Luis)** | **Hecha el 23 de diciembre:** 33 de 36 pasos pasan y 3 fallan (P-11, P-28 y P-29). Faltan los números medidos con regla de P-03c/d/e y P-12a/b y las cifras de P-20. Ver la sección 11 |
+| F2 | Tableta Android | Samsung Galaxy Tab A9+ | Android (versión por anotar en la ficha) | Chrome, en `autipal-revision.pages.dev` (`revision-v3`) | por anotar en la ficha | vertical y horizontal | 2026-12-15 y 2026-12-23 | **Física (informada por Luis)** | **Hecha el 23 de diciembre:** 33 de 36 pasos pasan y 3 fallan (P-11, P-28 y P-29). Medidas con regla anotadas; faltan las cifras de P-20 y el detalle de P-12b. Ver la sección 11 |
 | F3 | iPhone o equivalente | *por definir* | iOS | Safari | — | vertical y horizontal | — | **Física** | **Pendiente** |
 | F4 | Teléfono Android | *por definir* | Android | Chrome | — | vertical y horizontal | — | **Física** | **Pendiente** |
 | F5 | Portátil o escritorio | *por definir* | — | Chrome, Edge, Firefox; Safari si es Mac | — | — | — | **Física** | **Pendiente** |
@@ -352,9 +352,19 @@ Hecha por Luis en la tableta, sobre el servidor de revisión, con la hoja «Prue
 | **Pasa (33)** | P-01, P-02, P-03a a P-03e, P-04 a P-10, P-12a a P-12d, P-13 a P-27 |
 | **Falla (3)** | P-11 (teclado), P-28 (mapa y tablero), P-29 (asistente). Ver TAB-01 a TAB-03 en `issues.md` |
 
-**Lo que todavía no cuenta como evidencia física:**
-- P-03c, P-03d, P-03e, P-12a y P-12b dicen «Pasa», pero la columna de la medida está vacía. Mientras no se anote el número medido con la regla, **no hay evidencia física de que los estímulos miden 2,50 cm y de 2 a 4 cm**; solo la calibración y el cálculo (sección 9).
-- P-20 no trae los hercios ni el % de cuadros perdidos. La cifra física disponible sigue siendo la del 15 de diciembre (60 Hz, 0,5 %).
+**Medidas con regla** (anotadas por Luis el 23 de diciembre, después de la hoja):
+
+| Paso | Esperado | Medido | Resultado |
+| --- | --- | --- | --- |
+| P-03c Regla de la pantalla | 5,0 cm ± 1 mm | 5 cm | Pasa |
+| P-03d Tarjeta | 8,56 cm ± 1 mm | 8,55 cm | Pasa (−0,1 mm) |
+| P-03e Diagonal calculada | 10,7 a 11,3" | 11" | Pasa |
+| P-12a Círculo de referencia | 2,5 cm | 2,5 cm | Pasa |
+| P-12b Opciones de ACT-01 | de 2 a 4 cm de lado | 2 cm | Pasa, en el límite inferior |
+
+La calibración queda comprobada en físico: la regla y la tarjeta coinciden al milímetro. En P-12b, el cálculo para una tableta de 10,5 a 11" en vertical da opciones de unos 2,2 a 2,3 cm; los 2 cm medidos están dentro del criterio del protocolo, pero conviene confirmar al milímetro la opción más chica, la orientación y la separación entre opciones (1 cm o más), que no se anotaron.
+
+**Lo que todavía falta:** P-20 no trae los hercios ni el % de cuadros perdidos. La cifra física disponible sigue siendo la del 15 de diciembre (60 Hz, 0,5 %).
 
 **Lo que sí queda comprobado en físico:**
 - La compuerta (P-03a, P-03b y P-21): sin calibrar no se puede empezar; calibrada, sigue disponible al girar.
