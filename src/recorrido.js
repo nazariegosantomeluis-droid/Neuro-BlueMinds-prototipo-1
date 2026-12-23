@@ -5,7 +5,9 @@
 //   - se coloca en el documento justo antes del elemento que explica y se ata a él con anchor
 //     positioning (con @supports; si el navegador no lo tiene, queda como tarjeta fija abajo).
 //   - el foco entra al recorrido solo porque la persona lo pidió (nunca al cargar la página) y al
-//     terminar vuelve a lo que se estaba explicando.
+//     terminar vuelve a lo que se estaba explicando. Desde la fase 1 (decisión R-09) el recorrido se
+//     abre solo la primera vez, pero con enfocar: false: queda visible y el foco no se mueve hasta que
+//     la persona toca un botón del recorrido.
 //   - cada paso se entiende solo, sin depender de lo que se ve alrededor.
 // Nunca aparece en la pantalla del niño. Solo se guarda que ya se vio (preferencia del dispositivo).
 import { esc } from './html.js';
@@ -39,7 +41,7 @@ export function pasoHTML(paso, i, total) {
 const conPopover = () => typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
 
 // Arranca el recorrido sobre root. alTerminar se llama al acabar o salir (para guardar que se vio).
-export function iniciarRecorrido(root, { pasos = PASOS_INICIO, alTerminar = () => {} } = {}) {
+export function iniciarRecorrido(root, { pasos = PASOS_INICIO, alTerminar = () => {}, enfocar = true } = {}) {
   const doc = root.ownerDocument;
   const visibles = pasos.filter((p) => {
     const el = root.querySelector(p.selector);
@@ -54,6 +56,7 @@ export function iniciarRecorrido(root, { pasos = PASOS_INICIO, alTerminar = () =
   else pop.dataset.sinPopover = '';
   let i = 0;
   let objetivo = null;
+  let conFoco = enfocar;
   const soltar = () => {
     if (!objetivo) return;
     objetivo.removeAttribute('data-recorrido-objetivo');
@@ -69,7 +72,7 @@ export function iniciarRecorrido(root, { pasos = PASOS_INICIO, alTerminar = () =
     pop.innerHTML = pasoHTML(visibles[i], i, visibles.length);
     objetivo.scrollIntoView({ block: 'center', behavior: movimientoReducido(doc) ? 'auto' : 'smooth' });
     if (pop.hasAttribute('popover')) pop.showPopover();
-    pop.querySelector('[data-recorrido-siguiente]').focus();
+    if (conFoco) pop.querySelector('[data-recorrido-siguiente]').focus();
   };
   const terminar = () => {
     const volver = objetivo;
@@ -85,6 +88,7 @@ export function iniciarRecorrido(root, { pasos = PASOS_INICIO, alTerminar = () =
     if (e.key === 'Escape') terminar();
   };
   pop.addEventListener('click', (e) => {
+    conFoco = true; // la persona ya interactuó: desde aquí el foco acompaña al recorrido
     if (e.target.closest('[data-recorrido-siguiente]')) {
       if (i + 1 < visibles.length) {
         i += 1;
@@ -97,5 +101,5 @@ export function iniciarRecorrido(root, { pasos = PASOS_INICIO, alTerminar = () =
   });
   doc.addEventListener('keydown', tecla);
   mostrar();
-  return { terminar, paso: () => i, total: visibles.length };
+  return { terminar, paso: () => i, total: visibles.length, abierto: () => pop.isConnected };
 }

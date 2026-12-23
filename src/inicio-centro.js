@@ -74,7 +74,7 @@ export function actividadesFranjaHTML(actividades = []) {
     </section>`;
 }
 
-export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos = 0, sesiones = 0, pendientes = [], recientes = [], planHref = '#ninos', rutas = [], totalRutas = rutas.length, actividades = [] }) {
+export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos = 0, sesiones = 0, pendientes = [], recientes = [], planHref = '#ninos', rutas = [], totalRutas = rutas.length, actividades = [], primeros = null }) {
   const estado = [
     ['Modo de uso', NOMBRE_MODO[modo] ?? modo],
     ['Niños', ninos ? String(ninos) : 'ninguno'],
@@ -96,6 +96,7 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
       <div class="acciones nb-cabecera-acciones" data-centro-acciones><a class="boton primario" href="#inicio?ir=nueva-sesion">${icono('cubo')}Preparar una sesión</a><a class="boton" href="#ninos">${icono('lista')}Niños inscritos</a></div>
     </header>
     ${invitacionHTML()}
+    ${primeros ? primerosPasosHTML(primeros) : ''}
     <dl class="nb-kpis" data-centro-estado>
       ${estado.map(([k, v]) => `<div class="nb-kpi"><dt class="nb-kpi-etiqueta">${esc(k)}</dt><dd class="nb-kpi-valor">${esc(v)}</dd></div>`).join('')}
     </dl>
@@ -124,6 +125,47 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
               .join('')}</ul>`
           : '<div class="nb-vacio"><p><strong>Todavía no hay sesiones.</strong> Aparecerán aquí en cuanto termines el primer bloque.</p></div>'
       }
+    </section>`;
+}
+
+// Fase 1 (lote 1.1, TAB-01): primeros pasos hasta la primera sesión. Se marcan solos con lo que ya
+// hay en la tableta y desaparecen cuando están hechos. Cada paso pendiente trae su acción; el primero
+// pendiente queda marcado como el siguiente. No aparecen en el modo de estudio (la tableta llega
+// preparada por el investigador).
+export function primerosPasosDe({ entorno = 'publicacion', estudio = false, clinico = false, calibrada = false, conNino = false, conPlan = false, planHref = '#ninos' } = {}) {
+  if (estudio) return [];
+  const revision = entorno === 'revision';
+  const pasos = [
+    {
+      id: 'nino',
+      titulo: revision ? 'Cargar un niño ficticio' : clinico ? 'Inscribir al primer niño' : 'Crear un niño ficticio',
+      detalle: revision ? 'Un escenario inventado, con sesiones ya hechas, para recorrer todo el flujo.' : clinico ? 'Solo su edad, su ícono y un código seudónimo.' : 'El niño de demostración, con 12 sesiones ya hechas, para ver el flujo completo.',
+      hecho: conNino,
+      accion: clinico && !revision ? { href: '#ninos', texto: 'Ir a Niños' } : { boton: 'data-primeros-nino', texto: revision ? 'Cargar y abrir su perfil' : 'Crear y abrir su perfil' },
+    },
+    { id: 'plan', titulo: 'Elegir un objetivo en su plan', detalle: 'En el plan de aprendizaje: qué habilidad trabajar, con qué actividades y cómo se sabrá que se logró.', hecho: conPlan, accion: conNino ? { href: planHref, texto: 'Abrir su plan' } : null },
+    { id: 'calibrar', titulo: 'Calibrar la pantalla', detalle: 'Un minuto con una regla o una tarjeta. Sin calibrar no se abre la pantalla del niño.', hecho: calibrada, accion: { href: '#calibracion', texto: 'Calibrar' } },
+  ];
+  const siguiente = pasos.find((p) => !p.hecho);
+  return pasos.map((p) => ({ ...p, estado: p.hecho ? 'hecho' : p === siguiente ? 'actual' : 'pendiente' }));
+}
+
+export function primerosPasosHTML(datos = {}) {
+  const pasos = primerosPasosDe(datos);
+  if (!pasos.length || pasos.every((p) => p.hecho)) return '';
+  const hechos = pasos.filter((p) => p.hecho).length;
+  const accion = (a, actual) => (!a ? '' : a.boton ? `<button type="button" class="${actual ? 'primario' : ''}" ${a.boton}>${esc(a.texto)}</button>` : `<a class="boton${actual ? ' primario' : ''}" href="${esc(a.href)}">${esc(a.texto)}</a>`);
+  return `<section class="nb-seccion nb-primeros" aria-labelledby="primeros-titulo" data-primeros-pasos>
+      <header><h2 id="primeros-titulo">Primeros pasos</h2><span class="meta">${hechos} de ${pasos.length} hechos</span></header>
+      <p class="ayuda">Lo necesario para llegar a la primera sesión. Se marcan solos y este recuadro desaparece al terminar.</p>
+      <ol class="nb-primeros-lista">${pasos
+        .map((p, k) => `<li data-primer-paso="${p.id}" data-estado="${p.estado}"${p.estado === 'actual' ? ' aria-current="step"' : ''}>
+          <span class="nb-primeros-numero" aria-hidden="true">${p.hecho ? MARCA_HECHO : k + 1}</span>
+          <span class="nb-primeros-texto"><strong>${esc(p.titulo)}</strong>${p.hecho ? '<span class="nb-tono" data-tono="ok">Hecho</span>' : ''}<span class="meta">${esc(p.detalle)}</span></span>
+          ${p.hecho ? '' : accion(p.accion, p.estado === 'actual')}
+        </li>`)
+        .join('')}</ol>
+      <p class="meta" role="status" data-primeros-estado></p>
     </section>`;
 }
 

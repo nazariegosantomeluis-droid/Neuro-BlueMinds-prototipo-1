@@ -2,7 +2,7 @@
 // La lógica está en ninos.js; aquí solo se dibuja. No hay ningún campo de texto: el padrón no puede
 // recibir un nombre ni otro dato que identifique al niño.
 import { esc, navHTML, cabeceraHTML } from './paginas.js';
-import { COLORES, EDAD_MIN, EDAD_MAX, MODOS_FASE, SIN_CONFIGURACION, abreviar, nombreNino, crearNino, cambiarConsentimiento, modoDe, cambiarModo, fijarBanda } from './ninos.js';
+import { COLORES, EDAD_MIN, EDAD_MAX, MODOS_FASE, SIN_CONFIGURACION, NINO_DEMO, abreviar, nombreNino, crearNino, cambiarConsentimiento, modoDe, cambiarModo, fijarBanda } from './ninos.js';
 
 // Nombre de cada modo de fase (Arquitectura 14).
 export const NOMBRE_MODO = { familiarizacion: 'Familiarización', fase1: 'Fase 1', fase2: 'Fase 2', fase3: 'Fase 3', cierre: 'Cierre' };
@@ -108,7 +108,21 @@ export const AVISO_FASE =
 export const AVISO_ESTUDIO = (numero) =>
   `Modo de estudio: el padrón, el consentimiento y el modo de fase vienen de la configuración ${numero}, firmada por el investigador responsable (Arquitectura 9.6 y 14). No se cambian en la tableta; para cambiarlos, el investigador emite una configuración nueva.`;
 
-export function renderNinos(app, { ninos, fichas = {}, estudio = null, clinico = false }) {
+// Fase 1 (lote 1.1, TAB-01): la sección explica en tres líneas cómo funciona.
+export const COMO_FUNCIONA = Object.freeze([
+  'Cada fila es un niño, con su ícono y un código seudónimo; la tableta no guarda su nombre.',
+  '«Ir a» abre su perfil: el plan de aprendizaje, el mapa de habilidades, el panel y los modelos.',
+  'Inscribir niños reales requiere el modo clínico o una configuración firmada del estudio; para probar, usa un niño ficticio.',
+]);
+
+// Fase 1 (lote 1.1, TAB-01): sin modo clínico, un toque crea un niño ficticio y abre su perfil.
+// crearPrueba: función de app.js (carga un escenario en el entorno de revisión o crea el niño de demostración).
+export function pruebaHTML({ hayDemo = false, revision = false } = {}) {
+  if (hayDemo) return `<div class="acciones"><a class="boton primario" href="#aprendizaje?nino=${encodeURIComponent(NINO_DEMO)}" data-abrir-prueba>Abrir el perfil del niño ficticio</a></div>`;
+  return `<div class="acciones"><button type="button" class="primario" data-crear-prueba>${revision ? 'Cargar un escenario ficticio y abrir su perfil' : 'Crear el niño de demostración y abrir su perfil'}</button></div>`;
+}
+
+export function renderNinos(app, { ninos, fichas = {}, estudio = null, clinico = false, revision = false, crearPrueba = null }) {
   let msg = '';
   let exito = false; // el aviso de éxito no usa el estilo rojo de los errores
   const dibujar = () => {
@@ -117,6 +131,8 @@ export function renderNinos(app, { ninos, fichas = {}, estudio = null, clinico =
       <div class="adulto ancho ninos">
         ${navHTML('ninos')}
         ${cabeceraHTML({ supra: 'Padrón de esta tableta', titulo: 'Niños inscritos', descripcion: 'Cada niño con su ícono y un código seudónimo. Desde aquí se abre su panel, su plan de aprendizaje y sus modelos.' })}
+        ${filas.length ? '' : `<div class="nb-vacio" data-sin-ninos><p><strong>Todavía no hay niños inscritos.</strong> ${estudio ? 'El padrón llega con la configuración firmada del estudio.' : clinico ? 'Inscribe al primero con el formulario de abajo.' : 'Para conocer el flujo completo, empieza con un niño ficticio: un toque y se abre su perfil.'}</p>${estudio || clinico ? '' : pruebaHTML({ revision })}</div>`}
+        <details class="nb-como-funciona" data-como-funciona${filas.length ? '' : ' open'}><summary>Cómo funciona esta sección</summary><ol>${COMO_FUNCIONA.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>
         ${filas.length ? resumenPadronHTML(filas) : ''}
         <p class="nb-info" id="sin-identidad">${esc(LINEA_SIN_IDENTIDAD)}</p>
         <p class="meta" data-aviso-padron>${esc(estudio ? AVISO_ESTUDIO(estudio.numero) : AVISO_PADRON)}</p>
@@ -127,19 +143,35 @@ export function renderNinos(app, { ninos, fichas = {}, estudio = null, clinico =
                 <thead><tr><th scope="col">Niño</th><th scope="col">Edad</th><th scope="col">Video</th><th scope="col">Consentimiento</th><th scope="col">Fase</th><th scope="col">Ir a</th></tr></thead>
                 <tbody>${filas.map((n) => filaHTML(n, fichas, estudio)).join('')}</tbody></table>
                 ${estudio ? '' : `<p class="ayuda">${esc(AVISO_FASE)}</p>`}</div>`
-            : '<div class="nb-vacio" data-sin-ninos><p><strong>Todavía no hay niños inscritos.</strong> Sin ellos solo se puede usar la demostración.</p></div>'
+            : ''
         }
         ${
           estudio
             ? '<p class="mensaje meta" role="status" id="ninos-msg"></p>'
             : clinico
               ? `<section><h2>Inscribir un niño</h2>${inscripcionHTML()}</section>`
-              : `<section><h2>Inscribir un niño</h2><p class="aviso" data-sin-configuracion>${esc(SIN_CONFIGURACION)} Para probar, crea el niño de demostración en el inicio.</p><p class="mensaje meta" role="status" id="ninos-msg"></p></section>`
+              : `<section><h2>Inscribir un niño</h2><p class="aviso" data-sin-configuracion>${esc(SIN_CONFIGURACION)}</p>${filas.length ? pruebaHTML({ hayDemo: filas.some((n) => n.codigo === NINO_DEMO), revision }) : ''}<p class="mensaje meta" role="status" id="ninos-msg"></p></section>`
         }
       </div>`;
     const mensaje = app.querySelector('#ninos-msg');
     mensaje.textContent = msg;
     if (exito) mensaje.className = 'meta';
+
+    // Fase 1 (lote 1.1): el niño ficticio se crea aquí mismo y se abre su perfil.
+    for (const b of app.querySelectorAll('[data-crear-prueba]')) {
+      if (!crearPrueba) continue;
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await crearPrueba();
+          location.hash = `#aprendizaje?nino=${encodeURIComponent(NINO_DEMO)}`;
+        } catch (err) {
+          msg = `No se pudo preparar el niño ficticio: ${err.message}`;
+          exito = false;
+          dibujar();
+        }
+      };
+    }
 
     const form = app.querySelector('#inscribir');
     if (form) form.onsubmit = (e) => {

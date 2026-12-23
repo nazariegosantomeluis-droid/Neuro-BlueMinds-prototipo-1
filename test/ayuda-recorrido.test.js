@@ -50,7 +50,9 @@ test('el recorrido: seis pasos que se entienden solos, con el patrón de popover
   assert.match(css, /@supports \(position-area: block-end\) \{\s*\.nb-recorrido\[popover\] \{\s*position-anchor: --recorrido;\s*inset: auto;/);
 });
 
-test('el recorrido no se abre solo: se ofrece en el Inicio y nunca en la pantalla del niño', () => {
+// Decisión R-09 (prueba en tableta del 23 dic, P-01): el recorrido se abre solo la primera vez, sin
+// mover el foco; sigue ofreciéndose con la invitación y nunca aparece en la pantalla del niño.
+test('el recorrido se abre solo la primera vez, sin mover el foco, y nunca en la pantalla del niño', () => {
   assert.match(centroHTML({}), /data-recorrido-invitacion/);
   assert.match(invitacionHTML(), /data-recorrido-empezar>Empezar el recorrido<\/button><button type="button" data-recorrido-omitir>Ahora no/);
   const app = leer('src/app.js');
@@ -58,6 +60,11 @@ test('el recorrido no se abre solo: se ofrece en el Inicio y nunca en la pantall
   assert.match(leer('src/inicio.js'), /ctx\.alDibujar\?\.\(app\);/, 'también al redibujar desde el propio inicio');
   assert.match(app, /if \(vistaInicio === 'centro' && new URLSearchParams\(query\)\.get\('recorrido'\) === '1'\) \{/);
   assert.match(app, /if \(prefs\.get\('nbm\.recorrido', ''\) === 'visto'\) invitacion\?\.remove\(\);/);
+  assert.match(app, /if \(prefs\.get\('nbm\.recorrido', ''\) !== 'visto' && !recorridoAutomatico\?\.abierto\(\) && invitacion\) \{/, 'solo mientras no se haya visto, y uno a la vez');
+  assert.match(app, /iniciarRecorrido\(app, \{ alTerminar: visto, enfocar: false \}\)/, 'el automático no mueve el foco');
+  const js = leer('src/recorrido.js');
+  assert.match(js, /let conFoco = enfocar;/);
+  assert.match(js, /if \(conFoco\) pop\.querySelector\('\[data-recorrido-siguiente\]'\)\.focus\(\);/);
   for (const f of ['src/engine/trial.js', 'src/pantalla-nino.js']) {
     try {
       assert.doesNotMatch(leer(f), /recorrido\.js|iniciarRecorrido/, f);

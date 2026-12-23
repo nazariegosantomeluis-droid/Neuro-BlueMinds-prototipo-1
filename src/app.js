@@ -586,6 +586,16 @@ function datosCentro() {
     pendientes: pendientesDe({ sesiones: filas, ninos: padron, salidaAviso: enRevision() ? null : (salida?.aviso?.() ?? null), persistente: state.persistente, calibrada: aptitudNino().calibracion.estado === 'valida', pantallaNino: aptitudNino(), entorno: state.entorno, escenario: prefs.get(CLAVE_ESCENARIO, ''), estudio: enEstudio() }),
     recientes: recientesDe(filas, { etiqueta }),
     planHref: planNino ? `#aprendizaje?nino=${encodeURIComponent(planNino.codigo)}` : '#ninos',
+    // Fase 1 (lote 1.1): primeros pasos hasta la primera sesión; se marcan solos.
+    primeros: {
+      entorno: state.entorno,
+      estudio: enEstudio(),
+      clinico: enClinico(),
+      calibrada: aptitudNino().calibracion.estado === 'valida',
+      conNino: padron.length > 0,
+      conPlan: planNino ? leerAprendizaje(almacen.storage, planNino.codigo).objetivos.length > 0 : false,
+      planHref: planNino ? `#aprendizaje?nino=${encodeURIComponent(planNino.codigo)}&vista=plan` : '#ninos',
+    },
     // Lote L4: la ruta de cada niño (hasta 12; el resto, en Niños) y todas las actividades.
     rutas: padron.slice(0, 12).map((n) => {
       const ap = leerAprendizaje(almacen.storage, n.codigo);
@@ -736,7 +746,7 @@ function route() {
     });
   }
   else if (ruta === 'perfil') mostrarPerfil(new URLSearchParams(query));
-  else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null, clinico: enClinico() });
+  else if (ruta === 'ninos') renderNinos(app, { ninos, fichas: state.fichas, estudio: enEstudio() ? salida.estado().configuracion : null, clinico: enClinico(), revision: enRevision(), crearPrueba: crearNinoDePrueba });
   else if (ruta === 'modelos') {
     const nino = ninos.rows().find((n) => n.codigo === new URLSearchParams(query).get('nino'));
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
@@ -829,6 +839,10 @@ function route() {
 const avisoSinRevision = (ficha) => (!revisadaClinicamente(ficha) ? AVISO_SIN_REVISION : '');
 
 // Rediseño R5: recorrido guiado del Inicio. Solo guarda «visto» (preferencia del dispositivo).
+// Fase 1 (lote 1.1, decisión R-09): mientras no se haya visto, el recorrido se abre solo en el centro,
+// sin mover el foco (lo mueve la persona al tocar «Siguiente»). Si el Inicio se redibuja y el recorrido
+// queda fuera de la página, se vuelve a abrir; al terminarlo o salir queda «visto» y no vuelve.
+let recorridoAutomatico = null;
 function enlazarRecorrido() {
   const invitacion = app.querySelector('[data-recorrido-invitacion]');
   const visto = () => {
@@ -842,6 +856,31 @@ function enlazarRecorrido() {
   if (prefs.get('nbm.recorrido', '') === 'visto') invitacion?.remove();
   invitacion?.querySelector('[data-recorrido-empezar]')?.addEventListener('click', empezar);
   invitacion?.querySelector('[data-recorrido-omitir]')?.addEventListener('click', visto);
+  enlazarPrimerosPasos();
+  if (prefs.get('nbm.recorrido', '') !== 'visto' && !recorridoAutomatico?.abierto() && invitacion) {
+    requestAnimationFrame(() => {
+      if (recorridoAutomatico?.abierto() || !invitacion.isConnected || prefs.get('nbm.recorrido', '') === 'visto') return;
+      recorridoAutomatico = iniciarRecorrido(app, { alTerminar: visto, enfocar: false });
+      if (recorridoAutomatico) invitacion.remove();
+    });
+  }
+}
+
+// Fase 1 (lote 1.1): el botón de los primeros pasos crea el niño ficticio y abre su perfil.
+function enlazarPrimerosPasos() {
+  const b = app.querySelector('[data-primeros-nino]');
+  if (!b) return;
+  b.onclick = async () => {
+    b.disabled = true;
+    const estado = app.querySelector('[data-primeros-estado]');
+    try {
+      await crearNinoDePrueba();
+      location.hash = `#aprendizaje?nino=${encodeURIComponent(NINO_DEMO)}`;
+    } catch (err) {
+      if (estado) estado.textContent = `No se pudo preparar el niño ficticio: ${err.message}`;
+      b.disabled = false;
+    }
+  };
 }
 
 // La pantalla de inicio se dibuja en inicio.js; aquí está lo que necesita de la aplicación.
@@ -961,6 +1000,41 @@ function escenariosHTML() {
     </section>`;
 }
 
+// Carga un escenario ficticio sobre el niño de demostración (entorno de revisión).
+async function cargarEscenarioFicticio(id) {
+  const e = await (await fetch(`config/escenarios/${encodeURIComponent(id)}.json`, { cache: 'no-store' })).json();
+  const r = cargarEscenario(e, { entorno: state.entorno, estudio: enEstudio() }, {
+    borrarDemo: () => borrarDemo({ ninos, log, sesiones, historial }),
+    borrarAprendizaje: (codigo) => borrarAprendizaje(almacen.storage, codigo),
+    crearDemo: (h) => crearDemo({ ninos, log, sesiones }, h, { estudio: enEstudio() }),
+    guardarGeneralizacion: (g) => guardarGeneralizacion(almacen.storage, g),
+    guardarPrototipos: (filas) => almacen.storage.setItem(CLAVE_REGISTROS_PROTOTIPO, JSON.stringify(filas)),
+  });
+  prefs.set(CLAVE_ESCENARIO, r.id);
+  auditar('escenario_ficticio', { escenario: r.id, sesiones: r.sesiones, ensayos: r.ensayos, nino_demostracion: true });
+  await almacen.listo();
+  return r;
+}
+
+// Fase 1 (lote 1.1, TAB-01): un niño ficticio con un toque, desde el Inicio o desde Niños. En el
+// entorno de revisión carga el primer escenario ficticio; fuera de él crea el niño de demostración.
+// Nunca en el modo de estudio (el niño de demostración no convive con los niños del estudio).
+async function crearNinoDePrueba() {
+  if (enEstudio()) throw new Error('en modo de estudio no se crea el niño de demostración');
+  if (hayDemo(ninos)) return;
+  if (enRevision()) {
+    const indice = state.escenarios ?? (await (await fetch('config/escenarios/indice.json', { cache: 'no-store' })).json());
+    const primero = indice?.escenarios?.[0];
+    if (!primero) throw new Error('no hay escenarios ficticios');
+    await cargarEscenarioFicticio(primero.id);
+    return;
+  }
+  const historia = await (await fetch('config/demo-historia.json')).json();
+  crearDemo({ ninos, log, sesiones }, historia, { estudio: enEstudio(), clinico: enClinico() });
+  auditar('nino_demostracion', { creado: true, desde: 'primeros_pasos' });
+  await almacen.listo();
+}
+
 function bindEscenarios(root, rerender) {
   const sel = root.querySelector('[data-escenario]');
   const muestra = root.querySelector('[data-escenario-muestra]');
@@ -976,17 +1050,7 @@ function bindEscenarios(root, rerender) {
     boton.disabled = true;
     const estado = root.querySelector('[data-demo-estado]');
     try {
-      const e = await (await fetch(`config/escenarios/${encodeURIComponent(sel.value)}.json`, { cache: 'no-store' })).json();
-      const r = cargarEscenario(e, { entorno: state.entorno, estudio: enEstudio() }, {
-        borrarDemo: () => borrarDemo({ ninos, log, sesiones, historial }),
-        borrarAprendizaje: (codigo) => borrarAprendizaje(almacen.storage, codigo),
-        crearDemo: (h) => crearDemo({ ninos, log, sesiones }, h, { estudio: enEstudio() }),
-        guardarGeneralizacion: (g) => guardarGeneralizacion(almacen.storage, g),
-        guardarPrototipos: (filas) => almacen.storage.setItem(CLAVE_REGISTROS_PROTOTIPO, JSON.stringify(filas)),
-      });
-      prefs.set(CLAVE_ESCENARIO, r.id);
-      auditar('escenario_ficticio', { escenario: r.id, sesiones: r.sesiones, ensayos: r.ensayos, nino_demostracion: true });
-      await almacen.listo();
+      const r = await cargarEscenarioFicticio(sel.value);
       rerender();
       root.querySelector('[data-demo-estado]').textContent = `Escenario cargado: ${r.titulo}. ${r.sesiones} sesiones, ${r.ensayos} ensayos, ${r.prototipos} registros de ACT-18 y ACT-19, ${r.generalizacion} de ACT-20. ${MARCA_FICTICIA}.`;
     } catch (err) {

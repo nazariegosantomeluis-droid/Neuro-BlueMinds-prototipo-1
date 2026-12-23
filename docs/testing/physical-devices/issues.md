@@ -521,7 +521,12 @@ Hallazgos de la revisión de la plataforma desplegada (`revision-v2`) y de la em
   - En el entorno de revisión (modo demostración), Niños no ofrece inscribir y solo dice «crea el niño de demostración en el inicio» (`ninos-pantalla.js`, el formulario aparece solo en modo clínico).
   - El mapa está a cuatro pantallas: Niños → perfil → Plan → Mapa, sin un enlace que lleve a él.
   - «Datos y revisión» no tiene estado vacío diseñado cuando no hay sesiones.
-- **Estado:** abierta. Propuestas 1 a 3 del informe (lote A).
+- **Lote 1.1 (fase 1):**
+  - Primeros pasos en el Inicio (niño ficticio, objetivo en su plan, calibrar), que se marcan solos y desaparecen al terminar.
+  - En Niños, «Cómo funciona esta sección» y el niño ficticio con un toque, que abre su perfil (decisión F1-01).
+  - El recorrido se abre solo la primera vez, sin mover el foco (decisión R-09).
+  - Verificado en emulación a 1280, 800 y 390 px, en el entorno de revisión y fuera de él: 0 desbordes, 0 errores de consola y 0 violaciones de axe. Falta repetirlo en la tableta.
+- **Estado:** en curso. Faltan los estados vacíos (lote 1.2) y el mapa a un toque (lote 1.5).
 
 ### TAB-02 · P-29: el asistente no se encuentra (gravedad media; hallazgo en tableta física)
 - **Causa:** no está en la barra de navegación; es la sexta pestaña del Plan de aprendizaje (`aprendizaje-pantalla.js`), y los atajos están al final del panel.
