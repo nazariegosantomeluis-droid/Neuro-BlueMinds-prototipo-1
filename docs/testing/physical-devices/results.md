@@ -9,7 +9,7 @@ Fecha: 2026-12-15 · Rama `revision-especialistas` · Protocolo: `protocol.md` (
 | # | Tipo | Modelo | Sistema | Navegador y versión | Resolución (CSS · escala) | Orientación | Fecha | Tipo de prueba | Estado |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 | iPad o tableta equivalente | *por definir* | iPadOS | Safari | — | vertical y horizontal | — | **Física** | **Pendiente** |
-| F2 | Tableta Android | Samsung Galaxy Tab A9+ | Android (versión por anotar en la ficha) | Chrome, por USB | por anotar en la ficha | por anotar | 2026-12-15 | **Física (informada por Luis)** | **Parcial:** autoprueba superada (60 Hz, 0,5 % de cuadros perdidos, audio 4 ms) y calibración guardada. Hallazgos DISP-15 a DISP-20. Faltan P-01 a P-21 completos |
+| F2 | Tableta Android | Samsung Galaxy Tab A9+ | Android (versión por anotar en la ficha) | Chrome, en `autipal-revision.pages.dev` (`revision-v3`) | por anotar en la ficha | vertical y horizontal | 2026-12-15 y 2026-12-23 | **Física (informada por Luis)** | **Hecha el 23 de diciembre:** 33 de 36 pasos pasan y 3 fallan (P-11, P-28 y P-29). Faltan los números medidos con regla de P-03c/d/e y P-12a/b y las cifras de P-20. Ver la sección 11 |
 | F3 | iPhone o equivalente | *por definir* | iOS | Safari | — | vertical y horizontal | — | **Física** | **Pendiente** |
 | F4 | Teléfono Android | *por definir* | Android | Chrome | — | vertical y horizontal | — | **Física** | **Pendiente** |
 | F5 | Portátil o escritorio | *por definir* | — | Chrome, Edge, Firefox; Safari si es Mac | — | — | — | **Física** | **Pendiente** |
@@ -341,3 +341,31 @@ La calibración se hace desde la página, como un adulto, con el valor de fábri
   - Galaxy Tab S4: 10,5".
   - Portátil: 15,7" y escritorio: 22,9". Corresponden a 96 ppp, la medida de CSS, no a un monitor real.
   - iPhone y Pixel: de 5 a 5,9". Son menores que las de fábrica porque en la emulación `screen` mide lo mismo que la ventana.
+
+
+## 11. Prueba física en la Galaxy Tab A9+ (F · 2026-12-23 · `revision-v3`)
+
+Hecha por Luis en la tableta, sobre el servidor de revisión, con la hoja «Prueba física AutiPal en tableta» (protocolo v3.3, P-01 a P-29). Los resultados son los que él anotó; no hay capturas de la tableta en el repositorio.
+
+| Resultado | Pasos |
+| --- | --- |
+| **Pasa (33)** | P-01, P-02, P-03a a P-03e, P-04 a P-10, P-12a a P-12d, P-13 a P-27 |
+| **Falla (3)** | P-11 (teclado), P-28 (mapa y tablero), P-29 (asistente). Ver TAB-01 a TAB-03 en `issues.md` |
+
+**Lo que todavía no cuenta como evidencia física:**
+- P-03c, P-03d, P-03e, P-12a y P-12b dicen «Pasa», pero la columna de la medida está vacía. Mientras no se anote el número medido con la regla, **no hay evidencia física de que los estímulos miden 2,50 cm y de 2 a 4 cm**; solo la calibración y el cálculo (sección 9).
+- P-20 no trae los hercios ni el % de cuadros perdidos. La cifra física disponible sigue siendo la del 15 de diciembre (60 Hz, 0,5 %).
+
+**Lo que sí queda comprobado en físico:**
+- La compuerta (P-03a, P-03b y P-21): sin calibrar no se puede empezar; calibrada, sigue disponible al girar.
+- La pantalla del niño sin animaciones, destellos ni sonidos inesperados (P-19).
+- La persistencia, el modo sin conexión y la exportación (P-14 a P-16).
+- TalkBack en Inicio, Niños y Ajustes (P-18) y la separación de espacios (P-26).
+
+**Comentarios de diseño anotados** (no son fallas de la prueba; están en el informe de propuestas):
+- P-01: no se entiende para qué sirve el modo experto y el recorrido debería empezar solo.
+- P-02, P-26 y P-27: más color, animación en el espacio del adulto y un flujo que avance paso a paso.
+- P-05: el recorrido del panel no se siente natural.
+- P-09: modelos más robustos y que expliquen cosas distintas.
+- P-12a: las actividades necesitan un orden claro propuesto por el sistema.
+- P-23: mejorar cómo se arma el resumen para la familia.

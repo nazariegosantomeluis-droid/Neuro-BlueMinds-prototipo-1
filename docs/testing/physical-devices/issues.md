@@ -511,3 +511,29 @@ Hallazgos de la revisión de la plataforma desplegada (`revision-v2`) y de la em
 
 ### Pendiente de Josesito
 ¿Con qué participante probó «fijé 10 ejercicios pero nunca pararon» (DISP-25)? Con un niño inscrito, el plan por fases suma varias bandas de 10. Desde el rediseño, el plan dice el total antes de empezar.
+
+
+## Prueba física del 23 de diciembre de 2026 · Galaxy Tab A9+ · `revision-v3`
+
+### TAB-01 · P-28: Niños y el mapa no forman un camino (gravedad media; hallazgo en tableta física)
+- **Lo que vio Luis:** para elegir un niño tuvo que cargar un escenario; Niños no explica cómo funciona; el mapa no es parte de un flujo; «Datos y revisión» en el Inicio se ve vacío.
+- **Causa:**
+  - En el entorno de revisión (modo demostración), Niños no ofrece inscribir y solo dice «crea el niño de demostración en el inicio» (`ninos-pantalla.js`, el formulario aparece solo en modo clínico).
+  - El mapa está a cuatro pantallas: Niños → perfil → Plan → Mapa, sin un enlace que lleve a él.
+  - «Datos y revisión» no tiene estado vacío diseñado cuando no hay sesiones.
+- **Estado:** abierta. Propuestas 1 a 3 del informe (lote A).
+
+### TAB-02 · P-29: el asistente no se encuentra (gravedad media; hallazgo en tableta física)
+- **Causa:** no está en la barra de navegación; es la sexta pestaña del Plan de aprendizaje (`aprendizaje-pantalla.js`), y los atajos están al final del panel.
+- **Estado:** abierta. Propuesta 4 del informe (lote A).
+
+### TAB-03 · P-11: el campo de nota no existe y no se pueden pedir cambios a la IA (gravedad baja; hallazgo en tableta física)
+- **Causa:**
+  - **Error del protocolo:** el menú del terapeuta no tiene campo de nota; el paso pedía algo que no existe. Corregido en `protocol.md` v3.4.
+  - Con un niño inscrito, el número de ensayos lo fija el plan y el campo solo aparece en la demostración y en modo experto.
+  - Luis quiere escribirle a la IA para ajustar una actividad a los intereses del niño (por ejemplo, dinosaurios). Hoy el constructor de variantes existe, pero no está conectado a esa petición.
+- **Estado:** protocolo corregido; la función queda como idea 1 del informe (lote C, sujeta a revisión de especialistas).
+
+### TAB-04 · Faltan las medidas con regla (gravedad media para la evidencia; hallazgo en tableta física)
+- P-03c, P-03d, P-03e, P-12a y P-12b se marcaron «Pasa» sin anotar el número medido, y P-20 sin hercios ni % de cuadros perdidos.
+- **Estado:** abierta. Hasta anotarlos, la medida física de los estímulos no tiene evidencia propia.

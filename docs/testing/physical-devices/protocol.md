@@ -1,6 +1,6 @@
 # Protocolo de prueba en dispositivos físicos (fase 4)
 
-Versión 3.3 · 2026-12-21 · Rama `revision-especialistas`. Cambio de la versión 3.3: pasos P-26 a P-29 para el rediseño R1 a R7 (espacios, Inicio y Nueva sesión, mapa por dominios, recorrido guiado, tablero y asistente). Cambio de la versión 3.2: pasos P-22 a P-25 para la etapa 3 (perfil del niño, familia, visualizaciones y movimiento). Cambio de la versión 3.1: línea base de rendimiento para el rediseño (sección 7). Cambios de la versión 3: P-02 (campos de la ficha), P-08 (ver o iniciar, vista de una sola actividad, constructor con las 20) y P-13 (bloque «Gráficas y redes»). Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
+Versión 3.4 · 2026-12-23 · Rama `revision-especialistas`. Cambio de la versión 3.4: P-11 ya no pide una nota en el menú del terapeuta, que no tiene ese campo (TAB-03). Cambio de la versión 3.3: pasos P-26 a P-29 para el rediseño R1 a R7 (espacios, Inicio y Nueva sesión, mapa por dominios, recorrido guiado, tablero y asistente). Cambio de la versión 3.2: pasos P-22 a P-25 para la etapa 3 (perfil del niño, familia, visualizaciones y movimiento). Cambio de la versión 3.1: línea base de rendimiento para el rediseño (sección 7). Cambios de la versión 3: P-02 (campos de la ficha), P-08 (ver o iniciar, vista de una sola actividad, constructor con las 20) y P-13 (bloque «Gráficas y redes»). Cambios de la versión 2: calibración obligatoria (DISP-07) y pantalla del niño bloqueada en teléfonos (DISP-08); pasos P-03, P-12 y P-21.
 
 ## 1. Objetivo y alcance
 
@@ -135,7 +135,7 @@ Cada paso tiene un identificador que se usa en `results.md` e `issues.md`.
     - Cambiar contraste alto, el tamaño de texto (grande y muy grande) y «Reducir movimiento», y volver a lo normal.
     - Comprobar que el índice lleva a cada grupo.
 11. **P-11 Formularios y teclado virtual.**
-    - Buscar en Actividades, escribir una nota en el menú del terapeuta y cambiar el número de ensayos.
+    - Buscar en Actividades y, en Nueva sesión con la demostración, cambiar el número de ensayos. (Hasta la v3.3 este paso pedía escribir una nota en el menú del terapeuta, que no tiene ese campo; ver TAB-03.)
     - Comprobar que el campo activo **no queda tapado** por el teclado.
     - En iPhone y iPad, comprobar que la página **no se amplía sola** al tocar un campo.
 12. **P-12 Pantalla del niño (demostración).** Solo en tabletas y computadoras: en un teléfono, este paso se sustituye por P-21. Con la calibración de P-03:
