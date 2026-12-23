@@ -364,7 +364,9 @@ Hecha por Luis en la tableta, sobre el servidor de revisión, con la hoja «Prue
 
 La calibración queda comprobada en físico: la regla y la tarjeta coinciden al milímetro. En P-12b, el cálculo para una tableta de 10,5 a 11" en vertical da opciones de unos 2,2 a 2,3 cm; los 2 cm medidos están dentro del criterio del protocolo, pero conviene confirmar al milímetro la opción más chica, la orientación y la separación entre opciones (1 cm o más), que no se anotaron.
 
-**Lo que todavía falta:** P-20 no trae los hercios ni el % de cuadros perdidos. La cifra física disponible sigue siendo la del 15 de diciembre (60 Hz, 0,5 %).
+**P-20, autoprueba** (anotada por Luis el mismo día): pantalla a 60 Hz · 0,0 % de cuadros perdidos · reloj de 0,1 ms · retraso del audio que reporta el navegador: 10 ms. Pasa. Mejora la cifra del 15 de diciembre (0,5 % de cuadros perdidos, audio 4 ms); el audio de 10 ms es el que informa el navegador, no una medición externa.
+
+**Lo que todavía falta:** en P-12b, la opción más chica al milímetro, la orientación y la separación entre opciones.
 
 **Lo que sí queda comprobado en físico:**
 - La compuerta (P-03a, P-03b y P-21): sin calibrar no se puede empezar; calibrada, sigue disponible al girar.

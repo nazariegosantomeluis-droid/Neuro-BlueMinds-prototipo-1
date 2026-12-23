@@ -537,4 +537,5 @@ Hallazgos de la revisión de la plataforma desplegada (`revision-v2`) y de la em
 ### TAB-04 · Faltaban las medidas con regla (gravedad media para la evidencia; hallazgo en tableta física)
 - P-03c, P-03d, P-03e, P-12a y P-12b se marcaron «Pasa» sin anotar el número medido, y P-20 sin hercios ni % de cuadros perdidos.
 - **23 de diciembre:** Luis anotó las medidas: 5 cm, 8,55 cm, 11", 2,5 cm y 2 cm. Todas dentro del criterio (`results.md`, sección 11).
-- **Estado:** casi cerrada. Falta P-20 y confirmar en P-12b la opción más chica al milímetro, la orientación y la separación entre opciones.
+- **P-20:** 60 Hz, 0,0 % de cuadros perdidos, reloj de 0,1 ms y audio de 10 ms según el navegador.
+- **Estado:** cerrada. Queda como detalle para la próxima prueba confirmar en P-12b la opción más chica al milímetro, la orientación y la separación entre opciones.
