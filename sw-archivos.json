@@ -390,6 +390,7 @@
   "src/diseno/iconos.js",
   "src/diseno/movimiento.js",
   "src/diseno/sistema.css",
+  "src/diseno/vacio.js",
   "src/dispositivo.js",
   "src/engine/audio.js",
   "src/engine/clock.js",

@@ -1,6 +1,7 @@
 // Pantalla del panel del terapeuta (#panel?nino=CÓDIGO&sesion=k). Dibuja lo que arma panel.js con
 // los datos del dispositivo y guarda las marcas «coincide / no coincide» (H5.5). Funciona sin
 // conexión: todo sale del registro local. El niño aparece por su ícono y su código abreviado.
+import { vacioHTML } from '../diseno/vacio.js';
 import { esc, navHTML } from '../paginas.js';
 import { iconoSVG } from '../ninos-pantalla.js';
 import { nombreNino, abreviar } from '../ninos.js';
@@ -46,7 +47,7 @@ export const COMO_LEER = `
 // datos: resumenLongitudinal(...) (src/panel/resumen-longitudinal.js).
 export function resumenLongitudinalHTML(d, { aprendizaje = '#' } = {}) {
   if (!d || d.desactivado) return '<p class="meta">En el modo de estudio el panel muestra solo los indicadores del Protocolo.</p>';
-  if (!d.habilidades.length) return '<div class="nb-vacio"><p><strong>Todavía no hay habilidades con respuestas.</strong> Aparecerán después de la primera sesión con ensayos válidos.</p></div>';
+  if (!d.habilidades.length) return vacioHTML({ icono: 'evolucion', titulo: 'Todavía no hay habilidades con respuestas.', texto: 'Después de la primera sesión con ensayos válidos aparecerán aquí sus porcentajes, con su intervalo de confianza.', boceto: 'barras', acciones: [{ href: '#inicio?ir=nueva-sesion', texto: 'Preparar una sesión' }] });
   const ret = d.habilidades.filter((h) => h.retencion);
   const gen = d.habilidades.filter((h) => h.generalizacion === 'observada').length;
   return `
@@ -121,7 +122,7 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
     ? `${navHTML('ninos')}${perfil}<header class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">Seguimiento longitudinal</p>${titulo}</header>`
     : `${navHTML('ninos')}<header class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">Seguimiento longitudinal</p>${titulo}${nino ? `<div class="nino-celda">${iconoSVG(nino)}<span class="nino-nombre">${esc(nombreNino(nino))}</span> <strong>${esc(abreviar(nino.codigo))}</strong></div>` : ''}</header>`;
   if (!plantillas || !nino) {
-    app.innerHTML = `<div class="adulto ancho panel-terapeuta">${cabecera}${!plantillas ? '<p class="mensaje">No se pudieron cargar las plantillas del panel (src/panel/plantillas.json).</p>' : '<div class="nb-vacio" data-panel-sin-nino><p><strong>Elige un niño.</strong> El panel muestra la evolución de un niño a la vez, desde «Niños inscritos».</p></div>'}<div class="acciones"><a class="boton" href="#ninos">Niños inscritos</a></div></div>`;
+    app.innerHTML = `<div class="adulto ancho panel-terapeuta">${cabecera}${!plantillas ? '<p class="mensaje">No se pudieron cargar las plantillas del panel (src/panel/plantillas.json).</p>' : vacioHTML({ icono: 'lista', titulo: 'Elige un niño.', texto: 'El panel muestra la evolución de un niño a la vez: sus sesiones, sus habilidades y la calidad de sus datos.', boceto: 'linea', acciones: [{ href: '#ninos', texto: 'Niños inscritos', primario: true }], atributos: 'data-panel-sin-nino' })}</div>`;
     return;
   }
   const historial = historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayos(), resumenes: resumenes(), fichas: state.fichas, items: state.items });

@@ -1,6 +1,7 @@
 // Vistas «Evolución» e «Informe» de #aprendizaje (etapa 8E): centro de seguimiento longitudinal.
 // Trayectorias por habilidad y por objetivo, retención tras intervalos definidos, generalización por
 // fuente, comparación descriptiva de estrategias e informe con hechos e interpretaciones separados.
+import { vacioHTML } from '../diseno/vacio.js';
 import { esc } from '../paginas.js';
 import { serieHabilidad, tendenciaDe, periodosDe, retencionesDe, generalizacionDe, evolucionObjetivo, compararEstrategias, informeLongitudinal, NATURALEZA } from './longitudinal.js';
 import { trayectoriaSVG, chispaSVG } from '../diseno/graficas.js';
@@ -14,7 +15,7 @@ const ic = (x) => (x?.ic ? `${pct(x.ic[0])} a ${pct(x.ic[1])}` : '—');
 export function evolucionHTML({ analisis, mapa, guardado, codigo, params }) {
   const p = analisis.perfil;
   const trabajadas = p.habilidades.filter((h) => (h.n ?? 0) > 0 && h.estado !== 'registro_profesional');
-  if (!trabajadas.length) return `<div class="nb-vacio">${icono('evolucion')}<p><strong>Todavía no hay trayectorias.</strong> Aparecen cuando el niño tiene sesiones con actividades del mapa.</p></div>`;
+  if (!trabajadas.length) return vacioHTML({ icono: 'evolucion', titulo: 'Todavía no hay trayectorias.', texto: 'Aparecen cuando el niño tiene sesiones con actividades del mapa: una línea por habilidad, con su banda de incertidumbre.', boceto: 'linea', acciones: [{ href: '#inicio?ir=nueva-sesion', texto: 'Preparar una sesión' }] });
   const elegida = trabajadas.find((h) => h.id === params?.get('habilidad')) ?? trabajadas.find((h) => h.n >= 20) ?? trabajadas[0];
   const def = mapa.habilidades.find((x) => x.id === elegida.id);
   const serie = serieHabilidad(def, p.observaciones);

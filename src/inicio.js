@@ -350,6 +350,7 @@ export function renderInicio(app, ctx, msg = '') {
       </section>
       <section class="nb-seccion herramientas" data-ir="datos" aria-labelledby="datos-titulo"${enSesion ? ' hidden' : ''}>
         <header><h2 id="datos-titulo">Datos y revisión</h2></header>
+        ${ctx.datosResumenHTML?.() ?? ''}
         ${ctx.expertosHTML?.() ?? ''}
         <details class="nb-panel datos-tableta" data-datos-tableta${msg || state.estudio ? ' open' : ''}>
           <summary>Registro, descargas y salida de datos</summary>

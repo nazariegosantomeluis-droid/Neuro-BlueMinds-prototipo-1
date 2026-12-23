@@ -2280,3 +2280,50 @@ html[data-contraste='alto'] .adulto a {
 .nb-primeros .nb-primeros-lista {
   max-width: none;
 }
+
+/* Fase 1 (lote 1.2): estados vacíos con guía. El boceto es decorativo y atenuado; no lleva datos. */
+.nb-vacio-guia {
+  grid-template-columns: 1fr;
+  border: 1px dashed var(--borde, rgba(13, 42, 59, 0.2));
+}
+.nb-vacio-cuerpo {
+  display: flex;
+  gap: var(--esp-3);
+  align-items: flex-start;
+}
+.nb-vacio-icono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--acento-suave);
+}
+.nb-vacio-icono svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.nb-vacio-texto p {
+  margin: 0 0 var(--esp-1);
+}
+.nb-vacio-boceto {
+  margin: 0;
+  display: grid;
+  gap: var(--esp-1);
+  justify-items: start;
+}
+.nb-vacio-boceto svg {
+  width: min(100%, 220px);
+  height: auto;
+  fill: var(--suave);
+  stroke: var(--suave);
+  opacity: 0.22;
+}
+.nb-vacio-boceto figcaption {
+  font-size: 0.8125rem;
+  color: var(--suave);
+}
+.nb-vacio-guia .acciones :is(a.boton, button) {
+  min-height: 44px;
+}

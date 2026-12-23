@@ -1,6 +1,7 @@
 // Centro de orientación del inicio (fase 3). Lógica pura: app.js reúne los datos de la tableta y
 // aquí se decide qué está pendiente y cómo se muestra. Sin saturar: tres datos de estado, lo pendiente
 // (solo si hay algo), la actividad reciente (cuatro sesiones) y seis accesos.
+import { vacioHTML } from './diseno/vacio.js';
 import { esc } from './html.js';
 import { NOMBRE_MODO } from './modo-uso.js';
 import { icono } from './diseno/iconos.js';
@@ -123,7 +124,7 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
           ? `<ul class="nb-lista">${recientes
               .map((r) => `<li><span class="nb-lista-titulo">${esc(r.fecha)} · ${esc(r.quien)}</span><span class="meta">Sesión ${esc(r.id)} · ${r.ensayos} ensayos${r.pendiente ? ' · <span class="nb-tono" data-tono="atencion">faltan registros</span>' : ''}</span></li>`)
               .join('')}</ul>`
-          : '<div class="nb-vacio"><p><strong>Todavía no hay sesiones.</strong> Aparecerán aquí en cuanto termines el primer bloque.</p></div>'
+          : vacioHTML({ icono: 'calendario', titulo: 'Todavía no hay sesiones.', texto: 'Las cuatro más recientes aparecerán aquí, con su fecha, el niño y sus ensayos.', boceto: 'lista', acciones: [{ href: '#inicio?ir=nueva-sesion', texto: 'Preparar una sesión' }] })
       }
     </section>`;
 }

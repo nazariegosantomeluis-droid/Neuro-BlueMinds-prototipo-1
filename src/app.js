@@ -1,5 +1,6 @@
 // Aplicación: pantallas del adulto, sesión del niño y descarga del registro.
 // El motor (src/engine) ejecuta la ficha; aquí solo se arma la sesión y se dibuja.
+import { vacioHTML } from './diseno/vacio.js';
 import { puedeUsarse } from './biblioteca/compuerta-prototipos.js';
 import { leerResumenCompartido, usoFamiliar } from './familia-resumen.js';
 import { cabeceraNinoHTML, ubicacionEnPerfil, rutaVistaHTML, consentimientoVistaHTML } from './perfil-nino.js';
@@ -899,6 +900,7 @@ const renderInicio = (msg = '') =>
       padron: () => ninos.rows(),
       avisoSinRevision,
       registroHTML,
+      datosResumenHTML,
       bindRegistro,
       expertosHTML,
       bindExpertos,
@@ -959,6 +961,19 @@ function registroHTML({ enlaceSesiones = true } = {}) {
       </div>
     </section>
     ${salidaHTML()}`;
+}
+
+// Fase 1 (lote 1.2, TAB-01): «Datos y revisión» dice qué hay y para qué sirve; sin datos, guía.
+function datosResumenHTML() {
+  const ensayos = log.rows().length;
+  const nSesiones = sesiones.rows().length;
+  if (!ensayos && !nSesiones)
+    return vacioHTML({ icono: 'informe', titulo: 'Todavía no hay datos que descargar.', texto: 'Después de la primera sesión podrás descargar aquí el registro de ensayos, las sesiones y los indicadores, en CSV o JSON. Nada se envía a ningún servidor.', boceto: 'archivos', acciones: [{ href: '#inicio?ir=nueva-sesion', texto: 'Preparar una sesión' }], atributos: 'data-datos-vacio' });
+  return `<dl class="nb-kpis" data-datos-resumen>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Ensayos guardados</dt><dd class="nb-kpi-valor">${ensayos}</dd></div>
+      <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Sesiones</dt><dd class="nb-kpi-valor">${nSesiones}</dd></div>
+    </dl>
+    <p class="ayuda">Las descargas y el borrado están en «Registro, descargas y salida de datos». ${enRevision() ? 'Los escenarios ficticios, abajo, reemplazan al niño de demostración.' : ''}</p>`;
 }
 
 const fechaCorta = (iso) => (iso ? new Date(iso).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : 'nunca');
