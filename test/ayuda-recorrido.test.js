@@ -30,17 +30,19 @@ test('la página de ayuda se puede buscar y ofrece repetir el recorrido', () => 
   assert.match(navHTML('ayuda'), /href="#ayuda" data-ayuda-enlace aria-current="page">/);
 });
 
-test('el recorrido: seis pasos que se entienden solos, con el patrón de popover manual', () => {
-  assert.equal(PASOS_INICIO.length, 6);
+// Fase 2 (lote 2.2, P-05): siete pasos en el orden de lectura (antes seis, en otro orden).
+test('el recorrido: siete pasos en orden de lectura que se entienden solos, con el patrón de popover manual', () => {
+  assert.equal(PASOS_INICIO.length, 7);
+  assert.deepEqual(PASOS_INICIO.map((p) => p.selector).slice(0, 4), ['[data-espacio-etiqueta="terapeuta"]', '.nav', '[data-asistente-abrir]', '[data-ayuda-enlace]'], 'primero la cabecera, después el contenido');
   for (const p of PASOS_INICIO) {
     assert.ok(p.texto.length > 60, p.titulo);
     assert.doesNotMatch(p.texto, /\b(aquí|haz clic|esto)\b/i, 'sin depender de lo que se ve alrededor');
   }
-  const html = pasoHTML(PASOS_INICIO[0], 0, 6);
-  assert.match(html, /Paso 1 de 6/);
+  const html = pasoHTML(PASOS_INICIO[0], 0, 7);
+  assert.match(html, /Paso 1 de 7/);
   assert.match(html, /<h2 id="recorrido-titulo">/);
   assert.doesNotMatch(html, /data-recorrido-anterior/, 'el primer paso no tiene «Anterior»');
-  assert.match(pasoHTML(PASOS_INICIO[5], 5, 6), />Terminar<\/button>/);
+  assert.match(pasoHTML(PASOS_INICIO[6], 6, 7), />Terminar<\/button>/);
   const js = leer('src/recorrido.js');
   assert.match(js, /pop\.setAttribute\('popover', 'manual'\)/);
   assert.match(js, /pop\.setAttribute\('role', 'dialog'\);\s*pop\.setAttribute\('aria-labelledby', 'recorrido-titulo'\);/);

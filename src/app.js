@@ -820,8 +820,8 @@ function route() {
     // Rediseño R2: «Nueva sesión» es su propia vista; los demás saltos (datos, escenarios) van al centro.
     vistaInicio = irInicio === 'nueva-sesion' ? 'sesion' : 'centro';
     renderInicio();
-    // Rediseño R5: recorrido guiado. Se ofrece la primera vez (sin abrirse solo) y se abre cuando la
-    // persona lo pide: con el botón de la invitación o con «Repetir el recorrido» desde Ayuda.
+    // Rediseño R5 y decisión R-09: el recorrido se abre solo la primera vez (enlazarRecorrido) y cuando
+    // la persona lo pide: con el botón de la invitación o con «Repetir el recorrido» desde Ayuda.
     if (vistaInicio === 'centro' && new URLSearchParams(query).get('recorrido') === '1') {
       history.replaceState(null, '', '#inicio');
       requestAnimationFrame(() => iniciarRecorrido(app, { alTerminar: () => prefs.set('nbm.recorrido', 'visto') }));
