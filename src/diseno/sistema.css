@@ -2881,3 +2881,108 @@ dialog.nb-origen-dialogo::backdrop {
     padding-inline: var(--esp-4);
   }
 }
+
+/* ---------- v5 · Ficha del equipo (Ajustes → Tableta y revisión) ---------- */
+.nb-equipo {
+  display: grid;
+  gap: var(--esp-5);
+}
+.nb-equipo-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-5);
+}
+.nb-equipo-nombre {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.nb-croquis {
+  flex: none;
+  max-width: 100%;
+  height: auto;
+}
+.nb-croquis-marco {
+  fill: var(--acento-suave);
+  stroke: var(--acento);
+  stroke-width: 2;
+}
+.nb-croquis-cota {
+  fill: none;
+  stroke: var(--nb-linea-fuerte);
+}
+.nb-croquis text {
+  fill: var(--texto);
+  font-size: 13px;
+  font-weight: 700;
+}
+.nb-equipo-grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--esp-5);
+}
+.adulto .nb-equipo h4 {
+  margin: 0 0 var(--esp-2);
+  font-size: 1rem;
+}
+.nb-equipo dl {
+  margin: 0;
+  max-width: none;
+}
+.nb-equipo dl > div {
+  padding: var(--esp-2) 0;
+  border-top: 1px solid var(--nb-linea);
+}
+.nb-equipo dt {
+  color: var(--suave);
+  font-size: var(--letra-chica);
+}
+.nb-equipo dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.nb-ficha-plegable > :not(summary) {
+  margin: 0 var(--esp-4) var(--esp-4);
+}
+.adulto .nb-ficha-plegable .ficha-manual {
+  border: 0;
+  padding: 0;
+  align-items: start;
+}
+.adulto .nb-ficha-plegable .ficha-manual label {
+  display: grid;
+  gap: var(--esp-1);
+  font-weight: 700;
+}
+.adulto .nb-ficha-plegable .ficha-manual input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* ---------- v5 · Cierre de una sesión con niño ---------- */
+.contexto-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2) var(--esp-4);
+}
+.contexto-sesion > .ayuda {
+  margin: 0;
+}
+.contexto-preguntas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--esp-5);
+}
+.contexto-pie {
+  align-items: center;
+  min-height: var(--toque);
+}
+.cierre-bloque > .meta {
+  margin-top: calc(var(--esp-3) * -1);
+}

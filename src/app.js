@@ -2345,14 +2345,15 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
   const previasResumidas = f.codigo_nino ? medidasPrevias({ resumenes: resumenes.rows(), codigo: f.codigo_nino, hoy: id }) : [];
   const ficha = resultados && !enEstudio() && state.plantillasClinico ? fichaHTML(fichaDeCalidad(exportados().filter((r) => r.sesion_id === id), previas, { desempeno: conIndicadores, medidasPrevias: previasResumidas }), state.plantillasClinico, esc) : '';
   app.innerHTML = `
-    <div class="adulto">
+    <div class="adulto cierre-sesion">
       ${marcaHTML()}
       ${tituloHTML(resultados ? 'Resumen de la sesión' : 'Registros de la sesión', `Sesión ${esc(id)} · ${esc(MODO_NOMBRE[modo] ?? modo ?? '')}`)}
       ${bloques
         .map(
           (b) => `
-        <section class="panel">
-          <h2>Bloque ${b.bloque}: ${esc(b.ficha.id)} ${esc(b.ficha.nombre)} · banda ${esc(b.banda)} · ${esc(b.modalidad === 'mixta' ? 'V y AV' : b.modalidad)}</h2>
+        <section class="panel cierre-bloque">
+          <h2>Bloque ${b.bloque}: ${esc(b.ficha.id)} ${esc(b.ficha.nombre)}</h2>
+          <p class="meta">Banda ${esc(b.banda)}, modalidad ${esc(b.modalidad === 'mixta' ? 'V y AV' : b.modalidad)}</p>
           ${conIndicadores && b.lineas.length ? `<ul class="resumen">${b.lineas.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
           <fieldset class="chips">
             <legend>Nivel de apoyo en este bloque</legend>
