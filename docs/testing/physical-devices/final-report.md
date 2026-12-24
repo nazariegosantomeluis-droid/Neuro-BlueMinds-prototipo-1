@@ -547,3 +547,15 @@ Respuesta a la prueba en la Galaxy Tab A9+ del 23 de diciembre (TAB-01 a TAB-04)
 **No cambió:** criterios de medición, umbrales, centímetros de los estímulos, la compuerta de calibración (DISP-07) y de teléfonos (DISP-08), el cifrado, la auditoría, el consentimiento, el modo de estudio y ACT-18 a ACT-20.
 
 **Pendiente en la tableta:** P-11, P-28 y P-29 repetidos, y los pasos nuevos P-30 a P-33.
+
+
+## 24. Fase 2: identidad y pulido (23 de diciembre de 2026)
+
+| Lote | Qué | Commit |
+| --- | --- | --- |
+| 2.1 | El isotipo pasa de la pantalla de carga a la cabecera (View Transitions, 450 ms) y un color por sección en iconos y marcas (F2-01, F2-02; contraste en `docs/design/redesign/colores-seccion.md`) | `2eba2cc` |
+| 2.2 | Recorrido en orden de lectura, con el asistente y los primeros pasos (P-05) | `ca0bbbc` |
+| 2.3 | Vista previa del resumen para la familia e invitación a observar en casa (P-23, F2-03) | `0f21b7b` |
+| 2.4 | «Qué tendría que pasar» en cada tarjeta de dificultad, calculado con las mismas reglas del motor sobre una sesión hipotética de 10 ensayos (`src/inteligencia/que-pasaria.js`) | este lote |
+
+La ficha del dispositivo no se rediseñó (F2-04). **Verificado solo en emulación** (1280 y 800 px): 0 errores, 0 desbordes, 0 violaciones de axe. Ningún parámetro del motor cambió: «Qué tendría que pasar» llama a `perfilDeDificultad` con `PARAMETROS_MOTOR` y se muestra como hipótesis. **Pendiente en la tableta:** P-34.

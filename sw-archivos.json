@@ -443,6 +443,7 @@
   "src/inteligencia/oportunidades.js",
   "src/inteligencia/parametros.js",
   "src/inteligencia/perfil.js",
+  "src/inteligencia/que-pasaria.js",
   "src/inteligencia/recomendador.js",
   "src/inteligencia/registro-modelos.js",
   "src/inteligencia/reglas.js",

@@ -5,6 +5,7 @@
 // Solo fuera del modo de estudio. Describe y propone para la sesión siguiente; nada de esta pantalla
 // cambia una sesión en curso, la regla C8 ni la envolvente. Todo lo que escribe el profesional va al
 // almacén cifrado de la tableta (src/inteligencia/almacen-aprendizaje.js) y se muestra escapado.
+import { quePasaria } from './que-pasaria.js';
 import { borradorResumen, compartirResumen, leerResumenCompartido, retirarResumen, NOTA_MAXIMA, ResumenError, PIE_FAMILIA } from '../familia-resumen.js';
 import { resumenFamiliaHTML } from '../familia-pantalla.js';
 import { evidenciaDe } from './evidencia.js';
@@ -143,6 +144,12 @@ function evaluacionHTML(e) {
 }
 
 // ---------- Vistas ----------
+// Fase 2 (lote 2.4): «Qué tendría que pasar» en la próxima sesión para que cambie la sugerencia.
+function condicionHTML(observaciones = [], d) {
+  const q = d.actividad ? quePasaria(observaciones.filter((o) => o.actividad === d.actividad), { bandaFijada: d.fijada ?? null }) : null;
+  return q ? `<p class="tm-condicion" data-que-pasaria><strong>Qué tendría que pasar.</strong> ${esc(q.texto)} <span class="etiqueta">hipótesis</span></p>` : '';
+}
+
 function resumenHTML(r, codigo, guardado) {
   const p = r.perfil;
   const cuenta = Object.fromEntries(Object.keys(ESTADOS_HABILIDAD).map((k) => [k, p.habilidades.filter((h) => h.estado === k).length]));
@@ -167,7 +174,7 @@ function resumenHTML(r, codigo, guardado) {
       ${primeras.length ? `<ol class="lista-recs">${primeras.map((x) => `<li><a href="${hrefVista(codigo, 'recomendaciones')}#${esc(x.id)}">${esc(x.que)}</a> <span class="etiqueta">${esc(TIPOS[x.tipo])}</span></li>`).join('')}</ol>` : '<p class="mensaje">No hay recomendaciones pendientes.</p>'}
     </section>
     <section aria-labelledby="ap-dif"><h2 id="ap-dif">Dificultad de cada actividad</h2>
-      ${p.dificultad.length ? `<ul class="tarjetas-motor">${p.dificultad.map((d) => `<li class="tarjeta-motor" data-dificultad="${esc(d.estado)}"><p class="tm-titulo"><strong>${esc(d.actividad)}</strong> ${d.banda ? `banda ${esc(d.banda)}${d.totalBandas ? ` de ${d.totalBandas}` : ''}` : ''}${d.fijada ? ' · banda fijada por el terapeuta' : ''}</p><p class="tm-estado">${esc(ESTADOS_DIFICULTAD[d.estado])}</p><p>${esc(d.razones.join(' '))}</p><details><summary>Datos</summary>${datosHTML(d.datos)}</details></li>`).join('')}</ul>` : '<p class="mensaje">Todavía no hay sesiones con ensayos.</p>'}
+      ${p.dificultad.length ? `<ul class="tarjetas-motor">${p.dificultad.map((d) => `<li class="tarjeta-motor" data-dificultad="${esc(d.estado)}"><p class="tm-titulo"><strong>${esc(d.actividad)}</strong> ${d.banda ? `banda ${esc(d.banda)}${d.totalBandas ? ` de ${d.totalBandas}` : ''}` : ''}${d.fijada ? ' · banda fijada por el terapeuta' : ''}</p><p class="tm-estado">${esc(ESTADOS_DIFICULTAD[d.estado])}</p><p>${esc(d.razones.join(' '))}</p>${condicionHTML(p.observaciones, d)}<details><summary>Datos</summary>${datosHTML(d.datos)}</details></li>`).join('')}</ul>` : '<p class="mensaje">Todavía no hay sesiones con ensayos.</p>'}
     </section>
     <section aria-labelledby="ap-hab"><h2 id="ap-hab">Habilidades en la tarea</h2>
       <ul class="conteos">${['consolidada', 'dominio_estadistico', 'emergente', 'en_aprendizaje', 'sin_datos', 'registro_profesional'].map((k) => `<li><span class="conteo">${cuenta[k]}</span> ${esc(ESTADOS_HABILIDAD[k])}</li>`).join('')}</ul>

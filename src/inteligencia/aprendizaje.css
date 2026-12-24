@@ -1010,3 +1010,12 @@
     overflow-y: auto;
   }
 }
+
+/* Fase 2 (lote 2.4): «Qué tendría que pasar» en la tarjeta de dificultad. */
+.aprendizaje .tm-condicion {
+  margin-top: var(--esp-2);
+  padding: var(--esp-2) var(--esp-3);
+  border-inline-start: 4px solid var(--acento);
+  border-radius: var(--radio-control);
+  background: var(--acento-suave);
+}
