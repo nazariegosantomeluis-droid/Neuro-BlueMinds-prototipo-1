@@ -496,6 +496,7 @@
   "src/revision/laboratorio.js",
   "src/ruta-nino.js",
   "src/rutinas.js",
+  "src/sesion-guiada.js",
   "src/sesiones.js",
   "src/sondas.js",
   "src/styles.css",

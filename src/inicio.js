@@ -11,6 +11,7 @@ import { planNinoHTML } from './plan-pantalla.js';
 import { DEMO, nombreNino, abreviar } from './ninos.js';
 import { REF_MIN_APARICIONES, REF_MAX_APARICIONES } from './engine/referencia.js';
 import { pasosHTML } from './inicio-centro.js';
+import { alEntrarVista, barraGuiaHTML, pieGuiaHTML, enlazarGuia } from './sesion-guiada.js';
 
 // DISP-27: «V» y «AV» sin explicar hacían pensar que el audio fallaba. La etiqueta dice primero si habla.
 export const MODALIDADES = { V: 'Sin voz (V, solo visual)', AV: 'Con voz (AV, audiovisual: dice la consigna)' };
@@ -235,7 +236,7 @@ function sesionHTML(state, f, forzado, padron, estado) {
          <span class="ayuda">Muestra el código de cada ítem y un botón «Siguiente» para avanzar sin esperar los tiempos. No hace la referencia motora. Sus registros llevan un sesion_id que empieza con EXP-.</span>
        </label>`;
   return `
-    <div class="grupo paso" role="group" aria-labelledby="grupo-sesion">
+    <div class="grupo paso" role="group" aria-labelledby="grupo-sesion" data-guia="nino">
       ${paso(3, 'grupo-sesion', 'Sesión')}
       ${
         s
@@ -295,6 +296,7 @@ export function renderInicio(app, ctx, msg = '') {
   // muestra lo suyo y el otro queda oculto (sigue en el documento para no perder lo elegido).
   const vista = ctx.vista === 'sesion' ? 'sesion' : 'centro';
   const enSesion = vista === 'sesion';
+  alEntrarVista(vista); // Fase 1 (lote 1.3): la guía vuelve al primer paso al entrar a «Nueva sesión»
   app.innerHTML = `
     <div class="adulto medio" data-vista-inicio="${vista}">
       ${navHTML(enSesion ? 'nueva-sesion' : 'inicio')}
@@ -307,7 +309,8 @@ export function renderInicio(app, ctx, msg = '') {
       ${avisoImagenesHTML()}
       <div class="inicio-columnas${lista ? '' : ' una-columna'}">
       <form class="panel" id="inicio" novalidate>
-        <div class="grupo paso" role="group" aria-labelledby="grupo-actividad">
+        ${enSesion ? barraGuiaHTML() : ''}
+        <div class="grupo paso" role="group" aria-labelledby="grupo-actividad" data-guia="actividad">
           ${paso(1, 'grupo-actividad', 'Actividad')}
           ${actividadesHTML({ state, actual: actividad })}
           ${problemas.length ? `<div class="problemas" role="alert">Esta actividad no se puede usar:<ul>${problemas.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
@@ -315,7 +318,7 @@ export function renderInicio(app, ctx, msg = '') {
         </div>
         ${
           lista
-            ? `<div class="grupo paso" role="group" aria-labelledby="grupo-bloque">
+            ? `<div class="grupo paso" role="group" aria-labelledby="grupo-bloque" data-guia="ajustes">
                  ${paso(2, 'grupo-bloque', 'Ajustes del bloque')}
                  ${bloqueHTML(ficha, f, ctx.volumen())}
                </div>
@@ -323,8 +326,9 @@ export function renderInicio(app, ctx, msg = '') {
             : ''
         }
         <p class="mensaje" role="alert"></p>
-        ${lista ? '<p class="ayuda">Durante la sesión, para pausar o terminar, mantén pulsado casi un segundo el botón de la esquina superior derecha: aparece un anillo alrededor del botón y, al cumplirse el segundo, se abre el menú del terapeuta, donde ves cuántos ensayos van. Al final, cuando aparece la pantalla de cierre, toca dos veces el botón «Para el adulto», abajo a la derecha, para ver el resumen y llenar los registros.</p>' : ''}
-        <div class="barra-empezar">
+        ${enSesion ? `<dl class="nb-guia-resumen" data-guia="empezar" data-guia-resumen></dl>${pieGuiaHTML()}` : ''}
+        ${lista ? '<p class="ayuda" data-guia="empezar">Durante la sesión, para pausar o terminar, mantén pulsado casi un segundo el botón de la esquina superior derecha: aparece un anillo alrededor del botón y, al cumplirse el segundo, se abre el menú del terapeuta, donde ves cuántos ensayos van. Al final, cuando aparece la pantalla de cierre, toca dos veces el botón «Para el adulto», abajo a la derecha, para ver el resumen y llenar los registros.</p>' : ''}
+        <div class="barra-empezar" data-guia="empezar">
           <p class="barra-resumen">
             <strong>${lista ? `${esc(ficha.id)} · ${esc(ficha.nombre)}` : 'Elige una actividad'}</strong>
             <span id="resumen-ajustes">${lista ? esc(resumenAjustes(ficha, banda0, modalidad0, f.ensayos ?? ficha.ensayosPorBloque)) : ''}</span>
@@ -470,6 +474,30 @@ export function renderInicio(app, ctx, msg = '') {
     if (conNino) ctx.empezarSesion(form);
     else ctx.empezar(form);
   };
+  // Fase 1 (lote 1.3): la guía paso a paso sobre el mismo formulario. Valida al salir de cada paso con
+  // las mismas reglas que «Empezar»; la compuerta sigue en el botón y en app.js.
+  if (enSesion)
+    enlazarGuia(form, {
+      conNino: () => form.classList.contains('sesion-nino'),
+      validar: (id) => (id === 'nino' ? revisarParticipante(form, true) : id === 'actividad' ? lista : id === 'ajustes' ? form.classList.contains('sesion-nino') || revisarEnsayos(form, true) : true),
+      resumen: () => {
+        const conNino = form.classList.contains('sesion-nino');
+        const quien = form.participante?.selectedOptions?.[0]?.textContent?.trim() || 'Demostración (sin niño)';
+        return [
+          { etiqueta: 'Niño', valor: quien },
+          ...(conNino
+            ? [{ etiqueta: 'Actividades', valor: 'Las decide su plan de sesión (paso 1).' }]
+            : lista
+            ? [
+                { etiqueta: 'Actividad', valor: `${ficha.id} · ${ficha.nombre}` },
+                { etiqueta: 'Ajustes', valor: form.querySelector('#resumen-ajustes')?.textContent ?? '' },
+              ]
+            : [{ etiqueta: 'Actividad', valor: 'Sin elegir' }]),
+          { etiqueta: 'Pantalla', valor: ctx.calibrada ? 'Calibrada' : 'Sin calibrar: la pantalla del niño no se abre hasta calibrarla' },
+        ];
+      },
+      redibujar: () => renderInicio(app, ctx),
+    });
   ctx.bindVolumen(app);
   ctx.bindRegistro(app, () => renderInicio(app, ctx));
   ctx.bindExpertos?.(app, () => renderInicio(app, ctx));

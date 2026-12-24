@@ -2327,3 +2327,158 @@ html[data-contraste='alto'] .adulto a {
 .nb-vacio-guia .acciones :is(a.boton, button) {
   min-height: 44px;
 }
+
+/* Fase 1 (lote 1.3, P-27): «Nueva sesión» paso a paso. Un grupo a la vez; el paso actual se dice con
+   el número, aria-current y el texto «Paso N de M», no solo con color. La entrada de cada paso es un
+   desvanecido corto (solo en el espacio del adulto) que se apaga con «Reducir movimiento». */
+.nueva-sesion:has(form.guiado) > :is(.nb-pasos, .nueva-sesion-ayuda) {
+  display: none;
+}
+.nb-guia {
+  display: grid;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-3);
+}
+.nb-guia-progreso {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--acento-suave);
+  overflow: hidden;
+}
+.nb-guia-progreso span {
+  display: block;
+  block-size: 100%;
+  inline-size: 0;
+  background: var(--acento);
+  border-radius: 3px;
+  transition: inline-size var(--nb-medio) var(--nb-curva);
+}
+.nb-guia ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--esp-2);
+}
+.nb-guia li[data-estado='no-aplica'] {
+  display: none;
+}
+.nb-guia button {
+  inline-size: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  justify-content: flex-start;
+  background: transparent;
+  border: 1px solid var(--borde);
+  color: var(--texto);
+  font-weight: 600;
+  text-align: start;
+}
+.nb-guia button:disabled {
+  color: var(--suave);
+  opacity: 1;
+  cursor: default;
+}
+.nb-guia li[data-estado='actual'] button {
+  border: 2px solid var(--acento);
+  background: var(--acento-suave);
+}
+.nb-guia-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  font-size: 0.875rem;
+}
+.nb-guia li[data-estado='hecho'] .nb-guia-num {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--acento-texto);
+}
+.nb-guia-pregunta {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 var(--esp-3);
+}
+.nb-guia-pregunta:focus {
+  outline: none;
+}
+.nb-guia-pregunta:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 4px;
+}
+form.guiado [data-guia] {
+  transition: opacity var(--nb-medio) var(--nb-curva), translate var(--nb-medio) var(--nb-curva);
+}
+@starting-style {
+  form.guiado [data-guia] {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.nb-guia-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  align-items: center;
+  margin-block: var(--esp-3);
+}
+.nb-guia-pie [data-guia-siguiente] {
+  margin-inline-start: auto;
+}
+.nb-guia-pie button {
+  min-height: 44px;
+}
+.nb-guia-enlace {
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  color: var(--acento-fuerte);
+  order: 3;
+  flex-basis: 100%;
+  text-align: start;
+  padding-inline: 0;
+}
+.nb-guia-resumen {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0 0 var(--esp-3);
+}
+.nb-guia-resumen > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) 1fr;
+  gap: var(--esp-3);
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-control);
+  background: var(--nb-panel-2);
+}
+.nb-guia-resumen dt {
+  font-weight: 600;
+  color: var(--suave);
+}
+.nb-guia-resumen dd {
+  margin: 0;
+}
+[data-guia-paso='nino'] .inicio-columnas > .lateral {
+  display: none;
+}
+@media (max-width: 40rem) {
+  .nb-guia ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* En la guía, la pregunta del paso sustituye al título numerado de cada grupo (que sigue nombrando
+   el grupo para los lectores de pantalla por aria-labelledby). */
+form.guiado .paso-titulo {
+  display: none;
+}
+.nb-guia button {
+  border-radius: var(--radio-control);
+  padding: var(--esp-2);
+}

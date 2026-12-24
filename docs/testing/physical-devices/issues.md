@@ -527,6 +527,7 @@ Hallazgos de la revisión de la plataforma desplegada (`revision-v2`) y de la em
   - El recorrido se abre solo la primera vez, sin mover el foco (decisión R-09).
   - Verificado en emulación a 1280, 800 y 390 px, en el entorno de revisión y fuera de él: 0 desbordes, 0 errores de consola y 0 violaciones de axe. Falta repetirlo en la tableta.
 - **Lote 1.2 (fase 1):** un solo componente de estado vacío (`src/diseno/vacio.js`) con qué irá ahí, un boceto atenuado y la acción que lo llena, en «Datos y revisión», Sesiones, actividad reciente del Inicio, el panel y Evolución. Sin sesiones ya no se muestra el resumen del consultorio lleno de ceros. Emulado a 1280 y 390 px: 0 desbordes, 0 errores y 0 violaciones de axe.
+- **Lote 1.3 (fase 1, también P-27 y P-11):** «Nueva sesión» paso a paso (`src/sesion-guiada.js`): Niño → Actividad → Ajustes → Empezar, con barra de progreso, «Paso N de M», validación al salir de cada paso y resumen final. Con un niño inscrito su plan decide la actividad y los ajustes, y la guía pasa de «Niño» a «Empezar». El formulario completo sigue en el documento («Ver todo en una página») y la compuerta de calibración no cambia. Emulado a 1280, 800 y 390 px: 0 desbordes, 0 errores y 0 violaciones de axe.
 - **Estado:** en curso. Falta el mapa a un toque (lote 1.5).
 
 ### TAB-02 · P-29: el asistente no se encuentra (gravedad media; hallazgo en tableta física)
