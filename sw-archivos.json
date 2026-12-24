@@ -520,6 +520,8 @@
   "src/transporte/index.js",
   "src/transporte/salida.js",
   "src/transporte/servidor.js",
+  "src/trazabilidad-pantalla.js",
+  "src/trazabilidad.js",
   "src/version.js",
   "src/voz-grabada.js",
   "version.json"

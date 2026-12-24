@@ -9,6 +9,7 @@ import { historialDelNino, historialHTML, sesionHTML, evolucionHTML, texto, marc
 import { bandasHTML } from './bandas.js';
 import { tableroHTML } from './tablero.js';
 import { modelosInterpretablesHTML } from './modelos-interpretables.js';
+import { botonOrigenHTML, enlazarOrigen } from '../trazabilidad-pantalla.js';
 import { certificadoDeSesion, certificadoHTML, enlazarCertificados } from '../certificado.js';
 import { fichaDeCalidad, fichaHTML } from '../clinico/ficha-calidad.js';
 
@@ -67,7 +68,7 @@ export function resumenLongitudinalHTML(d, { aprendizaje = '#' } = {}) {
             <th scope="row" data-etiqueta="">${esc(h.nombre)}</th>
             <td data-etiqueta="Estado">${esc(h.estadoTexto)}</td>
             <td data-etiqueta="Respuestas">${h.n}</td>
-            <td data-etiqueta="Aciertos, IC 95 %">${h.ic ? `${pct(h.ic[0])} a ${pct(h.ic[1])}` : '—'}</td>
+            <td data-etiqueta="Aciertos, IC 95 %">${h.ic ? `${pct(h.ic[0])} a ${pct(h.ic[1])}` : '—'}${h.def ? ` ${botonOrigenHTML(`habilidad|${h.id}`, h.nombre)}` : ''}</td>
             <td data-etiqueta="Tendencia">${esc(h.tendenciaTexto)}${h.variabilidad !== null ? ` <span class="meta">(variabilidad ${pct(h.variabilidad)})</span>` : ''}</td>
             <td data-etiqueta="Retención">${h.retencion ? `${h.retencion.sostenida ? 'Se mantuvo' : 'No se mantuvo'} tras ${h.retencion.dias} días` : 'Sin comprobar'}</td>
             <td data-etiqueta="Generalización">${esc(h.generalizacionTexto)}</td>
@@ -173,6 +174,7 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
         if (!caja.isConnected) return;
         caja.innerHTML = resumenLongitudinalHTML(d, { aprendizaje: `#aprendizaje?nino=${encodeURIComponent(nino.codigo)}&vista=evolucion` });
         caja.removeAttribute('aria-busy');
+        enlazarOrigen(caja, () => ({ historial, habilidades: new Map((d.habilidades ?? []).map((h) => [h.id, { def: h.def, n: h.n, a: h.aciertos }])) }));
       })
       .catch((e) => {
         if (!caja.isConnected) return;
@@ -180,6 +182,8 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
         caja.removeAttribute('aria-busy');
       });
   }
+  // «¿De dónde sale este número?» (propuesta 2), solo fuera del modo de estudio.
+  if (clinico) enlazarOrigen(app, () => ({ historial }));
   // Auditoría (Arquitectura 10.1): qué se mostró en el panel y cuándo (las plantillas usadas).
   auditar('panel', {
     codigo_nino: nino.codigo,

@@ -2769,3 +2769,115 @@ dialog.nb-asistente-lateral::backdrop {
   font-size: 0.8125rem;
   font-weight: 400;
 }
+
+/* ---------- v5 · «¿De dónde sale este número?» (src/trazabilidad-pantalla.js) ---------- */
+.adulto button.nb-origen {
+  justify-self: start;
+  min-height: var(--toque);
+  padding: 0 var(--esp-3);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--acento);
+  font-size: var(--letra-chica);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.adulto button.nb-origen .nb-icono {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.nb-origen-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+.nb-origen-lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--esp-2);
+  font-variant-numeric: tabular-nums;
+}
+dialog.nb-origen-dialogo {
+  inline-size: min(64rem, calc(100vw - 2rem));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0 var(--esp-5) var(--esp-5);
+  border: 0;
+  border-radius: var(--nb-radio-l);
+  background: var(--nb-panel);
+  color: var(--texto);
+  box-shadow: var(--nb-sombra-3);
+  overflow: auto;
+  overscroll-behavior: contain;
+  transition: translate var(--nb-medio) var(--nb-curva), opacity var(--nb-medio) var(--nb-curva);
+}
+@starting-style {
+  dialog.nb-origen-dialogo[open] {
+    translate: 0 12px;
+    opacity: 0;
+  }
+}
+dialog.nb-origen-dialogo::backdrop {
+  background: rgba(10, 20, 30, 0.5);
+}
+.nb-origen-cabeza {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding: var(--esp-4) 0 var(--esp-3);
+  background: var(--nb-panel);
+  border-bottom: 1px solid var(--nb-linea);
+}
+.adulto .nb-origen-cabeza h2 {
+  margin: 0;
+}
+.adulto .nb-origen-cabeza button {
+  flex: none;
+  width: var(--toque);
+  padding: 0;
+}
+.nb-origen-cabeza .nb-icono {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.nb-origen-parte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-2);
+  padding: var(--esp-4) 0;
+}
+.nb-origen-parte + .nb-origen-parte {
+  border-top: 1px solid var(--nb-linea);
+}
+.nb-origen-parte > * {
+  margin: 0;
+}
+.nb-origen-cifra {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.nb-origen-sesion {
+  display: block;
+  color: var(--suave);
+  font-size: 0.8125rem;
+}
+.nb-origen-tabla code {
+  font: inherit;
+  font-weight: 700;
+}
+@media (max-width: 40rem) {
+  dialog.nb-origen-dialogo {
+    padding-inline: var(--esp-4);
+  }
+}

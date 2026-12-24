@@ -27,6 +27,7 @@ import { motivoDeBloqueo } from '../envolvente.js';
 import { conHistoria } from '../ninos.js';
 import { tabletaDe } from '../dispositivo.js';
 import { INDICADORES_DE_TIEMPO } from '../autoprueba.js';
+import { botonOrigenHTML } from '../trazabilidad-pantalla.js';
 import { intervaloSVG, evolucionSVG, histogramaSVG } from './graficas.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -301,7 +302,7 @@ function marcaHTML(plantillas, { sesion_id, actividad, indicador }, marcas) {
 }
 
 // Un indicador del núcleo: valor e intervalo, comparación con la línea base y lecturas permitidas.
-function indicadorHTML(plantillas, x, { banda, calidad, marcas, hayBase, persistente = null, graficas = false }) {
+function indicadorHTML(plantillas, x, { banda, calidad, marcas, hayBase, persistente = null, graficas = false, conEnsayos = false }) {
   const indicador = NOMBRES[x.indicador] ?? x.indicador;
   const unidad = UNIDAD[x.indicador] ?? '';
   const partes = [];
@@ -344,8 +345,10 @@ function indicadorHTML(plantillas, x, { banda, calidad, marcas, hayBase, persist
   }
   // Etapa 3: el valor, su intervalo y la banda dibujados (fuera del modo de estudio).
   const grafica = graficas && x.disponible ? intervaloSVG({ nombre: indicador, unidad, valor: x.valor, inferior: x.ic_inferior ?? null, superior: x.ic_superior ?? null, n: x.n, banda: hayBase && banda ? limitesDeBanda(banda, x.n) : null, proporcion: PROPORCIONES.has(x.indicador) }) : '';
+  // v5: «¿De dónde sale?» va dentro de la gráfica (solo fuera del estudio): las frases fijas no cambian.
+  const origen = graficas && x.disponible && conEnsayos ? botonOrigenHTML(`indicador|${x.indicador}|${x.actividad}|${x.sesion_id}|${x.n}`, `${indicador} en ${x.actividad}`) : '';
   // La marca «coincide / no coincide» solo tiene sentido con un valor que mostrar.
-  return `<li class="panel-indicador">${partes.join('')}${grafica}${x.disponible ? marcaHTML(plantillas, x, marcas) : ''}</li>`;
+  return `<li class="panel-indicador">${partes.join('')}${grafica.replace('</figure>', () => `${origen}</figure>`)}${x.disponible ? marcaHTML(plantillas, x, marcas) : ''}</li>`;
 }
 
 // Resumen de una sesión (siempre). completo: con bandas recorridas y pausas (Arquitectura 8.2);
@@ -414,7 +417,7 @@ export function sesionHTML(plantillas, historial, k, { config, fichas = {}, regl
       // Etapa 3: distribución de los tiempos de la actividad (solo con los ensayos a la mano).
       const histograma = graficas && h.ensayos.length ? histogramaSVG({ titulo: 'Distribución de los tiempos de respuesta', tiempos: h.ensayos.filter((r) => r.actividad === a && validoLatencia(r)).map(rtDe) }) : '';
       return `<h4 data-plantilla="ETQ-12">${esc(texto(plantillas, 'ETQ-12', { actividad: fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a }))}</h4>${lecturas.join('')}${histograma}
-        <ul class="panel-indicadores">${xs.map((x) => indicadorHTML(plantillas, x, { banda: bandaDe(a, x.indicador), calidad, marcas: h.sesion.marcas_observacion, hayBase: Boolean(bandas), persistente: persisteAqui(a, x.indicador), graficas })).join('')}</ul>`;
+        <ul class="panel-indicadores">${xs.map((x) => indicadorHTML(plantillas, x, { banda: bandaDe(a, x.indicador), calidad, marcas: h.sesion.marcas_observacion, hayBase: Boolean(bandas), persistente: persisteAqui(a, x.indicador), graficas, conEnsayos: h.ensayos.length > 0 })).join('')}</ul>`;
     });
     partes.push(`<section class="panel-seccion"><h3 data-plantilla="ETQ-04">${esc(texto(plantillas, 'ETQ-04'))}</h3>${bandas ? '' : frase(plantillas, 'PNL-05')}${bandas && otra ? frase(plantillas, 'PNL-10') : ''}${frase(plantillas, 'PNL-07')}${bloques.join('')}</section>`);
     // Cambios que persisten (Modelo 6.4).
