@@ -620,6 +620,7 @@ export function renderCreditos(app, { conceptos }) {
         <h2>Imágenes y audio</h2>
         <p>Las imágenes de los ejemplares 1 y 2 son dibujos provisionales hechos con IA (estado «propuesta») y las del ejemplar 3 son marcadores; se reemplazarán por fotografías con licencia y revisión clínica, y en modo de estudio no se usan con niños. Mientras no haya archivos de audio, las consignas usan la voz del navegador. El origen y la licencia de cada archivo están en <a href="items/licencias.csv">items/licencias.csv</a>.</p>
         <p>Las escenas de «Oración e imagen» se dibujan con código, con recortes que están en <code>assets/escenas</code>. Los sonidos de «Sonido e imagen» son grabaciones de <a href="https://freesound.org">Freesound</a> incluidas en el conjunto ESC-50 (Karol J. Piczak, 2015), recortadas y con volumen normalizado; autor, enlace y licencia de cada una están en <a href="items/licencias.csv">items/licencias.csv</a>.</p>
+        <p data-credito-cc-by>Casi todas son CC0. Una lleva licencia Creative Commons Atribución 3.0 (CC BY 3.0) y pide citarla: «sonido-pajaro-2», grabación «1-38560-A-14» de <a href="http://www.freesound.org/people/digifishmusic/sounds/38560/">digifishmusic en Freesound</a>, recortada y con volumen normalizado.</p>
       </section>
       <section class="panel">
         <h2>Aplicación</h2>
