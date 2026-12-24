@@ -3,7 +3,7 @@ import { figuraSVG, simboloSVG, nombreFigura } from './activities/cambia-regla.j
 import { PANTALLAS, esPiloto, INVESTIGACION } from './catalogo.js';
 import { esc } from './html.js';
 import { avisoImagenesHTML } from './compuerta.js';
-import { actividadesVisibles, interruptorHTML } from './modo-experto.js';
+import { actividadesVisibles, modoExpertoActivo } from './modo-experto.js';
 import { NOMBRE_MODO } from './modo-uso.js';
 import { ETIQUETAS_REVISION, revisadaClinicamente, filtrarPorEstado, notasDe, textoFiguras } from './revision-estado.js';
 import { actividadesDelCatalogo, catalogoEducativoHTML, enlazarCatalogo } from './catalogo-educativo.js';
@@ -45,6 +45,8 @@ export const AVISO_PROTOTIPO = 'No es una herramienta diagnóstica.';
 let modoVisible = 'prototipo';
 export const fijarModoVisible = (modo) => (modoVisible = NOMBRE_MODO[modo] ? modo : 'prototipo');
 // sinInterruptor (lote L3): el espacio de la familia no muestra el «Modo experto».
+// Fase 1 (lote 1.5, P-01): el interruptor del modo experto vive en Ajustes → Modo de uso; la cabecera
+// solo avisa cuando está encendido, con un enlace para apagarlo.
 // Rediseño R1: cada espacio dice dónde estás (terapeuta o familia) con icono y texto, no solo color.
 const ESPACIOS = Object.freeze({ terapeuta: 'Espacio del terapeuta', familia: 'Espacio de la familia' });
 export const marcaHTML = ({ sinInterruptor = false, espacio = '' } = {}) => `
@@ -52,7 +54,7 @@ export const marcaHTML = ({ sinInterruptor = false, espacio = '' } = {}) => `
     ${FIRMA}
     ${espacio in ESPACIOS ? `<span class="nb-espacio" data-espacio-etiqueta="${espacio}">${icono(espacio)}<span>${ESPACIOS[espacio]}</span></span>` : ''}
     <span class="marca-etiqueta" data-modo-uso-etiqueta="${modoVisible}">${NOMBRE_MODO[modoVisible]}</span>
-    ${sinInterruptor ? '' : interruptorHTML()}
+    ${sinInterruptor || !modoExpertoActivo() ? '' : '<a class="marca-etiqueta nb-experto-activo" href="#ajustes?seccion=modo" data-experto-activo>Modo experto activo</a>'}
     <p class="marca-linea">${LINEA_HERRAMIENTA}</p>
     <p class="aviso marca-aviso">${AVISO_PROTOTIPO}</p>
   </header>`;

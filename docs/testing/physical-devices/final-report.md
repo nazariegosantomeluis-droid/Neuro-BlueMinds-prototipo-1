@@ -526,3 +526,22 @@ Encargo: «más organización y mejor flujo; terapeuta y familia separados; anim
 **Queda para la tableta física:** los pasos P-26 a P-29 del protocolo (versión 3.3), además de P-01 a P-25.
 
 **Capturas:** `docs/design/redesign/r1-r7/`.
+
+
+## 23. Fase 1: el flujo (23 de diciembre de 2026)
+
+Respuesta a la prueba en la Galaxy Tab A9+ del 23 de diciembre (TAB-01 a TAB-04). Cinco lotes, cada uno con su commit y sus pruebas:
+
+| Lote | Qué | Commit |
+| --- | --- | --- |
+| 1.1 | Primeros pasos en el Inicio, niño ficticio con un toque desde Niños, recorrido que se abre solo sin mover el foco (R-09, F1-01) | `16b1644` |
+| 1.2 | Estados vacíos con guía, boceto y acción (`src/diseno/vacio.js`) | `d2df319` |
+| 1.3 | Nueva sesión paso a paso sobre el mismo formulario (`src/sesion-guiada.js`, F1-02) | `5698bf8` |
+| 1.4 | Botón «Asistente» en la cabecera y panel lateral con las tareas de cada pantalla (`src/ia/asistente-lateral.js`) | `e42e5d0` |
+| 1.5 | «Cómo se lee el mapa» y el modo experto en Ajustes, con aviso en la cabecera cuando está encendido (F1-03) | este lote |
+
+**Verificado solo en emulación** (Chromium, 1280 × 800, 800 × 1280 y 390 × 844, entorno de revisión y publicación): 0 desbordes, 0 errores de consola y 0 violaciones de axe en todas las pantallas nuevas; recorrido abierto sin foco; foco dentro del panel del asistente y Escape lo cierra; «Empezar» bloqueado sin calibrar.
+
+**No cambió:** criterios de medición, umbrales, centímetros de los estímulos, la compuerta de calibración (DISP-07) y de teléfonos (DISP-08), el cifrado, la auditoría, el consentimiento, el modo de estudio y ACT-18 a ACT-20.
+
+**Pendiente en la tableta:** P-11, P-28 y P-29 repetidos, y los pasos nuevos P-30 a P-33.

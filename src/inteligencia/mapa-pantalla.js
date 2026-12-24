@@ -15,6 +15,14 @@ const pct = (x) => (x === null || x === undefined ? '—' : `${Math.round(100 * 
 const fecha = (t) => (t ? new Date(t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : '—');
 
 // Glifo de un estado: forma propia por estado (relleno, trazo y marca), legible sin color.
+// Fase 1 (lote 1.5, TAB-01): el mapa explica en tres pasos cómo se lee y cómo lleva al plan.
+export const COMO_LEER_MAPA = Object.freeze([
+  'Cada habilidad muestra cuánta evidencia hay en las tareas de la tableta, con una forma y el nombre del estado. No es un nivel ni una etiqueta del niño.',
+  'Tócala para abrir su ficha: definición, datos, evolución, incertidumbre y lo que se recomienda.',
+  'Si decides trabajarla, la ficha lleva a «Crear un objetivo con esta habilidad» en su plan; de ahí sale la sesión.',
+]);
+export const comoLeerMapaHTML = () => `<details class="nb-como-funciona" data-mapa-como-leer open><summary>Cómo se lee el mapa</summary><ol>${COMO_LEER_MAPA.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>`;
+
 export function glifo(estado, r = 13) {
   const e = ESTADOS_VISUALES[estado];
   const dash = e.trazo === 'discontinuo' ? ' stroke-dasharray="4 3"' : e.trazo === 'punteado' ? ' stroke-dasharray="1.5 3"' : '';
@@ -103,6 +111,7 @@ export function mapaHTML({ analisis, mapa, guardado, total, periodo }) {
   const conteo = Object.fromEntries(Object.keys(ESTADOS_VISUALES).map((k) => [k, analisis.perfil.habilidades.filter((h) => estadoVisual(h) === k).length]));
   return `
   <div class="mapa" data-mapa>
+    ${comoLeerMapaHTML()}
     <div class="nb-herramientas" role="toolbar" aria-label="Filtros y vista del mapa">
       ${Object.entries(ESTADOS_VISUALES).map(([k, e]) => `<button type="button" class="nb-filtro" aria-pressed="false" data-filtro-estado="${k}">${esc(e.nombre)} <span class="cuenta">${conteo[k]}</span></button>`).join('')}
       <button type="button" class="nb-filtro" aria-pressed="false" data-filtro-objetivo>Con objetivo activo <span class="cuenta">${conObjetivo.size}</span></button>

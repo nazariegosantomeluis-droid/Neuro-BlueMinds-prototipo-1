@@ -2577,3 +2577,17 @@ dialog.nb-asistente-lateral::backdrop {
   min-height: 44px;
   margin-top: var(--esp-2);
 }
+
+/* Fase 1 (lote 1.5): aviso de modo experto encendido en la cabecera (el interruptor está en Ajustes). */
+.marca .nb-experto-activo {
+  background: var(--aviso);
+  border: 1px solid var(--aviso-borde);
+  color: var(--texto);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+[data-ajuste-experto] .modo-experto {
+  min-height: 44px;
+}

@@ -528,7 +528,8 @@ Hallazgos de la revisión de la plataforma desplegada (`revision-v2`) y de la em
   - Verificado en emulación a 1280, 800 y 390 px, en el entorno de revisión y fuera de él: 0 desbordes, 0 errores de consola y 0 violaciones de axe. Falta repetirlo en la tableta.
 - **Lote 1.2 (fase 1):** un solo componente de estado vacío (`src/diseno/vacio.js`) con qué irá ahí, un boceto atenuado y la acción que lo llena, en «Datos y revisión», Sesiones, actividad reciente del Inicio, el panel y Evolución. Sin sesiones ya no se muestra el resumen del consultorio lleno de ceros. Emulado a 1280 y 390 px: 0 desbordes, 0 errores y 0 violaciones de axe.
 - **Lote 1.3 (fase 1, también P-27 y P-11):** «Nueva sesión» paso a paso (`src/sesion-guiada.js`): Niño → Actividad → Ajustes → Empezar, con barra de progreso, «Paso N de M», validación al salir de cada paso y resumen final. Con un niño inscrito su plan decide la actividad y los ajustes, y la guía pasa de «Niño» a «Empezar». El formulario completo sigue en el documento («Ver todo en una página») y la compuerta de calibración no cambia. Emulado a 1280, 800 y 390 px: 0 desbordes, 0 errores y 0 violaciones de axe.
-- **Estado:** en curso. Falta el mapa a un toque (lote 1.5).
+- **Lote 1.5 (fase 1):** el mapa ya estaba a un toque desde el perfil (pestaña «Mapa»); ahora abre con «Cómo se lee el mapa» en tres pasos, que dice que los estados no son niveles del niño y cómo se llega al plan. El modo experto se movió a Ajustes → Modo de uso (P-01).
+- **Estado:** resuelta en emulación; falta repetir P-28 y los pasos P-30 a P-33 en la tableta.
 
 ### TAB-02 · P-29: el asistente no se encuentra (gravedad media; hallazgo en tableta física)
 - **Causa:** no está en la barra de navegación; es la sexta pestaña del Plan de aprendizaje (`aprendizaje-pantalla.js`), y los atajos están al final del panel.

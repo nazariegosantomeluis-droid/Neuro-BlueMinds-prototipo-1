@@ -28,6 +28,7 @@ function redactorHTML(servicio, c, admin) {
 }
 
 import { esc, navHTML, cabeceraHTML } from './paginas.js';
+import { interruptorHTML, AYUDA_MODO_EXPERTO } from './modo-experto.js';
 import { PIN_MINIMO, NOMBRE_MAXIMO, ROLES, generarPin } from './almacen.js';
 import { pinGeneradoHTML } from './bloqueo.js';
 
@@ -175,7 +176,13 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
         </form>
       </section>
       </div>
-      <div class="nb-grupo-ajustes" id="ajustes-modo"><h2>Modo de uso</h2>${ctx.modo ? modoUsoHTML(ctx.modo, { admin, revision: Boolean(ctx.revision) }, esc) : ''}</div>
+      <div class="nb-grupo-ajustes" id="ajustes-modo"><h2>Modo de uso</h2>${ctx.modo ? modoUsoHTML(ctx.modo, { admin, revision: Boolean(ctx.revision) }, esc) : ''}
+      <section class="panel" aria-labelledby="experto-titulo" data-ajuste-experto>
+        <h3 id="experto-titulo">Modo experto</h3>
+        <p>${esc(AYUDA_MODO_EXPERTO)} Sirve para revisar actividades y escenarios sin niño; no cambia cómo se mide con un niño, y sus registros llevan un código que empieza con EXP-.</p>
+        <p class="ayuda">Casi nadie lo necesita en el día a día. Mientras está encendido, la cabecera lo avisa.</p>
+        ${interruptorHTML()}
+      </section></div>
       <div class="nb-grupo-ajustes" id="ajustes-privacidad"><h2>Privacidad y consentimiento</h2>${privacidadHTML(ctx)}</div>
       <div class="nb-grupo-ajustes" id="ajustes-ia"><h2>Asistente de IA</h2>${ctx.redactor?.servicio && ctx.modo !== 'estudio' ? redactorHTML(ctx.redactor.servicio, redactorActual, admin) : `<p class="nb-info" data-ia-no-disponible>${ctx.modo === 'estudio' ? 'En el modo de estudio el asistente de IA no se usa.' : 'Esta publicación no tiene servidor de IA configurado. AutiPal funciona completa sin él; las tareas con versión local siguen disponibles.'}</p>`}</div>
       <div class="nb-grupo-ajustes" id="ajustes-datos"><h2>Datos: exportar e importar</h2>${ctx.registroHTML ? ctx.registroHTML() : '<p class="meta">Los datos se exportan desde el inicio.</p>'}</div>
