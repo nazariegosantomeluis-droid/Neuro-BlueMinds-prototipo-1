@@ -212,7 +212,7 @@ En iPad, el sonido se activa con el toque en «Empezar»; antes de eso, Safari n
 
 **Calibración** (`#calibracion`). Se hace una vez en cada dispositivo, antes de la primera sesión: se pone una regla física sobre la regla de 5 cm de la pantalla y se ajusta hasta que coincidan. Ver [Accesibilidad y seguridad sensorial](#accesibilidad-y-seguridad-sensorial).
 
-**Créditos y licencias** (`#creditos`). Contiene el equipo, la marca y sus tipografías, la atribución de ARASAAC y la licencia de cada parte del prototipo.
+**Créditos y licencias** (`#creditos`). Contiene el equipo, la marca y sus tipografías, los pictogramas propios y la licencia de cada parte del prototipo.
 
 ## Revisión clínica
 
@@ -466,7 +466,6 @@ src/transporte/               Salida y entrada de datos (D6): formato, cifrado y
 items/                        Conceptos, banco de ítems generado y licencias de cada archivo
 tools/build-items.mjs         Genera items/items.json y los marcadores provisionales
 tools/check-items.mjs         Verifica archivos y licencias del banco
-tools/descargar-pictos.mjs    Descarga los pictogramas de ARASAAC
 tools/ejemplo-registro.mjs    Genera docs/ejemplo-registro.csv
 tools/simular-piloto.mjs      Simula bloques del piloto; test/fixtures guarda lo que registraba el motor antes de la tanda 2
 tools/build-posteriores.mjs   Genera items/items-posteriores.json (actividades de uso posterior)
@@ -797,7 +796,7 @@ Las sesiones de demostración y del modo experto no tienen historia de un niño:
   - artículo y categoría;
   - mitad (`A` o `B`, para la fase 2);
   - color típico (provisional, hasta tener las fotografías);
-  - notas, pictograma de ARASAAC y conceptos que nunca aparecen juntos en una pantalla (`excluir`).
+  - notas y conceptos que nunca aparecen juntos en una pantalla (`excluir`). Su pictograma es `assets/picto/<id>.svg`.
 - [`items/items.json`](items/items.json) se genera con `npm run build-items` a partir de los conceptos, de las reglas de bandas de las fichas y de [`items/revision.json`](items/revision.json). El azar usa semillas fijas, así que el resultado es reproducible. No se edita a mano: se cambian los conceptos, las fichas o la revisión y se regenera.
 - Códigos: `ACT01-B2-05` significa actividad, banda y número.
   - ACT-01 tiene 10 ítems por banda.
@@ -899,11 +898,11 @@ No se usan fotografías inventadas ni generadas. Respeta las notas de cada conce
 - `silencio.mp3` es un archivo sin sonido. Lo usan los pasos de ACT-10 y ACT-16 después del primero, para que la instrucción no se repita en cada paso de la secuencia.
 - Las consignas habladas de ACT-04, ACT-10, ACT-15 y ACT-16 todavía usan la voz del navegador.
 
-**Pictogramas.** Se descargan una sola vez de ARASAAC con `npm run pictos`, a `assets/picto/<concepto>.png`. El identificador de cada uno está en `conceptos.json` (`arasaac`) y en `licencias.csv`. Para cambiar uno:
+**Pictogramas.** Son dibujos propios de Neuro-BlueMinds (desde el banco 0.2.0, decisión C-04): `assets/picto/<concepto>.svg`, uno por concepto más `terminar.svg`, con su fila en `licencias.csv`. El estilo está en [`docs/design/pictogramas-propios.md`](docs/design/pictogramas-propios.md). Para cambiar uno:
 
-1. Cambia el identificador en `conceptos.json`.
-2. Borra el `.png` y su fila en `licencias.csv`.
-3. Vuelve a correr `npm run pictos`.
+1. Redibuja el `.svg` con el mismo estilo y revísalo a 260 px y a 96 px.
+2. Sube la versión de las fichas que lo usan (ACT-02, ACT-06), corre `node tools/huellas-fichas.mjs`, `npm run build-items`, `npm run build-posteriores` y `node tools/generar-sw.mjs`.
+3. Regístralo en `docs/decisiones/registro.md`; si cambia el estímulo de un ítem, pasa por revisión de los especialistas.
 
 ## Accesibilidad y seguridad sensorial
 
@@ -1014,10 +1013,6 @@ Equipo del prototipo:
 
 La marca AutiPal (isotipo, logotipo y Manual de marca) es propiedad de Neuro-BlueMinds. Las tipografías Noto conservan su licencia SIL Open Font License 1.1.
 
-### Pictogramas de ARASAAC
+### Pictogramas
 
-Los pictogramas de `assets/picto/` no están bajo los derechos anteriores. Se distribuyen bajo la licencia Creative Commons BY-NC-SA, que autoriza su uso sin fines de lucro citando la fuente y el autor, y obliga a compartir las obras derivadas con la misma licencia. Atribución, según las condiciones de uso de ARASAAC:
-
-> Los símbolos pictográficos utilizados son propiedad del Gobierno de Aragón y han sido creados por Sergio Palao para ARASAAC (http://www.arasaac.org), que los distribuye bajo Licencia Creative Commons BY-NC-SA.
-
-> Autor pictogramas: Sergio Palao. Origen: ARASAAC (http://www.arasaac.org). Licencia: CC (BY-NC-SA). Propiedad: Gobierno de Aragón (España)
+Los pictogramas de `assets/picto/` son dibujos propios de Neuro-BlueMinds y están bajo los derechos anteriores. Hasta el banco 0.1.0 (ACT-02 0.5.0) la aplicación usaba pictogramas de ARASAAC; se retiraron el 24 de diciembre de 2026 porque su licencia no permite el uso comercial (`docs/legal/auditoria-licencias.md`).
