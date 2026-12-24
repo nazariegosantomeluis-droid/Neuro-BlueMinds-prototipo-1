@@ -26,6 +26,13 @@ const umbrales = [2, 3, 4].map((o) => { const u = umbralesDePrecision(o); return
 const actividades = prot.actividades.map((a) => `### ${a.id} «${a.nombre}» (versión ${a.version})\n\n- Objetivo: ${a.objetivo}\n- Respuesta: ${a.respuesta}\n- Corrección: ${a.correccion}\n- Bandas: ${a.bandas.map((b) => `${b.id} ${b.descripcion}`).join('; ') || 'no aplica'}\n- Registro: ${a.registro.join(', ')}\n- Indicadores: ${a.indicadores}\n- Documento: \`${a.referencias[0]}\`\n- Decisión de Cervantes-Saldaña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____\n- Decisión de González Ureña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____\n`).join('\n');
 const modelos = MODELOS.filter((m) => m.uso === 'recomendaciones').map((m) => `| ${m.id} | ${c(m.nombre)} | ${c(m.supuestos)} | ${c(m.minimo)} | ${c(m.limitaciones)} |`).join('\n');
 
+const conceptos = j('items/conceptos.json').conceptos;
+const banco = j('items/items.json').version;
+const versionFicha = (id) => j(`fichas/${id}.json`).version;
+const pictos = [...conceptos.map((x) => ({ id: x.id, nombre: x.nombre })), { id: 'terminar', nombre: 'fin de bloque («terminar»)' }]
+  .map((x) => `| ${c(x.nombre)} | \`assets/picto/${x.id}.svg\` | | |`)
+  .join('\n');
+
 const doc = `# Paquete de revisión para especialistas
 
 **Generado por \`node tools/paquete-revision.mjs\` desde la configuración y el código vigentes (motor ${VERSION_MOTOR}, mapa ${mapa.version}, actividades nuevas ${prot.version}). No se edita a mano.**
@@ -122,7 +129,23 @@ Diez tareas; ninguna decide. Salida con bloques que separan observaciones, datos
 - ACT-03 a ACT-17 siguen con contenido propuesto (D8).
 - Los registros de la familia (ACT-20) son observaciones, no mediciones.
 
-## 10. Registro de observaciones y cambios
+## 10. Pictogramas propios (banco ${banco})
+
+Desde el 24 de diciembre de 2026 la plataforma usa solo pictogramas dibujados para AutiPal: se retiraron los de ARASAAC porque su licencia no permite el uso comercial. Se usan en ACT-02 (ficha ${versionFicha('ACT-02')}: la consigna de cada ítem y la práctica), ACT-06 (ficha ${versionFicha('ACT-06')}: los emblemas de las cajas), los prototipos ACT-18 y ACT-19, y la pantalla de fin de bloque. Ningún ítem cambió de concepto, opciones ni orden; solo la imagen de la consigna. Cada ensayo guarda la versión de su ficha, así que se distingue qué juego se usó en cada sesión.
+
+Hoja con los ${conceptos.length + 1}: \`docs/design/capturas/pictogramas-propios.png\`. En la demostración: Actividades → ACT-02 «Pictograma e imagen» (vista del adulto con todos los ítems).
+
+Puntos a revisar en especial:
+- Partes del cuerpo (cabeza, nariz, dientes, panza, pelo): se dibuja la parte sola, sin una flecha que la señale sobre una figura.
+- Variantes elegidas: pan = bolillo; galleta = de chispas; zapato = tenis escolar; tren = locomotora; camión = autobús urbano.
+- «Terminar» es una flecha que se detiene contra una barra, sin palomita (la palomita significa «respuesta correcta»).
+- Que cada pictograma corresponda a las tres fotografías de su ítem y se reconozca a 2,5 cm en la tableta calibrada.
+
+| Concepto | Archivo | ¿Se reconoce y coincide con las fotografías? | Cambio pedido |
+| --- | --- | --- | --- |
+${pictos}
+
+## 11. Registro de observaciones y cambios
 
 | Fecha | Revisor | Sección | Observación | Cambio acordado | Versión que lo incorpora |
 | --- | --- | --- | --- | --- | --- |

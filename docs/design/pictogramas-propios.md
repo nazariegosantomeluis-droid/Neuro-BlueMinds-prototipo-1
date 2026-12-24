@@ -1,6 +1,6 @@
-# Pictogramas propios de AutiPal (23 de diciembre de 2026)
+# Pictogramas propios de AutiPal (23 y 24 de diciembre de 2026)
 
-Alternativa a los pictogramas de ARASAAC, cuya licencia no permite el uso comercial (`docs/legal/auditoria-licencias.md`). Son 100 % del proyecto: sin permisos, atribuciones ni obligación de compartir con la misma licencia.
+Desde el banco 0.2.0 (24 de diciembre de 2026, decisión C-04) son los únicos pictogramas de la plataforma: sustituyen a los de ARASAAC, cuya licencia no permite el uso comercial (`docs/legal/auditoria-licencias.md`). Son 100 % del proyecto: sin permisos, atribuciones ni obligación de compartir con la misma licencia.
 
 ## Estilo
 
@@ -13,17 +13,30 @@ Alternativa a los pictogramas de ARASAAC, cuya licencia no permite el uso comerc
 
 ## Juego completo
 
-Los 61 conceptos de ACT-02 están en `assets/picto-propio/`: la muestra de 8 que aprobó Luis (con el perro, la oreja y la cuchara redibujados con más detalle) y 53 más, dibujados con el mismo estilo y revisados a 260 px y a 96 px. Los pictogramas de ARASAAC se consultaron solo para saber qué variante del concepto se busca (por ejemplo, «camión» es el autobús urbano y «paleta» la de dulce); la forma, la composición y los colores son propios. La comparación lado a lado está en `docs/design/capturas/pictogramas-61.png`.
+Los 61 pictogramas están en `assets/picto/<concepto>.svg`: los 60 conceptos de ACT-02 y «terminar» (fin de bloque). Primero se aprobó una muestra de 8; después se dibujaron los 53 restantes con el mismo estilo, revisados a 260 px y a 96 px. Luis pidió más detalle en el perro, la oreja y la cuchara (23 dic) y después en el avión, el camión, el conejo, la oreja, el peine, el pie, el plátano y «terminar» (23 dic); todos se redibujaron. Los pictogramas de ARASAAC se consultaron solo para saber qué variante del concepto se busca (por ejemplo, «camión» es el autobús urbano y «paleta» la de dulce); la forma, la composición y los colores son propios. La hoja con los 61 está en `docs/design/capturas/pictogramas-propios.png`.
 
-Cuatro archivos (calcetín, sombrero, paleta y plátano) usan un `clipPath` interno para que un parche o una franja no se salga del contorno; no hacen referencias externas.
+Tres archivos (calcetín, sombrero y paleta) usan un `clipPath` interno para que un parche o una franja no se salga del contorno; no hacen referencias externas.
 
-**Puntos para los especialistas** (donde el juego propio se aparta a propósito de ARASAAC o donde la variante importa frente a las fotografías):
-- ARASAAC señala algunas partes del cuerpo con una flecha sobre una figura (cabeza, nariz, dientes, panza, pelo); el juego propio dibuja la parte sola o la muestra sin flecha.
-- Pan: bolillo en vez de barra. Galleta: de chispas de chocolate en vez de galleta tipo sándwich. Zapato: tenis escolar en vez de mocasín. Tren: locomotora en vez de tren de pasajeros.
-- Comprobar que cada pictograma corresponde a las tres fotografías de su ítem.
+## Dónde se usan (banco 0.2.0)
 
-## Antes de usarlos en ACT-02
+- ACT-02: la consigna de los 240 ítems y los ejemplares de práctica (ficha 0.6.0).
+- ACT-06: los dos emblemas de cada caja (ficha 0.3.0).
+- ACT-18 y ACT-19 (prototipos bloqueados para niños reales, versión 0.2.0): los pasos de las rutinas y las opciones para elegir.
+- La pantalla de fin de bloque y la rutina de cierre («terminar»).
+- La vista de revisión de conceptos para especialistas.
 
-1. Luis aprueba el estilo y se dibujan los 53 restantes.
-2. Los especialistas revisan el juego completo frente a las fotografías de cada ítem: cambiar el pictograma cambia el ítem.
-3. Las rutas de los ítems se cambian en una versión nueva de las fichas, con su huella anotada.
+Cada ensayo guarda la versión de su ficha (`version_ficha`), así que se sabe con qué juego se hizo cada sesión: ACT-02 0.5.0 o anterior = ARASAAC; 0.6.0 en adelante = juego propio. Ningún ítem cambió de concepto, de opciones ni de orden: solo la imagen de la consigna.
+
+## Puntos para los especialistas
+
+Donde el juego propio se aparta a propósito de lo que se usaba antes, o donde la variante importa frente a las fotografías:
+- Partes del cuerpo (cabeza, nariz, dientes, panza, pelo): se dibuja la parte sola, sin una flecha que la señale sobre una figura.
+- Pan: bolillo. Galleta: de chispas de chocolate. Zapato: tenis escolar. Tren: locomotora. Camión: autobús urbano.
+- «Terminar» es una flecha que se detiene contra una barra, sin palomita (la palomita significaría «respuesta correcta»).
+- Comprobar que cada pictograma corresponde a las tres fotografías de su ítem y que se reconoce a 2,5 cm en la tableta calibrada.
+
+## Pendiente
+
+1. Revisión de los especialistas del juego completo frente a las fotografías de cada ítem (paquete de revisión, sección 10).
+2. Si piden cambios: redibujar, subir la versión de la ficha y anotar la huella.
+3. El estudio no empieza con niños hasta esa revisión y la del comité de ética, que debe recibir la versión 0.6.0 de ACT-02.

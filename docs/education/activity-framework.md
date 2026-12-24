@@ -42,7 +42,7 @@ Diseño para la revisión de los especialistas. **No están implementadas**: el 
 | Objetivo | Describir si el niño ordena los pasos de una rutina diaria conocida representados con imágenes. |
 | Fundamentación | Apoyos visuales y horarios visuales como práctica con evidencia (búsquedas del proyecto, oct 2026); reutiliza la mecánica de ACT-10. |
 | Instrucciones | Aparecen los pasos desordenados; el niño los toca en orden. El terapeuta elige la rutina que el niño vive. |
-| Materiales | Fotografías o pictogramas ARASAAC de 4 rutinas (lavarse las manos, vestirse, guardar juguetes, prepararse para comer). |
+| Materiales | Fotografías o pictogramas propios de 4 rutinas (lavarse las manos, vestirse, guardar juguetes, prepararse para comer). |
 | Respuestas | Secuencia (`unidadDelBloque` como ACT-10). |
 | Corrección | Orden igual al de la rutina; se registra la primera posición fallida. |
 | Bandas | B1 2 pasos; B2 3; B3 4; B4 4 pasos con uno que no pertenece. |

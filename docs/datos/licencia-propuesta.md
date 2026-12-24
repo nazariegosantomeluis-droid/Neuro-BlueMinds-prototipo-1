@@ -12,12 +12,12 @@ El análisis de novedad (idea 5) propone que el formato de datos y el motor de m
 | --- | --- | --- | --- |
 | Código | MIT o Apache 2.0 | Uso, cambio y redistribución, con atribución. Apache 2.0 agrega una licencia de patentes explícita | Ninguna obliga a publicar cambios. Si se quiere que las mejoras vuelvan abiertas, considerar MPL 2.0 (por archivo) |
 | Código | MPL 2.0 | Como las anteriores, pero los cambios a los archivos del proyecto se publican con la misma licencia | Un poco más compleja de explicar |
-| Diccionario, esquemas y documentación | CC BY 4.0 | Uso con atribución | No aplica a los pictogramas de ARASAAC (CC BY-NC-SA) ni a las tipografías (OFL), que conservan su licencia |
+| Diccionario, esquemas y documentación | CC BY 4.0 | Uso con atribución | No aplica a las tipografías (OFL), que conservan su licencia. Los pictogramas son propios desde el banco 0.2.0 |
 | Marca AutiPal y logotipo | Fuera de la licencia | Se reservan | Decirlo en el README |
 
 ## Lo que no cambia
 
-- Los pictogramas de ARASAAC, las tipografías, los sonidos de ESC-50 y las imágenes conservan sus licencias, listadas en `items/licencias.csv`.
+- Las tipografías, los sonidos de ESC-50 y las imágenes hechas con IA conservan sus licencias, listadas en `items/licencias.csv`. Los pictogramas son propios de Neuro-BlueMinds.
 - Ningún dato de niños entra al repositorio.
 
 ## DOI

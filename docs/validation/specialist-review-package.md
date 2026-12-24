@@ -141,7 +141,7 @@ Catálogo completo de 27 componentes: `docs/models/catalogo-ampliado.md`.
 
 ## 7. Actividades nuevas
 
-### ACT-18 «Mi rutina» (versión 0.1.0)
+### ACT-18 «Mi rutina» (versión 0.2.0)
 
 - Objetivo: Describir si el niño ordena los pasos de una rutina diaria conocida, representados con imágenes y una frase de acción.
 - Respuesta: Tocar los pasos en orden. También: el adulto registra el orden que el niño indica señalando, diciendo o con su comunicación aumentativa.
@@ -153,7 +153,7 @@ Catálogo completo de 27 componentes: `docs/models/catalogo-ampliado.md`.
 - Decisión de Cervantes-Saldaña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
 - Decisión de González Ureña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
 
-### ACT-19 «Elige y pide» (versión 0.1.0)
+### ACT-19 «Elige y pide» (versión 0.2.0)
 
 - Objetivo: Ofrecer al niño elegir entre opciones y pedir con un pictograma, y registrar sus elecciones y cómo las comunicó.
 - Respuesta: Cualquier forma válida: tocar el pictograma; dos interruptores (pasar y elegir, sin temporizador); o el adulto registra la elección que el niño hizo señalando, hablando, con señas o con su dispositivo.
@@ -189,7 +189,83 @@ Diez tareas; ninguna decide. Salida con bloques que separan observaciones, datos
 - ACT-03 a ACT-17 siguen con contenido propuesto (D8).
 - Los registros de la familia (ACT-20) son observaciones, no mediciones.
 
-## 10. Registro de observaciones y cambios
+## 10. Pictogramas propios (banco 0.2.0)
+
+Desde el 24 de diciembre de 2026 la plataforma usa solo pictogramas dibujados para AutiPal: se retiraron los de ARASAAC porque su licencia no permite el uso comercial. Se usan en ACT-02 (ficha 0.6.0: la consigna de cada ítem y la práctica), ACT-06 (ficha 0.3.0: los emblemas de las cajas), los prototipos ACT-18 y ACT-19, y la pantalla de fin de bloque. Ningún ítem cambió de concepto, opciones ni orden; solo la imagen de la consigna. Cada ensayo guarda la versión de su ficha, así que se distingue qué juego se usó en cada sesión.
+
+Hoja con los 61: `docs/design/capturas/pictogramas-propios.png`. En la demostración: Actividades → ACT-02 «Pictograma e imagen» (vista del adulto con todos los ítems).
+
+Puntos a revisar en especial:
+- Partes del cuerpo (cabeza, nariz, dientes, panza, pelo): se dibuja la parte sola, sin una flecha que la señale sobre una figura.
+- Variantes elegidas: pan = bolillo; galleta = de chispas; zapato = tenis escolar; tren = locomotora; camión = autobús urbano.
+- «Terminar» es una flecha que se detiene contra una barra, sin palomita (la palomita significa «respuesta correcta»).
+- Que cada pictograma corresponda a las tres fotografías de su ítem y se reconozca a 2,5 cm en la tableta calibrada.
+
+| Concepto | Archivo | ¿Se reconoce y coincide con las fotografías? | Cambio pedido |
+| --- | --- | --- | --- |
+| perro | `assets/picto/perro.svg` | | |
+| gato | `assets/picto/gato.svg` | | |
+| pájaro | `assets/picto/pajaro.svg` | | |
+| caballo | `assets/picto/caballo.svg` | | |
+| pollito | `assets/picto/pollito.svg` | | |
+| pato | `assets/picto/pato.svg` | | |
+| vaca | `assets/picto/vaca.svg` | | |
+| araña | `assets/picto/arana.svg` | | |
+| mariposa | `assets/picto/mariposa.svg` | | |
+| conejo | `assets/picto/conejo.svg` | | |
+| leche | `assets/picto/leche.svg` | | |
+| galleta | `assets/picto/galleta.svg` | | |
+| pan | `assets/picto/pan.svg` | | |
+| plátano | `assets/picto/platano.svg` | | |
+| paleta | `assets/picto/paleta.svg` | | |
+| tortilla | `assets/picto/tortilla.svg` | | |
+| manzana | `assets/picto/manzana.svg` | | |
+| huevo | `assets/picto/huevo.svg` | | |
+| naranja | `assets/picto/naranja.svg` | | |
+| pastel | `assets/picto/pastel.svg` | | |
+| cuchara | `assets/picto/cuchara.svg` | | |
+| vaso | `assets/picto/vaso.svg` | | |
+| peine | `assets/picto/peine.svg` | | |
+| plato | `assets/picto/plato.svg` | | |
+| llaves | `assets/picto/llaves.svg` | | |
+| teléfono | `assets/picto/telefono.svg` | | |
+| jabón | `assets/picto/jabon.svg` | | |
+| escoba | `assets/picto/escoba.svg` | | |
+| almohada | `assets/picto/almohada.svg` | | |
+| cepillo de dientes | `assets/picto/cepillo-de-dientes.svg` | | |
+| zapato | `assets/picto/zapato.svg` | | |
+| calcetín | `assets/picto/calcetin.svg` | | |
+| pantalón | `assets/picto/pantalon.svg` | | |
+| suéter | `assets/picto/sueter.svg` | | |
+| sombrero | `assets/picto/sombrero.svg` | | |
+| lentes | `assets/picto/lentes.svg` | | |
+| playera | `assets/picto/playera.svg` | | |
+| vestido | `assets/picto/vestido.svg` | | |
+| short | `assets/picto/short.svg` | | |
+| falda | `assets/picto/falda.svg` | | |
+| carro | `assets/picto/carro.svg` | | |
+| avión | `assets/picto/avion.svg` | | |
+| carreola | `assets/picto/carreola.svg` | | |
+| bicicleta | `assets/picto/bicicleta.svg` | | |
+| tren | `assets/picto/tren.svg` | | |
+| moto | `assets/picto/moto.svg` | | |
+| barco | `assets/picto/barco.svg` | | |
+| camión | `assets/picto/camion.svg` | | |
+| camión de bomberos | `assets/picto/camion-de-bomberos.svg` | | |
+| helicóptero | `assets/picto/helicoptero.svg` | | |
+| boca | `assets/picto/boca.svg` | | |
+| mano | `assets/picto/mano.svg` | | |
+| cabeza | `assets/picto/cabeza.svg` | | |
+| ojo | `assets/picto/ojo.svg` | | |
+| pie | `assets/picto/pie.svg` | | |
+| pelo | `assets/picto/pelo.svg` | | |
+| dientes | `assets/picto/dientes.svg` | | |
+| nariz | `assets/picto/nariz.svg` | | |
+| panza | `assets/picto/panza.svg` | | |
+| oreja | `assets/picto/oreja.svg` | | |
+| fin de bloque («terminar») | `assets/picto/terminar.svg` | | |
+
+## 11. Registro de observaciones y cambios
 
 | Fecha | Revisor | Sección | Observación | Cambio acordado | Versión que lo incorpora |
 | --- | --- | --- | --- | --- | --- |

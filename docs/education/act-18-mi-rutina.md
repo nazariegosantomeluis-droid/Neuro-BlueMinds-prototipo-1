@@ -21,7 +21,7 @@ Describir si el niño ordena los pasos de una rutina diaria conocida representad
 | B3 | 4 | 0 |
 | B4 | 4 | 1 tarjeta que no pertenece |
 
-Rutinas propuestas (para revisión): lavarse los dientes, vestirse para salir, hora de comer, antes de dormir. Pictogramas ARASAAC del banco con su licencia. **El orden de los pasos es una propuesta y necesita revisión clínica**; varias rutinas admiten órdenes alternativos en la vida real.
+Rutinas propuestas (para revisión): lavarse los dientes, vestirse para salir, hora de comer, antes de dormir. Pictogramas propios del banco de AutiPal. **El orden de los pasos es una propuesta y necesita revisión clínica**; varias rutinas admiten órdenes alternativos en la vida real.
 
 ## Registro
 

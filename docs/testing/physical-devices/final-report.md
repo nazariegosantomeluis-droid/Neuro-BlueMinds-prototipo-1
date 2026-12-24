@@ -559,3 +559,14 @@ Respuesta a la prueba en la Galaxy Tab A9+ del 23 de diciembre (TAB-01 a TAB-04)
 | 2.4 | «Qué tendría que pasar» en cada tarjeta de dificultad, calculado con las mismas reglas del motor sobre una sesión hipotética de 10 ensayos (`src/inteligencia/que-pasaria.js`) | este lote |
 
 La ficha del dispositivo no se rediseñó (F2-04). **Verificado solo en emulación** (1280 y 800 px): 0 errores, 0 desbordes, 0 violaciones de axe. Ningún parámetro del motor cambió: «Qué tendría que pasar» llama a `perfilDeDificultad` con `PARAMETROS_MOTOR` y se muestra como hipótesis. **Pendiente en la tableta:** P-34.
+
+## 25. Pictogramas propios en toda la plataforma (24 de diciembre de 2026)
+
+Se retiraron los 61 pictogramas de ARASAAC (licencia no comercial) y su herramienta de descarga. Los ítems de ACT-02 y ACT-06, los prototipos ACT-18 y ACT-19, el fin de bloque y la vista de revisión de conceptos usan ahora los 61 pictogramas propios en `assets/picto/*.svg` (decisión C-04). Versiones: banco 0.2.0, ACT-02 0.6.0, ACT-06 0.3.0, ACT-18 y ACT-19 0.2.0. Ningún ítem cambió de concepto, opciones ni orden: el banco regenerado solo cambia la extensión de las imágenes. Los escenarios ficticios de revisión se regeneraron y solo cambió `version_ficha`.
+
+**Verificado solo en emulación** (Chromium, 1280 × 800, modo demostración): ninguna petición 404; 40 de 40 pictogramas de la vista de ítems de ACT-02, los 8 emblemas de ACT-06 y las tarjetas de ACT-18 y ACT-19 cargan; en una sesión de ACT-02 con la tableta calibrada se ven los pictogramas propios en la consigna, el objetivo mide 2,50 cm y el fin de bloque muestra «terminar»; Créditos ya no cita ARASAAC; 0 errores de consola, 0 desbordes y 0 violaciones de axe. Sin calibrar, «Empezar» de ACT-18 y ACT-19 sigue deshabilitado (DISP-07).
+
+**No cambió:** criterios de medición, umbrales, centímetros de los estímulos, compuertas DISP-07 y DISP-08, cifrado, auditoría, consentimiento, modo de estudio y el bloqueo de ACT-18 a ACT-20 para niños reales.
+
+**Pendiente en la tableta:** P-36 (reconocimiento a 2,5 cm y medición con regla). **Pendiente de los especialistas:** revisar el juego completo frente a las fotografías (paquete, sección 10).
+
