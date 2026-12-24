@@ -390,6 +390,7 @@
   "src/clinico/plantillas.json",
   "src/compuerta.js",
   "src/consultorio.js",
+  "src/contexto-sesion.js",
   "src/demo.js",
   "src/diseno/graficas.js",
   "src/diseno/iconos.js",

@@ -56,3 +56,26 @@ test('transporte «archivo»: comparte si puede, descarga si no o si falla, y nu
   assert.equal((await crearTransporteArchivo({ descargar }).entregar(sobre)).via, 'descarga');
   assert.deepEqual(bajados, ['lote-autipal-L1.json', 'lote-autipal-L1.json', 'lote-autipal-L1.json']);
 });
+
+// Lote 3.5: contexto de la sesión al cerrar, como observación con fuente.
+test('contexto de la sesión: se guarda por campo, valida, reemplaza y entra a la síntesis como observación', async () => {
+  const A = await import('../src/inteligencia/almacen-aprendizaje.js');
+  const datos = new Map();
+  const storage = { getItem: (k) => datos.get(k) ?? null, setItem: (k, v) => datos.set(k, String(v)) };
+  A.guardarContextoSesion(storage, { codigo: 'N1', sesion: 'S4', lugar: 'casa' }, 1);
+  A.guardarContextoSesion(storage, { codigo: 'N1', sesion: 'S4', ruido: 'alto' }, 2);
+  const regs = A.leerTodo(storage, 'N1').registros;
+  assert.equal(regs.length, 1, 'un solo registro por sesión');
+  assert.deepEqual([regs[0].lugar, regs[0].ruido, regs[0].tipo, regs[0].fuente], ['casa', 'alto', 'contexto_sesion', 'terapeuta']);
+  assert.throws(() => A.guardarContextoSesion(storage, { codigo: 'N1', sesion: 'S4', ruido: 'ensordecedor' }), /no válido/);
+  for (const k of [0, 1, 2, 3]) A.guardarContextoSesion(storage, { codigo: 'N1', sesion: `S${k}`, lugar: 'consultorio', ruido: 'bajo' }, 10 + k);
+  const contextos = A.contextosDeSesion(A.leerTodo(storage, 'N1').registros);
+  const r = porQueCambio([o(0, 8), o(1, 7), o(2, 8), o(3, 8), o(4, 3)], { contextos });
+  assert.deepEqual(r.factores.map((f) => f.id), ['contexto-lugar', 'contexto-ruido']);
+  assert.ok(r.factores.every((f) => f.tipo === 'observacion' && /Lo registró el terapeuta/.test(f.texto)));
+  const { contextoSesionHTML } = await import('../src/contexto-sesion.js');
+  const html = contextoSesionHTML({ lugar: 'casa' });
+  assert.match(html, /name="cx-lugar" value="casa" checked/);
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(app, /\$\{f\.codigo_nino && !enEstudio\(\) \? contextoSesionHTML\(/, 'no se pide en el estudio ni sin niño');
+});

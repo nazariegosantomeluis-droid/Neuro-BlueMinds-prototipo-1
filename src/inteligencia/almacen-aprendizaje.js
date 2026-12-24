@@ -167,3 +167,31 @@ export function guardarGeneralizacion(storage, g) {
   escribir(storage, CLAVES.registros, [...leer(storage, CLAVES.registros, []), g]);
   return g;
 }
+
+// ---------- Contexto de cada sesión (lote 3.5, 23 dic 2026) ----------
+// Al cerrar una sesión con un niño, el terapeuta puede marcar en segundos dónde fue, cuánto ruido hubo,
+// en qué momento del día y si la familia contó cambios de rutina. Es una OBSERVACIÓN con su fuente: la
+// síntesis «¿Por qué pudo cambiar?» la muestra como coincidencia; el motor no la usa. Sin sensores.
+// Va en el mismo almacén cifrado que los registros (tipo «contexto_sesion»), sin una clave nueva.
+export const LUGARES_SESION = { consultorio: 'Consultorio', casa: 'Casa', escuela: 'Escuela', otro: 'Otro lugar' };
+export const RUIDO_SESION = { bajo: 'Tranquilo', medio: 'Algo de ruido', alto: 'Mucho ruido' };
+export const MOMENTOS_SESION = { manana: 'Mañana', mediodia: 'Mediodía', tarde: 'Tarde' };
+export const CAMBIOS_RUTINA = { no: 'No', si: 'Sí', no_se_sabe: 'No se sabe' };
+const CAMPOS_CONTEXTO = { lugar: LUGARES_SESION, ruido: RUIDO_SESION, momento: MOMENTOS_SESION, cambiosRutina: CAMBIOS_RUTINA };
+
+export function guardarContextoSesion(storage, { codigo, sesion, persona = null, ...campos }, ahora = Date.now()) {
+  if (!codigo || !sesion) throw new AprendizajeError('Falta el niño o la sesión.');
+  const todos = leer(storage, CLAVES.registros, []);
+  const previo = todos.find((r) => r.tipo === 'contexto_sesion' && r.sesion === sesion && r.codigo === codigo);
+  const limpio = {};
+  for (const [k, opciones] of Object.entries(CAMPOS_CONTEXTO)) {
+    const v = campos[k] ?? previo?.[k] ?? null;
+    if (v !== null && v !== '' && !opciones[v]) throw new AprendizajeError(`Valor no válido para ${k}.`);
+    limpio[k] = v || null;
+  }
+  const r = { id: previo?.id ?? `CX-${ahora.toString(36)}`, tipo: 'contexto_sesion', codigo, sesion, ...limpio, fuente: 'terapeuta', persona, fecha: ahora };
+  escribir(storage, CLAVES.registros, [...todos.filter((x) => x !== previo), r]);
+  return r;
+}
+
+export const contextosDeSesion = (registros = []) => new Map(registros.filter((r) => r.tipo === 'contexto_sesion').map((r) => [r.sesion, r]));

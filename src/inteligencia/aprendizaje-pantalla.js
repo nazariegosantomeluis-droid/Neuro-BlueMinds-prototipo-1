@@ -172,7 +172,7 @@ function resumenHTML(r, codigo, guardado) {
         <div><dt>Necesitan más observación</dt><dd>${pan.necesitanObservacion.length ? pan.necesitanObservacion.map((id) => esc(nombreHab(id))).join('; ') : 'Ninguna'}</dd></div>
         <div><dt>Objetivos activos</dt><dd>${guardado.objetivos.filter((o) => o.estado === 'activo').map((o) => esc(o.descripcion)).join('; ') || 'Ninguno'}</dd></div>
       </dl></section>` : ''}
-    ${porQueCambioHTML([...new Set(p.observaciones.map((o) => o.actividad))].map((id) => porQueCambio(p.observaciones.filter((o) => o.actividad === id))), esc)}
+    ${porQueCambioHTML([...new Set(p.observaciones.map((o) => o.actividad))].map((id) => porQueCambio(p.observaciones.filter((o) => o.actividad === id), { contextos: A.contextosDeSesion(guardado.registros) })), esc)}
     ${ordenSesionHTML(ordenSesion(p.dificultad, { objetivosActividades: guardado.objetivos.filter((o) => o.estado === 'activo').flatMap((o) => o.actividades ?? []) }), esc)}
     <section aria-labelledby="ap-prox"><h2 id="ap-prox">Para la próxima sesión</h2>
       ${primeras.length ? `<ol class="lista-recs">${primeras.map((x) => `<li><a href="${hrefVista(codigo, 'recomendaciones')}#${esc(x.id)}">${esc(x.que)}</a> <span class="etiqueta">${esc(TIPOS[x.tipo])}</span></li>`).join('')}</ol>` : '<p class="mensaje">No hay recomendaciones pendientes.</p>'}

@@ -1,5 +1,6 @@
 // Aplicación: pantallas del adulto, sesión del niño y descarga del registro.
 // El motor (src/engine) ejecuta la ficha; aquí solo se arma la sesión y se dibuja.
+import { contextoSesionHTML, enlazarContextoSesion } from './contexto-sesion.js';
 import { asistenteLateralHTML } from './ia/asistente-lateral.js';
 import { vacioHTML } from './diseno/vacio.js';
 import { puedeUsarse } from './biblioteca/compuerta-prototipos.js';
@@ -22,7 +23,7 @@ import { CLAVE_MODO_CLINICO, leerModoClinico, modoDeUso } from './modo-uso.js';
 import { renderModelos } from './modelos/modelos-pantalla.js';
 import { renderAprendizaje, cargarMapaHabilidades } from './inteligencia/aprendizaje-pantalla.js';
 import { resumenLongitudinal } from './panel/resumen-longitudinal.js';
-import { borrarDelNino as borrarAprendizaje, guardarGeneralizacion, leerTodo as leerAprendizaje } from './inteligencia/almacen-aprendizaje.js';
+import { borrarDelNino as borrarAprendizaje, guardarGeneralizacion, leerTodo as leerAprendizaje, guardarContextoSesion, contextosDeSesion } from './inteligencia/almacen-aprendizaje.js';
 import { entornoDe, cargarEscenario, CLAVE_ESCENARIO, MARCA_FICTICIA } from './revision/escenarios.js';
 import { centroHTML, pendientesDe, recientesDe } from './inicio-centro.js';
 import { rutaDelNino } from './ruta-nino.js';
@@ -2356,6 +2357,7 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
       ${resultados && conIndicadores ? '<p class="ayuda">El resumen describe lo registrado. No es un puntaje ni una interpretación clínica.</p>' : ''}
       ${resultados && !conIndicadores ? `<p class="ayuda" data-sin-indicadores>En este modo de fase no se muestran aciertos, omisiones ni tiempos de respuesta (Protocolo 3.1: el terapeuta ve los indicadores solo en la fase 3). Quedan en el registro.</p>` : ''}
       ${ficha}
+      ${f.codigo_nino && !enEstudio() ? contextoSesionHTML(contextosDeSesion(leerAprendizaje(almacen.storage, f.codigo_nino).registros).get(id) ?? null) : ''}
       <h2 class="registros-titulo">Registros del terapeuta</h2>
       ${registrosHTML({ marcados, fase3, actividades, bandas, previo: f.registros_hora ? f : {}, bandaInicial, avisoInclusion: Boolean(f.aviso_inclusion) })}
     </div>`;
@@ -2363,6 +2365,12 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
     const bloque = Number(r.name.slice(6));
     r.onchange = () => editSesion(id, (x) => (x.nivel_apoyo = [...x.nivel_apoyo.filter((n) => n.bloque !== bloque), { bloque, nivel: r.value }]));
   }
+  // Lote 3.5: el contexto de la sesión se guarda al elegir, aparte de los registros obligatorios.
+  enlazarContextoSesion(app, (campos) => {
+    const r = guardarContextoSesion(almacen.storage, { codigo: f.codigo_nino, sesion: id, persona: almacen.persona?.id ?? null, ...campos });
+    auditar('contexto_sesion', { sesion: id, campos: Object.keys(campos) });
+    return r;
+  });
   const form = app.querySelector('#registros');
   const msg = form.querySelector('#registros-msg');
   form.querySelector('#agregar-evento').onclick = () => {

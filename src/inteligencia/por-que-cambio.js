@@ -7,6 +7,7 @@
 // No dice por qué cambió: dice qué coincidió. Una coincidencia no es una causa, y una sola sesión puede
 // variar por el día, el sueño o el entorno. Nunca interpreta emociones, atención ni intención.
 import { mediana } from '../indicadores/estadistica.js';
+import { LUGARES_SESION, RUIDO_SESION, MOMENTOS_SESION } from './almacen-aprendizaje.js';
 
 export const CAMBIO_MINIMO = 0.15; // 15 puntos de precisión sin apoyo respecto de la mediana anterior
 export const SESIONES_PREVIAS = 5;
@@ -17,7 +18,8 @@ const prop = (o) => o.aciertosSinApoyo / o.nSinApoyo;
 const dias = (a, b) => (a && b ? Math.round((new Date(b) - new Date(a)) / 86400000) : null);
 
 // obs: observaciones de UNA actividad, en orden de sesión.
-export function porQueCambio(obs = []) {
+// contextos: Map sesion_id → contexto registrado por el terapeuta (lote 3.5); opcional.
+export function porQueCambio(obs = [], { contextos = new Map() } = {}) {
   const usables = obs.filter((o) => !o.resumida && o.nSinApoyo >= 5);
   if (usables.length < 4) return null;
   const ultima = usables.at(-1);
@@ -57,6 +59,19 @@ export function porQueCambio(obs = []) {
   const modAntes = comun(previas.flatMap((o) => o.modalidades ?? []));
   if ((ultima.modalidades ?? []).length && modAntes && !ultima.modalidades.includes(modAntes))
     f.push({ id: 'modalidad', tipo: 'observacion', texto: `Cambió la modalidad: antes ${modAntes}, en esta sesión ${ultima.modalidades.join(', ')}.`, revisar: 'Comparar cada modalidad por separado en el panel.' });
+  // Contexto registrado por el terapeuta al cerrar (observación con fuente, no medición).
+  const cx = contextos.get(ultima.sesion_id);
+  if (cx) {
+    const previosCx = previas.map((o) => contextos.get(o.sesion_id)).filter(Boolean);
+    const habitual = (k) => comun(previosCx.map((c) => c[k]).filter(Boolean));
+    const etiquetas = { lugar: LUGARES_SESION, ruido: RUIDO_SESION, momento: MOMENTOS_SESION };
+    for (const k of ['lugar', 'momento']) {
+      const h = habitual(k);
+      if (cx[k] && h && cx[k] !== h) f.push({ id: `contexto-${k}`, tipo: 'observacion', texto: `Fue en otro ${k === 'lugar' ? 'lugar' : 'momento del día'}: ${etiquetas[k][cx[k]]} (lo habitual, ${etiquetas[k][h]}). Lo registró el terapeuta.`, revisar: 'Comparar con la siguiente sesión en las condiciones de siempre.' });
+    }
+    if (cx.ruido === 'alto' && habitual('ruido') !== 'alto') f.push({ id: 'contexto-ruido', tipo: 'observacion', texto: 'Hubo mucho ruido durante la sesión. Lo registró el terapeuta.', revisar: 'Si se puede, repetir en un lugar más tranquilo antes de concluir.' });
+    if (cx.cambiosRutina === 'si') f.push({ id: 'contexto-rutina', tipo: 'observacion', texto: 'La familia contó cambios en la rutina de esos días. Lo registró el terapeuta.', revisar: 'Esperar a que la rutina se estabilice antes de cambiar el plan.' });
+  }
   if (ultima.terminadaAntes)
     f.push({ id: 'terminada', tipo: 'observacion', texto: `La sesión terminó antes de tiempo${ultima.motivoTerminacion ? ` (${ultima.motivoTerminacion})` : ''}.`, revisar: 'Con menos ensayos el porcentaje es menos estable.' });
   return { actividad: ultima.actividad, direccion: cambio < 0 ? 'bajo' : 'subio', ahora, antes, sesion: ultima.sesion_id, previas: previas.length, factores: f };
