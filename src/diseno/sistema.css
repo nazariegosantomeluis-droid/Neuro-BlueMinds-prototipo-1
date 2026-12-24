@@ -2674,3 +2674,30 @@ dialog.nb-asistente-lateral::backdrop {
 .nb-previa-familia h3 {
   margin-top: 0;
 }
+
+/* Diseño (23 dic 2026): cabecera de cada página como un panel con el tono de su sección y una trama de
+   puntos muy tenue (decorativa). El texto conserva sus colores; el fondo apenas se tiñe (12 %), así el
+   contraste del texto no baja. Los indicadores llevan una barra con el color de la sección. */
+.adulto .nb-cabecera-pagina {
+  position: relative;
+  isolation: isolate;
+  padding: var(--esp-4) var(--esp-4) var(--esp-4);
+  margin-block-end: var(--esp-4);
+  border-radius: var(--nb-radio-l);
+  background: linear-gradient(135deg, color-mix(in oklab, var(--sec-actual, var(--acento)) 12%, var(--nb-panel)), var(--nb-panel) 70%);
+  border: 1px solid color-mix(in oklab, var(--sec-actual, var(--acento)) 22%, transparent);
+  overflow: hidden;
+}
+.adulto .nb-cabecera-pagina::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 55%;
+  z-index: -1;
+  background-image: radial-gradient(color-mix(in oklab, var(--sec-actual, var(--acento)) 30%, transparent) 1px, transparent 1.5px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+  pointer-events: none;
+}
+.adulto .nb-kpi {
+  border-inline-start: 4px solid var(--sec-actual, var(--acento));
+}
