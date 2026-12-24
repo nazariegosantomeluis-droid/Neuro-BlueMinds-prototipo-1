@@ -92,15 +92,27 @@ export const NAVEGACION = Object.freeze([
 // Rutas que se señalan con otro destino de la barra (la biblioteca es parte de Actividades).
 const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', panel: 'ninos', aprendizaje: 'ninos', clinico: 'ninos', perfil: 'ninos' };
 
+// Estado del instrumento (v5): si la pantalla está calibrada, el marco lo dice y dibuja un centímetro que
+// se puede comprobar con una regla. Sin calibración válida no se dibuja ninguna medida.
+let instrumento = { calibrada: false };
+export const fijarInstrumento = (e) => (instrumento = { calibrada: Boolean(e?.calibrada) });
+export const instrumentoHTML = () =>
+  instrumento.calibrada
+    ? '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="calibrada"><span class="nb-un-cm" aria-hidden="true"></span><span class="nb-instrumento-texto"><strong>Calibrada</strong><span>Esta barra mide 1 cm</span></span></a>'
+    : '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="sin-calibrar"><span class="nb-instrumento-texto"><strong>Sin calibrar</strong><span>Mide tu pantalla</span></span></a>';
+
 // «Saltar al contenido» lleva el foco al título de la pantalla (app.js lo atiende sin cambiar la ruta).
 export const navHTML = (actual) => `
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   ${bandaRevisionHTML()}
+  <div class="nb-marco">
   ${marcaHTML({ espacio: 'terapeuta' })}
   <nav class="nav" aria-label="Secciones">
     ${NAVEGACION.map(([id, label, grupo, href]) => `<a href="${href}" data-nav="${grupo}" data-destino="${id}" ${id === (DESTINO_DE[actual] ?? actual) ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
   </nav>
-  <div class="nb-enlaces-cabecera"><button type="button" class="nb-ajustes-enlace nb-ayuda-enlace nb-asistente-boton" data-asistente-abrir aria-haspopup="dialog">${icono('ia')}Asistente</button><a class="nb-ajustes-enlace nb-ayuda-enlace" href="#ayuda" data-ayuda-enlace ${actual === 'ayuda' ? 'aria-current="page"' : ''}>${icono('ayuda')}Ayuda</a><a class="nb-ajustes-enlace" href="#ajustes" data-ajustes-enlace ${actual === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</a></div>`;
+  <div class="nb-enlaces-cabecera"><button type="button" class="nb-ajustes-enlace nb-ayuda-enlace nb-asistente-boton" data-asistente-abrir aria-haspopup="dialog">${icono('ia')}Asistente</button><a class="nb-ajustes-enlace nb-ayuda-enlace" href="#ayuda" data-ayuda-enlace ${actual === 'ayuda' ? 'aria-current="page"' : ''}>${icono('ayuda')}Ayuda</a><a class="nb-ajustes-enlace" href="#ajustes" data-ajustes-enlace ${actual === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</a></div>
+  ${instrumentoHTML()}
+  </div>`;
 
 // Cabecera de página (fase 3): rótulo pequeño, título, una línea que dice para qué sirve y, si hace
 // falta, acciones. Todo el texto llega ya escapado. «Saltar al contenido» enfoca este h1 (app.js).

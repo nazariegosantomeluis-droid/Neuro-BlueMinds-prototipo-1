@@ -1,0 +1,1221 @@
+/* v5 · «La escuadra»: marco y composición del espacio del adulto (24 dic 2026).
+   docs/design/redesign/v5-escuadra.md explica la idea y las decisiones.
+
+   AutiPal es un instrumento de medición. El marco es una pieza de tinta en L —el riel de navegación y la
+   cabecera de cada página— con sus dos cantos graduados en centímetros con la misma variable --cm de los
+   estímulos: en una pantalla calibrada, la graduación se puede comprobar con una regla. Lo demás es una
+   hoja de trabajo clara y tranquila.
+
+   Esta hoja NO define otro sistema: usa los tokens de styles.css y sistema.css (--sec-*, --acento, --nb-*) y
+   va al final para componer lo que ya existe. Nunca se aplica a la pantalla del niño (.nino, .stage).
+   Sin @keyframes; las transiciones usan --nb-rapido, --nb-medio y --nb-lento, que valen 0 con movimiento
+   reducido. */
+
+/* ---------- 1. Medidas del marco ---------- */
+:root {
+  --riel: 0px;
+  --margen-hoja: 1rem;
+}
+@media (min-width: 40.01rem) and (min-height: 30rem) {
+  :root {
+    --riel: 6rem;
+    --margen-hoja: 1.5rem;
+  }
+}
+@media (min-width: 64rem) and (min-height: 30rem) {
+  :root {
+    --riel: 15.5rem;
+    --margen-hoja: max(2.25rem, calc((100vw - 15.5rem - 74rem) / 2));
+  }
+}
+
+/* ---------- 2. Tinta: dentro del marco, los tokens toman sus valores sobre fondo oscuro ----------
+   Se redefinen los tokens, no los componentes: todo lo que ya existe se lee bien encima. */
+.adulto :is(.nb-marco, .nb-perfil-nino, :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *)),
+.adulto:not(.familia) > .marca {
+  --texto: #f1f6f9;
+  --titulo: #ffffff;
+  --suave: #b9cedb;
+  --borde: #2c4c60;
+  --borde-campo: #7f9db0;
+  --acento: #a9d3ea;
+  --acento-fuerte: #cbe6f5;
+  --acento-texto: #08202f;
+  --acento-suave: #1b4058;
+  --acento-presionado: #24506c;
+  --tarjeta: #12354a;
+  --relleno-control: #1b4058;
+  --sec-tinta: color-mix(in oklab, var(--sec-actual, #84b3ce) 48%, #ffffff);
+  color: var(--texto);
+  background: var(--nb-tinta);
+}
+/* Graduación: un trazo por milímetro, más largo cada 5 mm y cada centímetro. */
+:root {
+  --trazo: rgba(185, 206, 219, 0.62);
+  --graduado-x:
+    repeating-linear-gradient(90deg, var(--trazo) 0 1px, transparent 1px var(--cm)) bottom left / 100% 14px no-repeat,
+    repeating-linear-gradient(90deg, var(--trazo) 0 1px, transparent 1px calc(var(--cm) / 2)) bottom left / 100% 9px no-repeat,
+    repeating-linear-gradient(90deg, var(--trazo) 0 1px, transparent 1px calc(var(--cm) / 10)) bottom left / 100% 5px no-repeat;
+  --graduado-y:
+    repeating-linear-gradient(180deg, var(--trazo) 0 1px, transparent 1px var(--cm)) top right / 14px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--trazo) 0 1px, transparent 1px calc(var(--cm) / 2)) top right / 9px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--trazo) 0 1px, transparent 1px calc(var(--cm) / 10)) top right / 5px 100% no-repeat;
+}
+
+/* ---------- 3. La hoja ---------- */
+.adulto:has(> .nb-marco) {
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--margen-hoja) var(--esp-7) calc(var(--riel) + var(--margen-hoja));
+}
+body:has(.nb-marco) .pie-version {
+  max-width: none;
+  margin-inline-start: var(--riel);
+}
+.adulto h1 {
+  letter-spacing: -0.022em;
+  line-height: 1.08;
+}
+.adulto h2 {
+  font-size: 1.375rem;
+  letter-spacing: -0.012em;
+}
+/* Los rótulos van en minúscula y sin espaciado: se leen como texto, no como adorno. */
+.adulto :is(.nb-supra, .nb-contexto h3, .nb-compuerta strong, .nb-grupo-ajustes > h2, .nb-recorrido-cuenta, .rec-tipo > span:first-child, .fam-portada .nb-supra) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---------- 4. Marco: riel ---------- */
+.adulto .nb-marco .marca {
+  background: none;
+}
+.adulto .nb-marco :is(.marca-logo, .marca-logotipo) img,
+.adulto:not(.familia) > .marca :is(.marca-logo, .marca-logotipo) img {
+  content: url('../../assets/marca/logotipo-invertido.svg');
+}
+.adulto .nb-marco .marca-logo img,
+.adulto:not(.familia) > .marca .marca-logo img {
+  content: url('../../assets/marca/isotipo-invertido.svg');
+}
+.adulto .nb-marco .nb-espacio,
+.adulto .nb-marco .marca-etiqueta {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--texto);
+  font-size: var(--letra-chica);
+  font-weight: 700;
+}
+.adulto .nb-marco .marca-etiqueta[data-modo-uso-etiqueta]::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: 0.5rem;
+  border-radius: 50%;
+  background: var(--acento);
+}
+.adulto .nb-marco .nb-experto-activo {
+  color: #ffd98a;
+  text-decoration: underline;
+}
+.adulto .nb-marco :is(.marca-linea, .aviso.marca-aviso) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--suave);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.adulto .nb-marco .aviso.marca-aviso {
+  color: var(--texto);
+  font-weight: 700;
+}
+.adulto .nb-marco .nav {
+  margin: 0;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.adulto .nb-marco .nav a {
+  color: var(--texto);
+  background: none;
+  text-decoration: none;
+  transition: background-color var(--nb-rapido) var(--nb-curva);
+}
+.adulto .nb-marco .nav a:hover {
+  background: var(--acento-suave);
+}
+.adulto .nb-marco .nav a[data-destino]::before {
+  background-color: color-mix(in oklab, var(--sec, var(--acento)) 42%, #ffffff);
+}
+.adulto .nb-marco .nav a[aria-current='page'] {
+  background: #ffffff;
+  color: #0d2a3b;
+  font-weight: 700;
+}
+.adulto .nb-marco .nav a[aria-current='page'][data-destino]::before {
+  background-color: #16587b;
+}
+.adulto .nb-marco .nav a[aria-current='page']::after {
+  display: none;
+}
+.adulto .nb-marco :focus-visible,
+.adulto :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *) :focus-visible,
+.adulto .nb-pestanas-nino :focus-visible,
+.adulto .nb-perfil-ruta :focus-visible,
+.adulto:not(.familia) > .marca :focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+.adulto .nb-marco .nb-enlaces-cabecera {
+  margin: 0;
+}
+.adulto .nb-marco .nb-ajustes-enlace {
+  color: var(--texto);
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.adulto .nb-marco .nb-ajustes-enlace:hover {
+  background: var(--acento-suave);
+}
+.adulto .nb-marco .nb-ajustes-enlace[aria-current='page'] {
+  background: #ffffff;
+  color: #0d2a3b;
+}
+
+/* Estado del instrumento: un centímetro dibujado con --cm, solo con calibración válida. */
+.nb-instrumento-estado {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: var(--toque);
+  padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  text-decoration: none;
+}
+.adulto .nb-marco .nb-instrumento-estado {
+  color: var(--texto);
+}
+.nb-instrumento-estado:hover {
+  background: var(--acento-suave);
+}
+.nb-instrumento-texto {
+  display: grid;
+  line-height: 1.25;
+}
+.nb-instrumento-texto strong {
+  font-size: 0.9375rem;
+}
+.nb-instrumento-texto > span {
+  color: var(--suave);
+  font-size: 0.8125rem;
+}
+.nb-instrumento-estado[data-instrumento='sin-calibrar'] {
+  border-style: dashed;
+  border-color: #ffd98a;
+}
+.nb-un-cm {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--cm);
+  height: 14px;
+  border: solid var(--acento);
+  border-width: 0 2px 2px;
+}
+
+/* Teléfono, o pantalla muy baja: barra de tinta arriba y destinos abajo. */
+.adulto > .nb-marco {
+  margin-inline: calc(var(--margen-hoja) * -1);
+  padding: var(--esp-2) var(--margen-hoja);
+}
+.adulto .nb-marco .marca {
+  padding: 0;
+  gap: var(--esp-1) var(--esp-3);
+  align-items: center;
+}
+.adulto .nb-marco .marca-logo img {
+  width: 32px;
+  height: 32px;
+}
+.adulto .nb-marco .marca-logotipo img {
+  height: 22px;
+}
+@media (max-width: 40rem), (max-height: 29.99rem) {
+  .adulto .nb-marco .marca-etiqueta[data-modo-uso-etiqueta] {
+    order: 1;
+    margin-inline-start: auto;
+  }
+  .adulto .nb-marco .nb-espacio {
+    order: 2;
+  }
+  .adulto .nb-marco .marca-linea {
+    display: none;
+  }
+  .adulto .nb-marco .aviso.marca-aviso {
+    order: 3;
+    flex-basis: auto;
+    font-weight: 400;
+  }
+  .adulto .nb-marco .nb-enlaces-cabecera {
+    justify-content: flex-start;
+    margin-inline-start: calc(var(--esp-3) * -1);
+  }
+  .adulto .nb-marco .nb-instrumento-estado {
+    display: none;
+  }
+  .adulto .nb-marco .nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 0.375rem max(0.375rem, env(safe-area-inset-right, 0px)) max(0.375rem, env(safe-area-inset-bottom, 0px)) max(0.375rem, env(safe-area-inset-left, 0px));
+    background: var(--nb-tinta);
+  }
+  .adulto .nb-marco .nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 3.25rem;
+    padding: 0.25rem 0;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    line-height: 1.1;
+    text-align: center;
+    white-space: normal;
+  }
+  .adulto .nb-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adulto .nb-kpi {
+    padding: var(--esp-3) var(--esp-4);
+  }
+  .adulto .nb-marco .nav a[data-nav='secundaria'] {
+    display: none;
+  }
+  .adulto:has(> .nb-marco) {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+  html:has(.nb-marco) {
+    scroll-padding-bottom: 6rem;
+  }
+}
+
+/* Tableta en vertical: la marca arriba y un riel angosto con icono y nombre. */
+@media (min-width: 40.01rem) and (min-height: 30rem) {
+  .adulto .nb-marco .nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    width: var(--riel);
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: var(--esp-1);
+    padding: 5.5rem 0.875rem 7rem 0.375rem;
+    overflow-y: auto;
+    background: var(--graduado-y), var(--nb-tinta);
+  }
+  .adulto .nb-marco .nav a,
+  .adulto .nb-marco .nav a[data-nav='secundaria']:not([aria-current='page']) {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 3.75rem;
+    padding: 0.375rem 0.125rem;
+    border-radius: 10px;
+    font-size: 0.8125rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .adulto .nb-marco .nav a::before {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  .adulto > .nb-marco {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--esp-2) var(--esp-4);
+    padding-block: var(--esp-3);
+  }
+  .nb-instrumento-estado {
+    position: fixed;
+    left: 0.375rem;
+    bottom: var(--esp-3);
+    z-index: 6;
+    width: calc(var(--riel) - 1.25rem);
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: var(--esp-2) 0.125rem;
+    text-align: center;
+  }
+  .nb-instrumento-texto :is(strong, span) {
+    font-size: 0.75rem;
+  }
+  .adulto .nb-marco .marca-linea {
+    flex-basis: auto;
+  }
+}
+
+/* Tableta en horizontal y escritorio: todo el marco en el riel. */
+@media (min-width: 64rem) and (min-height: 30rem) {
+  .adulto > .nb-marco {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: var(--riel);
+    margin: 0;
+    padding: var(--esp-5) 1.75rem var(--esp-4) 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--graduado-y), var(--nb-tinta);
+    view-transition-name: nb-marco;
+  }
+  .adulto .nb-marco .marca {
+    display: contents;
+  }
+  .adulto .nb-marco .marca-firma {
+    margin: 0 0 var(--esp-4) var(--esp-3);
+  }
+  .adulto .nb-marco .marca-logo img {
+    width: 38px;
+    height: 38px;
+  }
+  .adulto .nb-marco .marca-logotipo img {
+    height: 27px;
+  }
+  .adulto .nb-marco :is(.nb-espacio, .marca-etiqueta) {
+    margin-inline-start: var(--esp-3);
+    line-height: 1.5;
+  }
+  .adulto .nb-marco .nb-espacio {
+    color: var(--suave);
+    font-weight: 400;
+  }
+  .adulto .nb-marco .nb-espacio .nb-icono {
+    display: none;
+  }
+  .adulto .nb-marco .nav {
+    position: static;
+    order: 1;
+    width: auto;
+    margin-top: var(--esp-5);
+    padding: 0;
+    overflow: visible;
+    background: none;
+  }
+  .adulto .nb-marco .nav a,
+  .adulto .nb-marco .nav a[data-nav='secundaria']:not([aria-current='page']) {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--esp-3);
+    min-height: 2.875rem;
+    padding: 0 var(--esp-3);
+    font-size: 1.0625rem;
+    text-align: start;
+  }
+  .adulto .nb-marco .nb-enlaces-cabecera {
+    order: 2;
+    flex-direction: column;
+    gap: 0;
+    margin-top: auto;
+    padding-top: var(--esp-4);
+  }
+  .adulto .nb-marco .nb-ajustes-enlace {
+    justify-content: flex-start;
+    gap: var(--esp-3);
+    width: 100%;
+    border-radius: 10px;
+  }
+  .nb-instrumento-estado {
+    position: static;
+    order: 3;
+    flex-direction: row;
+    gap: var(--esp-3);
+    width: auto;
+    margin-top: var(--esp-3);
+    padding: var(--esp-2) var(--esp-3);
+    text-align: start;
+  }
+  .nb-instrumento-texto strong {
+    font-size: 0.9375rem;
+  }
+  .nb-instrumento-texto > span {
+    font-size: 0.8125rem;
+  }
+  .adulto .nb-marco .marca-linea {
+    order: 4;
+    margin: var(--esp-4) var(--esp-3) 0;
+  }
+  .adulto .nb-marco .aviso.marca-aviso {
+    order: 5;
+    margin: var(--esp-1) var(--esp-3) 0;
+  }
+}
+::view-transition-group(nb-marco) {
+  animation-duration: 240ms;
+}
+
+/* ---------- 5. Marco: cabecera de página ---------- */
+.adulto :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *) {
+  margin: 0 calc(var(--margen-hoja) * -1) var(--esp-6);
+  padding: var(--esp-6) var(--margen-hoja) calc(var(--esp-5) + 14px);
+  border: 0;
+  border-radius: 0;
+  background: var(--graduado-x), var(--nb-tinta);
+  overflow: visible;
+}
+.adulto :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *)::after,
+.adulto :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *) h1::before,
+.adulto :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *)::before {
+  content: none;
+}
+.adulto :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *) h1 {
+  color: var(--titulo);
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+}
+.adulto :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *) .nb-supra,
+.adulto :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *) .nb-supra a {
+  color: var(--sec-tinta);
+  font-size: 1rem;
+}
+.adulto :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *) .nb-descripcion {
+  color: var(--suave);
+  font-size: 1.125rem;
+}
+.adulto .nb-marco ~ .titulo-pagina .subtitulo {
+  max-width: var(--medida);
+  margin-top: var(--esp-2);
+}
+.adulto :is(.nb-cabecera-pagina, .nb-marco ~ .titulo-pagina):not(.nb-perfil-nino ~ *) .acciones {
+  margin-top: var(--esp-3);
+}
+/* Dentro del perfil de un niño la tinta es la de su cabecera: la de la página queda sobre la hoja. */
+.adulto .nb-perfil-nino ~ .nb-cabecera-pagina {
+  margin: 0 0 var(--esp-5);
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.adulto .nb-perfil-nino ~ .nb-cabecera-pagina::after,
+.adulto .nb-perfil-nino ~ .nb-cabecera-pagina h1::before {
+  content: none;
+}
+.adulto .nb-perfil-nino ~ .nb-cabecera-pagina .nb-supra {
+  color: var(--suave);
+  font-weight: 400;
+}
+
+/* ---------- 6. Marco: cabecera del niño ---------- */
+.adulto .nb-perfil-nino {
+  gap: var(--esp-4);
+  margin: 0 calc(var(--margen-hoja) * -1) var(--esp-5);
+  padding: var(--esp-5) var(--margen-hoja) 0;
+  border: 0;
+  border-radius: 0;
+}
+.nb-perfil-nino .nb-perfil-id svg {
+  box-sizing: content-box;
+  padding: 0.5rem;
+  border-radius: 14px;
+  background: #ffffff;
+}
+.nb-perfil-nino .nb-perfil-nombre {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.nb-perfil-nino .nb-supra {
+  color: var(--sec-tinta);
+}
+.nb-perfil-nino .nb-ruta li::before {
+  background: var(--borde);
+}
+.nb-perfil-nino .nb-ruta-punto {
+  background: var(--nb-tinta);
+}
+.adulto .nb-pestanas-nino {
+  align-items: flex-end;
+  gap: 2px;
+  border: 0;
+}
+.adulto .nb-pestanas-nino a {
+  margin: 0;
+  padding: 0 var(--esp-4);
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  color: var(--texto);
+}
+.adulto .nb-pestanas-nino a:hover {
+  background: var(--acento-suave);
+}
+.adulto .nb-pestanas-nino a[aria-current='page'] {
+  min-height: 3rem;
+  background: var(--hoja-fondo);
+  color: var(--hoja-texto);
+  font-weight: 700;
+}
+:root {
+  --hoja-fondo: #f5f7f9;
+  --hoja-texto: #14212b;
+  --hoja-suave: #4a5866;
+  --hoja-acento: #16587b;
+  --hoja-acento-texto: #ffffff;
+  --hoja-borde: #dce3e9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hoja-fondo: #0f151a;
+    --hoja-texto: #e7edf2;
+    --hoja-suave: #a9b6c1;
+    --hoja-acento: #84b3ce;
+    --hoja-acento-texto: #06141c;
+    --hoja-borde: #26323c;
+  }
+}
+/* Las secciones de la pestaña ya están en la hoja: recuperan sus tokens. */
+.adulto .nb-subpestanas {
+  --acento: var(--hoja-acento);
+  --acento-texto: var(--hoja-acento-texto);
+  --borde: var(--hoja-borde);
+  --texto: var(--hoja-texto);
+  margin: calc(var(--esp-4) * -1) calc(var(--margen-hoja) * -1) 0;
+  padding: var(--esp-4) var(--margen-hoja) 0;
+  background: var(--hoja-fondo);
+}
+.adulto .nb-subpestanas a {
+  border-radius: 10px;
+}
+.adulto .nb-subpestanas a:focus-visible {
+  outline-color: var(--acento);
+}
+
+/* ---------- 7. Superficies: papel plano, una línea y menos redondeo ---------- */
+.adulto :is(.panel, .nb-panel, .nb-ficha, .nb-tesela, .nb-lista, .nb-ruta-fila, .nb-filtros, .nb-tablero-grafica, .fam-seccion),
+.aprendizaje :is(.tarjeta-motor, .recomendacion, .objetivo-plan, .habilidad, .formulario-motor) {
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  box-shadow: none;
+}
+.adulto .nb-ficha[data-experimental] {
+  border: 2px dashed var(--nb-atencion);
+}
+.adulto button,
+.adulto :is(a, label).boton {
+  border-radius: 10px;
+}
+.adulto .nb-seccion {
+  margin-top: var(--esp-7);
+}
+.adulto .nb-seccion:first-child,
+.adulto .nb-cabecera-pagina + .nb-seccion {
+  margin-top: 0;
+}
+
+/* Cifras: una sola lectura con divisiones, como la carátula de un instrumento. */
+.adulto .nb-kpis {
+  gap: 0;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--nb-panel);
+  overflow: hidden;
+}
+.adulto .nb-kpi {
+  align-content: start;
+  padding: var(--esp-4) var(--esp-5);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: 1px 0 0 var(--borde), 0 1px 0 var(--borde);
+}
+.adulto .nb-kpi-valor {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.adulto .nb-kpi-etiqueta {
+  font-size: 0.9375rem;
+}
+
+/* ---------- 8. Pantallas sin riel: entrada, resúmenes y confirmaciones ---------- */
+.adulto:not(.familia, .bloqueo) > .marca {
+  margin: 0 calc(50% - 50vw) var(--esp-6);
+  padding: var(--esp-3) max(var(--esp-4), calc(50vw - 50%)) calc(var(--esp-3) + 14px);
+  background: var(--graduado-x), var(--nb-tinta);
+}
+.adulto:not(.familia) > .marca :is(.marca-linea, .aviso.marca-aviso) {
+  flex-basis: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--suave);
+  font-weight: 400;
+}
+.adulto:not(.familia) > .marca .aviso.marca-aviso {
+  color: var(--texto);
+  font-weight: 700;
+}
+
+/* ---------- 9. Inicio ---------- */
+.nb-centro {
+  display: grid;
+  gap: var(--esp-6);
+}
+@media (min-width: 72rem) {
+  .nb-centro {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: start;
+    gap: 2.5rem;
+  }
+}
+.nb-centro > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-6);
+}
+.adulto .nb-centro .nb-seccion,
+.adulto .nb-centro .nb-kpis {
+  margin: 0;
+}
+.nb-centro .nb-kpis-lateral {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+}
+.nb-centro .nb-kpis-lateral .nb-kpi:not(:first-child) {
+  padding-inline: var(--esp-4);
+}
+.nb-centro .nb-kpis-lateral .nb-kpi-valor {
+  font-size: 1.5rem;
+}
+.nb-centro .nb-kpis-lateral .nb-kpi:first-child {
+  grid-column: 1 / -1;
+}
+.adulto .nb-primeros {
+  padding: var(--esp-5);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--nb-panel);
+}
+.adulto .nb-primeros-lista {
+  gap: 0;
+}
+.adulto .nb-primeros-lista li {
+  padding: var(--esp-4) 0;
+  border-top: 1px solid var(--borde);
+  border-radius: 0;
+  background: none;
+}
+.adulto .nb-primeros-lista li[data-estado='actual'] {
+  margin-inline: calc(var(--esp-4) * -1);
+  padding-inline: var(--esp-4);
+  border-top-color: transparent;
+  border-radius: 10px;
+  outline: 0;
+  background: var(--acento-suave);
+}
+.adulto .nb-primeros-lista li[data-estado='actual'] + li {
+  border-top-color: transparent;
+}
+.adulto .nb-ruta-fila {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.adulto .nb-ruta-fila .nb-ruta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.adulto :is(.nb-franja, .nb-lista, .nb-rutas, .nb-mosaico, .nb-catalogo) {
+  max-width: none;
+}
+.adulto .nb-chip-actividad {
+  border-radius: 10px;
+}
+.adulto .herramientas {
+  align-items: start;
+}
+.adulto .herramientas > header {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* ---------- 10. Perfil de aprendizaje y panel: usan el ancho de la hoja ---------- */
+.adulto.aprendizaje > h1,
+.adulto.perfil-nino > h1 {
+  margin-bottom: var(--esp-4);
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
+}
+.aprendizaje .nb-cabecera > .nb-supra {
+  color: var(--suave);
+  font-weight: 400;
+}
+.aprendizaje .vista-motor > section {
+  margin-top: var(--esp-6);
+}
+.aprendizaje :is(.tarjetas-motor, .conteos, .panorama, .alternativas, .objetivos, .decisiones, .evo-periodos) {
+  max-width: none;
+}
+.aprendizaje .panorama {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--esp-4) var(--esp-6);
+}
+.aprendizaje :is(.tarjeta-motor, .recomendacion) {
+  padding: var(--esp-4) var(--esp-5);
+}
+.aprendizaje .recomendacion h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.aprendizaje .conteos {
+  gap: 0;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--tarjeta);
+  overflow: hidden;
+}
+.aprendizaje .conteos li {
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border: 0;
+  border-radius: 0;
+  box-shadow: 1px 0 0 var(--borde), 0 1px 0 var(--borde);
+}
+.aprendizaje .conteo {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+/* Los campos de texto largos comparten el estilo de los demás campos. */
+.adulto textarea {
+  display: block;
+  width: 100%;
+  margin-top: var(--esp-1);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borde-campo);
+  border-radius: 8px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  font: inherit;
+}
+/* Opciones: cada una es su propia pieza, para que no se rompa el control al bajar de línea. La elegida se
+   llena con el color de acción y lleva una palomita: forma y color, no solo color. */
+.adulto .chips,
+.aprendizaje .decidir fieldset {
+  gap: 0.375rem;
+}
+.adulto .chip span,
+.adulto .chip:is(:first-of-type, :last-of-type, :only-of-type) span {
+  border: 1px solid var(--borde-campo);
+  border-radius: 10px;
+  background: var(--tarjeta);
+  font-weight: 600;
+}
+.adulto .chip span:hover {
+  background: var(--acento-suave);
+  color: var(--texto);
+}
+.adulto .chip input:checked + span {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: var(--acento-texto);
+  box-shadow: none;
+}
+.adulto .chip input:checked + span::before {
+  content: '';
+  width: 0.375rem;
+  height: 0.6875rem;
+  margin: -0.1875rem 0.625rem 0 0.125rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+/* El contenido del panel deja de ser una tarjeta con tarjetas dentro. */
+.adulto.panel-terapeuta > #contenido.panel {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.adulto.panel-terapeuta > #contenido.panel > * + * {
+  margin-top: var(--esp-6);
+}
+.adulto.panel-terapeuta :is(.evolucion-actividad, .panel-bandas) .grafica {
+  padding: var(--esp-4);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--tarjeta);
+}
+.adulto.panel-terapeuta ul.panel-sesiones {
+  border: 1px solid var(--borde);
+  background: var(--tarjeta);
+}
+
+/* ---------- 11. Ritmo: aire entre la ayuda y lo que explica, y alineaciones ---------- */
+.adulto :is(section, .nb-acordeon-cuerpo) > .ayuda:not(:last-child) {
+  margin: 0 0 var(--esp-4);
+}
+.adulto :is(.panel, .nb-panel, .contexto-sesion) > .ayuda:not(:last-child) {
+  margin-bottom: 0;
+}
+.adulto section > h2 + .ayuda {
+  margin-top: calc(var(--esp-1) * -1);
+}
+.aprendizaje .panorama > div {
+  align-content: start;
+}
+.aprendizaje .decidir .acciones,
+.adulto textarea + .acciones {
+  margin-top: var(--esp-3);
+}
+.adulto button.nb-origen {
+  margin-inline-start: calc(var(--esp-3) * -1);
+  white-space: nowrap;
+}
+.adulto :is(td, th) button.nb-origen {
+  margin: 0;
+  padding: 0;
+}
+.adulto :is(td, th) button.nb-origen .nb-icono {
+  display: none;
+}
+.adulto .nb-tablero-rejilla {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+}
+.adulto .nb-tablero-rejilla > .nb-tablero-grafica {
+  margin: 0;
+  max-width: none;
+}
+.adulto .nb-mosaico {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.adulto [data-resumen-longitudinal] .meta {
+  margin-block: var(--esp-3);
+}
+.adulto.panel-terapeuta > #contenido.panel {
+  margin-top: var(--esp-7);
+}
+.adulto .herramientas > :is(.ayuda, .meta) {
+  grid-column: 1 / -1;
+}
+.adulto .tabla-ancha {
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--tarjeta);
+  padding: var(--esp-4);
+}
+
+/* ---------- 12. Catálogos: lo esencial a la vista, la ficha completa a un toque ---------- */
+.adulto .nb-tono {
+  max-width: 100%;
+  white-space: normal;
+}
+.adulto .nb-tono::before {
+  flex: none;
+}
+.adulto .nb-catalogo {
+  gap: var(--esp-4);
+}
+.adulto .nb-ficha {
+  padding: var(--esp-5);
+}
+.adulto .nb-ficha h3 {
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+.adulto .nb-ficha .nb-supra {
+  color: var(--suave);
+  font-size: var(--letra-chica);
+}
+.adulto .nb-ficha > p {
+  margin: 0;
+}
+.nb-ficha-cabeza {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+}
+.nb-ficha-esquema {
+  flex: none;
+  box-sizing: border-box;
+  width: 4rem;
+  height: 4rem;
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+.nb-ficha-esquema svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.adulto .nb-ficha dl {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.adulto .nb-ficha dd {
+  margin-bottom: var(--esp-2);
+}
+.adulto .nb-ficha .acciones {
+  margin-top: auto;
+}
+
+/* ---------- 13. Formularios y flujos ---------- */
+.adulto .nb-grupo-ajustes > h2 {
+  color: var(--titulo);
+  font-size: 1.375rem;
+}
+.adulto .nb-grupo-ajustes + .nb-grupo-ajustes {
+  margin-top: var(--esp-7);
+}
+.adulto .nb-grupo-ajustes form :is(label, .campo) + :is(label, .campo),
+.adulto .nb-grupo-ajustes form .acciones {
+  margin-top: var(--esp-3);
+}
+.adulto .nb-indice a[href]:hover {
+  background: var(--acento-suave);
+}
+.adulto button.nb-guia-enlace {
+  flex: none;
+  order: 0;
+  justify-content: flex-start;
+  background: none;
+}
+.adulto .nb-guia-pie {
+  justify-content: space-between;
+}
+.adulto [data-guia-paso='nino'] .inicio-columnas {
+  grid-template-columns: minmax(0, 48rem);
+}
+.adulto .muestra-minima span {
+  outline: 2px solid var(--borde-campo);
+}
+.adulto .cierre-sesion > .marca,
+.adulto > .marca {
+  align-items: center;
+}
+@media (min-width: 64rem) {
+  .adulto.cierre-sesion {
+    max-width: 60rem;
+  }
+}
+
+/* Filtros: los campos comparten el renglón y la cuenta queda al final. */
+.adulto .nb-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
+  gap: var(--esp-3) var(--esp-4);
+  padding: var(--esp-4) var(--esp-5);
+}
+.adulto .nb-filtros :is(input, select) {
+  width: 100%;
+}
+.adulto .nb-filtros > :not(label) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+/* Bloques plegables de una pantalla: se distinguen de la hoja también en claro. */
+.adulto > details:not([class*='nb-instrumento']) {
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--nb-panel);
+  box-shadow: none;
+}
+/* Un párrafo de ayuda no se pega al bloque que explica. */
+.adulto :is(p, .pasos) + :is(.panel, .nb-lista, .inicio-columnas, .nb-tablero, form.panel) {
+  margin-top: var(--esp-4);
+}
+.adulto .panel > :is(h2, h3) + .ayuda,
+.adulto form > h3 + .ayuda {
+  margin-top: var(--esp-1);
+}
+.adulto .nb-grupo-ajustes form > label:not([hidden], :has(> input:is([type='radio'], [type='checkbox']))) {
+  display: block;
+}
+.adulto form > .ayuda + label,
+.adulto form > label + label,
+.adulto form > label + .ayuda + label {
+  margin-top: var(--esp-3);
+}
+/* En la tableta vertical el padrón se apila: ningún botón queda cortado fuera de la vista. */
+@media (min-width: 40.01rem) and (max-width: 63.99rem) {
+  .adulto .nb-tabla-apilable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .adulto .nb-tabla-apilable,
+  .adulto .nb-tabla-apilable tbody {
+    display: block;
+    width: 100%;
+  }
+  .adulto .nb-tabla-apilable tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--esp-4);
+    padding: var(--esp-4) 0;
+    border-bottom: 1px solid var(--borde);
+  }
+  .adulto .nb-tabla-apilable caption {
+    display: block;
+  }
+  .adulto .nb-tabla-apilable tbody :is(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .adulto .nb-tabla-apilable td::before {
+    content: attr(data-etiqueta);
+    display: block;
+    margin-bottom: var(--esp-1);
+    color: var(--suave);
+    font-size: var(--letra-chica);
+  }
+  .adulto .nb-tabla-apilable td[data-etiqueta='']::before {
+    content: none;
+  }
+}
+
+/* ---------- 14. Sesiones: una lista que se recorre de un vistazo ---------- */
+.adulto .inicio-columnas:has(> .sesiones-lista) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.adulto .inicio-columnas > .datos-tableta {
+  align-self: start;
+}
+.adulto .sesiones-lista {
+  gap: var(--esp-4);
+}
+.adulto .sesion {
+  gap: var(--esp-2);
+}
+@media (min-width: 64rem) {
+  .adulto .sesion {
+    display: grid;
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 0 var(--esp-6);
+  }
+  .adulto .sesion > * {
+    grid-column: 2;
+    margin-block: 0 var(--esp-2);
+  }
+  .adulto .sesion > .sesion-cabeza {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-2);
+  }
+}
+
+/* ---------- 15. Entrada: el instrumento a la izquierda, la llave a la derecha ---------- */
+.adulto.bloqueo {
+  box-sizing: border-box;
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--esp-4) var(--esp-6);
+}
+.adulto.bloqueo > .marca {
+  margin: 0 calc(var(--esp-4) * -1) var(--esp-6);
+  padding: var(--esp-5) var(--esp-4) calc(var(--esp-5) + 14px);
+  background: var(--graduado-x), var(--nb-tinta);
+}
+.adulto.bloqueo:not(.familia) > .marca .marca-linea {
+  flex-basis: 100%;
+  max-width: 18ch;
+  margin: var(--esp-3) 0 0;
+  color: var(--titulo);
+  font-size: clamp(1.5rem, 1rem + 2.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.adulto.bloqueo:not(.familia) > .marca .aviso.marca-aviso {
+  flex-basis: 100%;
+  margin-top: var(--esp-2);
+  color: var(--suave);
+  font-size: 1.0625rem;
+  font-weight: 400;
+}
+.adulto.bloqueo > :not(.marca) {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+.adulto.bloqueo > form.panel {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.adulto.bloqueo .acciones .primario {
+  min-width: 12rem;
+}
+@media (min-width: 64rem) and (min-height: 30rem) {
+  .adulto.bloqueo {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: minmax(var(--esp-7), 1fr) auto auto minmax(var(--esp-7), 1.4fr);
+    column-gap: var(--esp-7);
+    min-height: calc(100dvh - 3.5rem);
+    padding: 0 var(--esp-7) 0 0;
+  }
+  .adulto.bloqueo > .marca {
+    grid-row: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    margin: 0;
+    padding: var(--esp-7);
+    background: var(--graduado-y), var(--nb-tinta);
+  }
+  .adulto.bloqueo:not(.familia) > .marca .marca-linea {
+    margin-top: var(--esp-6);
+  }
+  .adulto.bloqueo > :not(.marca) {
+    grid-column: 2;
+  }
+  .adulto.bloqueo > .titulo-pagina {
+    grid-row: 2;
+  }
+  .adulto.bloqueo > form.panel {
+    grid-row: 3;
+  }
+}
+
+/* ---------- 16. Hallazgos del pase emulado: enlaces y campos que quedaban por debajo de la regla ----------
+   El relleno vertical de un enlace en línea amplía la zona de toque a 44 px sin mover el renglón. */
+.adulto :is(.ayuda, .meta) > a:not(.boton, .nb-enlace),
+.adulto .nb-supra > a[href^='#modelos'],
+.adulto nav.acciones > a:not(.boton),
+.adulto [data-modelos-interpretables] a[href*='modelos'] {
+  padding-block: 0.9rem;
+}
+.adulto .panel-comentario input {
+  font-size: 1rem;
+}
+/* Un vacío o una aclaración del motor no es un error: sin el rojo de .mensaje. */
+.aprendizaje p.mensaje:not([role='alert']),
+.nb-origen-dialogo p.mensaje {
+  color: var(--suave);
+  font-weight: 400;
+}

@@ -32,14 +32,16 @@ export function catalogoModelosHTML(todos = MODELOS, { revision = false } = {}) 
       <p><span class="nb-tono" data-tono="${m.uso === 'recomendaciones' ? 'ok' : m.uso === 'descriptivo' ? 'neutro' : 'atencion'}">${esc(USO_MODELO[m.uso] ?? m.uso)}</span></p>
       <dl>
         <dt>Propósito</dt><dd>${esc(m.problema)}</dd>
+        <dt>No puede concluir</dt><dd>${esc(m.limitaciones)}</dd>
+        <dt>Validación</dt><dd>No validado con niños. Plan: ${esc(m.validacion)}</dd>
+      </dl>
+      <details class="nb-ficha-mas"><summary>Ficha completa</summary><dl>
         <dt>Datos</dt><dd>${esc(m.datos)}</dd>
         <dt>Requisitos</dt><dd>Mínimo: ${esc(m.minimo)}. Supuestos: ${esc(m.supuestos)}</dd>
         <dt>Funcionamiento</dt><dd>${esc(m.entrenamiento)} ${esc(m.fundamento)}</dd>
         <dt>Resultado</dt><dd>${esc(m.incertidumbre)}</dd>
-        <dt>No puede concluir</dt><dd>${esc(m.limitaciones)}</dd>
         <dt>Implementación</dt><dd>${esc(ESTADOS_MODELO[m.estado] ?? m.estado)}</dd>
-        <dt>Validación</dt><dd>No validado con niños. Plan: ${esc(m.validacion)}</dd>
-      </dl>
+      </dl></details>
     </li>`;
   return `
     <dl class="nb-kpis">

@@ -263,7 +263,7 @@ function planHTML(r, mapa, guardado, preseleccion = null) {
               <div class="acciones">${['activo', 'pausado', 'logrado', 'retirado'].filter((e) => e !== o.estado).map((e) => `<button type="button" data-estado-objetivo="${esc(o.id)}|${e}">${e === 'activo' ? 'Activar' : e === 'pausado' ? 'Pausar' : e === 'logrado' ? 'Marcar logrado' : 'Retirar'}</button>`).join('')}</div></li>`;
               })
               .join('')}</ul>`
-          : '<p class="mensaje">Todavía no hay objetivos.</p>'
+          : '<p class="vacio">Todavía no hay objetivos. Escribe el primero en el formulario de abajo.</p>'
       }
       <form class="formulario-motor" data-objetivo-nuevo>
         <h3>Nuevo objetivo</h3>

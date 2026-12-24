@@ -60,6 +60,19 @@ Tema oscuro: los tokens Sinapsis se redefinen con `prefers-color-scheme: dark`; 
 | Barra inferior (móvil) | `.nav` con `data-nav` | Hasta 40 rem: cinco destinos fijos abajo; los secundarios desde Inicio |
 | Preferencias del adulto | `html[data-contraste='alto']`, `html[data-texto='grande'\|'muy-grande']` | Solo dentro de `.adulto`; la pantalla del niño tiene sus propios ajustes |
 
+### Añadidos en la v5 («La escuadra», `redesign/v5-escuadra.md`)
+
+| Componente | Clase | Reglas |
+| --- | --- | --- |
+| Marco | `.nb-marco` (`navHTML`) | Riel de tinta en ≥ 64 rem, angosto en tableta vertical, barra inferior en teléfono; canto graduado con `--cm` |
+| Estado del instrumento | `.nb-instrumento-estado` (`instrumentoHTML`) | Dibuja 1 cm solo con calibración válida; si no, lleva a calibrar |
+| Cabecera de página | `.nb-cabecera-pagina`, `.titulo-pagina` | Sobre tinta y graduada; dentro del perfil de un niño queda sobre la hoja |
+| Carátula de cifras | `.nb-kpis` | Un solo bloque dividido; nunca tarjetas sueltas |
+| Ficha de catálogo | `.nb-ficha`, `.nb-ficha-mas` | Lo secundario se pliega; estado, límites y validación siempre a la vista |
+| Certificado de medición | `.nb-certificado` | Lo que falta dice «no registrado» |
+| Origen de una cifra | `.nb-origen`, `.nb-origen-dialogo` | «¿De dónde sale?» abre los ensayos que la producen |
+| Ficha del equipo | `src/ficha-dispositivo.js` | Croquis con proporción real de la pantalla y grupos de datos |
+
 ## Reglas
 
 - Ningún estado se comunica solo con color. Todo objetivo táctil mide 44 px o más.

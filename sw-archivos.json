@@ -393,6 +393,7 @@
   "src/consultorio.js",
   "src/contexto-sesion.js",
   "src/demo.js",
+  "src/diseno/escuadra.css",
   "src/diseno/graficas.js",
   "src/diseno/iconos.js",
   "src/diseno/movimiento.js",

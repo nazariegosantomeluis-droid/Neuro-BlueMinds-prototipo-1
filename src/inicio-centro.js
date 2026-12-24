@@ -97,10 +97,9 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
       <div class="acciones nb-cabecera-acciones" data-centro-acciones><a class="boton primario" href="#inicio?ir=nueva-sesion">${icono('cubo')}Preparar una sesión</a><a class="boton" href="#ninos">${icono('lista')}Niños inscritos</a></div>
     </header>
     ${invitacionHTML()}
+    <div class="nb-centro">
+    <div class="nb-centro-principal">
     ${primeros ? primerosPasosHTML(primeros) : ''}
-    <dl class="nb-kpis" data-centro-estado>
-      ${estado.map(([k, v]) => `<div class="nb-kpi"><dt class="nb-kpi-etiqueta">${esc(k)}</dt><dd class="nb-kpi-valor">${esc(v)}</dd></div>`).join('')}
-    </dl>
     ${rutasHTML(rutas, { total: totalRutas })}
     ${
       pendientes.length
@@ -112,11 +111,11 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
            </section>`
         : '<p class="nb-info" data-sin-pendientes>No hay nada pendiente en esta tableta.</p>'
     }
-    ${actividadesFranjaHTML(actividades)}
-    <section class="nb-seccion" aria-labelledby="accesos-titulo">
-      <header><h2 id="accesos-titulo">Ir a</h2></header>
-      <ul class="nb-mosaico" data-accesos>${accesos.map(([href, ic, t, d]) => `<li><a class="nb-tesela" href="${esc(href)}">${icono(ic)}<strong>${esc(t)}</strong><span>${esc(d)}</span></a></li>`).join('')}</ul>
-    </section>
+    </div>
+    <div class="nb-centro-lateral">
+    <dl class="nb-kpis nb-kpis-lateral" data-centro-estado>
+      ${estado.map(([k, v]) => `<div class="nb-kpi"><dt class="nb-kpi-etiqueta">${esc(k)}</dt><dd class="nb-kpi-valor">${esc(v)}</dd></div>`).join('')}
+    </dl>
     <section class="nb-seccion" aria-labelledby="recientes-titulo" data-recientes>
       <header><h2 id="recientes-titulo">Actividad reciente</h2>${recientes.length ? '<a class="nb-enlace" href="#sesiones">Todas las sesiones</a>' : ''}</header>
       ${
@@ -126,6 +125,13 @@ export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos 
               .join('')}</ul>`
           : vacioHTML({ icono: 'calendario', titulo: 'Todavía no hay sesiones.', texto: 'Las cuatro más recientes aparecerán aquí, con su fecha, el niño y sus ensayos.', boceto: 'lista', acciones: [{ href: '#inicio?ir=nueva-sesion', texto: 'Preparar una sesión' }] })
       }
+    </section>
+    </div>
+    </div>
+    ${actividadesFranjaHTML(actividades)}
+    <section class="nb-seccion" aria-labelledby="accesos-titulo">
+      <header><h2 id="accesos-titulo">Ir a</h2></header>
+      <ul class="nb-mosaico" data-accesos>${accesos.map(([href, ic, t, d]) => `<li><a class="nb-tesela" href="${esc(href)}">${icono(ic)}<strong>${esc(t)}</strong><span>${esc(d)}</span></a></li>`).join('')}</ul>
     </section>`;
 }
 

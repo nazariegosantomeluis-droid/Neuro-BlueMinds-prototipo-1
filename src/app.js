@@ -75,7 +75,7 @@ import { comprobarFrecuencia } from './frecuencia.js';
 import { PANTALLAS, cargarCatalogo, requiereModoExperto, esPiloto } from './catalogo.js';
 import { juegoDeSesion } from './activities/categorias.js';
 import { elegirPorEmocion } from './activities/emociones.js';
-import { fijarModoVisible, fijarEntorno, esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
+import { fijarModoVisible, fijarInstrumento, instrumentoHTML, fijarEntorno, esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
 import { renderInicio as dibujarInicio, maxEnsayos, avisoDeAjuste } from './inicio.js';
 import { ayudaHTML, enlazarAyuda } from './ayuda.js';
 import { iniciarRecorrido } from './recorrido.js';
@@ -250,6 +250,15 @@ const aptitudNino = () =>
     zoom: globalThis.visualViewport?.scale ?? 1,
     movil: navigator.userAgentData?.mobile,
   });
+// v5: el marco dice si la pantalla está calibrada y, solo entonces, dibuja un centímetro real. En la página
+// de calibración se vuelve a dibujar al guardar o borrar.
+function leerInstrumento({ redibujar = false } = {}) {
+  const calibrada = aptitudNino().calibracion.estado === 'valida';
+  fijarInstrumento({ calibrada });
+  document.documentElement.dataset.calibrada = calibrada ? 'si' : 'no';
+  const estado = redibujar ? document.querySelector('.nb-instrumento-estado') : null;
+  if (estado) estado.outerHTML = instrumentoHTML();
+}
 // Única decisión para abrir la pantalla del niño: devuelve el motivo del bloqueo o null.
 function pantallaNinoBloqueada() {
   // Lote L3: la pantalla del niño solo la abre el profesional (nunca el perfil de familia).
@@ -735,6 +744,7 @@ function route() {
   }
   state.estudio = enEstudio();
   fijarModoVisible(modoActual());
+  leerInstrumento();
   let irInicio = null;
   if (ruta === 'galeria' && !state.problemas.items) renderGaleria(app, state, new URLSearchParams(query), { variantes: leerVariantes(almacen.storage) });
   else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id), certificados: enEstudio() ? null : fuentesDelCertificado() });
@@ -817,12 +827,14 @@ function route() {
         prefs.set('nbm.calibracion', JSON.stringify(registro));
         if (calibracionGuardada()?.fecha !== registro.fecha) throw new Error('El navegador no dejó guardar la calibración (almacenamiento bloqueado o lleno). Sin ella no se puede empezar una sesión.');
         auditar('calibracion', { pxPorCm: px, huella: registro.huella });
+        leerInstrumento({ redibujar: true });
       },
       reset: () => {
         prefs.set('nbm.cm', '');
         prefs.set('nbm.calibracion', '');
         applyCm();
         auditar('calibracion', { borrada: true });
+        leerInstrumento({ redibujar: true });
       },
     });
   } else {
