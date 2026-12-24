@@ -5,6 +5,8 @@
 // Solo fuera del modo de estudio. Describe y propone para la sesión siguiente; nada de esta pantalla
 // cambia una sesión en curso, la regla C8 ni la envolvente. Todo lo que escribe el profesional va al
 // almacén cifrado de la tableta (src/inteligencia/almacen-aprendizaje.js) y se muestra escapado.
+import { porQueCambio, porQueCambioHTML } from './por-que-cambio.js';
+import { ordenSesion, ordenSesionHTML } from './orden-sesion.js';
 import { quePasaria } from './que-pasaria.js';
 import { borradorResumen, compartirResumen, leerResumenCompartido, retirarResumen, NOTA_MAXIMA, ResumenError, PIE_FAMILIA } from '../familia-resumen.js';
 import { resumenFamiliaHTML } from '../familia-pantalla.js';
@@ -170,6 +172,8 @@ function resumenHTML(r, codigo, guardado) {
         <div><dt>Necesitan más observación</dt><dd>${pan.necesitanObservacion.length ? pan.necesitanObservacion.map((id) => esc(nombreHab(id))).join('; ') : 'Ninguna'}</dd></div>
         <div><dt>Objetivos activos</dt><dd>${guardado.objetivos.filter((o) => o.estado === 'activo').map((o) => esc(o.descripcion)).join('; ') || 'Ninguno'}</dd></div>
       </dl></section>` : ''}
+    ${porQueCambioHTML([...new Set(p.observaciones.map((o) => o.actividad))].map((id) => porQueCambio(p.observaciones.filter((o) => o.actividad === id))), esc)}
+    ${ordenSesionHTML(ordenSesion(p.dificultad, { objetivosActividades: guardado.objetivos.filter((o) => o.estado === 'activo').flatMap((o) => o.actividades ?? []) }), esc)}
     <section aria-labelledby="ap-prox"><h2 id="ap-prox">Para la próxima sesión</h2>
       ${primeras.length ? `<ol class="lista-recs">${primeras.map((x) => `<li><a href="${hrefVista(codigo, 'recomendaciones')}#${esc(x.id)}">${esc(x.que)}</a> <span class="etiqueta">${esc(TIPOS[x.tipo])}</span></li>`).join('')}</ol>` : '<p class="mensaje">No hay recomendaciones pendientes.</p>'}
     </section>

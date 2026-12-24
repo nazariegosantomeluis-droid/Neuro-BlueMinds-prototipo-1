@@ -171,7 +171,16 @@ const exportados = () => paraExportar(comoSeExporta(log.rows()), { sinTiempos: s
 const ensayosHistoricos = () => [...historial.rows(), ...exportados()];
 // Salida de datos (decisión D6): lotes cifrados con la llave pública del investigador, recibos y
 // configuración firmados. El transporte del piloto es «archivo» (src/transporte/index.js).
-const transporte = crearTransporte(TRANSPORTE_DEL_PILOTO.tipo, { ...TRANSPORTE_DEL_PILOTO, descargar: download });
+// Compartir el lote cifrado con la hoja de compartir del sistema cuando el dispositivo lo permite
+// (Android y iPadOS); si no, se descarga. Devuelve true solo si de verdad se compartió.
+async function compartirArchivo(nombre, texto, tipo) {
+  if (typeof navigator === 'undefined' || !navigator.canShare || !navigator.share || typeof File === 'undefined') return false;
+  const archivo = new File([texto], nombre, { type: tipo });
+  if (!navigator.canShare({ files: [archivo] })) return false;
+  await navigator.share({ files: [archivo], title: 'Lote cifrado de AutiPal', text: 'Lote cifrado para el investigador responsable. Solo él puede abrirlo.' });
+  return true;
+}
+const transporte = crearTransporte(TRANSPORTE_DEL_PILOTO.tipo, { ...TRANSPORTE_DEL_PILOTO, descargar: download, compartir: compartirArchivo });
 let salida = null; // se crea al cargar las llaves públicas (config/investigador.json)
 const enEstudio = () => modoEstudio(salida); // sin llaves cargadas, como en modo de estudio (SEG-02)
 // Modo clínico (tanda 15): lo activa el administrador; el modo de estudio manda sobre él.

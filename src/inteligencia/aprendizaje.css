@@ -1019,3 +1019,33 @@
   border-radius: var(--radio-control);
   background: var(--acento-suave);
 }
+
+/* Síntesis «¿Por qué pudo cambiar?» y orden propuesto de la sesión (23 dic 2026). */
+.aprendizaje .por-que-cambio {
+  margin-block: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  border-inline-start: 4px solid var(--sec-sesiones, var(--acento));
+}
+.aprendizaje .por-que-cambio h3 {
+  margin-top: 0;
+}
+.aprendizaje .por-que-cambio li {
+  margin-block: var(--esp-2);
+}
+.aprendizaje .orden-aviso {
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-control);
+  background: var(--aviso);
+  border-inline-start: 4px solid var(--aviso-borde);
+}
+.aprendizaje .orden-bloques {
+  display: grid;
+  gap: var(--esp-2);
+  padding-inline-start: 1.5rem;
+}
+.aprendizaje .orden-bloques li[data-papel='mantenimiento'] {
+  color: var(--suave);
+}
+.aprendizaje .orden-bloques li[data-papel='mantenimiento'] strong {
+  color: var(--texto);
+}
