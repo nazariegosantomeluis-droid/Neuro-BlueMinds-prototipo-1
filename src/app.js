@@ -117,7 +117,7 @@ import { COLUMNAS_HISTORIAL } from './transporte/formato.js';
 
 // Las actividades y el módulo que dibuja cada pantalla están en catalogo.js. Cada pantalla aporta
 // toTrials (de ítems a ensayos) y createView (cómo se dibuja).
-const PICTO_FIN = 'assets/picto/terminar.png';
+const PICTO_FIN = 'assets/picto/terminar.svg';
 // INV-8 (Arquitectura 7.4): al llegar a 15 minutos de uso no empieza un bloque nuevo.
 const LIMITE_MSG = 'Se llegaron a los 15 minutos de uso de la sesión: se propone terminarla. No se puede empezar otro bloque (INV-8).';
 // La regla de adaptación detectó una señal de regulación y ofrece una pausa (Modelo 9.2; Arquitectura 7.2).

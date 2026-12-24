@@ -133,7 +133,7 @@ export function buildPosteriores({ conceptos, categorias, fichas, image = imageP
       id: cat,
       categoria: cat,
       nombre: nombreCat.get(cat),
-      emblemas: f.emblemas[cat].map((id) => `assets/picto/${id}.png`),
+      emblemas: f.emblemas[cat].map((id) => `assets/picto/${id}.svg`),
       correcta,
     });
     for (const banda of f.bandas) {
@@ -827,7 +827,7 @@ export function loadInputs() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const items = buildPosteriores(loadInputs());
   const out = {
-    version: '0.1.0',
+    version: '0.2.0',
     descripcion:
       'Ítems de las actividades de uso posterior, generados por tools/build-posteriores.mjs. No editar a mano: modificar conceptos.json o las fichas y regenerar. No forman parte del estudio piloto.',
     items,

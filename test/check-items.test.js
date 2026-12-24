@@ -14,7 +14,7 @@ const SCRIPT = fileURLToPath(new URL('../tools/check-items.mjs', import.meta.url
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'nbm-check-'));
   const files = {
-    'assets/picto/perro.png': 'png',
+    'assets/picto/perro.svg': 'png',
     'assets/img/perro/1.jpg': 'jpg',
     'assets/img/gato/1.svg': '<svg data-marcador="true"></svg>',
   };
@@ -29,7 +29,7 @@ function fixture() {
       items: [
         {
           codigo: 'ACT02-B1-01',
-          consigna: { src: 'assets/picto/perro.png', audio: 'donde-esta-el-perro' },
+          consigna: { src: 'assets/picto/perro.svg', audio: 'donde-esta-el-perro' },
           opciones: [{ src: 'assets/img/perro/1.jpg' }, { src: 'assets/img/gato/1.svg' }],
         },
       ],
@@ -65,10 +65,10 @@ test('falla si falta un archivo', () => {
 test('falla si un archivo no tiene licencia', () => {
   const root = fixture();
   const csv = join(root, 'items/licencias.csv');
-  writeFileSync(csv, readFileSync(csv, 'utf8').split('\n').filter((l) => !l.startsWith('assets/picto/perro.png')).join('\n'));
+  writeFileSync(csv, readFileSync(csv, 'utf8').split('\n').filter((l) => !l.startsWith('assets/picto/perro.svg')).join('\n'));
   writeFileSync(join(root, 'assets/img/perro/2.jpg'), 'jpg'); // en assets, aunque ningún ítem lo use
   const errors = checkItems(root).errors;
-  assert.ok(errors.some((e) => e.includes('assets/picto/perro.png no tiene fila')));
+  assert.ok(errors.some((e) => e.includes('assets/picto/perro.svg no tiene fila')));
   assert.ok(errors.some((e) => e.includes('assets/img/perro/2.jpg no tiene fila')));
   assert.equal(run(root).status, 1);
   rmSync(root, { recursive: true });

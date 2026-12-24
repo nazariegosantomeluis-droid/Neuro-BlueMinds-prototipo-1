@@ -144,10 +144,10 @@ test('biblioteca de recursos: cada recurso con tipo, licencia, procedencia, vers
 
 test('variantes: el contrato de medición no se puede cambiar, ni con recursos sin licencia ni con lenguaje clínico', () => {
   const a = act('ACT-19');
-  const ok = { actividad: 'ACT-19', origen: 'ia', titulo: 'Lonche', cambios: { conjunto: { id: 'l', nombre: 'Lonche', opciones: [{ texto: 'pan', recurso: 'assets/picto/pan.png' }, { texto: 'leche', recurso: 'assets/picto/leche.png' }] } } };
+  const ok = { actividad: 'ACT-19', origen: 'ia', titulo: 'Lonche', cambios: { conjunto: { id: 'l', nombre: 'Lonche', opciones: [{ texto: 'pan', recurso: 'assets/picto/pan.svg' }, { texto: 'leche', recurso: 'assets/picto/leche.svg' }] } } };
   assert.deepEqual(verificarVariante(ok, a, { recursos }), []);
   assert.match(verificarVariante({ ...ok, cambios: { ...ok.cambios, correccion: 'acierta si elige pan' } }, a, { recursos }).join(), /contrato de medición/);
-  assert.match(verificarVariante({ ...ok, cambios: { conjunto: { ...ok.cambios.conjunto, opciones: [{ texto: 'x', recurso: 'assets/picto/no-existe.png' }, ok.cambios.conjunto.opciones[0]] } } }, a, { recursos }).join(), /no está en la biblioteca/);
+  assert.match(verificarVariante({ ...ok, cambios: { conjunto: { ...ok.cambios.conjunto, opciones: [{ texto: 'x', recurso: 'assets/picto/no-existe.svg' }, ok.cambios.conjunto.opciones[0]] } } }, a, { recursos }).join(), /no está en la biblioteca/);
   assert.match(verificarVariante({ ...ok, titulo: 'Para su diagnóstico' }, a, { recursos }).join(), /lenguaje clínico/);
   assert.match(verificarVariante({ ...ok, cambios: { conjunto: { opciones: Array(6).fill(ok.cambios.conjunto.opciones[0]) } } }, a, { recursos }).join(), /4 opciones/);
 });

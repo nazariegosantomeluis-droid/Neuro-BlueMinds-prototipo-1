@@ -605,16 +605,8 @@ export function renderCreditos(app, { conceptos }) {
       </section>
       <section class="panel">
         <h2>Pictogramas</h2>
-        <p>Los pictogramas son de ARASAAC y se distribuyen bajo la licencia Creative Commons BY-NC-SA, que autoriza su uso sin fines de lucro citando la fuente y el autor, y obliga a compartir las obras derivadas con la misma licencia.</p>
-        <blockquote>Los símbolos pictográficos utilizados son propiedad del Gobierno de Aragón y han sido creados por Sergio Palao para ARASAAC (http://www.arasaac.org), que los distribuye bajo Licencia Creative Commons BY-NC-SA.</blockquote>
-        <blockquote>Autor pictogramas: Sergio Palao. Origen: ARASAAC (http://www.arasaac.org). Licencia: CC (BY-NC-SA). Propiedad: Gobierno de Aragón (España)</blockquote>
-        <details>
-          <summary>Identificador de cada pictograma en ARASAAC</summary>
-          <ul class="columnas">
-            ${conceptos.map((c) => `<li>${esc(c.nombre)}: ${c.arasaac}</li>`).join('')}
-            <li>fin de bloque («terminar»): 5358</li>
-          </ul>
-        </details>
+        <p>Los ${conceptos.length + 1} pictogramas de <span class="nombre-marca">AutiPal</span> son dibujos propios de Neuro-BlueMinds, hechos para esta aplicación con un mismo estilo: contorno oscuro, colores planos, fondo blanco y sin texto. No dependen de ningún banco externo. Todos los derechos reservados.</p>
+        <p data-pictogramas-propios>Están en revisión: los especialistas del proyecto comprueban que cada uno se reconozca y coincida con las fotografías de su concepto antes de usarlos con niños en un estudio.</p>
       </section>
       <section class="panel">
         <h2>Imágenes y audio</h2>
@@ -625,7 +617,7 @@ export function renderCreditos(app, { conceptos }) {
       <section class="panel">
         <h2>Aplicación</h2>
         <p>© 2026 Luis Nazariego Santome y equipo Neuro-BlueMinds. Todos los derechos reservados.</p>
-        <p>Incluye el código, las fichas técnicas, el banco de ítems y las figuras de la actividad «Cambia la regla». No incluye los pictogramas de ARASAAC, que conservan su propia licencia.</p>
+        <p>Incluye el código, las fichas técnicas, el banco de ítems, los pictogramas y las figuras de la actividad «Cambia la regla».</p>
         <p>Los íconos de las pantallas del adulto son de Phosphor Icons (© 2023 Phosphor Icons), con licencia MIT.</p>
       </section>
     </div>`;

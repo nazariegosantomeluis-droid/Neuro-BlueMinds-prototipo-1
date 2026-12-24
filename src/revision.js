@@ -234,7 +234,7 @@ export function renderRevision(app, { items, conceptos, fichas }, params = new U
           ${DECISIONES.map(
             (x) => `
             <div class="rev-decision">
-              <img src="assets/picto/${x.concepto}.png" alt="Pictograma actual de ${esc(x.concepto)}">
+              <img src="assets/picto/${x.concepto}.svg" alt="Pictograma actual de ${esc(x.concepto)}">
               <fieldset>
                 <legend>${esc(x.pregunta)}</legend>
                 ${x.opciones.map((o) => `<label><input type="radio" name="${x.clave}" value="${esc(o)}" ${d[x.clave] === o ? 'checked' : ''}> ${esc(o)}</label>`).join('')}

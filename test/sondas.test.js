@@ -18,7 +18,7 @@ const config = JSON.parse(leer('fichas/sesion.json'));
 // Ensayo de práctica del concepto c, como lo arma la pantalla de selección.
 const ensayo = (c, k = 1) => ({
   codigo: `ACT02-B2-${c}`,
-  consigna: { tipo: 'pictograma', src: `assets/picto/${c}.png` },
+  consigna: { tipo: 'pictograma', src: `assets/picto/${c}.svg` },
   opciones: [
     { id: `${c}-${k}`, concepto: c, ejemplar: k, src: `assets/img/${c}/${k}.svg`, correcta: true },
     { id: 'vaso-1', concepto: 'vaso', ejemplar: 1, src: 'assets/img/vaso/1.svg', correcta: false },

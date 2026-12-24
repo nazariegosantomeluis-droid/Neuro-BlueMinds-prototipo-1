@@ -127,7 +127,7 @@ export function buildItems({ conceptos, categorias, fichas, revision, image = im
         banda: banda.id,
         concepto: c.id,
         mitad: c.mitad,
-        consigna: { tipo: 'pictograma', src: `assets/picto/${c.id}.png`, texto, audio: slug(texto) },
+        consigna: { tipo: 'pictograma', src: `assets/picto/${c.id}.svg`, texto, audio: slug(texto) },
         opciones: [option(c, pick(ej, r2), true), ...ds.map((d) => option(d, pick(ej, r2), false))].map(conSonda),
         muestraExpertos: sample.has(c.id),
         revisionPendiente: motivos.length > 0,
@@ -244,7 +244,7 @@ export function loadInputs() {
 export function writeItems(inputs = loadInputs()) {
   const items = buildItems(inputs);
   const out = {
-    version: '0.1.0',
+    version: '0.2.0',
     descripcion: 'Banco de ítems generado por tools/build-items.mjs. No editar a mano: modificar conceptos.json, las fichas o revision.json y regenerar.',
     items,
   };

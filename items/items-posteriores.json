@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "descripcion": "Ítems de las actividades de uso posterior, generados por tools/build-posteriores.mjs. No editar a mano: modificar conceptos.json o las fichas y regenerar. No forman parte del estudio piloto.",
   "items": [
     {
@@ -5053,8 +5053,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -5063,8 +5063,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         }
@@ -5094,8 +5094,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -5104,8 +5104,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         }
@@ -5135,8 +5135,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -5145,8 +5145,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         }
@@ -5176,8 +5176,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -5186,8 +5186,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         }
@@ -5217,8 +5217,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -5227,8 +5227,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         }
@@ -5258,8 +5258,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -5268,8 +5268,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         }
@@ -5299,8 +5299,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -5309,8 +5309,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         }
@@ -5340,8 +5340,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -5350,8 +5350,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         }
@@ -5382,8 +5382,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -5392,8 +5392,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         }
@@ -5423,8 +5423,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -5433,8 +5433,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         }
@@ -5464,8 +5464,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -5474,8 +5474,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -5506,8 +5506,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -5516,8 +5516,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -5547,8 +5547,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -5557,8 +5557,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -5588,8 +5588,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -5598,8 +5598,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -5629,8 +5629,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -5639,8 +5639,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -5670,8 +5670,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -5680,8 +5680,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -5711,8 +5711,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -5721,8 +5721,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -5752,8 +5752,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -5762,8 +5762,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -5793,8 +5793,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -5803,8 +5803,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -5834,8 +5834,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -5844,8 +5844,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -5875,8 +5875,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -5885,8 +5885,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -5916,8 +5916,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -5926,8 +5926,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -5957,8 +5957,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -5967,8 +5967,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -5998,8 +5998,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -6008,8 +6008,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -6039,8 +6039,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -6049,8 +6049,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -6080,8 +6080,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -6090,8 +6090,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -6121,8 +6121,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -6131,8 +6131,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -6162,8 +6162,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -6172,8 +6172,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -6203,8 +6203,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -6213,8 +6213,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -6244,8 +6244,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -6254,8 +6254,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -6285,8 +6285,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -6295,8 +6295,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -6305,8 +6305,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -6336,8 +6336,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -6346,8 +6346,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -6356,8 +6356,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -6387,8 +6387,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -6397,8 +6397,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -6407,8 +6407,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -6438,8 +6438,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -6448,8 +6448,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -6458,8 +6458,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -6489,8 +6489,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -6499,8 +6499,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -6509,8 +6509,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -6540,8 +6540,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -6550,8 +6550,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -6560,8 +6560,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -6591,8 +6591,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -6601,8 +6601,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -6611,8 +6611,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -6642,8 +6642,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -6652,8 +6652,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -6662,8 +6662,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -6693,8 +6693,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -6703,8 +6703,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -6713,8 +6713,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -6744,8 +6744,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -6754,8 +6754,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -6764,8 +6764,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -6796,8 +6796,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -6806,8 +6806,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -6816,8 +6816,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -6847,8 +6847,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -6857,8 +6857,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -6867,8 +6867,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -6898,8 +6898,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         },
@@ -6908,8 +6908,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -6918,8 +6918,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -6949,8 +6949,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         },
@@ -6959,8 +6959,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -6969,8 +6969,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -7000,8 +7000,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         },
@@ -7010,8 +7010,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -7020,8 +7020,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -7051,8 +7051,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         },
@@ -7061,8 +7061,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -7071,8 +7071,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -7102,8 +7102,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         },
@@ -7112,8 +7112,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -7122,8 +7122,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -7153,8 +7153,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         },
@@ -7163,8 +7163,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -7173,8 +7173,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -7204,8 +7204,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         },
@@ -7214,8 +7214,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -7224,8 +7224,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -7255,8 +7255,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         },
@@ -7265,8 +7265,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -7275,8 +7275,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -7306,8 +7306,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         },
@@ -7316,8 +7316,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -7326,8 +7326,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -7357,8 +7357,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         },
@@ -7367,8 +7367,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -7377,8 +7377,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -7408,8 +7408,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         },
@@ -7418,8 +7418,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -7428,8 +7428,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -7459,8 +7459,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         },
@@ -7469,8 +7469,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -7479,8 +7479,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -7510,8 +7510,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -7520,8 +7520,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         }
@@ -7552,8 +7552,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -7562,8 +7562,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         }
@@ -7594,8 +7594,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -7604,8 +7604,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         }
@@ -7636,8 +7636,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -7646,8 +7646,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         }
@@ -7678,8 +7678,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -7688,8 +7688,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         }
@@ -7720,8 +7720,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -7730,8 +7730,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         }
@@ -7763,8 +7763,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": false
         },
@@ -7773,8 +7773,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": true
         }
@@ -7805,8 +7805,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -7815,8 +7815,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         }
@@ -7847,8 +7847,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -7857,8 +7857,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         }
@@ -7889,8 +7889,8 @@
           "categoria": "animales",
           "nombre": "Animales",
           "emblemas": [
-            "assets/picto/perro.png",
-            "assets/picto/gato.png"
+            "assets/picto/perro.svg",
+            "assets/picto/gato.svg"
           ],
           "correcta": true
         },
@@ -7899,8 +7899,8 @@
           "categoria": "vehiculos",
           "nombre": "Vehículos",
           "emblemas": [
-            "assets/picto/carro.png",
-            "assets/picto/avion.png"
+            "assets/picto/carro.svg",
+            "assets/picto/avion.svg"
           ],
           "correcta": false
         }
@@ -7931,8 +7931,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -7941,8 +7941,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -7973,8 +7973,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -7983,8 +7983,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -8015,8 +8015,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -8025,8 +8025,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -8057,8 +8057,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -8067,8 +8067,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -8099,8 +8099,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -8109,8 +8109,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -8141,8 +8141,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -8151,8 +8151,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -8184,8 +8184,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -8194,8 +8194,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -8226,8 +8226,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -8236,8 +8236,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -8268,8 +8268,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": false
         },
@@ -8278,8 +8278,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": true
         }
@@ -8310,8 +8310,8 @@
           "categoria": "alimentos",
           "nombre": "Alimentos",
           "emblemas": [
-            "assets/picto/manzana.png",
-            "assets/picto/pan.png"
+            "assets/picto/manzana.svg",
+            "assets/picto/pan.svg"
           ],
           "correcta": true
         },
@@ -8320,8 +8320,8 @@
           "categoria": "ropa",
           "nombre": "Ropa",
           "emblemas": [
-            "assets/picto/playera.png",
-            "assets/picto/pantalon.png"
+            "assets/picto/playera.svg",
+            "assets/picto/pantalon.svg"
           ],
           "correcta": false
         }
@@ -8352,8 +8352,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -8362,8 +8362,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -8394,8 +8394,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -8404,8 +8404,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -8436,8 +8436,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -8446,8 +8446,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -8478,8 +8478,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -8488,8 +8488,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -8520,8 +8520,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -8530,8 +8530,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -8562,8 +8562,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -8572,8 +8572,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -8604,8 +8604,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -8614,8 +8614,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -8646,8 +8646,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -8656,8 +8656,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }
@@ -8688,8 +8688,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": true
         },
@@ -8698,8 +8698,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": false
         }
@@ -8730,8 +8730,8 @@
           "categoria": "casa",
           "nombre": "Objetos de casa",
           "emblemas": [
-            "assets/picto/cuchara.png",
-            "assets/picto/plato.png"
+            "assets/picto/cuchara.svg",
+            "assets/picto/plato.svg"
           ],
           "correcta": false
         },
@@ -8740,8 +8740,8 @@
           "categoria": "cuerpo",
           "nombre": "Partes del cuerpo",
           "emblemas": [
-            "assets/picto/mano.png",
-            "assets/picto/pie.png"
+            "assets/picto/mano.svg",
+            "assets/picto/pie.svg"
           ],
           "correcta": true
         }

@@ -167,7 +167,7 @@ test('ACT-06: las cajas son fijas, con dos pictogramas de su categoría, y el di
         assert.equal(it.opciones.find((o) => o.correcta).id, c.categoria, it.codigo);
         for (const o of it.opciones) {
           assert.equal(o.nombre, nombreCat.get(o.id), it.codigo);
-          assert.deepEqual(o.emblemas, f.emblemas[o.id].map((id) => `assets/picto/${id}.png`), it.codigo);
+          assert.deepEqual(o.emblemas, f.emblemas[o.id].map((id) => `assets/picto/${id}.svg`), it.codigo);
         }
         assert.ok(!emblemas.has(c.id), `${it.codigo}: «${c.id}» está dibujado en una caja`);
         for (const cat of cats) for (const id of f.emblemas[cat]) assert.ok(!c.excluir.includes(id), `${it.codigo}: «${c.id}» con el pictograma de «${id}»`);

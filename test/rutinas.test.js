@@ -8,7 +8,7 @@ import { ESQUEMAS } from '../src/catalogo.js';
 
 const leer = (ruta) => readFileSync(new URL(`../${ruta}`, import.meta.url), 'utf8');
 const config = JSON.parse(leer('fichas/sesion.json'));
-const FIN = 'assets/picto/terminar.png';
+const FIN = 'assets/picto/terminar.svg';
 // Texto visible: lo que queda fuera de las etiquetas.
 const texto = (html) => html.replace(/<[^>]+>/g, '').trim();
 

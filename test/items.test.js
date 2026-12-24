@@ -131,7 +131,7 @@ test('B4 y los conceptos pendientes quedan marcados para revisión clínica', ()
 
 test('la consigna AV usa el artículo de cada concepto, en singular o plural', () => {
   const texto = (c) => of('ACT-02', 'B1').find((i) => i.concepto === c).consigna;
-  assert.deepEqual(texto('perro'), { tipo: 'pictograma', src: 'assets/picto/perro.png', texto: '¿Dónde está el perro?', audio: 'donde-esta-el-perro' });
+  assert.deepEqual(texto('perro'), { tipo: 'pictograma', src: 'assets/picto/perro.svg', texto: '¿Dónde está el perro?', audio: 'donde-esta-el-perro' });
   assert.equal(texto('llaves').texto, '¿Dónde están las llaves?');
   assert.equal(texto('cepillo-de-dientes').audio, 'donde-esta-el-cepillo-de-dientes');
   assert.equal(of('ACT-01')[0].consigna.audio, 'cual-es-igual');
