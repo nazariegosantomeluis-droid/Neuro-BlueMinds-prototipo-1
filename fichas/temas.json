@@ -1,16 +1,67 @@
 {
-  "version": "0.1.0",
-  "descripcion": "Temas de imágenes por intereses del niño (Arquitectura 4.8). Un tema solo cambia imágenes: cada entrada de «imagenes» reemplaza la ruta de una imagen del banco por otra del mismo concepto. No cambia los ítems, el número de opciones, la respuesta correcta ni la banda. El tema de cada sesión queda en tema_imagenes.",
+  "version": "0.2.0",
+  "descripcion": "Temas de imágenes por intereses del niño (Arquitectura 4.8). Un tema solo cambia imágenes: cada entrada de «imagenes» reemplaza la ruta de una imagen del banco por otra del mismo concepto. No cambia los ítems, el número de opciones, la respuesta correcta ni la banda. El tema de cada sesión queda en tema_imagenes. Desde la fase 3 (23 dic 2026) un tema también puede ser una «piel» visual: un emblema que solo aparece en la pantalla de fin de bloque. La piel no toca los estímulos, sus tamaños (2 cm o más), su posición ni el fondo neutro de los ensayos.",
   "temas": [
     {
       "id": "general",
       "nombre": "General",
       "descripcion": "Las imágenes del banco, sin cambios.",
       "imagenes": {}
+    },
+    {
+      "id": "dinosaurios",
+      "nombre": "Dinosaurios y fósiles",
+      "descripcion": "Piel visual: emblema en la pantalla de fin de bloque. Siluetas de alto contraste; sin fondos selváticos.",
+      "imagenes": {},
+      "piel": {
+        "emblema": "assets/temas/dinosaurios.svg"
+      },
+      "estado": "prototipo"
+    },
+    {
+      "id": "trenes",
+      "nombre": "Trenes, vías y señales",
+      "descripcion": "Piel visual: emblema en la pantalla de fin de bloque. Sin movimiento en la periferia (evita toques anticipatorios).",
+      "imagenes": {},
+      "piel": {
+        "emblema": "assets/temas/trenes.svg"
+      },
+      "estado": "prototipo"
+    },
+    {
+      "id": "espacio",
+      "nombre": "Sistema solar y cohetes",
+      "descripcion": "Piel visual: emblema en la pantalla de fin de bloque. Emblema sobre el fondo neutro de siempre; no oscurece la pantalla de los ensayos.",
+      "imagenes": {},
+      "piel": {
+        "emblema": "assets/temas/espacio.svg"
+      },
+      "estado": "prototipo"
+    },
+    {
+      "id": "oceano",
+      "nombre": "Océano y fauna marina",
+      "descripcion": "Piel visual: emblema en la pantalla de fin de bloque. Azules apagados y contornos limpios; sin burbujas ni reflejos.",
+      "imagenes": {},
+      "piel": {
+        "emblema": "assets/temas/oceano.svg"
+      },
+      "estado": "prototipo"
+    },
+    {
+      "id": "construccion",
+      "nombre": "Construcción y engranajes",
+      "descripcion": "Piel visual: emblema en la pantalla de fin de bloque. Tonos mate y esquinas suaves.",
+      "imagenes": {},
+      "piel": {
+        "emblema": "assets/temas/construccion.svg"
+      },
+      "estado": "prototipo"
     }
   ],
   "pendientes": [
-    "Agregar los temas por intereses (por ejemplo, animales o vehículos) cuando estén las imágenes del banco (rama imagenes-banco). Cada imagen nueva necesita su fila en items/licencias.csv y su revisión clínica.",
-    "Definir con los clínicos qué temas se ofrecen y si el tema puede cambiar entre sesiones de la misma fase: la Arquitectura 4.8 pide registrarlo porque puede afectar el desempeño."
+    "Revisar con los especialistas que los emblemas no distraigan y si el tema puede cambiar entre sesiones de la misma fase (Arquitectura 4.8 pide registrarlo: queda en tema_imagenes).",
+    "Ejemplares del banco por tema (cambian la dificultad): solo con imágenes CC0, dominio público o propias, cada una con su fila en items/licencias.csv y su revisión clínica.",
+    "Marcos de las opciones por tema: no se aplican durante los ensayos hasta que los especialistas lo aprueben (pueden competir con el estímulo en ACT-02 y ACT-07)."
   ]
 }

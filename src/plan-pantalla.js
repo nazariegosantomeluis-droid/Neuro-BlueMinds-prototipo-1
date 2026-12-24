@@ -3,7 +3,7 @@
 import { esc } from './html.js';
 import { selectorTemaHTML, TEMA_GENERAL } from './temas.js';
 import { planDeSesion, bloqueFase2 } from './fases.js';
-import { modoDe } from './ninos.js';
+import { modoDe, esNinoDemo } from './ninos.js';
 
 export const NOMBRE_MODO = { familiarizacion: 'Familiarización', fase1: 'Fase 1: medición estable', fase2: 'Fase 2: comparación de modalidades', fase3: 'Fase 3: uso con apoyo', cierre: 'Cierre' };
 const MODALIDAD = { V: 'sin voz (V)', AV: 'con voz (AV)', mixta: 'con voz y sin voz mezcladas (AV y V)' };
@@ -61,7 +61,7 @@ export function planNinoHTML({ nino, config, fichas, historial = [], temas = nul
           ? `<p class="ayuda">La plataforma propone como banda inicial de la fase 1 la última banda aprobada (${esc(fichas[config.modos[modo].escalera.actividades[0]]?.bandas[0].id ?? 'B1')} si no aprueba ninguna); al cerrar la confirmas o la cambias con un motivo (decisión R6).</p>`
           : ''
       }
-      ${selectorTemaHTML(temas, tema, esc)}
+      ${selectorTemaHTML(temas, tema, esc, { soloGeneral: !esNinoDemo(nino) })}
       <p class="ayuda">El modo de fase y la banda los fija el investigador en <a href="#ninos">Niños inscritos</a>. Entre actividades hay una transición de ${config.transicionMs / 1000} s; a los ${config.limiteMinutos} minutos no empieza otro bloque.</p>
     </div>`;
 }

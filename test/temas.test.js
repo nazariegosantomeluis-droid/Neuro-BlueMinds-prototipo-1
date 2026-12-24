@@ -2,8 +2,8 @@
 // queda en el registro de cada ensayo y de la sesión.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { aplicarTema, validarTemas, temaPorId, selectorTemaHTML, TEMA_GENERAL } from '../src/temas.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { aplicarTema, validarTemas, temaPorId, selectorTemaHTML, TEMA_GENERAL, emblemaDeTema } from '../src/temas.js';
 import { PANTALLAS } from '../src/catalogo.js';
 import { SESION_COLUMNS, COLUMNS } from '../src/engine/logger.js';
 import { planNinoHTML } from '../src/plan-pantalla.js';
@@ -25,11 +25,19 @@ function ensayos(id, banda, cuantos = 6) {
 const imagenes = (trials) => trials.flatMap((t) => [t.consigna?.src, ...(t.opciones ?? []).map((o) => o.src), ...(t.imagenes ?? [])]).filter(Boolean);
 const sinImagenes = (trials) => JSON.parse(JSON.stringify(trials, (k, v) => (k === 'src' || k === 'imagenes' ? undefined : v)));
 
-test('fichas/temas.json es válido y por ahora solo tiene el tema general, que no cambia nada', () => {
+// Fase 3 (23 dic 2026): además de «general», cinco pieles visuales que no cambian imágenes.
+test('fichas/temas.json es válido; «general» no cambia nada y las pieles no tocan los estímulos', () => {
   const banco = new Set(['ACT-01', 'ACT-02'].flatMap((id) => fichas[id].bandas.flatMap((b) => imagenes(ensayos(id, b.id, Infinity)))));
   assert.ok(banco.size > 50);
   assert.deepEqual(validarTemas(temas, banco), []);
-  assert.deepEqual(temas.temas.map((t) => t.id), [TEMA_GENERAL]);
+  assert.deepEqual(temas.temas.map((t) => t.id), [TEMA_GENERAL, 'dinosaurios', 'trenes', 'espacio', 'oceano', 'construccion']);
+  for (const p of temas.temas.slice(1)) {
+    assert.deepEqual(p.imagenes, {}, `${p.id}: una piel no cambia imágenes del banco`);
+    assert.equal(p.estado, 'prototipo');
+    assert.ok(existsSync(new URL(`../${p.piel.emblema}`, import.meta.url)), p.piel.emblema);
+    const t2 = ensayos('ACT-02', 'B2');
+    assert.equal(aplicarTema(t2, p), t2, `${p.id}: los ensayos quedan iguales`);
+  }
   const t = ensayos('ACT-02', 'B2');
   assert.equal(aplicarTema(t, temaPorId(temas, TEMA_GENERAL)), t, 'general devuelve los mismos ensayos');
   assert.equal(temaPorId(temas, 'no-existe'), null);
@@ -73,4 +81,20 @@ test('el tema se elige en el inicio de la sesión con un niño y queda en el reg
   assert.match(app, /trials = aplicarTema\(trials, temaPorId\(state\.temas, s\.tema\)\);\n\s+const srcs =/, 'el tema se aplica antes de precargar las imágenes');
   assert.match(app, /tema_imagenes: s\.tema \?\? 'general'/);
   assert.match(app, /tema_imagenes: s\.tema,\n/);
+});
+
+test('con un niño real solo se ofrece «general»; con el niño ficticio se prueban las pieles', async () => {
+  const { esNinoDemo, NINO_DEMO } = await import('../src/ninos.js');
+  const real = planNinoHTML({ nino: crearNino({ edad_meses: 70 }), config, fichas, temas });
+  assert.doesNotMatch(real, /value="dinosaurios"/);
+  assert.match(real, /solo se ofrece «General» hasta la revisión de los especialistas/);
+  const ficticio = planNinoHTML({ nino: { ...crearNino({ edad_meses: 70 }), codigo: NINO_DEMO }, config, fichas, temas });
+  assert.ok(esNinoDemo({ codigo: NINO_DEMO }));
+  assert.match(ficticio, /value="dinosaurios"/);
+  assert.match(emblemaDeTema(temaPorId(temas, 'trenes')), /<img class="tema-emblema" alt="" src="assets\/temas\/trenes\.svg"/);
+  assert.equal(emblemaDeTema(temaPorId(temas, TEMA_GENERAL)), '');
+  assert.match(leer('src/app.js'), /\$\{emblemaDeTema\(temaPorId\(state\.temas, state\.session\?\.tema/);
+  const css = leer('src/styles.css');
+  const regla = css.slice(css.indexOf('.fin .tema-emblema'), css.indexOf('}', css.indexOf('.fin .tema-emblema')));
+  assert.doesNotMatch(regla, /--cm|transition|animation/, 'sin centímetros (no toca la huella) ni movimiento');
 });

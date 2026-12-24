@@ -94,7 +94,7 @@ import { crearAuditoria, AUDITORIA_KEY, AUDITORIA_COLUMNS } from './auditoria.js
 import { renderBloqueo, crearInactividad, RUTAS_SIN_DATOS } from './bloqueo.js';
 import { modoDe, fijarBanda, nombreNino, abreviar } from './ninos.js';
 import { rutinaInicioHTML, transicionHTML, cierreHTML } from './rutinas.js';
-import { aplicarTema, temaPorId, TEMA_GENERAL } from './temas.js';
+import { aplicarTema, temaPorId, TEMA_GENERAL, emblemaDeTema } from './temas.js';
 import { conSondas, conReapariciones, reaparicionesDeHoy, conceptoDeFila, codigoBase } from './sondas.js';
 import { criterioDe } from './indicadores/dominio.js';
 import { resumirSesiones, historiaDeSondas, lineaBaseDeRegulacion, medidasPrevias, RESUMEN_KEY, COLUMNAS_RESUMEN } from './historia.js';
@@ -2290,6 +2290,7 @@ function renderFin() {
   app.innerHTML = `
     <div class="nino fin">
       <img class="terminar" alt="" src="${PICTO_FIN}">
+      ${emblemaDeTema(temaPorId(state.temas, state.session?.tema ?? state.ultimaSesion?.s?.tema))}
       <button type="button" class="adulto-fin" id="adulto" aria-label="Para el adulto: tocar dos veces para ver el resumen">${ICONO_ADULTO}<span>Para el adulto · tocar 2 veces</span></button>
     </div>`;
   twoTaps(app.querySelector('#adulto'), renderResumen);

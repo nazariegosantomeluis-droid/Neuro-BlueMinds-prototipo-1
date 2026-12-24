@@ -1645,6 +1645,14 @@ details.panel > summary + * {
   border-radius: calc(var(--cm) * 0.3);
 }
 
+/* Fase 3 (23 dic 2026): emblema del tema por intereses, solo en el fin de bloque. Quieto, sin
+   animación y más chico que el pictograma de terminar; no es un estímulo y no se mide. */
+.fin .tema-emblema {
+  inline-size: min(14vmin, 110px);
+  block-size: auto;
+  margin-top: 1rem;
+}
+
 .cargando {
   padding: 2rem;
   text-align: center;

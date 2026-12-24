@@ -1,7 +1,10 @@
 // Tema de imágenes por intereses (H2.7; Arquitectura 4.8). El terapeuta elige el tema de la sesión
 // con un niño. El tema solo cambia imágenes: reemplaza la ruta de cada imagen por la de su tema.
 // Los ítems, el número y el orden de las opciones, la respuesta correcta y la banda no cambian.
-// Los temas están en fichas/temas.json; por ahora solo existe «general» (sin cambios).
+// Los temas están en fichas/temas.json. Fase 3 (23 dic 2026): además de «general» hay cinco «pieles»
+// visuales (prototipo): solo agregan un emblema en la pantalla de fin de bloque. No cambian imágenes,
+// tamaños, posiciones ni el fondo de los ensayos. Con un niño real solo se ofrece «general» hasta la
+// revisión de los especialistas; con el niño ficticio o en la demostración se pueden probar.
 export const TEMA_GENERAL = 'general';
 
 export const temaPorId = (temas, id) => temas?.temas?.find((t) => t.id === id) ?? null;
@@ -39,12 +42,18 @@ export function validarTemas(temas, imagenesDelBanco = new Set()) {
   return p;
 }
 
-// Selector del tema en el inicio de la sesión con un niño.
-export function selectorTemaHTML(temas, elegido = TEMA_GENERAL, esc = String) {
-  const lista = temas?.temas ?? [{ id: TEMA_GENERAL, nombre: 'General' }];
+// Emblema de la piel del tema (o '' si el tema no tiene piel). Decorativo: alt vacío.
+export const emblemaDeTema = (tema) => (tema?.piel?.emblema ? `<img class="tema-emblema" alt="" src="${tema.piel.emblema}" width="120" height="120">` : '');
+
+// Selector del tema en el inicio de la sesión con un niño. soloGeneral: con un niño real, mientras las
+// pieles sean prototipo, solo se ofrece «general».
+export function selectorTemaHTML(temas, elegido = TEMA_GENERAL, esc = String, { soloGeneral = false } = {}) {
+  const todos = temas?.temas ?? [{ id: TEMA_GENERAL, nombre: 'General' }];
+  const lista = soloGeneral ? todos.filter((t) => t.id === TEMA_GENERAL || t.estado !== 'prototipo') : todos;
+  if (!lista.some((t) => t.id === elegido)) elegido = TEMA_GENERAL;
   return `
     <label class="tema-imagenes">Tema de imágenes
       <select name="tema">${lista.map((t) => `<option value="${esc(t.id)}" ${t.id === elegido ? 'selected' : ''}>${esc(t.nombre)}</option>`).join('')}</select>
-      <span class="ayuda">Solo cambia las imágenes, no las actividades ni la banda. Queda en el registro de la sesión.${lista.length === 1 ? ' Los temas por intereses llegarán con las imágenes del banco.' : ''}</span>
+      <span class="ayuda">${todos.some((t) => t.piel) ? 'Los temas por intereses solo agregan un emblema en la pantalla de fin de bloque: no cambian los estímulos, sus tamaños ni la banda.' : 'Solo cambia las imágenes, no las actividades ni la banda.'} Queda en el registro de la sesión.${soloGeneral && todos.length > lista.length ? ' Con un niño inscrito solo se ofrece «General» hasta la revisión de los especialistas; los demás se prueban con el niño ficticio.' : lista.length === 1 ? ' Los temas por intereses llegarán con las imágenes del banco.' : ''}</span>
     </label>`;
 }
