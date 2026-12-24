@@ -542,6 +542,8 @@ Respuesta a la prueba en la Galaxy Tab A9+ del 23 de diciembre (TAB-01 a TAB-04)
 
 **Verificado solo en emulación** (Chromium, 1280 × 800, 800 × 1280 y 390 × 844, entorno de revisión y publicación): 0 desbordes, 0 errores de consola y 0 violaciones de axe en todas las pantallas nuevas; recorrido abierto sin foco; foco dentro del panel del asistente y Escape lo cierra; «Empezar» bloqueado sin calibrar.
 
+**Compuerta y centímetros con la sesión guiada** (emulado, 1280 × 800): sin calibrar, «Empezar» queda deshabilitado y aunque se fuerce el envío del formulario la pantalla del niño no se abre; calibrada, la sesión empieza y el objetivo de la tarea de referencia mide 2,50 cm.
+
 **No cambió:** criterios de medición, umbrales, centímetros de los estímulos, la compuerta de calibración (DISP-07) y de teléfonos (DISP-08), el cifrado, la auditoría, el consentimiento, el modo de estudio y ACT-18 a ACT-20.
 
 **Pendiente en la tableta:** P-11, P-28 y P-29 repetidos, y los pasos nuevos P-30 a P-33.
