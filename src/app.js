@@ -1,5 +1,6 @@
 // Aplicación: pantallas del adulto, sesión del niño y descarga del registro.
 // El motor (src/engine) ejecuta la ficha; aquí solo se arma la sesión y se dibuja.
+import { conMedicion } from './certificado.js';
 import { contextoSesionHTML, enlazarContextoSesion } from './contexto-sesion.js';
 import { asistenteLateralHTML } from './ia/asistente-lateral.js';
 import { vacioHTML } from './diseno/vacio.js';
@@ -317,7 +318,9 @@ async function init() {
   Object.assign(state, { catalogo, fichas, pausa });
   Object.assign(state.problemas, problemas);
   try {
-    state.items = (await (await fetch('items/items.json')).json()).items;
+    const banco = await (await fetch('items/items.json')).json();
+    state.items = banco.items;
+    state.versionBanco = banco.version ?? null; // certificado de medición (src/certificado.js)
     state.conceptos = (await (await fetch('items/conceptos.json')).json()).conceptos;
     state.revision = await (await fetch('items/revision.json')).json();
   } catch {
@@ -734,7 +737,7 @@ function route() {
   fijarModoVisible(modoActual());
   let irInicio = null;
   if (ruta === 'galeria' && !state.problemas.items) renderGaleria(app, state, new URLSearchParams(query), { variantes: leerVariantes(almacen.storage) });
-  else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id) });
+  else if (ruta === 'sesiones') renderSesiones(app, { state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id), certificados: enEstudio() ? null : fuentesDelCertificado() });
   else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() }) && !pantallaNinoBloqueada()) renderPausa();
   else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state, new URLSearchParams(query));
   else if (ruta === 'laboratorio') {
@@ -772,7 +775,7 @@ function route() {
     const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
     renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio?ir=nueva-sesion'; }, descargar: (nombre, texto, tipo = 'application/json') => download(nombre, texto, tipo), servicio: state.redactorServicio, leerRedactor: () => leerRedactor(almacen.storage), cabeceraNino: (vista) => cabeceraDelNino(nino, 'aprendizaje', vista) });
-  } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null, resumenLongitudinal: enEstudio() ? null : async (nino, historial) => resumenLongitudinal({ historial, fichas: state.fichas, mapa: await cargarMapaHabilidades(), nino, storage: almacen.storage, estudio: enEstudio() }), cabeceraNino: (nino) => cabeceraDelNino(nino, 'panel'), decisiones: (codigo) => leerAprendizaje(almacen.storage, codigo).decisiones });
+  } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null, resumenLongitudinal: enEstudio() ? null : async (nino, historial) => resumenLongitudinal({ historial, fichas: state.fichas, mapa: await cargarMapaHabilidades(), nino, storage: almacen.storage, estudio: enEstudio() }), cabeceraNino: (nino) => cabeceraDelNino(nino, 'panel'), certificados: enEstudio() ? null : fuentesDelCertificado(), decisiones: (codigo) => leerAprendizaje(almacen.storage, codigo).decisiones });
   else if (ruta === 'biblioteca') renderBiblioteca(app, { modo: modoActual(), fichas: state.fichas, pausa: state.pausa, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params: new URLSearchParams(query), asistente: state.redactorServicio ? asistenteBiblioteca : null });
   else if (ruta === 'prototipo') renderPrototipo(app, { modo: modoActual(), storage: almacen.storage, auditar, params: new URLSearchParams(query), motivoPantallaNino: () => (aptitudNino().apta ? null : aptitudNino().mensaje), pantallaNino: pantallaNinoBloqueada });
   else if (ruta === 'clinico')
@@ -1348,13 +1351,17 @@ function confirmarAutoprueba(resultado) {
   });
 }
 
+// Lo que el certificado de medición lee además de la sesión: la cadena de auditoría y la autoprueba guardada.
+const fuentesDelCertificado = () => ({ auditoria: auditoria.entradas(), autoprueba: leerAutoprueba() });
+
 // Lo que la fila de la sesión guarda de la tableta y de quién trabaja: el resultado de la autoprueba,
 // la persona que abrió la tableta y, con un niño, si su sesión anterior fue en otra tableta (los
 // tiempos no se comparan entre tabletas distintas).
 function datosDeTableta(codigo) {
   const anterior = codigo ? [...sesiones.rows()].reverse().find((r) => r.codigo_nino === codigo) : null;
   return {
-    autoprueba: paraLaSesion(leerAutoprueba()),
+    // Con el detalle de la autoprueba, la calibración en uso y la versión del banco (certificado de medición).
+    autoprueba: conMedicion(paraLaSesion(leerAutoprueba()), { registro: leerAutoprueba(), calibracion: calibracionGuardada(), banco: state.versionBanco }),
     persona: almacen.persona?.id ?? null,
     cambio_tableta: anterior ? tabletaDe(anterior.dispositivo) !== tabletaDe(dispositivo()) : false,
   };

@@ -383,6 +383,7 @@
   "src/carga.js",
   "src/catalogo-educativo.js",
   "src/catalogo.js",
+  "src/certificado.js",
   "src/clinico/apoyo.js",
   "src/clinico/clinico-pantalla.js",
   "src/clinico/ficha-calidad.js",

@@ -12,6 +12,7 @@ import { PANTALLAS } from './catalogo.js';
 import { esc, navHTML, cabeceraHTML } from './paginas.js';
 import { pasosHTML } from './inicio-centro.js';
 import { utilizable } from './indicadores/nucleo.js';
+import { certificadoDeSesion, certificadoHTML, enlazarCertificados } from './certificado.js';
 import { registrosPendientes } from './registros-terapeuta.js';
 
 
@@ -149,6 +150,9 @@ export function resumenSesionHTML(sesion, rows, { abierta = false, resumida = fa
   return `<ul class="nb-tonos" data-resumen-sesion>${tonos.map(([t, x]) => `<li class="nb-tono" data-tono="${t}">${esc(x)}</li>`).join('')}</ul>`;
 }
 
+// Dónde va el certificado de medición dentro de cada sesión (renderSesiones lo pone o lo quita).
+const LUGAR_CERTIFICADO = '<!--certificado-->';
+
 // bloquesResumidos: los de una sesión que ya salió con recibo (historial resumido, src/historia.js);
 // entonces rows está vacío y cada bloque trae sus líneas guardadas.
 function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null, descargable = rows.length > 0, bloquesResumidos = null) {
@@ -191,6 +195,7 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
              </details>`
           : '<p class="meta">Esta sesión no tiene ensayos guardados.</p>'
       }
+      ${LUGAR_CERTIFICADO}
       ${!abierta && registrosPendientes(sesion) ? `<div class="acciones"><button type="button" class="primario" data-completar="${esc(sesion.sesion_id)}">Completar los registros</button></div>` : ''}
       <details class="sesion-mas">
         <summary>Más acciones</summary>
@@ -225,6 +230,8 @@ export function renderSesiones(app, ctx) {
     resumidas.has(s.sesion_id) ? !(resumidas.get(s.sesion_id).bloques ?? []).length || bloquesResumidos(s.sesion_id).length : !deSesion(s.sesion_id).length || visibles(s.sesion_id).length,
   );
   const indice = indiceDeItems(state.items);
+  // Certificado de medición (propuesta 1), con todos los ensayos de la sesión. Fuera del modo de estudio.
+  const certificado = (s) => (ctx.certificados ? certificadoDeSesion(s, deSesion(s.sesion_id), { ...ctx.certificados, resumen: resumidas.get(s.sesion_id) ?? null }) : null);
   app.innerHTML = `
     <div class="adulto medio">
       ${navHTML('sesiones')}
@@ -237,7 +244,7 @@ export function renderSesiones(app, ctx) {
           ${ocultas ? `<p class="meta">Hay ${ocultas} ensayos de actividades fuera del piloto. Se ven con el modo experto encendido.</p>` : ''}
           ${
             conBloques.length
-              ? conBloques.map((s) => sesionHTML(s, visibles(s.sesion_id), state.fichas, indice, state.session?.id === s.sesion_id, padron, state.sesion, descargable(s.sesion_id), bloquesResumidos(s.sesion_id))).join('')
+              ? conBloques.map((s) => sesionHTML(s, visibles(s.sesion_id), state.fichas, indice, state.session?.id === s.sesion_id, padron, state.sesion, descargable(s.sesion_id), bloquesResumidos(s.sesion_id)).replace(LUGAR_CERTIFICADO, () => (ctx.certificados ? certificadoHTML(certificado(s), { descargar: descargable(s.sesion_id) }) : ''))).join('')
               : vacioHTML({ icono: 'calendario', titulo: 'Todavía no hay sesiones guardadas.', texto: 'Aquí aparecerá cada sesión en cuanto termines el primer bloque: qué midió, cuántos ensayos fueron válidos, qué apoyo se marcó y si faltan registros.', boceto: 'lista', acciones: [{ href: '#inicio?ir=nueva-sesion', texto: 'Preparar una sesión', primario: true }], atributos: 'data-sesiones-vacio' })
           }
         </div>
@@ -254,6 +261,7 @@ export function renderSesiones(app, ctx) {
       if (estado) estado.textContent = `Se descargó ${nombre}.`;
     };
   }
+  if (ctx.certificados) enlazarCertificados(app, { certificado: (id) => certificado(todas.find((s) => s.sesion_id === id)), ensayos: (id) => paraExportar(enRegistro(id)), descargar: download });
   for (const b of app.querySelectorAll('[data-completar]')) b.onclick = () => ctx.completarRegistros?.(b.dataset.completar);
   bindRegistro(app, () => renderSesiones(app, ctx));
 }

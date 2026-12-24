@@ -9,6 +9,7 @@ import { historialDelNino, historialHTML, sesionHTML, evolucionHTML, texto, marc
 import { bandasHTML } from './bandas.js';
 import { tableroHTML } from './tablero.js';
 import { modelosInterpretablesHTML } from './modelos-interpretables.js';
+import { certificadoDeSesion, certificadoHTML, enlazarCertificados } from '../certificado.js';
 import { fichaDeCalidad, fichaHTML } from '../clinico/ficha-calidad.js';
 
 // ---------- Fase 3: seguimiento longitudinal ----------
@@ -112,7 +113,7 @@ export function graficasYRedesHTML(codigo, { enSesion = false } = {}) {
   </section>`;
 }
 
-export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null, cabeceraNino = null, decisiones = () => [] }) {
+export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null, cabeceraNino = null, decisiones = () => [], certificados = null }) {
   const plantillas = state.plantillas;
   const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
   const titulo = `<h1 data-plantilla="ETQ-01">${esc(plantillas ? texto(plantillas, 'ETQ-01') : 'Panel del terapeuta')}</h1>`;
@@ -147,8 +148,10 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
   const evolucion = !enSesion && (clinico ? evolucionHTML(historial, { config: state.sesion, fichas: state.fichas }) : '');
   // Lote L6: línea de tiempo de bandas por actividad, con quién decidió cada cambio (fuera del estudio).
   const bandas = !enSesion && clinico ? bandasHTML(historial, { decisiones: decisiones(nino.codigo), fichas: state.fichas }) : '';
+  // Certificado de medición de la sesión abierta (propuesta 1). Fuera del modo de estudio.
+  const certificado = enSesion && clinico && certificados ? certificadoDeSesion(historial[k].sesion, historial[k].ensayos, { ...certificados, resumen: historial[k].resumen }) : null;
   const cuerpo = enSesion
-    ? `${clinico ? fichaDeLaSesion(historial, k, state) : ''}${sesionHTML(plantillas, historial, k, { config: state.sesion, fichas: state.fichas, reglas: reglasDe(state.items), resultados: resultados(nino.codigo), graficas: clinico })}
+    ? `${certificado ? certificadoHTML(certificado, { abierto: true, nivel: 3 }) : ''}${clinico ? fichaDeLaSesion(historial, k, state) : ''}${sesionHTML(plantillas, historial, k, { config: state.sesion, fichas: state.fichas, reglas: reglasDe(state.items), resultados: resultados(nino.codigo), graficas: clinico })}
        <div class="acciones"><a class="boton" href="${esc(base)}" data-plantilla="ETQ-17">${esc(texto(plantillas, 'ETQ-17'))}</a></div>
        ${clinico ? graficasYRedesHTML(nino.codigo, { enSesion: true }) : ''}`
     : `${clinico ? tableroHTML(historial, { fichas: state.fichas }) + modelosInterpretablesHTML(historial, { codigo: nino?.codigo ?? null }) : ''}${evolucion ? `<section class="nb-seccion panel-evolucion" aria-label="Evolución de los indicadores">${evolucion.replace('</p>', `</p>${LEYENDA_EVOLUCION}`)}</section>` : ''}${bandas}
@@ -185,6 +188,7 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
     version_plantillas: plantillas.version,
   });
   if (!enSesion) return;
+  if (certificado) enlazarCertificados(app, { certificado: () => certificado });
   // Marca «coincide / no coincide con mi observación» (H5.5): un dato más de la sesión.
   const sesionId = historial[k].sesion.sesion_id;
   for (const b of app.querySelectorAll('[data-marca]')) {

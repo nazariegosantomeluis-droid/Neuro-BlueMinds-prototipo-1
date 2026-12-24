@@ -2701,3 +2701,71 @@ dialog.nb-asistente-lateral::backdrop {
 .adulto .nb-kpi {
   border-inline-start: 4px solid var(--sec-actual, var(--acento));
 }
+
+/* ---------- v5 · Certificado de medición por sesión (src/certificado.js) ----------
+   Lista de definiciones: etiqueta a la izquierda, valor con cifras de ancho fijo a la derecha. Lo que no
+   quedó registrado se dice con texto («no registrado») y con cursiva, no solo con color. */
+.nb-certificado {
+  border: 1px solid var(--nb-linea);
+  border-radius: var(--radio-control);
+  background: var(--nb-panel-2);
+}
+.nb-certificado > summary {
+  flex-wrap: wrap;
+  padding: var(--esp-2) var(--esp-4);
+}
+.nb-certificado-titulo {
+  font-weight: 700;
+}
+.nb-certificado > summary .nb-tono {
+  margin-inline-start: auto;
+}
+.nb-certificado-cuerpo {
+  display: grid;
+  gap: var(--esp-4);
+  padding: 0 var(--esp-4) var(--esp-4);
+}
+.nb-certificado-cuerpo > :is(.ayuda, .meta) {
+  margin: 0;
+}
+.nb-certificado-grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--esp-5);
+}
+.adulto .nb-certificado-grupo :is(h3, h4) {
+  margin: 0 0 var(--esp-2);
+  font-size: 1rem;
+}
+.nb-certificado-grupo dl {
+  margin: 0;
+  max-width: none;
+}
+.nb-certificado-grupo dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--esp-3);
+  padding: var(--esp-2) 0;
+  border-top: 1px solid var(--nb-linea);
+}
+.nb-certificado-grupo dt {
+  color: var(--suave);
+  font-size: var(--letra-chica);
+}
+.nb-certificado-grupo dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.nb-certificado-grupo [data-falta] dd {
+  color: var(--suave);
+  font-weight: 400;
+  font-style: italic;
+}
+.nb-certificado-fuente {
+  display: block;
+  color: var(--suave);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
