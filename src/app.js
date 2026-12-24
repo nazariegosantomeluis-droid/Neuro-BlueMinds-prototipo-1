@@ -29,7 +29,7 @@ import { rutaDelNino } from './ruta-nino.js';
 import { renderBiblioteca, leerVariantes } from './biblioteca/biblioteca-pantalla.js';
 import { renderPrototipo, CLAVE_REGISTROS_PROTOTIPO } from './biblioteca/prototipo-pantalla.js';
 import { pedirTarea, consentimientoIA } from './ia/asistente.js';
-import { aplicarPreferencia, instalarMovimiento, CLAVE_MOVIMIENTO } from './diseno/movimiento.js';
+import { aplicarPreferencia, instalarMovimiento, CLAVE_MOVIMIENTO, entradaDeMarca } from './diseno/movimiento.js';
 import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor, servicioValido } from './modelos/redactor.js';
 import { modelosDelNino } from './modelos/datos.js';
 
@@ -448,7 +448,7 @@ async function init() {
     aptaAntes = apta;
     if (!state.running && (location.hash === '' || location.hash.startsWith('#inicio'))) route(); // route() respeta el bloqueo por PIN
   });
-  route();
+  entradaDeMarca(() => route()); // Fase 2 (lote 2.1): el isotipo de la carga pasa a la cabecera
 }
 
 // PIN del terapeuta (H6.2): crearlo la primera vez (con los registros sin cifrar de versiones

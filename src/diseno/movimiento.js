@@ -64,6 +64,28 @@ export function transicion(cambiar, doc = globalThis.document) {
   return null;
 }
 
+// ---------- Fase 2 (lote 2.1, P-01): el isotipo pasa de la pantalla de carga a la esquina ----------
+// La primera vez que se dibuja la aplicación, el isotipo de la pantalla de carga se desplaza hasta el
+// de la cabecera con View Transitions (el navegador interpola posición y tamaño). Solo si la pantalla
+// de carga sigue a la vista y el destino es una pantalla del adulto con la marca; sin soporte o con
+// movimiento reducido, el cambio es instantáneo. Nunca en la pantalla del niño (no lleva la marca).
+export const NOMBRE_ISOTIPO = 'autipal-isotipo';
+export function entradaDeMarca(dibujar, doc = globalThis.document) {
+  const origen = doc?.querySelector?.('[data-carga-inicial] img');
+  if (!origen || !doc.startViewTransition || movimientoReducido(doc)) return dibujar();
+  origen.style.viewTransitionName = NOMBRE_ISOTIPO;
+  let destino = null;
+  const vt = doc.startViewTransition(() => {
+    dibujar();
+    destino = doc.querySelector('.adulto .marca-logo img, .marca .marca-logo img');
+    if (destino) destino.style.viewTransitionName = NOMBRE_ISOTIPO;
+  });
+  vt.finished?.finally?.(() => {
+    if (destino) destino.style.viewTransitionName = '';
+  });
+  return vt;
+}
+
 // ---------- Lote L9 (docs/propuesta/propuesta.md, B.5) ----------
 // Todo lo que sigue lo instala instalarMovimiento() una vez, al arrancar; app.js no anima nada.
 

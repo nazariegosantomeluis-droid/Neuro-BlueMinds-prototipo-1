@@ -2591,3 +2591,61 @@ dialog.nb-asistente-lateral::backdrop {
 [data-ajuste-experto] .modo-experto {
   min-height: 44px;
 }
+
+/* Fase 2 (lote 2.1, P-01): el isotipo de la pantalla de carga pasa a la esquina de la cabecera. Solo el
+   isotipo se mueve; el resto de la página aparece con el fundido normal. Reducir movimiento lo apaga
+   (reglas de arriba) y movimiento.js ni siquiera lo inicia. */
+::view-transition-group(autipal-isotipo) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--nb-curva);
+}
+
+/* Fase 2 (lote 2.1, P-02/P-26): un color propio por sección. Solo en iconos, en la marca de la pestaña
+   actual y en la barra del título de la página: nunca en el texto (contraste ≥ 3:1 de icono contra el
+   fondo, claro y oscuro, comprobado en docs/design/redesign/colores-seccion.md). El nombre de la sección
+   sigue escrito: el color acompaña, no sustituye. */
+:root {
+  --sec-inicio: #1f6fc4;
+  --sec-ninos: #6a4ce2;
+  --sec-nueva-sesion: #c4561b;
+  --sec-sesiones: #0f7f74;
+  --sec-galeria: #9a6400;
+  --sec-modelos: #b03a7a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sec-inicio: #7fb4f0;
+    --sec-ninos: #b3a3f5;
+    --sec-nueva-sesion: #f39a62;
+    --sec-sesiones: #5fcabd;
+    --sec-galeria: #e6b14d;
+    --sec-modelos: #ee8fc0;
+  }
+}
+.nav a[data-destino='inicio'] { --sec: var(--sec-inicio); }
+.nav a[data-destino='ninos'] { --sec: var(--sec-ninos); }
+.nav a[data-destino='nueva-sesion'] { --sec: var(--sec-nueva-sesion); }
+.nav a[data-destino='sesiones'] { --sec: var(--sec-sesiones); }
+.nav a[data-destino='galeria'] { --sec: var(--sec-galeria); }
+.nav a[data-destino='modelos'] { --sec: var(--sec-modelos); }
+.adulto .nav a[data-destino]::before {
+  background-color: var(--sec, currentColor);
+}
+.adulto .nav a[data-destino][aria-current='page']::after {
+  background: var(--sec, var(--acento));
+}
+.adulto:has(.nav a[data-destino='inicio'][aria-current='page']) { --sec-actual: var(--sec-inicio); }
+.adulto:has(.nav a[data-destino='ninos'][aria-current='page']) { --sec-actual: var(--sec-ninos); }
+.adulto:has(.nav a[data-destino='nueva-sesion'][aria-current='page']) { --sec-actual: var(--sec-nueva-sesion); }
+.adulto:has(.nav a[data-destino='sesiones'][aria-current='page']) { --sec-actual: var(--sec-sesiones); }
+.adulto:has(.nav a[data-destino='galeria'][aria-current='page']) { --sec-actual: var(--sec-galeria); }
+.adulto:has(.nav a[data-destino='modelos'][aria-current='page']) { --sec-actual: var(--sec-modelos); }
+.adulto .nb-cabecera-pagina h1::before {
+  content: '';
+  display: block;
+  inline-size: 2.5rem;
+  block-size: 4px;
+  border-radius: 4px;
+  margin-block-end: var(--esp-2);
+  background: var(--sec-actual, var(--acento));
+}
