@@ -37,7 +37,9 @@ test('el borrador usa solo plantillas cerradas y los datos de ESE niño', () => 
   const o = [4, 6, 5, 7, 5, 10, 10].map((k, i) => obs('ACT-05', k, i));
   const b = borradorResumen({ codigo: 'A-07', sesiones, observaciones: o, objetivos: [{ id: 'O1', codigo: 'A-07', estado: 'activo', habilidad: 'HAB-1' }, { id: 'O2', codigo: 'B-02', estado: 'activo', habilidad: 'HAB-2' }], nombreActividad: () => 'Sonido e imagen', nombreHabilidad: (id) => (id === 'HAB-1' ? 'Pedir lo que quiere' : 'Otra') });
   assert.match(b.lineas[0].texto, /tuvo 2 sesiones con el terapeuta/);
-  assert.deepEqual(b.lineas.map((l) => l.id), ['participacion', 'objetivo:O1', 'actividad:ACT-05']);
+  // Fase 2 (lote 2.3): al final, una invitación a observar en casa por objetivo activo.
+  assert.deepEqual(b.lineas.map((l) => l.id), ['participacion', 'objetivo:O1', 'actividad:ACT-05', 'casa:O1']);
+  assert.equal(b.lineas[3].texto, 'Para casa: si ves que usa «Pedir lo que quiere» en su día, cuéntaselo al terapeuta.');
   assert.equal(b.lineas[2].texto, `Sonido e imagen: 7 sesiones. ${FRASES.arriba}`);
   const una = borradorResumen({ codigo: 'A-07', sesiones, observaciones: o.slice(0, 6), nombreActividad: () => 'Sonido e imagen' });
   assert.equal(una.lineas.at(-1).texto, `Sonido e imagen: 6 sesiones. ${FRASES.una_fuera}`, 'una sola sesión fuera no se compara');

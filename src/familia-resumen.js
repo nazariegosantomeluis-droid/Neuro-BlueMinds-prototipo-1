@@ -66,6 +66,11 @@ export function borradorResumen({ codigo, sesiones = [], observaciones = [], obj
     const lugar = lugarRespectoDeSuVariacion(valoresPorSesion(observaciones, act));
     lineas.push({ id: `actividad:${act}`, tipo: 'actividad', lugar, texto: `${nombreActividad(act)}: ${n} ${n === 1 ? 'sesión' : 'sesiones'}. ${FRASES[lugar]}` });
   }
+  // Fase 2 (lote 2.3, P-23): una invitación a observar en casa por cada objetivo activo. No receta
+  // nada: pide contar lo que la familia ve, que es como empieza la generalización (Stokes y Baer, 1977).
+  for (const o of objetivos.filter((x) => x.codigo === codigo && x.estado === 'activo')) {
+    lineas.push({ id: `casa:${o.id}`, tipo: 'casa', texto: `Para casa: si ves que usa «${nombreHabilidad(o.habilidad)}» en su día, cuéntaselo al terapeuta.` });
+  }
   return { codigo, lineas, pie: PIE_FAMILIA };
 }
 

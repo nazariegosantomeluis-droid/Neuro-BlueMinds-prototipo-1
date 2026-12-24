@@ -2649,3 +2649,28 @@ dialog.nb-asistente-lateral::backdrop {
   margin-block-end: var(--esp-2);
   background: var(--sec-actual, var(--acento));
 }
+
+/* Fase 2 (lote 2.3, P-23): el borrador para la familia y su vista previa lado a lado. */
+.nb-familia-editor {
+  display: grid;
+  gap: var(--esp-4);
+}
+@media (min-width: 56rem) {
+  .nb-familia-editor {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .nb-previa-familia {
+    position: sticky;
+    top: var(--esp-4);
+  }
+}
+.nb-previa-familia {
+  border: 2px dashed var(--fam-acento, var(--acento));
+  border-radius: var(--nb-radio-l);
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--fam-fondo, var(--nb-panel-2));
+}
+.nb-previa-familia h3 {
+  margin-top: 0;
+}

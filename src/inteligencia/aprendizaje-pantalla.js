@@ -5,7 +5,8 @@
 // Solo fuera del modo de estudio. Describe y propone para la sesión siguiente; nada de esta pantalla
 // cambia una sesión en curso, la regla C8 ni la envolvente. Todo lo que escribe el profesional va al
 // almacén cifrado de la tableta (src/inteligencia/almacen-aprendizaje.js) y se muestra escapado.
-import { borradorResumen, compartirResumen, leerResumenCompartido, retirarResumen, NOTA_MAXIMA, ResumenError } from '../familia-resumen.js';
+import { borradorResumen, compartirResumen, leerResumenCompartido, retirarResumen, NOTA_MAXIMA, ResumenError, PIE_FAMILIA } from '../familia-resumen.js';
+import { resumenFamiliaHTML } from '../familia-pantalla.js';
 import { evidenciaDe } from './evidencia.js';
 import { LADOS } from './robustez.js';
 import { esc, navHTML } from '../paginas.js';
@@ -340,6 +341,7 @@ export function paraLaFamiliaHTML(borrador, compartido) {
   return `
     <p class="entradilla">Un resumen en lenguaje sencillo para el espacio de la familia. Lo arman plantillas cerradas, sin IA: describe con qué trabajó y dónde estuvo la última sesión respecto de su propia variación habitual. Nunca compara con otros niños ni califica de progreso o retroceso. Quita lo que no quieras compartir y, si quieres, añade una nota con tus palabras.</p>
     ${hoy}
+    <div class="nb-familia-editor">
     <form class="formulario-motor" data-form-familia>
       <fieldset><legend>Borrador (elige qué compartir)</legend>
         ${borrador.lineas.map((l) => `<label class="chip-linea"><input type="checkbox" name="linea" value="${esc(l.id)}" checked> <span>${esc(l.texto)}</span></label>`).join('')}
@@ -348,8 +350,14 @@ export function paraLaFamiliaHTML(borrador, compartido) {
       <p class="ayuda">${esc(borrador.pie)}</p>
       <p class="error-campo" role="alert" hidden></p>
       <div class="acciones"><button type="submit" class="primario">Compartir con la familia</button></div>
-    </form>`;
+    </form>
+    <aside class="nb-previa-familia" aria-labelledby="previa-familia-titulo"><h3 id="previa-familia-titulo">Así lo verá la familia</h3><p class="meta">Se actualiza al elegir líneas o escribir la nota. Todavía no se comparte.</p><div data-previa-familia aria-live="polite">${previaFamiliaHTML(borrador.lineas.map((l) => l.texto), '', borrador.pie)}</div></aside>
+    </div>`;
 }
+
+// Fase 2 (lote 2.3, P-23): vista previa de lo que verá la familia, con el mismo componente que su espacio.
+export const previaFamiliaHTML = (lineas, nota, pie) =>
+  lineas.length || nota ? resumenFamiliaHTML({ fecha: Date.now(), por: '', lineas, nota, pie }).replace('id="fam-resumen"', 'id="previa-fam-resumen"').replace('aria-labelledby="fam-resumen"', 'aria-labelledby="previa-fam-resumen"').replace('Compartido el ', 'Al compartir llevará la fecha: ') : '<p class="nb-vacio-texto">Elige al menos una línea o escribe una nota.</p>';
 
 // ---------- ACT-20 «Lo uso en mi día» ----------
 function generalizacionHTML(guardado, mapa, act20, gate) {
@@ -528,6 +536,15 @@ function enlazar(app, { ctx, r, mapa, codigo, vista }) {
     );
   if (f('form[data-form-familia]')) {
     const form = f('form[data-form-familia]');
+    const previa = f('[data-previa-familia]');
+    const textos = new Map(borradorDe(r, A.leerTodo(ctx.storage, codigo), ctx, mapa, codigo).lineas.map((l) => [l.id, l.texto]));
+    const actualizarPrevia = () => {
+      if (!previa) return;
+      const d = new FormData(form);
+      previa.innerHTML = previaFamiliaHTML(d.getAll('linea').map((id) => textos.get(id)).filter(Boolean), String(d.get('nota') ?? '').trim(), PIE_FAMILIA);
+    };
+    form.addEventListener('input', actualizarPrevia);
+    form.addEventListener('change', actualizarPrevia);
     form.addEventListener(
       'submit',
       conError(form, (d) => {

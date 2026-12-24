@@ -40,3 +40,16 @@ test('cada sección tiene su color solo en iconos y marcas, con contraste docume
   assert.doesNotMatch(css.slice(css.indexOf('lote 2.1, P-02')), /(?<![-\w])color: var\(--sec/, 'el texto no toma el color de la sección');
   assert.match(leer('docs/design/redesign/colores-seccion.md'), /WCAG 1\.4\.11/);
 });
+
+// Fase 2 (lote 2.3, P-23): el resumen para la familia se ve como lo verá la familia antes de compartir.
+test('la vista previa usa el mismo componente que el espacio de la familia, sin repetir ids', async () => {
+  const { paraLaFamiliaHTML, previaFamiliaHTML } = await import('../src/inteligencia/aprendizaje-pantalla.js');
+  const html = paraLaFamiliaHTML({ lineas: [{ id: 'participacion', texto: 'Tuvo 3 sesiones.' }], pie: 'Pie.' }, null);
+  assert.match(html, /<aside class="nb-previa-familia" aria-labelledby="previa-familia-titulo">/);
+  assert.match(html, /data-previa-familia aria-live="polite"><section class="nb-seccion" aria-labelledby="previa-fam-resumen"/);
+  assert.doesNotMatch(html, /id="fam-resumen"/, 'no choca con el id del espacio de la familia');
+  assert.match(previaFamiliaHTML([], '', 'Pie.'), /Elige al menos una línea o escribe una nota\./);
+  assert.match(previaFamiliaHTML([], 'Hola.', 'Pie.'), /<strong>Nota del terapeuta:<\/strong> Hola\./);
+  const js = leer('src/inteligencia/aprendizaje-pantalla.js');
+  assert.match(js, /form\.addEventListener\('input', actualizarPrevia\);/);
+});
