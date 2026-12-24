@@ -2482,3 +2482,98 @@ form.guiado .paso-titulo {
   border-radius: var(--radio-control);
   padding: var(--esp-2);
 }
+
+/* Fase 1 (lote 1.4, TAB-02): el asistente a la vista. Botón destacado en la cabecera del terapeuta y
+   panel lateral (<dialog> modal: foco y Escape los maneja el navegador). Entra deslizándose desde la
+   derecha en el espacio del adulto; «Reducir movimiento» lo apaga. */
+.adulto .nb-asistente-boton {
+  border: 0;
+  background: var(--acento-suave);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adulto .nb-asistente-boton .nb-icono,
+.adulto .nb-asistente-boton svg {
+  inline-size: var(--icono-tam);
+  block-size: var(--icono-tam);
+}
+dialog.nb-asistente-lateral {
+  margin: 0 0 0 auto;
+  inline-size: min(440px, 100vw);
+  max-inline-size: 100vw;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  padding: var(--esp-4);
+  border: 0;
+  border-radius: var(--radio-control) 0 0 var(--radio-control);
+  background: var(--nb-panel);
+  color: var(--texto);
+  overflow-y: auto;
+  box-shadow: var(--nb-sombra-3);
+  transition: translate var(--nb-medio) var(--nb-curva), opacity var(--nb-medio) var(--nb-curva);
+}
+@starting-style {
+  dialog.nb-asistente-lateral[open] {
+    translate: 24px 0;
+    opacity: 0;
+  }
+}
+dialog.nb-asistente-lateral::backdrop {
+  background: rgba(10, 20, 30, 0.35);
+}
+.nb-asistente-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+.nb-asistente-cabeza h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+}
+.nb-asistente-cabeza h2 svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+.nb-asistente-cabeza button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  display: grid;
+  place-items: center;
+}
+.nb-asistente-cabeza button svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+.nb-asistente-estado {
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-control);
+  background: var(--aviso);
+  border-inline-start: 4px solid var(--aviso-borde);
+}
+.nb-asistente-sub {
+  font-size: 1rem;
+  margin: var(--esp-4) 0 var(--esp-2);
+}
+.nb-asistente-tareas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-3);
+}
+.nb-asistente-tarea {
+  padding: var(--esp-3);
+  border-radius: var(--radio-control);
+  background: var(--nb-panel-2);
+}
+.nb-asistente-tarea p {
+  margin: 0 0 var(--esp-1);
+}
+.nb-asistente-tarea .boton {
+  min-height: 44px;
+  margin-top: var(--esp-2);
+}

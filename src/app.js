@@ -1,5 +1,6 @@
 // Aplicación: pantallas del adulto, sesión del niño y descarga del registro.
 // El motor (src/engine) ejecuta la ficha; aquí solo se arma la sesión y se dibuja.
+import { asistenteLateralHTML } from './ia/asistente-lateral.js';
 import { vacioHTML } from './diseno/vacio.js';
 import { puedeUsarse } from './biblioteca/compuerta-prototipos.js';
 import { leerResumenCompartido, usoFamiliar } from './familia-resumen.js';
@@ -866,6 +867,33 @@ function enlazarRecorrido() {
     });
   }
 }
+
+// Fase 1 (lote 1.4, TAB-02): el asistente a la vista. El botón de la cabecera abre un panel lateral con
+// las tareas útiles en la pantalla abierta; cada una lleva a la misma tarea de siempre en el plan del
+// niño. El panel no envía nada.
+async function abrirAsistenteLateral() {
+  const [rutaHash, query = ''] = location.hash.replace(/^#/, '').split('?');
+  const params = new URLSearchParams(query);
+  const ruta = rutaHash === 'inicio' && params.get('ir') === 'nueva-sesion' ? 'nueva-sesion' : rutaHash || 'inicio';
+  const filas = ninos.rows();
+  const nino = filas.find((n) => n.codigo === params.get('nino')) ?? filas.find((n) => n.codigo === NINO_DEMO) ?? filas[0] ?? null;
+  const activo = Boolean(state.redactorServicio) && Boolean((await leerRedactor(almacen.storage))?.activo);
+  let dialogo = document.querySelector('dialog.nb-asistente-lateral');
+  if (!dialogo) {
+    dialogo = document.createElement('dialog');
+    dialogo.className = 'adulto nb-asistente-lateral'; // .adulto: mismos botones y tonos que el espacio del terapeuta
+    dialogo.setAttribute('aria-labelledby', 'asistente-lateral-titulo');
+    dialogo.addEventListener('click', (e) => {
+      if (e.target === dialogo || e.target.closest('[data-cerrar-asistente]')) dialogo.close();
+    });
+    document.body.append(dialogo);
+  }
+  dialogo.innerHTML = asistenteLateralHTML({ ruta, codigo: nino?.codigo ?? null, etiquetaNino: nino ? etiquetaNino(nino) : '', activo });
+  dialogo.showModal();
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest?.('[data-asistente-abrir]')) abrirAsistenteLateral();
+});
 
 // Fase 1 (lote 1.1): el botón de los primeros pasos crea el niño ficticio y abre su perfil.
 function enlazarPrimerosPasos() {

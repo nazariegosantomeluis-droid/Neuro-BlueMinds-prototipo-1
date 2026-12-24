@@ -532,7 +532,8 @@ Hallazgos de la revisión de la plataforma desplegada (`revision-v2`) y de la em
 
 ### TAB-02 · P-29: el asistente no se encuentra (gravedad media; hallazgo en tableta física)
 - **Causa:** no está en la barra de navegación; es la sexta pestaña del Plan de aprendizaje (`aprendizaje-pantalla.js`), y los atajos están al final del panel.
-- **Estado:** abierta. Propuesta 4 del informe (lote A).
+- **Lote 1.4 (fase 1):** botón «Asistente» en la cabecera del terapeuta, en todas sus pantallas. Abre un panel lateral (diálogo modal) con las tres tareas útiles en la pantalla abierta, cada una con qué hace, qué datos usa y si tiene versión sin IA, y un enlace a la misma tarea de siempre en el plan del niño. El panel no envía nada. Emulado a 1280 y 390 px: foco dentro del panel, Escape lo cierra, 0 errores y 0 violaciones de axe.
+- **Estado:** resuelta en emulación; falta repetir P-29 en la tableta.
 
 ### TAB-03 · P-11: el campo de nota no existe y no se pueden pedir cambios a la IA (gravedad baja; hallazgo en tableta física)
 - **Causa:**
