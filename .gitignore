@@ -8,3 +8,4 @@ f3-*.csv
 dist-revision/
 .dev.vars
 .wrangler/
+__pycache__/
