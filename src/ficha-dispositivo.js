@@ -3,6 +3,7 @@
 // el equipo y el navegador: no lleva personas, niños, PIN ni datos de sesiones. No se envía a ningún
 // lado; se copia al portapapeles para pegarla en results.md.
 import { hoyLocal } from './fecha-local.js';
+import { esc } from './html.js';
 
 const si = (v) => (v === null || v === undefined ? 'desconocido' : v ? 'sí' : 'no');
 
@@ -31,9 +32,10 @@ export function leerManual(texto) {
   }
 }
 
-// e: lo leído del navegador (leerEntorno). Devuelve el texto de la ficha, una línea por dato.
-export function fichaDispositivo(e) {
-  const lineas = [
+// e: lo leído del navegador (leerEntorno). Una sola lista de datos para el texto que se copia y para la
+// ficha dibujada: no pueden decir cosas distintas.
+function lineasDe(e) {
+  return [
     ['Fecha', e.fecha],
     ['Versión de AutiPal', e.version],
     ['Modelo (anotado a mano)', e.manual?.modelo || 'sin anotar'],
@@ -58,7 +60,53 @@ export function fichaDispositivo(e) {
     ['Tema del sistema', e.oscuro ? 'oscuro' : 'claro'],
     ['Idioma del navegador', e.idioma],
   ];
-  return lineas.map(([k, v]) => `- ${k}: ${v}`).join('\n');
+}
+
+// El texto de la ficha, una línea por dato: es lo que se copia y se pega en results.md.
+export const fichaDispositivo = (e) => lineasDe(e).map(([k, v]) => `- ${k}: ${v}`).join('\n');
+
+// ---------- Ficha dibujada (v5) ----------
+const GRUPOS = [
+  ['Equipo', /^(Modelo|Sistema|Puntero)/],
+  ['Pantalla', /^(Pantalla|Escala|Ventana|Orientación|Píxeles)/],
+  ['Aplicación y navegador', /./],
+];
+export function gruposDeFicha(e) {
+  const quedan = lineasDe(e);
+  return GRUPOS.map(([titulo, patron]) => {
+    const datos = quedan.filter(([k]) => patron.test(k));
+    for (const d of datos) quedan.splice(quedan.indexOf(d), 1);
+    return { titulo, datos };
+  });
+}
+
+// La pantalla a escala, con sus lados. En centímetros solo si está calibrada; si no, en píxeles CSS: la
+// estimación nunca se dibuja como si fuera una medida.
+function croquisSVG(e) {
+  const { ancho, alto } = e.ventana.ancho > 0 && e.ventana.alto > 0 ? e.ventana : e.pantalla;
+  if (!(ancho > 0 && alto > 0)) return '';
+  const lado = 120 / Math.max(ancho, alto);
+  const [w, h] = [ancho, alto].map((x) => Math.max(24, Math.round(x * lado)));
+  const medida = (px) => (e.calibrada ? `${(px / e.cmPx).toFixed(1).replace('.', ',')} cm` : `${px} px`);
+  const texto = `Ventana de ${medida(ancho)} por ${medida(alto)}${e.calibrada ? ', con la calibración de este equipo' : ', sin calibrar'}`;
+  return `<svg class="nb-croquis" viewBox="0 0 ${w + 78} ${h + 34}" width="${w + 78}" height="${h + 34}" role="img" aria-label="${texto}"><rect class="nb-croquis-marco" x="4" y="4" width="${w}" height="${h}" rx="7"/><path class="nb-croquis-cota" d="M4 ${h + 13}h${w}M4 ${h + 9}v8M${w + 4} ${h + 9}v8M${w + 13} 4v${h}M${w + 9} 4h8M${w + 9} ${h + 4}h8"/><text x="${w / 2 + 4}" y="${h + 30}" text-anchor="middle">${medida(ancho)}</text><text x="${w + 21}" y="${h / 2 + 8}">${medida(alto)}</text></svg>`;
+}
+
+export function fichaVisualHTML(e) {
+  const nombre = e.manual?.modelo || e.modelo || 'Equipo sin nombre';
+  const a = e.aptitud;
+  const nino = !a ? ['neutro', 'Pantalla del niño: sin confirmar'] : a.apta ? ['ok', 'Pantalla del niño: disponible'] : ['bloqueo', 'Pantalla del niño: bloqueada'];
+  const cal = e.calibrada ? ['ok', `Calibrada: ${Number(e.cmPx).toFixed(1).replace('.', ',')} px por cm`] : ['atencion', 'Sin calibrar'];
+  const tono = ([t, x]) => `<li class="nb-tono" data-tono="${t}">${esc(x)}</li>`;
+  return `<div class="nb-equipo">
+      <div class="nb-equipo-cabeza">
+        ${croquisSVG(e)}
+        <div><p class="nb-equipo-nombre">${esc(nombre)}</p><ul class="nb-tonos">${tono(cal)}${tono(nino)}</ul>${e.calibrada ? '' : '<p class="meta"><a href="#calibracion">Calibrar la pantalla</a> con una regla o una tarjeta.</p>'}</div>
+      </div>
+      <div class="nb-equipo-grupos">${gruposDeFicha(e)
+        .map((g) => `<section><h4>${g.titulo}</h4><dl>${g.datos.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`)
+        .join('')}</div>
+    </div>`;
 }
 
 // Lee el navegador. extra: { version, modelo, sistema, cmPx, calibrada, persistente }.

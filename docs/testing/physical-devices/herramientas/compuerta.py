@@ -65,6 +65,8 @@ async def estado_inicio(pg):
 async def forzar_inicio(pg, actividad='ACT-01'):
     """Intento de saltarse la compuerta: quitar el «disabled» y enviar el formulario a mano."""
     await pg.goto(BASE + 'index.html#inicio?ir=nueva-sesion'); await pg.wait_for_timeout(900)
+    # Desde F1-02 «Nueva sesión» va paso a paso: aquí se usa el formulario completo.
+    await pg.evaluate("document.querySelector('[data-guia-todo]')?.click()"); await pg.wait_for_timeout(200)
     await pg.evaluate("document.querySelectorAll('#inicio details').forEach(d => { d.open = true; })")
     await pg.check(f'#inicio [name=actividad][value={actividad}]', force=True); await pg.wait_for_timeout(300)
     await pg.select_option('#inicio select[name=participante]', 'DEMO'); await pg.fill('#inicio input[name=ensayos]', '3')

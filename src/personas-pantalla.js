@@ -3,7 +3,7 @@
 // el resultado de la autoprueba de la tableta (src/autoprueba.js) y el botón para repetirla.
 import { latenciaHTML } from './latencia.js';
 import { modoUsoHTML } from './modo-uso.js';
-import { fichaDispositivo, CAMPOS_MANUALES, limpiarManual } from './ficha-dispositivo.js';
+import { fichaDispositivo, fichaVisualHTML, CAMPOS_MANUALES, limpiarManual } from './ficha-dispositivo.js';
 
 // Redactor con IA (tanda 15; etapa 1, E-01): solo aparece si la publicación trae un servidor
 // intermediario (config/redactor.json). La tableta no guarda la clave del servicio de IA: el
@@ -202,13 +202,18 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
       ${ctx.fichaDispositivo ? `<section class="panel" aria-labelledby="ficha-titulo" data-ficha>
         <h3 id="ficha-titulo">Ficha del dispositivo para pruebas</h3>
         <p class="ayuda">Para registrar las pruebas en dispositivos físicos: modelo, sistema, navegador, pantalla y calibración. Solo describe este equipo, sin personas ni niños, y no se envía a ningún lado.</p>
-        <fieldset class="ficha-manual" data-ficha-manual>
-          <legend>Anótalo a mano si el navegador no lo da</legend>
-          ${CAMPOS_MANUALES.map(([k, etiqueta, ejemplo]) => `<label class="campo">${etiqueta}<input name="${k}" maxlength="80" autocomplete="off" placeholder="${ejemplo}" value="${esc(ctx.fichaManual?.leer?.()[k] ?? '')}"></label>`).join('')}
-          <p class="ayuda">Se guarda solo en esta tableta y entra al copiar la ficha. Es del dispositivo, no de personas.</p>
-        </fieldset>
-        <pre class="ficha-dispositivo" data-ficha-texto tabindex="0" aria-label="Ficha del dispositivo">Leyendo el dispositivo…</pre>
-        <div class="acciones"><button type="button" data-ficha-copiar>Copiar la ficha</button> <span class="meta" data-ficha-estado role="status"></span></div>
+        <div data-ficha-visual aria-live="off"><p class="nb-cargando">Leyendo el equipo…</p></div>
+        <details class="nb-certificado nb-ficha-plegable" data-ficha-anotar><summary><span class="nb-certificado-titulo">Anotar lo que el navegador no da</span></summary>
+          <fieldset class="ficha-manual" data-ficha-manual>
+            <legend class="visualmente-oculto">Datos del equipo escritos a mano</legend>
+            ${CAMPOS_MANUALES.map(([k, etiqueta, ejemplo]) => `<label class="campo">${etiqueta}<input name="${k}" maxlength="80" autocomplete="off" aria-describedby="ficha-ej-${k}" value="${esc(ctx.fichaManual?.leer?.()[k] ?? '')}"><span class="ayuda" id="ficha-ej-${k}">${ejemplo}</span></label>`).join('')}
+            <p class="ayuda">Se guarda solo en esta tableta y entra al copiar la ficha. Es del dispositivo, no de personas.</p>
+          </fieldset>
+        </details>
+        <details class="nb-certificado nb-ficha-plegable" data-ficha-plano><summary><span class="nb-certificado-titulo">Ver la ficha como texto</span></summary>
+          <pre class="ficha-dispositivo" data-ficha-texto tabindex="0" aria-label="Ficha del dispositivo">Leyendo el dispositivo…</pre>
+        </details>
+        <div class="acciones"><button type="button" class="primario" data-ficha-copiar>Copiar la ficha</button> <span class="meta" data-ficha-estado role="status"></span></div>
       </section>` : ''}
       <section class="panel" aria-labelledby="pantalla-titulo">
         <h3 id="pantalla-titulo">Pantalla y créditos</h3>
@@ -221,14 +226,20 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
     </div>`;
   // Ficha del dispositivo (fase 4): se lee después de dibujar, porque algunos datos tardan.
   const ficha = app.querySelector('[data-ficha-texto]');
+  const visual = app.querySelector('[data-ficha-visual]');
   if (ficha) {
     const pintar = () =>
       Promise.resolve(ctx.fichaDispositivo())
         .then((e) => {
-          if (ficha.isConnected) ficha.textContent = fichaDispositivo(e);
+          if (!ficha.isConnected) return;
+          ficha.textContent = fichaDispositivo(e);
+          visual.innerHTML = fichaVisualHTML(e);
         })
         .catch(() => {
-          if (ficha.isConnected) ficha.textContent = 'No se pudo leer el dispositivo. Anota los datos a mano.';
+          if (!ficha.isConnected) return;
+          ficha.textContent = 'No se pudo leer el dispositivo. Anota los datos a mano.';
+          visual.innerHTML = `<p class="aviso">${ficha.textContent}</p>`;
+          app.querySelector('[data-ficha-anotar]').open = true;
         });
     pintar();
     // DISP-15: lo que se escribe se guarda en el dispositivo y entra en la ficha al momento.
@@ -246,6 +257,7 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
         estado.textContent = 'Copiada.';
       } catch {
         // Sin permiso de portapapeles: se selecciona el texto para copiarlo a mano.
+        app.querySelector('[data-ficha-plano]').open = true;
         getSelection()?.selectAllChildren(ficha);
         estado.textContent = 'Seleccionada: cópiala con el menú del sistema.';
       }

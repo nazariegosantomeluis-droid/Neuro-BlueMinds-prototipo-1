@@ -3,6 +3,7 @@
 // fuente, comparación descriptiva de estrategias e informe con hechos e interpretaciones separados.
 import { vacioHTML } from '../diseno/vacio.js';
 import { esc } from '../paginas.js';
+import { botonOrigenHTML } from '../trazabilidad-pantalla.js';
 import { serieHabilidad, tendenciaDe, periodosDe, retencionesDe, generalizacionDe, evolucionObjetivo, compararEstrategias, informeLongitudinal, NATURALEZA } from './longitudinal.js';
 import { trayectoriaSVG, chispaSVG } from '../diseno/graficas.js';
 import { icono } from '../diseno/iconos.js';
@@ -39,6 +40,7 @@ export function evolucionHTML({ analisis, mapa, guardado, codigo, params }) {
       ${trayectoriaSVG(serie, { titulo: `${def.nombre}: precisión sin apoyo por sesión`, referencia: elegida.criterio?.thetaEstrella ?? null, id: 'evo-tray' })}
       <p class="ayuda">${esc(t.texto)} La banda es el intervalo de 95 % de cada sesión; con pocas respuestas es ancha.</p>
       <h3>Periodos de observación</h3>
+      ${botonOrigenHTML(`habilidad|${elegida.id}`, elegida.nombre)}
       <ol class="evo-periodos">${per.map((x) => `<li><strong>${esc(FASE[x.fase] ?? x.fase ?? 'Sin fase')}</strong> · sesiones ${x.desde} a ${x.hasta} · ${pct(x.p)} (IC ${ic(x)}; n ${x.n})</li>`).join('')}</ol>
     </section>
     <div class="evo-rejilla">

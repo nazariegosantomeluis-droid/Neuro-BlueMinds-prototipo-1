@@ -358,7 +358,7 @@
   },
   "autoprueba": {
    "type": "null",
-   "description": "Resultado de la autoprueba de la tableta vigente al iniciar la sesión (tanda 13): `apta`, `motivos`, `fecha` y `version`. Con `apta` = `false`, la sesión no tiene indicadores de tiempo (A2, A3, A6 y A7). Vacía en las sesiones anteriores a la tanda 13."
+   "description": "Resultado de la autoprueba de la tableta vigente al iniciar la sesión (tanda 13): `apta`, `motivos`, `fecha` y `version`; desde la v5, también `detalle` (periodo de la pantalla, cuadros perdidos, resolución del reloj y retraso del audio), `calibracion` (px por cm y fecha) y `banco` (versión del banco de ítems), para el certificado de medición. Con `apta` = `false`, la sesión no tiene indicadores de tiempo (A2, A3, A6 y A7). Vacía en las sesiones anteriores a la tanda 13."
   },
   "persona": {
    "type": "null",

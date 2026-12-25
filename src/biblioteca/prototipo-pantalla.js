@@ -40,14 +40,14 @@ export async function renderPrototipo(app, ctx) {
       <dt>Bandas</dt><dd>${(base.bandas ?? []).map((b) => esc(`${b.id}: ${b.descripcion ?? b.nombre ?? ''}`)).join(' · ')}</dd>
       <dt>Revisión</dt><dd>${esc(NOMBRE_NIVEL[nivelDe(base)])}: sin aprobación de los revisores. Cerrada para niños reales.</dd>
     </dl><p class="acciones"><a class="boton" href="#galeria">${'\u2190'} Volver a Actividades</a></p></section>`;
-  if (!gate.permitido) return (app.innerHTML = cab(`<div class="nb-cabecera"><p class="nb-supra">${esc(base.id)}</p><h1>${esc(base.nombre)}</h1></div><div class="nb-compuerta"><strong>Pantalla del niño bloqueada</strong><span>${esc(gate.motivo)}</span></div>${vistaAdulto}`));
+  if (!gate.permitido) return (app.innerHTML = cab(`<div class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">${esc(base.id)}</p><h1>${esc(base.nombre)}</h1></div><div class="nb-compuerta"><strong>Pantalla del niño bloqueada</strong><span>${esc(gate.motivo)}</span></div>${vistaAdulto}`));
   // La pantalla del prototipo es una pantalla para el niño: pasa por la misma compuerta (DISP-07 y DISP-08).
   const bloqueo = ctx.motivoPantallaNino?.() ?? null;
   const variante = leerVariantes(ctx.storage).find((v) => v.id === ctx.params.get('variante') && v.estado === 'aprobada' && v.actividad === base.id) ?? null;
   const act = aplicar(base, variante);
   const items = act.tipo === 'secuencia' ? act.rutinas : act.conjuntos;
   app.innerHTML = cab(`
-    <div class="nb-cabecera"><p class="nb-supra">${esc(act.id)} · ${esc(NOMBRE_NIVEL[nivelDe(act)])}</p><h1>${esc(act.nombre)}</h1></div>
+    <div class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">${esc(act.id)} · ${esc(NOMBRE_NIVEL[nivelDe(act)])}</p><h1>${esc(act.nombre)}</h1></div>
     <div class="nb-compuerta"><strong>Prototipo para revisión</strong><span>${esc(gate.motivo)} ${variante ? `Variante ${esc(variante.id)} versión ${variante.version}.` : ''}</span></div>
     <form class="formulario-motor" data-configurar>
       <p>${esc(act.objetivo)}</p>
@@ -111,7 +111,7 @@ function correr(app, ctx, conf) {
     guardarResultado(ctx.storage, { actividad: act.id, version: act.version, fecha: Date.now(), motivo, ...fila });
     ctx.auditar?.('prototipo_resultado', { actividad: act.id, banda: banda.id, detenida: Boolean(fila.detenida), variante: fila.variante });
     const res = act.tipo === 'secuencia' ? `Rutina «${item.nombre}»: ${fila.completada ? `orden ${fila.correcta ? 'igual al de la rutina' : `distinto desde el paso ${fila.primer_error}`}` : 'detenida antes de terminar (sin penalización)'}${fila.apoyo ? ', con apoyo del primer paso' : ''}.` : fila.elegido ? `Eligió «${fila.elegido}» (${E.MODALIDADES_RESPUESTA[fila.modalidad]}); ${fila.entregado ? 'se entregó' : fila.entregado === false ? 'no se entregó' : 'entrega sin registrar'}.` : 'Sin elección (se detuvo; está bien).';
-    app.innerHTML = `<div class="adulto ancho aprendizaje">${navHTML('biblioteca')}<div class="nb-cabecera"><p class="nb-supra">${esc(act.id)} · demostración</p><h1>Registro guardado</h1></div>
+    app.innerHTML = `<div class="adulto ancho aprendizaje">${navHTML('biblioteca')}<div class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">${esc(act.id)} · demostración</p><h1>Registro guardado</h1></div>
       <div class="nb-panel"><p>${esc(res)}</p><p class="meta">Registro de demostración: no es un dato clínico y no entra en los lotes del estudio.</p>
       <div class="acciones"><a class="boton primario" href="#prototipo?actividad=${esc(act.id)}${variante ? `&variante=${esc(variante.id)}` : ''}">Otra vez</a><a class="boton" href="#biblioteca">Volver a la biblioteca</a></div></div></div>`;
   };

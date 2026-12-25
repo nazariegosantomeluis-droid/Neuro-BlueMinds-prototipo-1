@@ -1,0 +1,1748 @@
+{
+ "nota": "Emulación con Chromium. Nada de esto es una prueba física.",
+ "vistas": [
+  {
+   "vista": "1280x800",
+   "tema": "light",
+   "rutas": {
+    "entrada": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "inicio": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "nueva-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ninos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-ruta": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-consentimiento": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-resumen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-mapa": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-recomendaciones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-evolucion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-plan": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-generalizacion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-contexto": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-familia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-decisiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-informe": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-asistente": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-habilidades": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "sesiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "certificado": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "origen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "cierre-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria-items": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "biblioteca": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-18": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-19": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos-nino": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "clinico": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes-equipo": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "calibracion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ayuda": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "creditos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "revision": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "latencia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "asistente-lateral": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    }
+   },
+   "errores": []
+  },
+  {
+   "vista": "1280x800",
+   "tema": "dark",
+   "rutas": {
+    "entrada": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "inicio": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "nueva-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ninos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-ruta": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-consentimiento": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-resumen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-mapa": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-recomendaciones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-evolucion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-plan": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-generalizacion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-contexto": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-familia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-decisiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-informe": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-asistente": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-habilidades": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "sesiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "certificado": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "origen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "cierre-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria-items": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "biblioteca": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-18": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-19": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos-nino": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "clinico": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes-equipo": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "calibracion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ayuda": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "creditos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "revision": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "latencia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "asistente-lateral": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    }
+   },
+   "errores": []
+  },
+  {
+   "vista": "800x1280",
+   "tema": "light",
+   "rutas": {
+    "entrada": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "inicio": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "nueva-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ninos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-ruta": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-consentimiento": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-resumen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-mapa": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-recomendaciones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-evolucion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-plan": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-generalizacion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-contexto": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-familia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-decisiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-informe": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-asistente": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-habilidades": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "sesiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "certificado": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "origen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "cierre-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria-items": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "biblioteca": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-18": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-19": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos-nino": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "clinico": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes-equipo": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "calibracion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ayuda": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "creditos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "revision": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "latencia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "asistente-lateral": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    }
+   },
+   "errores": []
+  },
+  {
+   "vista": "800x1280",
+   "tema": "dark",
+   "rutas": {
+    "entrada": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "inicio": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "nueva-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ninos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-ruta": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-consentimiento": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-resumen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-mapa": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-recomendaciones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-evolucion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-plan": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-generalizacion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-contexto": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-familia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-decisiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-informe": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-asistente": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-habilidades": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "sesiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "certificado": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "origen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "cierre-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria-items": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "biblioteca": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-18": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-19": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos-nino": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "clinico": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes-equipo": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "calibracion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ayuda": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "creditos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "revision": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "latencia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "asistente-lateral": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    }
+   },
+   "errores": []
+  },
+  {
+   "vista": "390x844",
+   "tema": "light",
+   "rutas": {
+    "entrada": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "inicio": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "nueva-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ninos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-ruta": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-consentimiento": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-resumen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-mapa": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-recomendaciones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-evolucion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-plan": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-generalizacion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-contexto": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-familia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-decisiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-informe": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-asistente": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-habilidades": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "sesiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "certificado": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "origen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "cierre-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria-items": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "biblioteca": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-18": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-19": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos-nino": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "clinico": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes-equipo": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "calibracion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ayuda": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "creditos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "revision": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "latencia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "asistente-lateral": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    }
+   },
+   "errores": []
+  },
+  {
+   "vista": "390x844",
+   "tema": "dark",
+   "rutas": {
+    "entrada": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "inicio": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "nueva-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ninos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-ruta": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "perfil-consentimiento": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "panel-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-resumen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-mapa": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-recomendaciones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-evolucion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-plan": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-generalizacion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-contexto": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-familia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-decisiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-informe": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-asistente": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "aprendizaje-habilidades": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "sesiones": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "certificado": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "origen": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "cierre-sesion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "galeria-items": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "biblioteca": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-18": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "prototipo-19": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "modelos-nino": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "clinico": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ajustes-equipo": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "calibracion": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "ayuda": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "creditos": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "revision": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "latencia": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    },
+    "asistente-lateral": {
+     "desborde": 0,
+     "chicos": [],
+     "letra_chica": [],
+     "axe": [],
+     "animaciones_largas": 0
+    }
+   },
+   "errores": []
+  }
+ ],
+ "lento": {
+  "primera_carga_ms": 20294,
+  "bytes": 4813678,
+  "peticiones": 223,
+  "navegacion_ms": {
+   "inicio": 232,
+   "ninos": 80,
+   "sesiones": 410,
+   "galeria": 243,
+   "modelos": 170,
+   "ajustes": 192,
+   "panel?nino=demo-nino": 695
+  },
+  "errores": []
+ },
+ "sin_conexion": {
+  "archivos_en_cache": 526,
+  "esperados": 526,
+  "pantallas_sin_red": "8 de 8",
+  "errores": []
+ }
+}

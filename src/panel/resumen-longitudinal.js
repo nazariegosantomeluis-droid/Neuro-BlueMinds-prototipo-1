@@ -25,6 +25,7 @@ export function resumenLongitudinal({ historial, fichas, mapa, nino, storage = n
       const ret = retencionesDe(serie);
       return {
         id: h.id,
+        def: def ?? null, // para listar sus ensayos (src/trazabilidad.js)
         nombre: def?.nombre ?? h.id,
         estado: h.estado,
         estadoTexto: ESTADOS_HABILIDAD[h.estado] ?? h.estado,

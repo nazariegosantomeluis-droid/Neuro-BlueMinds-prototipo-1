@@ -103,7 +103,7 @@ export async function renderBiblioteca(app, ctx) {
   datos.actividades = actividadesParaVariantes({ fichas: ctx.fichas, pausa: ctx.pausa, prototipos: datos.prototipos.actividades });
   const cuerpo = { actividades: () => actividadesHTML({ fichas: ctx.fichas, prototipos: datos.prototipos, registros: leerRegistrosPrototipo(ctx.storage) }), recursos: () => recursosHTML({ recursos: datos.recursos, params: ctx.params }), variantes: () => variantesHTML({ actividades: datos.actividades, variantes, asistente: Boolean(ctx.asistente) }) }[vista]();
   app.innerHTML = `<div class="adulto ancho aprendizaje biblioteca">${navHTML('biblioteca')}
-    <div class="nb-cabecera"><p class="nb-supra">Biblioteca educativa</p><h1>Biblioteca</h1></div>
+    <div class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">Biblioteca educativa</p><h1>Biblioteca</h1></div>
     <nav class="segmentos" aria-label="Secciones de la biblioteca">${VISTAS_BIBLIOTECA.map(([id, l, ic]) => `<a href="#biblioteca?vista=${id}"${id === vista ? ' aria-current="page"' : ''}>${icono(ic)}<span>${l}</span></a>`).join('')}</nav>
     <div id="contenido" class="vista-motor">${cuerpo}</div></div>`;
   revelar(app.querySelectorAll('.bib-actividad, .bib-recurso, .bib-variantes > li'), { paso: 20 });

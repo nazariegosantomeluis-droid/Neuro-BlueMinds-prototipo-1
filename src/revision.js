@@ -56,7 +56,7 @@ export function renderRevision(app, { items, conceptos, fichas }, params = new U
     app.innerHTML = `
       <div class="adulto rev">
         ${navHTML('revision')}
-        <h1>Revisión clínica de ítems${ronda === 2 ? ' · ronda 2' : ''}</h1>
+        <div class="titulo-pagina"><h1>Revisión clínica de ítems${ronda === 2 ? ' · ronda 2' : ''}</h1></div>
         <p class="meta" data-rondas>${ronda === 2 ? '<a href="#revision">Ronda 1: la muestra para expertos</a> · <strong>Ronda 2: el resto del banco</strong>' : '<strong>Ronda 1: la muestra para expertos</strong> · <a href="#revision?ronda=2">Ronda 2: el resto del banco</a>'}</p>
         <form class="panel" id="rev-entrar" novalidate>
           <p>${ronda === 2 ? `Califica uno por uno los ${lista.length} ítems de ACT-01 y ACT-02 que no están en la muestra para expertos (Arquitectura 13.4 pide revisar cada ítem antes del estudio).` : `Califica uno por uno los ${lista.length} ítems de la muestra para expertos de ACT-01 y ACT-02, las figuras de ACT-07 y tres decisiones pendientes.`} El avance se guarda en este dispositivo para continuar después. Nada se envía a ningún servidor.</p>
@@ -93,7 +93,7 @@ export function renderRevision(app, { items, conceptos, fichas }, params = new U
   function encabezado() {
     return `
       ${navHTML('revision')}
-      <h1>Revisión clínica de ítems${ronda === 2 ? ' · ronda 2' : ''}</h1>
+      <div class="titulo-pagina"><h1>Revisión clínica de ítems${ronda === 2 ? ' · ronda 2' : ''}</h1></div>
       <div class="rev-revisor">
         <p class="meta">Revisor: <strong>${esc(rev.revisor.iniciales)}</strong> · ${esc(rev.revisor.profesion)}</p>
         <button type="button" id="rev-cambiar">Cambiar de revisor</button>

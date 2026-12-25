@@ -12,6 +12,7 @@
 //   - si no, al profesional al preparar la sesión (las bandas de inicio solo cambian ahí).
 // Ningún modelo infiere quién decidió: son reglas sobre lo guardado.
 import { esc } from '../html.js';
+import { botonOrigenHTML } from '../trazabilidad-pantalla.js';
 
 const N = (x) => Number.isFinite(x);
 const QUIEN = {
@@ -122,6 +123,7 @@ export function bandasSVG(linea, { nombre = linea.actividad, ordenBandas = null 
     <figcaption><strong>${esc(nombre)}</strong><span class="g-n"> · ${sesiones.length} ${sesiones.length === 1 ? 'sesión' : 'sesiones'}</span></figcaption>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(etiqueta)}">${g.join('')}</svg>
     <ul class="g-cambios">${lista}</ul>
+    ${botonOrigenHTML(`bandas|${linea.actividad}`, `las bandas de ${linea.actividad}`)}
   </figure>`;
 }
 

@@ -5,7 +5,7 @@
 // no solo con color. Las compuertas no cambian: ACT-18 y ACT-19 solo en la demostración y ACT-20 desde
 // el plan de cada niño (src/biblioteca/compuerta-prototipos.js).
 import { esc } from './html.js';
-import { EN_UNA_LINEA, esPiloto, INVESTIGACION } from './catalogo.js';
+import { EN_UNA_LINEA, ESQUEMAS, esPiloto, INVESTIGACION } from './catalogo.js';
 import { revisadaClinicamente } from './revision-estado.js';
 import { nivelDe, NOMBRE_NIVEL } from './biblioteca/compuerta-prototipos.js';
 
@@ -84,20 +84,21 @@ export function catalogoEducativoHTML(acts) {
   const dominios = [...new Set(acts.flatMap((a) => a.dominios))].sort((a, b) => a.localeCompare(b, 'es'));
   const ficha = (a) => `
     <li class="nb-ficha" data-actividad-catalogo="${esc(a.id)}" data-estado="${a.estado}" data-dominios="${esc(a.dominios.join('|'))}" data-texto="${esc(`${a.id} ${a.nombre} ${a.objetivo} ${a.habilidades.map((h) => h.nombre).join(' ')}`.toLowerCase())}"${a.experimental ? ' data-experimental' : ''}>
-      <p class="nb-supra">${esc(a.id)} · ${a.experimental ? 'Experimental' : 'Protocolo'}</p>
-      <h3>${esc(a.nombre)}</h3>
+      <div class="nb-ficha-cabeza">${ESQUEMAS[a.id] ? `<span class="nb-ficha-esquema" aria-hidden="true">${ESQUEMAS[a.id]}</span>` : ''}<div><p class="nb-supra">${esc(a.id)} · ${a.experimental ? 'Experimental' : 'Protocolo'}</p><h3>${esc(a.nombre)}</h3></div></div>
       <p class="meta">${esc(a.objetivo)}</p>
+      <p><span class="nb-tono" data-tono="${a.estado === 'piloto' ? 'ok' : 'atencion'}">${esc(ESTADOS_CATALOGO[a.estado])}</span></p>
       <dl>
         <dt>Habilidad</dt><dd>${a.habilidades.length ? esc(a.habilidades.map((h) => h.nombre).join('; ')) : 'Sin habilidad del mapa asignada'}</dd>
-        <dt>Dominio</dt><dd>${a.dominios.length ? esc(a.dominios.join('; ')) : '—'}</dd>
         <dt>Complejidad</dt><dd>${esc(a.complejidad)}</dd>
+        <dt>Revisión</dt><dd>${esc(a.revision)}</dd>
+      </dl>
+      <details class="nb-ficha-mas"><summary>Ficha completa</summary><dl>
+        <dt>Dominio</dt><dd>${a.dominios.length ? esc(a.dominios.join('; ')) : '—'}</dd>
         <dt>Adaptaciones</dt><dd>${esc(a.adaptaciones)}</dd>
         <dt>Materiales</dt><dd>${esc(a.materiales)}</dd>
         <dt>Variantes</dt><dd>${a.variantes ? `${a.variantes} aprobadas` : 'Ninguna aprobada'} · <a href="#biblioteca?vista=variantes">Biblioteca</a></dd>
-        <dt>Revisión</dt><dd>${esc(a.revision)}</dd>
         <dt>Procedencia</dt><dd>${esc(a.procedencia)}</dd>
-      </dl>
-      <p><span class="nb-tono" data-tono="${a.estado === 'piloto' ? 'ok' : 'atencion'}">${esc(ESTADOS_CATALOGO[a.estado])}</span></p>
+      </dl></details>
       <div class="acciones"><a class="boton" href="${esc(a.enlace)}" data-ver-actividad>${esc(a.accion)}</a>${a.iniciar ? `<a class="boton" href="${esc(a.iniciar)}" data-iniciar-con-nino>Iniciar con un niño</a>` : ''}</div>
     </li>`;
   return `
