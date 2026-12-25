@@ -568,5 +568,5 @@ Se retiraron los 61 pictogramas de ARASAAC (licencia no comercial) y su herramie
 
 **No cambió:** criterios de medición, umbrales, centímetros de los estímulos, compuertas DISP-07 y DISP-08, cifrado, auditoría, consentimiento, modo de estudio y el bloqueo de ACT-18 a ACT-20 para niños reales.
 
-**Pendiente en la tableta:** P-36 (reconocimiento a 2,5 cm y medición con regla). **Pendiente de los especialistas:** revisar el juego completo frente a las fotografías (paquete, sección 10).
+**Prueba física (24 dic 2026):** Luis probó P-30 a P-36 con `revision-v4` en la Galaxy Tab A9+ y reportó que todo está bien (`results.md`, sección 12; reporte global, sin cifras individuales de la regla). **Pendiente de los especialistas:** revisar el juego completo frente a las fotografías (paquete, sección 10).
 

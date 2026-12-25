@@ -1,6 +1,6 @@
 # Paquete de revisión para especialistas
 
-**Generado por `node tools/paquete-revision.mjs` desde la configuración y el código vigentes (motor 0.2.0, mapa 0.1.0, actividades nuevas 0.1.0). No se edita a mano.**
+**Generado por `node tools/paquete-revision.mjs` desde la configuración y el código vigentes (motor 0.2.0, mapa 0.1.0, configuración de actividades nuevas 0.1.0). No se edita a mano.**
 
 Para: **Alan Cervantes-Saldaña** (director de Psicología, Tec de Monterrey, Campus Guadalajara): contenido educativo y clínico. **Luz María González Ureña** (Tec de Monterrey): medición y modelo matemático. Ambos aceptaron por escrito revisar (noviembre de 2026).
 
@@ -8,7 +8,7 @@ Para: **Alan Cervantes-Saldaña** (director de Psicología, Tec de Monterrey, Ca
 
 Revisar lo que la plataforma hace hoy y decir qué está bien, qué está mal y qué cambiar. **Nada de lo que sigue está aprobado ni validado con niños.** Ninguna aprobación se da por supuesta: las actividades nuevas siguen bloqueadas para niños reales hasta que los dos registren su decisión.
 
-Puede revisarse en vivo en la demostración (niño de demostración, datos ficticios marcados como tales): Niños → panel del niño de demostración → Plan de aprendizaje; Biblioteca → Probar en demostración.
+Puede revisarse en vivo en el entorno de revisión, `https://autipal-revision.pages.dev` (entran con su correo y un código que les llega; solo datos ficticios marcados como tales): Niños → niño de demostración → Plan de aprendizaje; Actividades → ACT-18 o ACT-19 → Probar en demostración.
 
 ## Niveles de validación
 

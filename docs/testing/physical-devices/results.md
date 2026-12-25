@@ -381,3 +381,19 @@ La calibración queda comprobada en físico: la regla y la tarjeta coinciden al 
 - P-09: modelos más robustos y que expliquen cosas distintas.
 - P-12a: las actividades necesitan un orden claro propuesto por el sistema.
 - P-23: mejorar cómo se arma el resumen para la familia.
+
+## 12. Prueba física de los pasos nuevos en la Galaxy Tab A9+ (F · 2026-12-24 · `revision-v4`)
+
+Luis probó en su Galaxy Tab A9+ (Chrome) el entorno `revision-v4` (commit `aa01c78`) publicado en Cloudflare, con acceso por correo, y siguió los pasos P-30 a P-36 del protocolo 3.8. Su reporte fue: «Todo está bien».
+
+| Paso | Resultado reportado |
+| --- | --- |
+| P-30 Primer arranque | Bien |
+| P-31 Nueva sesión paso a paso | Bien |
+| P-32 Asistente a la vista | Bien |
+| P-33 Estados vacíos, mapa y modo experto | Bien |
+| P-34 Identidad y explicaciones | Bien |
+| P-35 Personalización y síntesis | Bien |
+| P-36 Pictogramas propios | Bien |
+
+**Lo que este registro no incluye:** cifras individuales de la regla en P-36 ni la lista de pictogramas que costó reconocer; el reporte fue global. Si los especialistas piden cambios en algún pictograma, la medición se repite con la versión nueva.

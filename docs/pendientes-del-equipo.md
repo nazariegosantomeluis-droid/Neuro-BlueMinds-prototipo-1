@@ -127,7 +127,7 @@ Arquitectura 13.2 la acepta, con resolución de unos 4 ms.
 
 Desde la tanda 15 ya no hay formularios: los especialistas ven la plataforma completa y dicen qué está bien, qué está mal y qué cambiar.
 
-- Envíales el enlace de GitHub Pages. Para que vean el panel con datos: «Crear niño de demostración» en el inicio. Para que prueben con pacientes ficticios: Ajustes → Personas y tableta → «Activar el modo clínico».
+- Envíales el enlace del entorno de revisión en Cloudflare (`https://autipal-revision.pages.dev`), con su correo dado de alta en Cloudflare Access y en `ACCESS_CORREOS` (`docs/deployment/cloudflare-preparation.md`). Para que vean el panel con datos: «Crear niño de demostración» en el inicio. Para que prueben con pacientes ficticios: Ajustes → Personas y tableta → «Activar el modo clínico».
 - Anota lo que digan por pantalla y por actividad (qué, dónde, qué tan grave) y pásamelo: lo corrijo y lo vuelvo a publicar.
 - Lo que decidan sobre ítems e imágenes concretos se registra en la revisión clínica (sección 4).
 
