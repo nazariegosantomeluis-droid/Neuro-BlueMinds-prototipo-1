@@ -8,7 +8,7 @@ Etapa 7. Qué está comprobado, qué no, y cómo se valida cada parte. Regla: no
 | --- | --- | --- |
 | Cálculo del motor | 31 pruebas automáticas; 709 de 709 en toda la aplicación | — |
 | Reglas de nivel 1 | Una prueba por regla | Revisión de los especialistas |
-| Mapa de habilidades | Validación estructural contra las fichas | Revisión de definiciones, criterios y prerrequisitos por Cervantes-Saldaña |
+| Mapa de habilidades | Validación estructural contra las fichas | Revisión de definiciones, criterios y prerrequisitos por el especialista de revisión clínica |
 | Umbrales de dificultad | Comportamiento en casos sintéticos | Revisión clínica y comparación con el juicio del terapeuta |
 | BKT | Fórmula y sensibilidad | Estimación de parámetros con datos del estudio; recuperación en simulación con el diseño real |
 | Interfaz | Chrome sin errores en 1180×820 y 390×844, claro y oscuro; sin desplazamiento horizontal | Usabilidad con 5 terapeutas; lector de pantalla real |
@@ -19,7 +19,7 @@ Etapa 7. Qué está comprobado, qué no, y cómo se valida cada parte. Regla: no
 
 ### V1. Revisión de contenido (enero 2027)
 
-Mapa de habilidades, reglas REC-01 a REC-12 y umbrales, con los especialistas que ya aceptaron revisar (Cervantes-Saldaña: contenido educativo y clínico; González Ureña: modelo matemático de BKT y de la dificultad). Salida: cada habilidad pasa a «revisada» o se corrige; cambios en una versión nueva del motor.
+Mapa de habilidades, reglas REC-01 a REC-12 y umbrales, con dos especialistas (revisión clínica y educativa; revisión de medición y modelo matemático). Los primeros invitados (noviembre de 2026) no respondieron; los nuevos se buscan con el perfil del paquete de revisión. Salida: cada habilidad pasa a «revisada» o se corrige; cambios en una versión nueva del motor.
 
 ### V2. Concordancia con el terapeuta (piloto clínico)
 

@@ -23,7 +23,7 @@ const T = Date.parse('2026-12-14T12:00:00Z');
 test('las tres actividades tienen los 16 campos del marco, versión y revisión sin aprobación inventada', () => {
   for (const a of prot.actividades) {
     for (const c of ['objetivo', 'habilidades', 'fundamentacion', 'instrucciones', 'materiales', 'respuesta', 'correccion', 'bandas', 'adaptaciones', 'finalizacion', 'registro', 'indicadores', 'validacion', 'referencias', 'revision', 'version']) assert.ok(a[c] !== undefined, `${a.id}: falta ${c}`);
-    assert.deepEqual(a.revision, { cervantes: null, gonzalez: null }, `${a.id}: no se inventan aprobaciones`);
+    assert.deepEqual(a.revision, { clinica: null, medicion: null }, `${a.id}: no se inventan aprobaciones`);
     for (const h of a.habilidades) assert.ok(mapa.habilidades.some((x) => x.id === h), `${a.id}: habilidad ${h}`);
     for (const r of a.referencias) assert.ok(existsSync(new URL(`../${r}`, import.meta.url)), `${a.id}: falta ${r}`);
   }
@@ -45,11 +45,15 @@ test('compuerta: prototipos solo en la demostración; bloqueados con niños real
     assert.equal(demo.permitido, true);
     assert.equal(demo.demostracion, true);
   }
-  const revisada = { ...act('ACT-18'), revision: { cervantes: { decision: 'aprobada', fecha: '2027-01-10', revisor: 'Cervantes-Saldaña' }, gonzalez: { decision: 'aprobada', fecha: '2027-01-12', revisor: 'González Ureña' } } };
+  const revisada = { ...act('ACT-18'), revision: { clinica: { decision: 'aprobada', fecha: '2027-01-10', revisor: 'Especialista clínico ficticio' }, medicion: { decision: 'aprobada', fecha: '2027-01-12', revisor: 'Especialista de medición ficticio' } } };
   assert.equal(nivelDe(revisada), 'revisada');
   assert.equal(puedeUsarse(revisada, { modo: 'clinico', conNino: true }).permitido, true);
-  const media = { ...revisada, revision: { ...revisada.revision, gonzalez: null } };
+  const media = { ...revisada, revision: { ...revisada.revision, medicion: null } };
   assert.equal(puedeUsarse(media, { modo: 'clinico', conNino: true }).permitido, false, 'una sola aprobación no basta');
+  const otraMitad = { ...revisada, revision: { ...revisada.revision, clinica: null } };
+  assert.equal(puedeUsarse(otraMitad, { modo: 'clinico', conNino: true }).permitido, false, 'tampoco basta solo la de medición');
+  const nombresViejos = { ...act('ACT-18'), revision: { cervantes: revisada.revision.clinica, gonzalez: revisada.revision.medicion } };
+  assert.equal(puedeUsarse(nombresViejos, { modo: 'clinico', conNino: true }).permitido, false, 'claves que no son los roles no desbloquean nada');
 });
 
 // ---------- ACT-18 ----------

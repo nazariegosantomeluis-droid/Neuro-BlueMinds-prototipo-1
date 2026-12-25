@@ -23,7 +23,7 @@ const habilidades = mapa.habilidades
 const reglasRec = Object.entries(REGLAS_RECOMENDACION).map(([k, r]) => `| ${k} | ${c(r.nombre)} | ${c(r.fundamento)} | ${c(evidenciaDe(k).nombre)} | | |`).join('\n');
 const reglas1 = Object.entries(REGLAS).map(([k, t]) => `| ${k} | ${c(t)} | | |`).join('\n');
 const umbrales = [2, 3, 4].map((o) => { const u = umbralesDePrecision(o); return `| ${o} | ${pct(u.azar)} | ${pct(u.bajo)} | ${pct(u.alto)} |`; }).join('\n');
-const actividades = prot.actividades.map((a) => `### ${a.id} «${a.nombre}» (versión ${a.version})\n\n- Objetivo: ${a.objetivo}\n- Respuesta: ${a.respuesta}\n- Corrección: ${a.correccion}\n- Bandas: ${a.bandas.map((b) => `${b.id} ${b.descripcion}`).join('; ') || 'no aplica'}\n- Registro: ${a.registro.join(', ')}\n- Indicadores: ${a.indicadores}\n- Documento: \`${a.referencias[0]}\`\n- Decisión de Cervantes-Saldaña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____\n- Decisión de González Ureña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____\n`).join('\n');
+const actividades = prot.actividades.map((a) => `### ${a.id} «${a.nombre}» (versión ${a.version})\n\n- Objetivo: ${a.objetivo}\n- Respuesta: ${a.respuesta}\n- Corrección: ${a.correccion}\n- Bandas: ${a.bandas.map((b) => `${b.id} ${b.descripcion}`).join('; ') || 'no aplica'}\n- Registro: ${a.registro.join(', ')}\n- Indicadores: ${a.indicadores}\n- Documento: \`${a.referencias[0]}\`\n- Decisión de la revisión clínica (nombre: ____): ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____\n- Decisión de la revisión de medición (nombre: ____): ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____\n`).join('\n');
 const modelos = MODELOS.filter((m) => m.uso === 'recomendaciones').map((m) => `| ${m.id} | ${c(m.nombre)} | ${c(m.supuestos)} | ${c(m.minimo)} | ${c(m.limitaciones)} |`).join('\n');
 
 const conceptos = j('items/conceptos.json').conceptos;
@@ -37,7 +37,7 @@ const doc = `# Paquete de revisión para especialistas
 
 **Generado por \`node tools/paquete-revision.mjs\` desde la configuración y el código vigentes (motor ${VERSION_MOTOR}, mapa ${mapa.version}, configuración de actividades nuevas ${prot.version}). No se edita a mano.**
 
-Para: **Alan Cervantes-Saldaña** (director de Psicología, Tec de Monterrey, Campus Guadalajara): contenido educativo y clínico. **Luz María González Ureña** (Tec de Monterrey): medición y modelo matemático. Ambos aceptaron por escrito revisar (noviembre de 2026).
+Para dos especialistas (nombres por confirmar): **revisión clínica y educativa** (psicología o terapia de lenguaje, con experiencia con niños autistas de 4 a 10 años): mapa de habilidades, actividades nuevas, ítems y pictogramas. **Revisión de medición y modelo matemático** (psicometría o estadística): criterios, umbrales, reglas y modelos. Cada uno acepta por escrito antes de empezar.
 
 ## Qué se pide
 
@@ -76,7 +76,7 @@ ${habilidades}
 
 Estados del mapa visual (no son niveles clínicos): ${Object.values(ESTADOS_VISUALES).map((e) => e.nombre).join(', ')}.
 
-**Preguntas (González Ureña)**: ¿θ* 70 % con 95 % y 20 respuestas en 2 sesiones es razonable para tareas de 2 a 4 opciones? ¿Los parámetros declarados de BKT son plausibles o conviene otro esquema hasta tener datos? ¿7 días es un intervalo adecuado para hablar de retención?
+**Preguntas (revisión de medición)**: ¿θ* 70 % con 95 % y 20 respuestas en 2 sesiones es razonable para tareas de 2 a 4 opciones? ¿Los parámetros declarados de BKT son plausibles o conviene otro esquema hasta tener datos? ¿7 días es un intervalo adecuado para hablar de retención?
 
 ## 3. Umbrales de dificultad
 
@@ -104,7 +104,7 @@ ${reglasRec}
 | --- | --- | --- | --- |
 ${reglas1}
 
-**Preguntas (Cervantes-Saldaña)**: ¿Alguna recomendación podría causar daño o malestar? ¿Falta alguna regla de seguridad? ¿La regla de pausa (dos sesiones terminadas por malestar o cansancio) es sensible y específica?
+**Preguntas (revisión clínica)**: ¿Alguna recomendación podría causar daño o malestar? ¿Falta alguna regla de seguridad? ¿La regla de pausa (dos sesiones terminadas por malestar o cansancio) es sensible y específica?
 
 ## 6. Componentes que respaldan recomendaciones
 

@@ -2,7 +2,7 @@
 
 **Generado por `node tools/paquete-revision.mjs` desde la configuración y el código vigentes (motor 0.2.0, mapa 0.1.0, configuración de actividades nuevas 0.1.0). No se edita a mano.**
 
-Para: **Alan Cervantes-Saldaña** (director de Psicología, Tec de Monterrey, Campus Guadalajara): contenido educativo y clínico. **Luz María González Ureña** (Tec de Monterrey): medición y modelo matemático. Ambos aceptaron por escrito revisar (noviembre de 2026).
+Para dos especialistas (nombres por confirmar): **revisión clínica y educativa** (psicología o terapia de lenguaje, con experiencia con niños autistas de 4 a 10 años): mapa de habilidades, actividades nuevas, ítems y pictogramas. **Revisión de medición y modelo matemático** (psicometría o estadística): criterios, umbrales, reglas y modelos. Cada uno acepta por escrito antes de empezar.
 
 ## Qué se pide
 
@@ -70,7 +70,7 @@ No es un orden de desarrollo. Prerrequisitos solo sugeridos, con justificación,
 
 Estados del mapa visual (no son niveles clínicos): Sin información suficiente, En observación, En práctica, Evidencia emergente, Evidencia consistente, Retención observada, Generalización observada.
 
-**Preguntas (González Ureña)**: ¿θ* 70 % con 95 % y 20 respuestas en 2 sesiones es razonable para tareas de 2 a 4 opciones? ¿Los parámetros declarados de BKT son plausibles o conviene otro esquema hasta tener datos? ¿7 días es un intervalo adecuado para hablar de retención?
+**Preguntas (revisión de medición)**: ¿θ* 70 % con 95 % y 20 respuestas en 2 sesiones es razonable para tareas de 2 a 4 opciones? ¿Los parámetros declarados de BKT son plausibles o conviene otro esquema hasta tener datos? ¿7 días es un intervalo adecuado para hablar de retención?
 
 ## 3. Umbrales de dificultad
 
@@ -122,7 +122,7 @@ Nivel de evidencia de la práctica que propone cada regla (F4). Clasificación p
 | R10 | Después de señales de malestar o cansancio no se propone subir la dificultad. | | |
 | R11 | Cada recomendación debe explicar qué, por qué, con qué datos, con qué evidencia, con qué incertidumbre, qué se espera y cómo se evaluará. | | |
 
-**Preguntas (Cervantes-Saldaña)**: ¿Alguna recomendación podría causar daño o malestar? ¿Falta alguna regla de seguridad? ¿La regla de pausa (dos sesiones terminadas por malestar o cansancio) es sensible y específica?
+**Preguntas (revisión clínica)**: ¿Alguna recomendación podría causar daño o malestar? ¿Falta alguna regla de seguridad? ¿La regla de pausa (dos sesiones terminadas por malestar o cansancio) es sensible y específica?
 
 ## 6. Componentes que respaldan recomendaciones
 
@@ -150,8 +150,8 @@ Catálogo completo de 27 componentes: `docs/models/catalogo-ampliado.md`.
 - Registro: rutina, banda, orden_esperado, orden_tocado, primer_error, completada, apoyo, modalidad, detenida, variante, version
 - Indicadores: Rutinas ordenadas sin apoyo sobre rutinas presentadas. Lectura no permitida: «Es independiente en su rutina».
 - Documento: `docs/education/act-18-mi-rutina.md`
-- Decisión de Cervantes-Saldaña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
-- Decisión de González Ureña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
+- Decisión de la revisión clínica (nombre: ____): ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
+- Decisión de la revisión de medición (nombre: ____): ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
 
 ### ACT-19 «Elige y pide» (versión 0.2.0)
 
@@ -162,8 +162,8 @@ Catálogo completo de 27 componentes: `docs/models/catalogo-ampliado.md`.
 - Registro: opciones, elegido, modalidad, frase_completa, entregado, detenida, variante, version
 - Indicadores: Elecciones registradas y forma de comunicación usada. Lectura no permitida: «Prefiere X» (una elección no es una preferencia estable).
 - Documento: `docs/education/act-19-elige-y-pide.md`
-- Decisión de Cervantes-Saldaña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
-- Decisión de González Ureña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
+- Decisión de la revisión clínica (nombre: ____): ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
+- Decisión de la revisión de medición (nombre: ____): ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
 
 ### ACT-20 «Lo uso en mi día» (versión 0.1.0)
 
@@ -174,8 +174,8 @@ Catálogo completo de 27 componentes: `docs/models/catalogo-ampliado.md`.
 - Registro: habilidad, contexto, situacion, apoyo, observacion, fuente, fecha, evidencia
 - Indicadores: Número de contextos con uso registrado por habilidad, separado por fuente. Lectura no permitida: tratarlo como puntuación.
 - Documento: `docs/education/act-20-lo-uso-en-mi-dia.md`
-- Decisión de Cervantes-Saldaña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
-- Decisión de González Ureña: ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
+- Decisión de la revisión clínica (nombre: ____): ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
+- Decisión de la revisión de medición (nombre: ____): ☐ aprobada ☐ con cambios ☐ no aprobada — fecha: ____
 
 ## 8. Asistente con IA
 

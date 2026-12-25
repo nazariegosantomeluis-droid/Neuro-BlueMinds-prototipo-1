@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-14. Rama: `revision-especialistas`. **Preparado, no publicado.**
 
-Es una copia de AutiPal para que Cervantes-Saldaña, González Ureña y otros especialistas autorizados exploren la plataforma solo con **DATOS FICTICIOS DE DEMOSTRACIÓN**. **No es un entorno clínico, ni de estudio, ni está validado por especialistas.**
+Es una copia de AutiPal para que los especialistas autorizados (revisión clínica y revisión de medición) exploren la plataforma solo con **DATOS FICTICIOS DE DEMOSTRACIÓN**. **No es un entorno clínico, ni de estudio, ni está validado por especialistas.**
 
 ## 1. Qué es y qué no es
 

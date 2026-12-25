@@ -38,7 +38,7 @@ function actividadesHTML({ fichas, prototipos, registros = [] }) {
   return `
     <p class="entradilla">Las 17 actividades del Catálogo y las 3 nuevas. Cada una dice su nivel de validación; ninguna está validada con niños.</p>
     <section aria-labelledby="bib-nuevas"><h2 id="bib-nuevas">Nuevas (prototipos para revisión)</h2>
-      <div class="nb-compuerta"><strong>Compuerta de revisión</strong><span>ACT-18, ACT-19 y ACT-20 se pueden probar en la demostración para que los especialistas las revisen. Con niños reales quedan bloqueadas hasta que Cervantes-Saldaña y González Ureña registren su aprobación.</span></div>
+      <div class="nb-compuerta"><strong>Compuerta de revisión</strong><span>ACT-18, ACT-19 y ACT-20 se pueden probar en la demostración para que los especialistas las revisen. Con niños reales quedan bloqueadas hasta que los dos especialistas (revisión clínica y revisión de medición) registren su aprobación.</span></div>
       <ul class="bib-rejilla">${prototipos.actividades.map((a) => fila(a.id, a.nombre, a.objetivo, nivelHTML(nivelDe(a)), a.tipo === 'registro' ? '<p class="meta">Se usa desde el plan de aprendizaje de cada niño («Lo uso en mi día»).</p>' : `<a class="boton primario" href="#prototipo?actividad=${esc(a.id)}">${icono('cubo')} Probar en demostración</a>`)).join('')}</ul>
       <details class="nb-panel" data-registros-prototipo><summary>Registros de ACT-18 y ACT-19 en esta tableta (${registros.length})</summary>${registrosPrototipoHTML(registros)}</details>
     </section>

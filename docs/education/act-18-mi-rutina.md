@@ -1,6 +1,6 @@
 # ACT-18 «Mi rutina»
 
-Estado: **prototipo técnicamente probado, pendiente de revisión** (Cervantes-Saldaña y González Ureña). Contrato: `config/actividades-prototipo.json` (versión 0.1.0). Código: `src/biblioteca/ejecutor.js` (lógica) y `src/biblioteca/prototipo-pantalla.js` (pantalla). Pruebas: `test/biblioteca.test.js`.
+Estado: **prototipo técnicamente probado, pendiente de revisión** (especialistas de revisión clínica y de medición). Contrato: `config/actividades-prototipo.json` (versión 0.1.0). Código: `src/biblioteca/ejecutor.js` (lógica) y `src/biblioteca/prototipo-pantalla.js` (pantalla). Pruebas: `test/biblioteca.test.js`.
 
 ## Para qué
 

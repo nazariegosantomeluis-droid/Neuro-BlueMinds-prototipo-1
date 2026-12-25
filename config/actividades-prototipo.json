@@ -35,7 +35,7 @@
         { "id": "dormir", "nombre": "Antes de dormir", "pasos": [{ "texto": "Ponerse la pijama", "recurso": "assets/picto/playera.svg" }, { "texto": "Lavarse los dientes", "recurso": "assets/picto/cepillo-de-dientes.svg" }, { "texto": "Acostarse en la almohada", "recurso": "assets/picto/almohada.svg" }] }
       ],
       "distractores": [{ "texto": "Subirse a la bicicleta", "recurso": "assets/picto/bicicleta.svg" }, { "texto": "Jugar con el camión", "recurso": "assets/picto/camion.svg" }],
-      "revision": { "cervantes": null, "gonzalez": null }
+      "revision": { "clinica": null, "medicion": null }
     },
     {
       "id": "ACT-19",
@@ -66,7 +66,7 @@
         { "id": "comida", "nombre": "Comida", "opciones": [{ "texto": "manzana", "recurso": "assets/picto/manzana.svg" }, { "texto": "plátano", "recurso": "assets/picto/platano.svg" }, { "texto": "galleta", "recurso": "assets/picto/galleta.svg" }, { "texto": "leche", "recurso": "assets/picto/leche.svg" }] },
         { "id": "juego", "nombre": "Juego", "opciones": [{ "texto": "carro", "recurso": "assets/picto/carro.svg" }, { "texto": "tren", "recurso": "assets/picto/tren.svg" }, { "texto": "camión", "recurso": "assets/picto/camion.svg" }, { "texto": "avión", "recurso": "assets/picto/avion.svg" }] }
       ],
-      "revision": { "cervantes": null, "gonzalez": null }
+      "revision": { "clinica": null, "medicion": null }
     },
     {
       "id": "ACT-20",
@@ -88,7 +88,7 @@
       "indicadores": "Número de contextos con uso registrado por habilidad, separado por fuente. Lectura no permitida: tratarlo como puntuación.",
       "validacion": "Acuerdo entre la fuente familiar y la observación del profesional cuando ambas existan.",
       "referencias": ["docs/education/act-20-lo-uso-en-mi-dia.md"],
-      "revision": { "cervantes": null, "gonzalez": null }
+      "revision": { "clinica": null, "medicion": null }
     }
   ]
 }

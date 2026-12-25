@@ -5,7 +5,9 @@
 // autorizada para investigación. Una actividad en prototipo o solo probada técnicamente se puede abrir
 // en la DEMOSTRACIÓN (para que la revisen los especialistas), nunca con un niño real ni en el modo de
 // estudio. Pasa a uso educativo solo cuando el campo «revision» de config/actividades-prototipo.json
-// tiene la aprobación de los dos revisores, con fecha. Este módulo no inventa aprobaciones.
+// tiene la aprobación de los dos revisores, con fecha: el de la revisión clínica y educativa («clinica») y el
+// de la medición y el modelo matemático («medicion»). Las claves son roles, no nombres, para que la compuerta
+// no cambie si cambian las personas (24 de diciembre de 2026). Este módulo no inventa aprobaciones.
 
 export const NIVELES = Object.freeze([
   ['prototipo', 'Prototipo'],
@@ -23,7 +25,7 @@ const aprobada = (r) => Boolean(r && r.decision === 'aprobada' && r.fecha && r.r
 // las agrega); «revisada»: aprobada por los dos revisores; los niveles siguientes necesitan datos reales
 // y una decisión documentada, que este archivo todavía no registra.
 export function nivelDe(act, { probada = true } = {}) {
-  if (aprobada(act?.revision?.cervantes) && aprobada(act?.revision?.gonzalez)) return act.nivel && NOMBRE_NIVEL[act.nivel] ? act.nivel : 'revisada';
+  if (aprobada(act?.revision?.clinica) && aprobada(act?.revision?.medicion)) return act.nivel && NOMBRE_NIVEL[act.nivel] ? act.nivel : 'revisada';
   return probada ? 'probada' : 'prototipo';
 }
 

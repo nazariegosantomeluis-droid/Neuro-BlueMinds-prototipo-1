@@ -4,7 +4,7 @@ Versión 1 · 21 de diciembre de 2026. Se marca cada casilla solo con evidencia 
 
 ## A. Revisión clínica
 
-- [ ] Cervantes-Saldaña y González Ureña revisaron el paquete `docs/validation/specialist-review-package.md` (regenerado el 21 de diciembre con `node tools/paquete-revision.mjs`; si cambian reglas o modelos, se regenera otra vez).
+- [ ] Los dos especialistas (revisión clínica y revisión de medición) revisaron el paquete `docs/validation/specialist-review-package.md` (regenerado el 21 de diciembre con `node tools/paquete-revision.mjs`; si cambian reglas o modelos, se regenera otra vez).
 - [ ] Sus cambios están integrados y anotados en `docs/decisiones/registro.md`.
 - [ ] Se decidió qué actividades pasan de «en preparación» a uso en el piloto. ACT-18, ACT-19 y ACT-20 siguen bloqueadas mientras no haya aprobación escrita.
 - [ ] Los 270 ítems están revisados, y está decidido qué hacer con los pictogramas «camión» y «tortilla».
