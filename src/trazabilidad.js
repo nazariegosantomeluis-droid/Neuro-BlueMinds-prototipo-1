@@ -31,21 +31,34 @@ export function filaDeEnsayo({ h, r }) {
   };
 }
 
-// Por qué quedaron fuera los demás ensayos de la misma actividad: un solo motivo por ensayo.
-function excluidos(candidatos, usados) {
+// Por qué quedaron fuera los demás ensayos de la misma actividad: un solo motivo por ensayo. motivos: los
+// que de verdad excluyen en ESTA cifra (el apoyo excluye del dominio, pero no de un indicador de tiempo).
+const MOTIVOS = {
+  omision: [(r) => r.omision, 'sin respuesta'],
+  apoyo: [conApoyo, 'con apoyo marcado'],
+  anticipada: [(r) => r.anticipatoria, 'con respuesta anticipada'],
+};
+function excluidos(candidatos, usados, motivos = []) {
   const dentro = new Set(usados.map((x) => x.r));
   const cuenta = new Map();
   for (const { r } of candidatos) {
     if (dentro.has(r)) continue;
-    const motivo = interrupcionTecnica(r) ? 'con pausa, pérdida de foco o fallo técnico' : r.sonda ? 'sondas de generalización' : r.omision ? 'sin respuesta' : conApoyo(r) ? 'con apoyo marcado' : 'fuera de la condición de esta cifra';
+    const motivo = interrupcionTecnica(r) ? 'con pausa, pérdida de foco o fallo técnico' : r.sonda ? 'sondas de generalización' : (motivos.map((m) => MOTIVOS[m]).find(([cond]) => cond(r))?.[1] ?? 'fuera de la condición de esta cifra');
     cuenta.set(motivo, (cuenta.get(motivo) ?? 0) + 1);
   }
   return [...cuenta].map(([motivo, n]) => ({ motivo, n }));
 }
 
-function parte({ titulo, cifra, regla, usados, candidatos, historial, esperado }) {
+// Sesiones que ya salieron con recibo y tocan esta cifra: solo cuentan las que tienen sus actividades.
+const resumidasDe = (historial, acts) => (historial ?? []).filter((h) => h.resumen && (!Object.keys(h.resumen.por_actividad ?? {}).length || acts.some((a) => a in h.resumen.por_actividad))).length;
+
+// esperado: { n, aciertos } de la cifra en pantalla. cuenta: lo que se compara, si no es «n» y «aciertos»
+// de los ensayos listados. Si no coincide siempre se dice, también cuando falta una sesión resumida.
+function parte({ titulo, cifra, regla, usados, candidatos, historial, esperado, motivos, acts, cuenta }) {
   const aciertos = usados.filter((x) => x.r.acierto).length;
-  const resumidas = (historial ?? []).filter((h) => h.resumen).length;
+  const resumidas = resumidasDe(historial, acts);
+  const contado = { n: usados.length, aciertos, ...cuenta };
+  const conAciertos = Number.isFinite(esperado?.aciertos);
   return {
     titulo,
     cifra,
@@ -53,9 +66,10 @@ function parte({ titulo, cifra, regla, usados, candidatos, historial, esperado }
     filas: usados.map(filaDeEnsayo),
     n: usados.length,
     aciertos,
-    excluidos: excluidos(candidatos, usados),
+    excluidos: excluidos(candidatos, usados, motivos),
     resumidas,
-    coincide: !esperado || (esperado.n === usados.length && (esperado.aciertos === undefined || esperado.aciertos === null || esperado.aciertos === aciertos)),
+    coincide: !Number.isFinite(esperado?.n) || (esperado.n === contado.n && (!conAciertos || esperado.aciertos === contado.aciertos)),
+    enPantalla: Number.isFinite(esperado?.n) ? (conAciertos ? `${esperado.aciertos} de ${esperado.n}` : `n = ${esperado.n}`) : null,
   };
 }
 
@@ -75,6 +89,8 @@ export function origenDeDificultad(d, historial) {
     candidatos,
     historial,
     esperado: { n: d.n ?? 0, aciertos: d.a ?? 0 },
+    motivos: ['omision', 'apoyo'],
+    acts: [d.actividad],
   });
 }
 
@@ -89,8 +105,7 @@ export function origenDeHabilidad(def, mostrado, historial) {
   const usados = candidatos.filter(({ r }) => (respuesta ? utilizable(r) && !r.sonda : respuestaValida(r) && !conApoyo(r)));
   // En «participación» la cuenta es de ensayos con respuesta, no de aciertos.
   const a = respuesta ? usados.filter(({ r }) => !r.omision).length : usados.filter(({ r }) => r.acierto).length;
-  const resumidas = (historial ?? []).some((h) => h.resumen);
-  const p = parte({
+  return parte({
     titulo: def.nombre,
     cifra: `${a} ${respuesta ? 'ensayos con respuesta' : 'aciertos'} de ${usados.length}: ${pct(a, usados.length)}`,
     regla: respuesta
@@ -99,8 +114,11 @@ export function origenDeHabilidad(def, mostrado, historial) {
     usados,
     candidatos,
     historial,
+    esperado: { n: mostrado?.n, aciertos: mostrado?.a },
+    cuenta: { aciertos: a },
+    motivos: respuesta ? [] : ['omision', 'apoyo'],
+    acts: [...acts.keys()],
   });
-  return { ...p, coincide: resumidas || !mostrado || (mostrado.n === usados.length && (mostrado.a === null || mostrado.a === undefined || mostrado.a === a)) };
 }
 
 // ---------- Aciertos por actividad (resumen visual del panel) ----------
@@ -108,9 +126,7 @@ export function origenDeActividad(actividad, historial, mostrado = null) {
   const candidatos = filasDe(historial, (r) => r.actividad === actividad);
   const usados = candidatos.filter(({ r }) => utilizable(r) && !r.sonda && !r.omision);
   const a = usados.filter(({ r }) => r.acierto).length;
-  const resumidas = (historial ?? []).some((h) => h.resumen);
-  const p = parte({ titulo: `Aciertos en ${actividad}`, cifra: `${a} aciertos de ${usados.length} respuestas: ${pct(a, usados.length)}`, regla: 'Cuenta todas las respuestas de esta actividad, con y sin apoyo, en todas las sesiones y bandas. No entran las sondas, los ensayos sin respuesta ni los interrumpidos.', usados, candidatos, historial, esperado: resumidas ? null : mostrado });
-  return p;
+  return parte({ titulo: `Aciertos en ${actividad}`, cifra: `${a} aciertos de ${usados.length} respuestas: ${pct(a, usados.length)}`, regla: 'Cuenta todas las respuestas de esta actividad, con y sin apoyo, en todas las sesiones y bandas. No entran las sondas, los ensayos sin respuesta ni los interrumpidos.', usados, candidatos, historial, esperado: mostrado, motivos: ['omision'], acts: [actividad] });
 }
 
 // ---------- Indicador de una sesión (panel) ----------
@@ -125,10 +141,11 @@ const INDICADOR = {
   A4: [(xs) => xs.filter(({ r }) => utilizable(r)), 'Es la proporción de ensayos con una respuesta anticipada (antes de 150 ms).'],
   A5: [(xs) => xs.filter(({ r }) => utilizable(r)), 'Es la proporción de ensayos sin respuesta antes del límite.'],
   A6: [(xs) => xs.filter(({ r }) => validoLatencia(r) && r.t_opciones !== null && r.t_opciones !== undefined), 'Es la pendiente de los tiempos a lo largo de la sesión.'],
-  A7: [(xs) => pares(xs).filter(([, b]) => b.r.acierto && validoLatencia(b.r)).map(([, b]) => b), 'Compara el tiempo de los aciertos que siguen a un error con el de los que siguen a un acierto. Se listan esos aciertos; el intervalo cuenta el grupo más chico de los dos.'],
+  A7: [(xs) => pares(xs).filter(([a, b]) => (error(a.r) || a.r.acierto) && b.r.acierto && validoLatencia(b.r)).map(([, b]) => b), 'Compara el tiempo de los aciertos que siguen a un error con el de los que siguen a un acierto. Se listan esos aciertos; el intervalo cuenta el grupo más chico de los dos.'],
   A8: [(xs) => pares(xs).filter(([a]) => error(a.r)).map(([, b]) => b), 'Es la proporción de aciertos en el ensayo que sigue a un error. Se listan esos ensayos.'],
   A10: [null, 'Cuenta los ítems que vuelven a aparecer después de un error y en cuántos se elige la misma opción. Se listan esas presentaciones.'],
 };
+const MOTIVOS_INDICADOR = { A1: ['omision'], A2: ['omision', 'anticipada'], A3: ['omision', 'anticipada'], A6: ['omision', 'anticipada'] };
 export const INDICADORES_CON_ORIGEN = Object.freeze(Object.keys(INDICADOR));
 
 export function origenDeIndicador({ indicador, actividad, sesion_id }, historial, mostrado = null) {
@@ -147,23 +164,27 @@ export function origenDeIndicador({ indicador, actividad, sesion_id }, historial
       return Boolean(antes?.error && !antes.sonda);
     });
   } else usados = def[0](candidatos);
-  const conResumidas = historial.slice(0, k).some((h) => h.resumen);
-  const n = indicador === 'A7' ? null : mostrado?.n;
+  // A7: la n del indicador es la del grupo más chico (tras error o tras acierto), como en a7().
+  const trasError = indicador === 'A7' ? pares(candidatos).filter(([a, b]) => error(a.r) && b.r.acierto && validoLatencia(b.r)).length : 0;
   return parte({
     titulo: `${NOMBRES[indicador] ?? indicador} · ${actividad}`,
-    cifra: `Sesión ${historial[k].numero}, con ${usados.length} ${usados.length === 1 ? 'ensayo' : 'ensayos'}`,
+    cifra: `Sesión ${historial[k].numero}, con ${usados.length} ${usados.length === 1 ? 'ensayo' : 'ensayos'}${indicador === 'A7' ? `: ${trasError} tras un error y ${usados.length - trasError} tras un acierto` : ''}`,
     regla: def[1],
     usados,
     candidatos,
-    historial: [historial[k]],
-    esperado: Number.isFinite(n) && !(indicador === 'A10' && conResumidas) ? { n } : null,
+    // A10 mira también la presentación anterior del ítem, que puede ser de una sesión previa.
+    historial: indicador === 'A10' ? historial.slice(0, k + 1) : [historial[k]],
+    esperado: { n: mostrado?.n },
+    ...(indicador === 'A7' && { cuenta: { n: Math.min(trasError, usados.length - trasError) } }),
+    motivos: MOTIVOS_INDICADOR[indicador],
+    acts: [actividad],
   });
 }
 
 // ---------- Banda por sesión (línea de bandas del panel) ----------
 export function origenDeBandas(actividad, historial) {
   const usados = filasDe(historial, (r) => r.actividad === actividad);
-  return { ...parte({ titulo: `Bandas de ${actividad}`, cifra: `${usados.length} ensayos en ${new Set(usados.map((x) => x.r.sesion_id)).size} sesiones`, regla: 'La banda es la que quedó escrita en cada ensayo. La línea sigue la banda con la que empezó cada sesión.', usados, candidatos: usados, historial }), excluidos: [] };
+  return { ...parte({ titulo: `Bandas de ${actividad}`, cifra: `${usados.length} ensayos en ${new Set(usados.map((x) => x.r.sesion_id)).size} sesiones`, regla: 'La banda es la que quedó escrita en cada ensayo. La línea sigue la banda con la que empezó cada sesión.', usados, candidatos: usados, historial, acts: [actividad] }), excluidos: [] };
 }
 
 // ---------- Recomendación ----------
@@ -193,7 +214,7 @@ export function resolverOrigen(ref, ctx) {
     const h = ctx.habilidades?.get(a) ?? { def: ctx.mapa?.habilidades.find((x) => x.id === a), ...ctx.perfil?.habilidades.find((x) => x.id === a) };
     return lista(origenDeHabilidad(h.def, { n: h.n, a: h.a }, ctx.historial));
   }
-  if (tipo === 'actividad') return lista(origenDeActividad(a, ctx.historial));
+  if (tipo === 'actividad') return lista(origenDeActividad(a, ctx.historial, c ? { aciertos: Number(b), n: Number(c) } : null));
   if (tipo === 'bandas') return lista(origenDeBandas(a, ctx.historial));
   if (tipo === 'indicador') return lista(origenDeIndicador({ indicador: a, actividad: b, sesion_id: c }, ctx.historial, n ? { n: Number(n) } : null));
   if (tipo === 'recomendacion') return origenDeRecomendacion(ctx.recomendaciones?.find((r) => r.id === a), ctx);

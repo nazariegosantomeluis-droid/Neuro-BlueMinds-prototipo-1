@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { historialDelNino } from '../src/panel/panel.js';
+import { a7 } from '../src/indicadores/nucleo.js';
 import { analizar } from '../src/inteligencia/motor.js';
 import { aciertosPorActividad } from '../src/panel/tablero.js';
 import { origenDeDificultad, origenDeHabilidad, origenDeActividad, origenDeIndicador, origenDeRecomendacion, origenDeBandas, resolverOrigen, INDICADORES_CON_ORIGEN } from '../src/trazabilidad.js';
@@ -123,4 +124,46 @@ test('nunca en el modo de estudio: el panel solo pone el botón con las gráfica
   assert.match(leer('src/panel/panel-pantalla.js'), /if \(clinico\) enlazarOrigen\(app/);
   assert.match(leer('src/panel/panel.js'), /graficas && x\.disponible && conEnsayos \? botonOrigenHTML/);
   assert.doesNotMatch(leer('src/trazabilidad.js'), /calcularIndicadores|perfilDeDificultad\(/, 'no recalcula: solo elige ensayos');
+});
+
+// ---------- Hallazgos de la revisión independiente de la v5 ----------
+const fila = (ensayo, extra = {}) => ({ sesion_id: 's1', actividad: 'ACT-07', bloque: 1, ensayo, item: `i${ensayo}`, banda: 'B1', opcion_elegida: 0, opcion_elegida_id: 'x', acierto: true, omision: false, tr_bruto_ms: 900, peso_calidad: 1, ...extra });
+const sesionDe = (ensayos) => ({ numero: 1, sesion: { sesion_id: 's1' }, ensayos });
+
+test('A7 no lista el acierto que sigue a una omisión: a7() no lo usa', () => {
+  const ensayos = [fila(1, { acierto: false }), fila(2), fila(3), fila(4, { omision: true, acierto: false, opcion_elegida: null }), fila(5)];
+  const x = a7(ensayos, 1);
+  const o = origenDeIndicador({ indicador: 'A7', actividad: 'ACT-07', sesion_id: 's1' }, [sesionDe(ensayos)], { n: x.n });
+  assert.equal(o.n, x.tras_error + x.tras_acierto);
+  assert.deepEqual(o.filas.map((f) => f.ensayo), [2, 3]);
+  assert.ok(o.coincide);
+  assert.equal(origenDeIndicador({ indicador: 'A7', actividad: 'ACT-07', sesion_id: 's1' }, [sesionDe(ensayos)], { n: 9 }).coincide, false);
+});
+
+test('el motivo de exclusión solo nombra lo que de verdad excluye en esa cifra', () => {
+  const h = [sesionDe([fila(1), fila(2, { anticipatoria: true, apoyo: 'verbal' }), fila(3, { omision: true, acierto: false, opcion_elegida: null }), fila(4, { apoyo: 'verbal' })])];
+  const motivos = (indicador) => origenDeIndicador({ indicador, actividad: 'ACT-07', sesion_id: 's1' }, h).excluidos;
+  assert.deepEqual(motivos('A2'), [{ motivo: 'con respuesta anticipada', n: 1 }, { motivo: 'sin respuesta', n: 1 }]);
+  assert.ok(motivos('A8').every((x) => x.motivo === 'fuera de la condición de esta cifra'));
+  assert.ok(!origenDeActividad('ACT-07', h).excluidos.some((x) => /apoyo/.test(x.motivo)), 'esta cifra cuenta también lo apoyado');
+});
+
+test('una diferencia nunca se calla: dice la cifra de pantalla, también si faltan sesiones resumidas', () => {
+  const resumida = (act) => ({ numero: 0, sesion: { sesion_id: 's0' }, ensayos: [], resumen: { por_actividad: { [act]: { respuestas: { aciertos: 5, n: 8 } } } } });
+  const h = [resumida('ACT-07'), sesionDe([fila(1), fila(2)])];
+  const [o] = resolverOrigen('actividad|ACT-07|7|10', { historial: h });
+  assert.equal(o.coincide, false);
+  assert.match(parteHTML(o), /En pantalla: 7 de 10\. Aquí se listan 2 ensayos/);
+  assert.match(parteHTML(o), /ya salieron con recibo/);
+  const [otra] = resolverOrigen('actividad|ACT-07|7|10', { historial: [resumida('ACT-02'), h[1]] });
+  assert.equal(otra.resumidas, 0, 'una sesión sin esta actividad no explica la diferencia');
+  assert.match(parteHTML(otra), /Revísala antes de usarla/);
+  const def = { nombre: 'H', actividades: [{ id: 'ACT-07' }] };
+  assert.equal(origenDeHabilidad(def, { n: 10, a: 7 }, h).coincide, false);
+  const a10 = origenDeIndicador({ indicador: 'A10', actividad: 'ACT-07', sesion_id: 's1' }, h, { n: 2 });
+  assert.ok(!a10.coincide && a10.resumidas === 1);
+});
+
+test('cada barra de «Resumen visual» pasa su cifra a la ventana', () => {
+  assert.match(leer('src/panel/tablero.js'), /botonOrigenHTML\(`actividad\|\$\{f\.actividad\}\|\$\{f\.aciertos\}\|\$\{f\.n\}`/);
 });

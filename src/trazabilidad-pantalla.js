@@ -32,7 +32,11 @@ export function parteHTML(p, k = 0, { hasta = POR_PAGINA } = {}) {
       <h3 id="origen-parte-${k}">${esc(p.titulo)}</h3>
       <p class="nb-origen-cifra">${esc(p.cifra)}</p>
       <p>${esc(p.regla)}</p>
-      ${p.coincide ? '' : '<p class="aviso" role="alert" data-origen-no-coincide>Los ensayos que hay en esta tableta no reproducen exactamente la cifra mostrada. Revísala antes de usarla.</p>'}
+      ${
+        p.coincide
+          ? ''
+          : `<p class="aviso" role="alert" data-origen-no-coincide>En pantalla: ${esc(p.enPantalla)}. Aquí se ${p.n === 1 ? 'lista 1 ensayo' : `listan ${p.n} ensayos`}, que no reproduce${p.n === 1 ? '' : 'n'} esa cifra. ${p.resumidas ? 'La diferencia puede venir de sesiones que ya salieron con recibo.' : 'Revísala antes de usarla.'}</p>`
+      }
       ${p.excluidos.length ? `<p class="meta">No entran: ${esc(p.excluidos.map((x) => `${x.n} ${x.motivo}`).join('; '))}.</p>` : ''}
       ${p.resumidas ? `<p class="meta">${p.resumidas === 1 ? 'Una sesión ya salió' : `${p.resumidas} sesiones ya salieron`} con recibo y solo conserva${p.resumidas === 1 ? '' : 'n'} su resumen: sus ensayos no se pueden listar.</p>` : ''}
       ${
@@ -64,6 +68,8 @@ export function abrirOrigen(partes, doc = globalThis.document) {
     d = doc.createElement('dialog');
     d.className = 'adulto nb-origen-dialogo';
     d.setAttribute('aria-labelledby', 'origen-titulo');
+    // Los ensayos del niño no se quedan en la página cuando la ventana ya no está a la vista.
+    d.addEventListener('close', () => (d.innerHTML = ''));
     doc.body.append(d);
   }
   const hasta = partes.map(() => POR_PAGINA);
@@ -81,4 +87,13 @@ export function abrirOrigen(partes, doc = globalThis.document) {
   };
   if (!d.open) d.showModal();
   d.scrollTop = 0;
+}
+
+// Ninguna ventana del adulto sobrevive al bloqueo por PIN ni a un cambio de pantalla: un <dialog> modal
+// cuelga de <body>, encima de todo, y dejaría a la vista los datos del niño. Lo llama app.js.
+export function cerrarVentanas(doc = globalThis.document) {
+  for (const d of doc.querySelectorAll('dialog')) {
+    if (d.open) d.close();
+    d.innerHTML = '';
+  }
 }

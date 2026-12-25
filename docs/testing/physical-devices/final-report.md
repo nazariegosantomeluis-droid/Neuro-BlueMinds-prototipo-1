@@ -570,3 +570,55 @@ Se retiraron los 61 pictogramas de ARASAAC (licencia no comercial) y su herramie
 
 **Pendiente en la tableta:** P-36 (reconocimiento a 2,5 cm y medición con regla). **Pendiente de los especialistas:** revisar el juego completo frente a las fotografías (paquete, sección 10).
 
+
+
+## 26. Mejoras v5 (24 de diciembre de 2026)
+
+Rama `mejoras-v5`, desde `revision-especialistas` (`aa01c78`). **Todo lo de esta sección se comprobó solo en emulación (Chromium); nada es una prueba física.**
+
+| Tarea | Qué | Dónde |
+| --- | --- | --- |
+| 1 | Certificado de medición por sesión: calibración, autoprueba, latencia, versiones y calidad; lo que falta dice «no registrado»; se copia o sale con la sesión | `src/certificado.js` |
+| 2 | «¿De dónde sale este número?»: cada cifra del perfil y del panel abre los ensayos que la producen y avisa si no la reproducen | `src/trazabilidad.js`, `src/trazabilidad-pantalla.js` |
+| 3 | Ficha del equipo dibujada en Ajustes; contexto del cierre con cuenta y opción de quitar las respuestas | `src/ficha-dispositivo.js`, `src/contexto-sesion.js` |
+| 4 | Pase emulado completo | `herramientas/pase_v5.py`, `docs/capturas/v5/` |
+| 5 | Rediseño «La escuadra» del espacio del adulto | `src/diseno/escuadra.css`, `docs/design/redesign/v5-escuadra.md` |
+
+### Pase emulado final
+
+40 pantallas y estados, a 1280 × 800, 800 × 1280 y 390 × 844, en claro y oscuro (240 combinaciones):
+
+| Comprobación | Antes del rediseño | Final |
+| --- | --- | --- |
+| Violaciones de axe (WCAG 2.0, 2.1 y 2.2, A y AA) | 0 | 0 |
+| Desbordes horizontales | 0 | 0 |
+| Errores de consola | 0 | 0 |
+| Enlaces con zona de toque menor de 44 px | 7 enlaces en 4 pantallas | 0 |
+| Campos con letra menor de 16 px | 1 (comentario del panel) | 0 |
+| Primera carga, 4G lento y CPU ×4 | 20,5 s | 20,3 s |
+| Bytes de la primera carga | 4,76 MB | 4,81 MB (+1 %) |
+| Abrir el panel del niño, mismo perfil lento | 559 ms | 695 ms |
+| Sin conexión | — | 526 de 526 archivos en caché, 8 de 8 pantallas, 0 errores |
+
+Son mediciones de una sola corrida; las diferencias de tiempo entre corridas fueron de hasta 190 ms.
+
+axe no evalúa el texto que va sobre un fondo con degradado, como los cantos graduados del marco. Ese contraste se calcula aparte en `test/escuadra.test.js`: todo el texto sobre la tinta pasa de 4,5:1.
+
+**Compuertas** (`compuerta.py`, 17 escenarios): sin calibrar, con zoom distinto, con una calibración rota o antigua y en teléfonos, «Empezar» sigue bloqueado y forzar el formulario no abre la pantalla del niño; calibrada, abre. El guion se actualizó para el flujo paso a paso (F1-02), que lo dejaba sin terminar desde antes de la v5.
+
+**Pantalla del niño:** se jugó un bloque corto de ACT-01, ACT-02 y ACT-07 en la versión anterior y en esta, a 58 px por cm. Tamaños, colores, márgenes y tiempos de transición de todos los elementos son idénticos: objetivo de 145 px (2,50 cm), opciones de 139 y 232 px (2,40 y 4,00 cm).
+
+### Fallos encontrados y corregidos
+
+| Hallazgo | Venía de antes | Corrección |
+| --- | --- | --- |
+| Un ajuste de Calibración que no se guardaba seguía activo al salir: los estímulos podían salir de otro tamaño con la compuerta en «válida» | **Sí** | Al cambiar de pantalla vuelve la calibración guardada; mientras se ajusta, el marco dice «Ajuste sin guardar» (V5-08) |
+| Una ventana abierta (asistente u origen de una cifra) quedaba encima del PIN al bloquearse por inactividad | En el asistente, sí | Toda ventana se cierra y se vacía al bloquear y al cambiar de pantalla (V5-09) |
+| La lista de A7 incluía aciertos tras una omisión, que el indicador no usa; motivos de exclusión que no aplicaban; diferencias calladas si había sesiones resumidas | No | Mismas condiciones que `a7()`, motivos por cifra y aviso con la cifra de pantalla |
+| En ventanas bajas, el estado de calibración tapaba «Modelos» en el riel | No | El riel reserva ese espacio |
+
+**Quien haya usado Calibración sin guardar en una sesión anterior** debería saber que el tamaño de esa sesión pudo no ser el certificado. Los registros no guardan el ajuste activo, así que no se puede comprobar después.
+
+**No cambió:** criterios de medición, umbrales, algoritmos, parámetros del motor, dimensiones de los estímulos, cifrado, auditoría, consentimiento, modo de estudio, compuertas DISP-07 y DISP-08 y el bloqueo de ACT-18 a ACT-20. Gasto de API: 0 USD.
+
+**Pendiente en la tableta:** P-37 completo, en especial medir con regla la barra de 1 cm del marco y los estímulos. **Pendiente con personas:** el rediseño no se ha probado con terapeutas ni familias; no hay evidencia todavía de que se use mejor que el anterior.

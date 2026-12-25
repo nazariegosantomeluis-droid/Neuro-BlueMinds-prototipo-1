@@ -94,10 +94,13 @@ const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', panel: 'ninos'
 
 // Estado del instrumento (v5): si la pantalla está calibrada, el marco lo dice y dibuja un centímetro que
 // se puede comprobar con una regla. Sin calibración válida no se dibuja ninguna medida.
-let instrumento = { calibrada: false };
-export const fijarInstrumento = (e) => (instrumento = { calibrada: Boolean(e?.calibrada) });
+let instrumento = { calibrada: false, ajustando: false };
+export const fijarInstrumento = (e) => (instrumento = { calibrada: Boolean(e?.calibrada), ajustando: Boolean(e?.ajustando) });
+export const estadoInstrumento = () => (!instrumento.calibrada ? 'sin-calibrar' : instrumento.ajustando ? 'ajustando' : 'calibrada');
 export const instrumentoHTML = () =>
-  instrumento.calibrada
+  estadoInstrumento() === 'ajustando'
+    ? '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="ajustando"><span class="nb-instrumento-texto"><strong>Ajuste sin guardar</strong><span>Todavía no mide 1 cm</span></span></a>'
+    : estadoInstrumento() === 'calibrada'
     ? '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="calibrada"><span class="nb-un-cm" aria-hidden="true"></span><span class="nb-instrumento-texto"><strong>Calibrada</strong><span>Esta barra mide 1 cm</span></span></a>'
     : '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="sin-calibrar"><span class="nb-instrumento-texto"><strong>Sin calibrar</strong><span>Mide tu pantalla</span></span></a>';
 

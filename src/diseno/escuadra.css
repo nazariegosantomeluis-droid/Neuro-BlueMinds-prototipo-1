@@ -319,9 +319,12 @@ body:has(.nb-marco) .pie-version {
     flex-direction: column;
     flex-wrap: nowrap;
     gap: var(--esp-1);
-    padding: 5.5rem 0.875rem 7rem 0.375rem;
+    padding: 5.5rem 0.875rem var(--esp-2) 0.375rem;
+    /* Reserva el pie para el estado del instrumento: al desplazarse, ningún destino queda debajo. */
+    border-bottom: 7rem solid transparent;
     overflow-y: auto;
     background: var(--graduado-y), var(--nb-tinta);
+    background-origin: border-box;
   }
   .adulto .nb-marco .nav a,
   .adulto .nb-marco .nav a[data-nav='secundaria']:not([aria-current='page']) {
@@ -416,6 +419,7 @@ body:has(.nb-marco) .pie-version {
     width: auto;
     margin-top: var(--esp-5);
     padding: 0;
+    border-bottom: 0;
     overflow: visible;
     background: none;
   }
@@ -1074,9 +1078,6 @@ body:has(.nb-marco) .pie-version {
     padding: var(--esp-4) 0;
     border-bottom: 1px solid var(--borde);
   }
-  .adulto .nb-tabla-apilable caption {
-    display: block;
-  }
   .adulto .nb-tabla-apilable tbody :is(th, td) {
     display: block;
     padding: 0;
@@ -1140,8 +1141,8 @@ body:has(.nb-marco) .pie-version {
   background: var(--graduado-x), var(--nb-tinta);
 }
 .adulto.bloqueo:not(.familia) > .marca .marca-linea {
-  flex-basis: 100%;
-  max-width: 18ch;
+  flex: 1 0 100%;
+  max-width: none; /* un tope de ancho dejaría la frase junto al logotipo en la tableta vertical */
   margin: var(--esp-3) 0 0;
   color: var(--titulo);
   font-size: clamp(1.5rem, 1rem + 2.4vw, 2.75rem);
@@ -1218,4 +1219,11 @@ body:has(.nb-marco) .pie-version {
 .nb-origen-dialogo p.mensaje {
   color: var(--suave);
   font-weight: 400;
+}
+/* El título de una tabla apilada ocupa el renglón entero. */
+@media (max-width: 63.99rem) {
+  .adulto .nb-tabla-apilable caption {
+    display: block;
+    text-align: start;
+  }
 }

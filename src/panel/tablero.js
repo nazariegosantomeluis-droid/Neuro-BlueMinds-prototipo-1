@@ -123,7 +123,7 @@ export function barrasActividadSVG({ titulo, pregunta, filas, fichas = {} }) {
   const etiqueta = `${titulo}: ${filas.map((f) => `${f.actividad} ${pct(f.p)} de ${f.n}`).join('; ')}.`;
   const nombre = (a) => (fichas[a]?.nombre ? `${a} ${fichas[a].nombre}` : a);
   return `<figure class="grafica nb-tablero-grafica" data-grafica="barras">${cabecera}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(etiqueta)}">${g.join('')}</svg>
-    <ul class="nb-origen-lista">${filas.map((f) => `<li><strong>${esc(f.actividad)}</strong> ${pct(f.p)} ${botonOrigenHTML(`actividad|${f.actividad}`, `el porcentaje de ${f.actividad}`)}</li>`).join('')}</ul>
+    <ul class="nb-origen-lista">${filas.map((f) => `<li><strong>${esc(f.actividad)}</strong> ${pct(f.p)} ${botonOrigenHTML(`actividad|${f.actividad}|${f.aciertos}|${f.n}`, `el porcentaje de ${f.actividad}`)}</li>`).join('')}</ul>
     <p class="g-nota">La línea sobre cada barra es el intervalo de 95 %: con pocas respuestas es ancho y dos actividades pueden no ser distintas aunque sus barras lo parezcan. Cada actividad mide una tarea distinta: compararlas no dice qué habilidad está «más avanzada».</p>
     <details class="g-tabla"><summary>Ver los datos</summary><div class="nb-tabla-desplazable" tabindex="0" role="region" aria-label="Datos de la gráfica"><table><thead><tr><th scope="col">Actividad</th><th scope="col">Aciertos</th><th scope="col">Respuestas</th><th scope="col">Porcentaje</th><th scope="col">Intervalo de 95 %</th></tr></thead><tbody>${filas.map((f) => `<tr><td>${esc(nombre(f.actividad))}</td><td>${f.aciertos}</td><td>${f.n}</td><td>${pct(f.p)}</td><td>${pct(f.ic[0])} a ${pct(f.ic[1])}</td></tr>`).join('')}</tbody></table></div></details></figure>`;
 }

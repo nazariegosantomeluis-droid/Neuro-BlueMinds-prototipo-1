@@ -1,6 +1,7 @@
 // Aplicación: pantallas del adulto, sesión del niño y descarga del registro.
 // El motor (src/engine) ejecuta la ficha; aquí solo se arma la sesión y se dibuja.
 import { conMedicion } from './certificado.js';
+import { cerrarVentanas } from './trazabilidad-pantalla.js';
 import { contextoSesionHTML, enlazarContextoSesion } from './contexto-sesion.js';
 import { asistenteLateralHTML } from './ia/asistente-lateral.js';
 import { vacioHTML } from './diseno/vacio.js';
@@ -75,7 +76,7 @@ import { comprobarFrecuencia } from './frecuencia.js';
 import { PANTALLAS, cargarCatalogo, requiereModoExperto, esPiloto } from './catalogo.js';
 import { juegoDeSesion } from './activities/categorias.js';
 import { elegirPorEmocion } from './activities/emociones.js';
-import { fijarModoVisible, fijarInstrumento, instrumentoHTML, fijarEntorno, esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
+import { fijarModoVisible, fijarInstrumento, estadoInstrumento, instrumentoHTML, fijarEntorno, esc, navHTML, marcaHTML, tituloHTML, chipHTML, renderGaleria, renderCreditos, renderCalibracion } from './paginas.js';
 import { renderInicio as dibujarInicio, maxEnsayos, avisoDeAjuste } from './inicio.js';
 import { ayudaHTML, enlazarAyuda } from './ayuda.js';
 import { iniciarRecorrido } from './recorrido.js';
@@ -252,12 +253,14 @@ const aptitudNino = () =>
   });
 // v5: el marco dice si la pantalla está calibrada y, solo entonces, dibuja un centímetro real. En la página
 // de calibración se vuelve a dibujar al guardar o borrar.
-function leerInstrumento({ redibujar = false } = {}) {
+// px: el valor de la vista previa de Calibración. Si no es el guardado, el marco no afirma ninguna medida.
+function leerInstrumento({ redibujar = false, px = null } = {}) {
   const calibrada = aptitudNino().calibracion.estado === 'valida';
-  fijarInstrumento({ calibrada });
-  document.documentElement.dataset.calibrada = calibrada ? 'si' : 'no';
+  const ajustando = calibrada && px !== null && Math.abs(px - (cm.saved() ?? 0)) > 0.05;
+  fijarInstrumento({ calibrada, ajustando });
+  document.documentElement.dataset.calibrada = calibrada && !ajustando ? 'si' : 'no';
   const estado = redibujar ? document.querySelector('.nb-instrumento-estado') : null;
-  if (estado) estado.outerHTML = instrumentoHTML();
+  if (estado && estado.dataset.instrumento !== estadoInstrumento()) estado.outerHTML = instrumentoHTML();
 }
 // Única decisión para abrir la pantalla del niño: devuelve el motivo del bloqueo o null.
 function pantallaNinoBloqueada() {
@@ -464,6 +467,9 @@ async function init() {
   // DISP-07 y DISP-08: si el zoom, la escala o la pantalla cambian mientras el adulto mira el inicio,
   // el botón Empezar se actualiza (la compuerta de start() decide igual, esto solo evita un botón viejo).
   let aptaAntes = aptitudNino().apta;
+  const revisarInstrumento = () => !state.running && leerInstrumento({ redibujar: true });
+  addEventListener('resize', revisarInstrumento);
+  globalThis.visualViewport?.addEventListener('resize', revisarInstrumento);
   addEventListener('resize', () => {
     const apta = aptitudNino().apta;
     if (apta === aptaAntes) return;
@@ -476,6 +482,7 @@ async function init() {
 // PIN del terapeuta (H6.2): crearlo la primera vez (con los registros sin cifrar de versiones
 // anteriores, que pasan al almacén cifrado) o escribirlo para desbloquear.
 async function pedirPin(mensaje = '') {
+  cerrarVentanas(); // un <dialog> abierto quedaría encima del PIN con los datos del niño
   const configurado = await almacen.configurado();
   renderBloqueo(app, {
     configurado,
@@ -728,6 +735,9 @@ function mostrarPerfil(params) {
 function route() {
   if (state.running) return; // durante un bloque solo se sale con la pausa
   const [ruta, query = ''] = location.hash.slice(1).split('?');
+  cerrarVentanas();
+  // Un ajuste de Calibración que no se guardó no puede quedar en los estímulos ni en el marco.
+  if (ruta !== 'calibracion') applyCm();
   // Las pantallas con registros de niños piden el PIN (H6.2).
   if (!almacen.desbloqueado && !RUTAS_SIN_DATOS.has(ruta)) return pedirPin();
   // Lote L3: el perfil de familia solo abre el espacio de su niño. Cualquier otra ruta (también las
@@ -818,7 +828,10 @@ function route() {
     renderCalibracion(app, {
       estimated: cm.estimated(),
       saved: cm.saved(),
-      preview: cm.set,
+      preview: (px) => {
+        cm.set(px);
+        leerInstrumento({ redibujar: true, px });
+      },
       aptitud: aptitudNino,
       // Guarda el valor y la huella del dispositivo; si no se puede, lanza el motivo.
       save: (px, confirmada) => {

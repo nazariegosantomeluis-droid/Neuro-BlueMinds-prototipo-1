@@ -65,8 +65,11 @@ async def recorrer(b, w, h, esquema):
         actual['r'] = nombre
         await pg.evaluate(CERRAR); await pg.evaluate("location.hash = '#creditos'"); await pg.wait_for_timeout(120)
         await pg.evaluate(f"location.hash = '#{ruta}'")
-        try: await pg.wait_for_function("document.querySelector('h1') !== null && !document.querySelector('[aria-busy=true], [data-calculando]')", timeout=20000)
-        except Exception: errores.append(f'{nombre}: no terminó de cargar')
+        # Con evaluate y no con wait_for_function: la CSP de la aplicación no permite evaluar texto en la página.
+        for _ in range(120):
+            if await pg.evaluate("document.querySelector('h1') !== null && !document.querySelector('[aria-busy=true], [data-calculando]')"): break
+            await pg.wait_for_timeout(250)
+        else: errores.append(f'{nombre}: no terminó de cargar')
         await pg.wait_for_timeout(750)
         if js: await pg.evaluate(js); await pg.wait_for_timeout(650)
         await medir(nombre)
@@ -93,7 +96,7 @@ async def lento(b):
 async def sin_conexion(p):
     """Con el servidor local real y el trabajador de servicio: instala la caché, corta la red y recarga."""
     import subprocess
-    srv = subprocess.Popen(['node', str(RAIZ / 'tools/servir-local.mjs'), '--puerto', '8123'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    srv = subprocess.Popen(['node', str(RAIZ / 'tools/servir-local.mjs'), '--puerto', '8123'], cwd=str(RAIZ), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(40):
         await asyncio.sleep(0.5)
         if _vivo('http://localhost:8123/'): break

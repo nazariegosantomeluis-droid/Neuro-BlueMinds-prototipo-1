@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fijarInstrumento, instrumentoHTML, navHTML } from '../src/paginas.js';
+import { cerrarVentanas } from '../src/trazabilidad-pantalla.js';
 import { centroHTML } from '../src/inicio-centro.js';
 import { catalogoEducativoHTML, actividadesDelCatalogo } from '../src/catalogo-educativo.js';
 import { catalogoModelosHTML } from '../src/modelos/modelos-pantalla.js';
@@ -36,7 +37,30 @@ test('el centímetro del marco solo se dibuja con una calibración válida', () 
   fijarInstrumento();
   assert.match(instrumentoHTML(), /Sin calibrar/, 'si falta el dato, no se da por calibrada');
   // El dato sale de la misma compuerta que abre la pantalla del niño, no de una regla nueva.
-  assert.match(leer('src/app.js'), /const calibrada = aptitudNino\(\)\.calibracion\.estado === 'valida';\s*fijarInstrumento\(\{ calibrada \}\);/);
+  assert.match(leer('src/app.js'), /const calibrada = aptitudNino\(\)\.calibracion\.estado === 'valida';[\s\S]{0,160}fijarInstrumento\(\{ calibrada, ajustando \}\);/);
+});
+
+test('un ajuste de calibración sin guardar no se afirma como 1 cm ni queda en los estímulos al salir', () => {
+  fijarInstrumento({ calibrada: true, ajustando: true });
+  assert.match(instrumentoHTML(), /Ajuste sin guardar/);
+  assert.doesNotMatch(instrumentoHTML(), /nb-un-cm|Esta barra mide/);
+  fijarInstrumento({ calibrada: false, ajustando: true });
+  assert.match(instrumentoHTML(), /Sin calibrar/);
+  fijarInstrumento();
+  const app = leer('src/app.js');
+  const ruta = app.slice(app.indexOf('function route() {'), app.indexOf("if (ruta === 'familia') {"));
+  assert.match(ruta, /if \(ruta !== 'calibracion'\) applyCm\(\);/, 'cada cambio de pantalla vuelve a la calibración guardada');
+  assert.ok(ruta.indexOf('applyCm()') < ruta.indexOf('return pedirPin()'), 'antes de cualquier salida');
+});
+
+test('las ventanas del adulto se cierran y se vacían al bloquear con el PIN y al cambiar de pantalla', () => {
+  const app = leer('src/app.js');
+  assert.match(app, /async function pedirPin\(mensaje = ''\) \{\s*cerrarVentanas\(\);/);
+  assert.match(app, /function route\(\) \{[\s\S]{0,260}cerrarVentanas\(\);/);
+  const ventana = (open) => ({ open, innerHTML: '<p>ensayos</p>', close() { this.open = false; } });
+  const ds = [ventana(true), ventana(false)];
+  cerrarVentanas({ querySelectorAll: () => ds });
+  assert.ok(ds.every((d) => !d.open && d.innerHTML === ''));
 });
 
 test('escuadra.css solo compone el espacio del adulto: no toca la pantalla del niño ni los estímulos', () => {
