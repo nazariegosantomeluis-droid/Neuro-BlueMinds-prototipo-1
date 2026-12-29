@@ -167,7 +167,7 @@ export function fichaHTML({ id, analisis, mapa, guardado, fichas, codigo }) {
       <p class="nb-supra">${esc(dominio?.nombre ?? '')}</p>
       <h2 tabindex="-1" data-ficha-titulo>${esc(def.nombre)}</h2>
       <p class="nb-estado"><svg viewBox="-20 -20 40 40" aria-hidden="true">${glifo(est, 11)}</svg>${esc(ESTADOS_VISUALES[est].nombre)}</p>
-      <button type="button" class="nb-boton-icono ficha-cerrar" data-cerrar-ficha aria-label="Cerrar la ficha">${icono('cerrar')}</button>
+      <button type="button" class="nb-boton-icono ficha-cerrar" data-cerrar-ficha aria-label="Cerrar la ficha">Cerrar</button>
     </div>
     <h3>1 · Definición operacional</h3><p>${esc(def.definicionOperacional)}</p>
     <h3>2 · Objetivos relacionados</h3>${objetivos.length ? `<ul>${objetivos.map((o) => `<li>${esc(o.descripcion)} <span class="etiqueta">${esc(o.estado)}</span></li>`).join('')}</ul>` : `<p>Ninguno. <a href="${href('plan', `&habilidad=${encodeURIComponent(id)}`)}">Crear un objetivo con esta habilidad</a></p>`}

@@ -49,7 +49,7 @@ export function parteHTML(p, k = 0, { hasta = POR_PAGINA } = {}) {
 }
 
 export const origenHTML = (partes, hasta = []) => `
-    <header class="nb-origen-cabeza"><h2 id="origen-titulo">¿De dónde sale este número?</h2><button type="button" data-origen-cerrar aria-label="Cerrar">${icono('cerrar')}</button></header>
+    <header class="nb-origen-cabeza"><h2 id="origen-titulo">¿De dónde sale este número?</h2><button type="button" data-origen-cerrar aria-label="Cerrar">Cerrar</button></header>
     ${partes.length ? partes.map((p, k) => parteHTML(p, k, { hasta: hasta[k] ?? POR_PAGINA })).join('') : '<p class="mensaje">Esta propuesta no sale de ensayos: se basa en lo que falta registrar.</p>'}
     <p class="ayuda">El tiempo es el corregido con la latencia de la tableta cuando está medida; si no, el que registró la aplicación. La calidad va de 0 a 1. Ver los ensayos no cambia ningún cálculo.</p>`;
 

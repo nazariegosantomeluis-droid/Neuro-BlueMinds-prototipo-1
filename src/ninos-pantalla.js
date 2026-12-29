@@ -33,7 +33,7 @@ export function iconoSVG(nino, px = 36) {
 // Solo un número y una casilla: sin campos de texto, de correo, de teléfono ni de fecha.
 export function inscripcionHTML() {
   return `
-    <form class="panel" id="inscribir" novalidate>
+    <form data-inscribir class="panel" id="inscribir" novalidate>
       <label>Edad en meses al inscribirlo
         <input type="number" name="edad" min="${EDAD_MIN}" max="${EDAD_MAX}" step="1" inputmode="numeric" required>
         <span class="ayuda">De ${EDAD_MIN} a ${EDAD_MAX} meses (4 a 10 años).</span>

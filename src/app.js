@@ -880,6 +880,8 @@ function route() {
     // su figura sigue antes del primer bloque).
     const elegido = new URLSearchParams(query).get('nino');
     if (elegido && !state.session && ninos.rows().some((n) => n.codigo === elegido)) state.form = { ...state.form, participante: elegido, experto: '' };
+    // «Iniciar con un niño» desde Actividades: se vuelve a elegir, para no heredar al último niño que se abrió.
+    else if (pedida && !state.session && ninos.rows().some((n) => n.codigo === state.form.participante)) state.form = { ...state.form, participante: '' };
     // Rediseño R2: «Nueva sesión» es su propia vista; los demás saltos (datos, escenarios) van al centro.
     vistaInicio = irInicio === 'nueva-sesion' ? 'sesion' : 'centro';
     renderInicio();
@@ -896,6 +898,7 @@ function route() {
   // Fase 4 (DISP-12): el salto a una sección del inicio va después de subir y enfocar el título;
   // antes, scrollTo(0, 0) lo anulaba.
   irA(irInicio);
+  if (ruta === 'ninos' && new URLSearchParams(query).get('ir') === 'inscribir') app.querySelector('[data-inscribir]')?.scrollIntoView({ block: 'start' }); // v6: «Agregar niño»
   rutaAnterior = ruta;
 }
 

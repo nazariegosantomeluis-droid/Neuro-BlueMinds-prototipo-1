@@ -37,6 +37,10 @@ RUTAS = [
 CERRAR = "document.querySelectorAll('dialog[open]').forEach((d) => d.close())"
 MOVIMIENTO = """() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity || (a.effect?.getTiming().duration || 0) > 450).length"""
 
+# v6: botones que se ven vacíos (sin texto y con su dibujo oculto). axe no los detecta si llevan aria-label.
+MUDOS = """() => [...document.querySelectorAll('button, a.boton, [role=button]')].filter((b) => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden' && !b.innerText.trim()
+  && ![...b.querySelectorAll('svg, img')].some((x) => x.getBoundingClientRect().width > 4)).map((b) => b.getAttribute('aria-label') || b.className).slice(0, 6)"""
+
 
 async def contexto(b, w, h, esquema, **extra):
     c = await b.new_context(viewport={'width': w, 'height': h}, color_scheme=esquema, locale='es-MX', service_workers='block', has_touch=w < 1280, **extra)
@@ -56,7 +60,7 @@ async def recorrer(b, w, h, esquema):
     async def medir(nombre, js=None):
         await pg.evaluate(AXE)
         a = await pg.evaluate(AUDITAR_PAGINA)
-        out[nombre] = {'desborde': a['ancho'] - a['vw'], 'chicos': a['chicos'] + a['muyChicos'], 'letra_chica': a['letraChica'], 'axe': await axe(pg), 'animaciones_largas': await pg.evaluate(MOVIMIENTO)}
+        out[nombre] = {'desborde': a['ancho'] - a['vw'], 'chicos': a['chicos'] + a['muyChicos'], 'letra_chica': a['letraChica'], 'axe': await axe(pg), 'animaciones_largas': await pg.evaluate(MOVIMIENTO), 'mudos': await pg.evaluate(MUDOS)}
         if CAPTURAS: await pg.screenshot(path=str(OUT / f'{nombre}-{w}-{"oscuro" if esquema == "dark" else "claro"}.png'))
     await medir('entrada')
     await preparar(pg)
@@ -150,11 +154,11 @@ def guardar(r):
 
 def resumen(vistas):
     for v in vistas:
-        malos = {k: x for k, x in v['rutas'].items() if x['desborde'] > 0 or x['axe'] or x['chicos'] or x['letra_chica'] or x['animaciones_largas']}
+        malos = {k: x for k, x in v['rutas'].items() if x['desborde'] > 0 or x['axe'] or x['chicos'] or x['letra_chica'] or x['animaciones_largas'] or x['mudos']}
         print(f"\n== {v['vista']} {v['tema']}: {len(v['rutas'])} pantallas, {len(v['errores'])} errores de consola, {len(malos)} con hallazgos")
         for e in v['errores'][:6]: print('  consola:', e[:200])
         for k, x in malos.items():
-            print(f"  {k}: desborde {x['desborde']}, toque {x['chicos'][:3]}, letra {x['letra_chica'][:2]}, animaciones {x['animaciones_largas']}")
+            print(f"  {k}: desborde {x['desborde']}, toque {x['chicos'][:3]}, letra {x['letra_chica'][:2]}, animaciones {x['animaciones_largas']}, botones vacíos {x['mudos']}")
             for a in x['axe']: print('     axe', a['id'], a['n'], a['donde'][:2])
 
 if __name__ == '__main__':

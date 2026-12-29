@@ -58,7 +58,7 @@ export function asistenteLateralHTML({ ruta = 'inicio', codigo = null, etiquetaN
   };
   return `<form method="dialog" class="nb-asistente-cabeza">
       <h2 id="asistente-lateral-titulo">${icono('ia')} Asistente</h2>
-      <button type="submit" class="nb-icono-boton" aria-label="Cerrar el asistente">${icono('cerrar')}</button>
+      <button type="submit" class="nb-icono-boton" aria-label="Cerrar el asistente">Cerrar</button>
     </form>
     <p class="entradilla">Prepara borradores con los datos que ya tiene la tableta. Nada se aplica solo: todo lo revisas tú.</p>
     <p class="nb-tono-aviso nb-asistente-estado" role="note">${activo ? 'Asistente configurado. Antes de enviar, cada tarea muestra lo que se enviaría.' : 'Sin asistente configurado: las tareas con versión local funcionan sin IA y las demás se ven en modo simulado. No se envía nada.'}</p>

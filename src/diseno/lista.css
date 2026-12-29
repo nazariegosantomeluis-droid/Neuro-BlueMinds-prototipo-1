@@ -751,7 +751,8 @@ body:has(.nb-barra) {
   border-radius: var(--radio-boton);
   box-shadow: none;
 }
-.adulto :is(button, .boton) > svg:first-child:not(.nino-icono) {
+/* El icono sobra cuando el botón ya lleva su nombre; los que solo tienen dibujo (aria-label) lo conservan. */
+.adulto :is(button, .boton):not([aria-label]) > svg:first-child:not(.nino-icono) {
   display: none;
 }
 .adulto :is(input:not([type='radio'], [type='checkbox'], [type='range']), select, textarea) {
@@ -1375,4 +1376,23 @@ body:has(.nb-barra) {
 /* Pantallas de una sola pregunta (¿es este niño?, la autoprueba): sin barra, con aire arriba. */
 .adulto:not(:has(> .nb-barra), .familia, .bloqueo):has(> h1:first-child) {
   padding-top: var(--esp-7);
+}
+
+/* Con la sesión bloqueada el aviso es largo: no se fija abajo para no tapar el plan. */
+.adulto form#inicio.directo > .barra-empezar:has(.nb-compuerta) {
+  position: static;
+}
+.adulto .nb-primeros-texto {
+  flex: 1 1 12rem;
+}
+.adulto :is([data-origen-cerrar], .nb-icono-boton, .ficha-cerrar) {
+  width: auto;
+  padding-inline: var(--esp-3);
+  background: none;
+  border-color: transparent;
+  color: var(--acento);
+}
+
+.adulto [data-inscribir] {
+  scroll-margin-top: calc(var(--alto-barra) + var(--esp-7));
 }

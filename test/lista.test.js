@@ -127,6 +127,8 @@ test('sesión directa: desde la página del niño no hay pasos; sin niño elegid
   assert.match(barraGuiaHTML(), /aria-label="Pasos de la nueva sesión"/);
   // La dirección trae al niño y la app lo elige antes de dibujar.
   assert.match(leer('src/app.js'), /if \(elegido && !state\.session && ninos\.rows\(\)\.some\([^\n]*participante: elegido/, 'solo si está en el padrón');
+  assert.match(leer('src/app.js'), /else if \(pedida && !state\.session && [^\n]*participante: '' \};/, 'desde Actividades no se hereda al último niño abierto');
+  assert.match(leer('src/app.js'), /querySelector\('\[data-inscribir\]'\)/, '«Agregar niño» llega al formulario');
   const toda = rutaDelNino({ codigo: 'A 1', objetivos: [{ codigo: 'A 1', estado: 'activo', actividades: ['ACT-05'] }] });
   assert.equal(toda.siguiente.href, '#inicio?ir=nueva-sesion&nino=A%201', 'el siguiente paso también lleva al niño');
 });
@@ -159,4 +161,17 @@ test('las series de las gráficas se distinguen del fondo (3:1) en claro y oscur
   const noche = fondos.find((f) => lum(f) < 0.05);
   assert.ok(noche);
   for (const c of oscuro) assert.ok(contraste(c, noche) >= 3, `${c} sobre ${noche}`);
+});
+
+test('ningún botón queda vacío: solo se oculta el icono de los que llevan su nombre escrito', () => {
+  const regla = css.match(/([^{}]*button[^{}]*> svg[^{}]*)\{\s*display: none;/)[1];
+  assert.match(regla, /:not\(\[aria-label\]\)/);
+  // Las ventanas se cierran con la palabra, no con una equis.
+  for (const f of ['src/trazabilidad-pantalla.js', 'src/ia/asistente-lateral.js', 'src/inteligencia/mapa-pantalla.js']) assert.match(leer(f), /aria-label="Cerrar[^"]*">Cerrar<\/button>/, f);
+});
+
+test('«Tamaño del texto» de Ajustes agranda también esta hoja', () => {
+  assert.match(css, /html\[data-texto='grande'\] \{\s*--escala: 1\.125;/);
+  assert.match(css, /html\[data-texto='muy-grande'\] \{\s*--escala: 1\.25;/);
+  assert.doesNotMatch(css, /font-size: [\d.]+rem;/, 'todo tamaño se multiplica por --escala');
 });
