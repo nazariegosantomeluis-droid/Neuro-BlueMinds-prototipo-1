@@ -44,20 +44,20 @@ export function rutaHTML(ruta) {
     .join('')}</ol>`;
 }
 
-// v6: la lista de niños ES el inicio. Una fila por niño: su figura, su nombre, un dato y qué sigue; tocar la
-// fila abre su página. Sin tarjetas ni cifras sueltas. filas: [{ codigo, nombre, iconoHTML, edad, ultima,
-// sigue, falta, ejemplo }]; iconoHTML ya viene escapado. Van primero los que tienen algo por completar y
-// después los de la sesión más reciente.
+// v7 (docs/design/redesign/v7-caratula.md): los niños SON el inicio. Cada uno es un campo de su color, con su
+// figura dentro de la carátula de su última sesión y su nombre; tocarlo abre su página. El primero, que es el
+// que toca atender, va más grande. filas: [{ codigo, nombre, color, caratulaHTML, ultima, sigue, falta,
+// ejemplo }]; caratulaHTML ya viene escapado.
 export function ordenarNinos(filas = []) {
   return [...filas].sort((a, b) => Number(Boolean(b.falta)) - Number(Boolean(a.falta)) || String(b.ultima ?? '').localeCompare(String(a.ultima ?? '')) || a.nombre.localeCompare(b.nombre, 'es'));
 }
-export const filaNinoHTML = (n) => `<li><a class="nb-fila" href="#perfil?nino=${encodeURIComponent(n.codigo)}" data-fila-nino="${esc(n.codigo)}">
-        ${n.iconoHTML ?? ''}
-        <span class="nb-fila-texto"><strong>${esc(n.nombre)}</strong><span>${esc([n.edad, n.ultima ? `última sesión el ${fecha(n.ultima)}` : 'sin sesiones todavía'].filter(Boolean).join(', '))}</span></span>
-        ${n.falta ? `<span class="nb-fila-valor nb-falta">${esc(n.falta)}</span>` : n.ejemplo ? '<span class="nb-fila-valor">Ejemplo</span>' : ''}
+export const filaNinoHTML = (n) => `<li><a class="nb-nino-campo" href="#perfil?nino=${encodeURIComponent(n.codigo)}" data-fila-nino="${esc(n.codigo)}" data-color-nino="${esc(n.color ?? '')}" data-viaja-de="${esc(n.codigo)}">
+        <span class="nb-campo-fondo" data-viaja="campo"></span>
+        ${n.caratulaHTML ?? ''}
+        <span class="nb-nino-texto"><strong data-viaja="nombre">${esc(n.nombre)}</strong><span${n.falta ? ' class="nb-falta"' : ''}>${esc(n.falta || n.sigue || (n.ultima ? `Última sesión el ${fecha(n.ultima)}` : 'Primera sesión'))}</span>${n.ejemplo ? '<span class="nb-nino-ejemplo">Niño de ejemplo</span>' : ''}</span>
       </a></li>`;
 
-export function centroHTML({ entorno = 'publicacion', lista = [], pendientes = [], primeros = null }) {
+export function centroHTML({ entorno = 'publicacion', lista = [], pendientes = [], primeros = null, vaciaHTML = '' }) {
   const revision = entorno === 'revision';
   const estudio = Boolean(primeros?.estudio);
   const clinico = Boolean(primeros?.clinico);
@@ -66,28 +66,30 @@ export function centroHTML({ entorno = 'publicacion', lista = [], pendientes = [
   const pasos = primeros && lista.length ? primerosPasosHTML(primeros) : '';
   // La calibración ya está en «Para la primera sesión»: no se repite entre los pendientes.
   const porHacer = pendientes.filter((p) => !(pasos && p.enlace === '#calibracion'));
+  const ninos = ordenarNinos(lista);
+  const accion = estudio ? '' : clinico && !revision ? `<a class="boton${lista.length ? '' : ' primario'}" href="#ninos?ir=inscribir">Agregar niño</a>` : lista.length && !ejemplo ? crear : '';
   return `
-    <header class="nb-cabecera nb-cabecera-pagina">
-      <h1>Niños</h1>
-      <div class="acciones" data-centro-acciones>${estudio ? '' : clinico && !revision ? `<a class="boton${lista.length ? '' : ' primario'}" href="#ninos?ir=inscribir">Agregar niño</a>` : lista.length && !ejemplo ? crear : ''}</div>
-    </header>
-    ${invitacionHTML()}
+    <h1 class="visualmente-oculto">Niños</h1>
     ${
       lista.length
-        ? `<ul class="nb-filas" data-lista-ninos>${ordenarNinos(lista).map(filaNinoHTML).join('')}</ul>`
+        ? `<ul class="nb-ninos" data-lista-ninos data-cuantos="${ninos.length > 9 ? 'muchos' : ninos.length}">${ninos.map(filaNinoHTML).join('')}</ul>`
         : `<div class="nb-bienvenida" data-sin-ninos-inicio>
-             <img src="assets/marca/isotipo.svg" alt="" width="96" height="96">
+             ${vaciaHTML}
+             <div>
              <p><strong>Aquí verás a los niños con los que trabajas.</strong></p>
              <p>${estudio ? 'La lista llega con la configuración firmada del estudio.' : 'Empieza con uno de ejemplo: trae 12 sesiones inventadas y puedes probar todo sin riesgo.'}</p>
              ${estudio || (clinico && !revision) ? '' : `<div class="acciones">${crear}</div>`}
              <p class="meta" role="status" data-primeros-estado></p>
+             </div>
            </div>`
     }
+    <div class="nb-franja" data-centro-acciones>${porHacer.length ? `<a class="nb-enlace nb-falta" href="#pendientes-titulo" data-ir-pendientes>Por hacer: ${porHacer.length}</a>` : ''}${accion}</div>
+    ${invitacionHTML()}
     ${pasos}
     ${
       porHacer.length
         ? `<section class="nb-seccion" aria-labelledby="pendientes-titulo" data-pendientes>
-             <header><h2 id="pendientes-titulo">Por hacer</h2></header>
+             <header><h2 id="pendientes-titulo" tabindex="-1">Por hacer</h2></header>
              <ul class="nb-filas">${porHacer.map((p) => `<li><a class="nb-fila" href="${esc(p.enlace)}"><span class="nb-fila-texto"><strong>${esc(p.titulo)}</strong><span>${esc(p.detalle)}</span></span><span class="nb-fila-valor">${esc(p.accion)}</span></a></li>`).join('')}</ul>
            </section>`
         : ''

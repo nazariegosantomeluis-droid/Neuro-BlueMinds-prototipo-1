@@ -7,7 +7,7 @@ import { asistenteLateralHTML } from './ia/asistente-lateral.js';
 import { vacioHTML } from './diseno/vacio.js';
 import { puedeUsarse } from './biblioteca/compuerta-prototipos.js';
 import { leerResumenCompartido, usoFamiliar } from './familia-resumen.js';
-import { cabeceraNinoHTML, ubicacionEnPerfil, rutaVistaHTML, consentimientoVistaHTML } from './perfil-nino.js';
+import { empezarHTML, seccionesNinoHTML, cabeceraNinoHTML, ubicacionEnPerfil, rutaVistaHTML, consentimientoVistaHTML } from './perfil-nino.js';
 import { renderLaboratorio } from './revision/laboratorio-pantalla.js';
 import { observaciones as observacionesDe } from './inteligencia/observaciones.js';
 import { rutaPermitida, puedeAbrirPantallaNino } from './perfiles.js';
@@ -32,7 +32,8 @@ import { rutaDelNino } from './ruta-nino.js';
 import { renderBiblioteca, leerVariantes } from './biblioteca/biblioteca-pantalla.js';
 import { renderPrototipo, CLAVE_REGISTROS_PROTOTIPO } from './biblioteca/prototipo-pantalla.js';
 import { pedirTarea, consentimientoIA } from './ia/asistente.js';
-import { aplicarPreferencia, instalarMovimiento, CLAVE_MOVIMIENTO, entradaDeMarca } from './diseno/movimiento.js';
+import { aplicarPreferencia, instalarMovimiento, CLAVE_MOVIMIENTO, entradaDeMarca, girar, subirCampos } from './diseno/movimiento.js';
+import { caratulaHTML, conteoDe, enlazarSerie, marcasDe, serieHTML, textoConteo } from './caratula.js';
 import { CLAVE_REDACTOR, leerConfiguracion as leerRedactor, servicioValido } from './modelos/redactor.js';
 import { modelosDelNino } from './modelos/datos.js';
 
@@ -451,6 +452,13 @@ async function init() {
   }
   // «Saltar al contenido» lleva el foco al título de la pantalla sin cambiar la ruta.
   document.addEventListener('click', (e) => {
+    // «Por hacer» baja a la lista de pendientes sin cambiar de pantalla.
+    if (e.target.closest?.('[data-ir-pendientes]')) {
+      e.preventDefault();
+      app.querySelector('#pendientes-titulo')?.focus();
+      app.querySelector('[data-pendientes]')?.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (!e.target.closest?.('a.saltar')) return;
     e.preventDefault();
     enfocarTitulo();
@@ -464,6 +472,15 @@ async function init() {
     route();
   });
   addEventListener('hashchange', route);
+  // v7: en el campo del niño, la sección abierta siempre queda a la vista (la lista se desplaza sola, sin animación).
+  new MutationObserver(() => {
+    const actual = app.querySelector('.nb-perfil-nino .nb-fila[aria-current="page"]:not([data-vista])');
+    const lista = actual?.closest('.nb-campo-dentro');
+    if (!lista) return;
+    actual.dataset.vista = '1';
+    const sobra = actual.getBoundingClientRect().bottom - (lista.getBoundingClientRect().bottom - parseFloat(getComputedStyle(lista).paddingBottom));
+    if (sobra > 0) lista.scrollTop += sobra + 48;
+  }).observe(app, { childList: true });
   // DISP-07 y DISP-08: si el zoom, la escala o la pantalla cambian mientras el adulto mira el inicio,
   // el botón Empezar se actualiza (la compuerta de start() decide igual, esto solo evita un botón viejo).
   let aptaAntes = aptitudNino().apta;
@@ -476,7 +493,7 @@ async function init() {
     aptaAntes = apta;
     if (!state.running && (location.hash === '' || location.hash.startsWith('#inicio'))) route(); // route() respeta el bloqueo por PIN
   });
-  entradaDeMarca(() => route()); // Fase 2 (lote 2.1): el isotipo de la carga pasa a la cabecera
+  entradaDeMarca(() => route()); // v7: el logo de la carga viaja a la esquina superior derecha
 }
 
 // PIN del terapeuta (H6.2): crearlo la primera vez (con los registros sin cifrar de versiones
@@ -520,6 +537,7 @@ async function pedirPin(mensaje = '') {
       auditar('acceso', {});
       inactividad.tocar();
       route();
+      subirCampos(app);
       if (!cadena.ok) avisoAuditoria(cadena);
       return null;
     },
@@ -602,11 +620,58 @@ function irA(id) {
   }
 }
 
+// ---------- Carátulas (v7; src/caratula.js) ----------
+// Las sesiones de cada niño, de la más antigua a la más reciente, con sus ensayos y su número de orden. Una
+// sola lectura del registro para todos los niños. Las que ya salieron con recibo no conservan sus ensayos:
+// su carátula queda vacía.
+function sesionesConEnsayos() {
+  const porSesion = new Map();
+  for (const r of ensayosHistoricos()) {
+    if (!porSesion.has(r.sesion_id)) porSesion.set(r.sesion_id, []);
+    porSesion.get(r.sesion_id).push(r);
+  }
+  const porNino = new Map();
+  for (const s of [...sesiones.rows()].sort((a, b) => String(a.inicio ?? '').localeCompare(String(b.inicio ?? '')))) {
+    if (!porNino.has(s.codigo_nino)) porNino.set(s.codigo_nino, []);
+    const suyas = porNino.get(s.codigo_nino);
+    suyas.push({ id: s.sesion_id, sesion: s, numero: suyas.length + 1, ensayos: porSesion.get(s.sesion_id) ?? [] });
+  }
+  return porNino;
+}
+// Decisión R16 y V5-03: sin resultados en el modo de estudio ni en las fases en que no se ven indicadores.
+const resultadosVisibles = (sesion) => !enEstudio() && muestraIndicadores(sesion?.modo_fase, state.sesion);
+const pieDeSesion = (x) => {
+  if (!x) return 'Todavía sin sesiones';
+  if (!x.ensayos.length) return `Sesión ${x.numero}: sin ensayos en esta tableta`;
+  return `Sesión ${x.numero}: ${resultadosVisibles(x.sesion) ? textoConteo(conteoDe(x.ensayos)) : `${x.ensayos.length} ensayos`}`;
+};
+const caratulaDe = (nino, x = null, { etiqueta = '' } = {}) =>
+  caratulaHTML({ marcas: x ? marcasDe(x.ensayos) : [], neutra: x ? !resultadosVisibles(x.sesion) : false, etiqueta, figuraHTML: nino ? iconoSVG(nino, 48) : '' });
+
+// La carátula de una sesión cualquiera, con el color de su niño (pantalla «Sesiones»).
+function caratulaDeSesion() {
+  const historias = sesionesConEnsayos();
+  const padron = ninos.rows();
+  return (s) => {
+    const nino = padron.find((n) => n.codigo === s.codigo_nino) ?? null;
+    const x = historias.get(s.codigo_nino)?.find((y) => y.id === s.sesion_id) ?? null;
+    return { html: caratulaDe(nino, x), pie: pieDeSesion(x), nombre: nino ? nombreNino(nino) : 'Demostración', color: nino?.color ?? '', codigo: nino?.codigo ?? '' };
+  };
+}
+
+// Al cerrar, la carátula de la sesión que se acaba de hacer ya está llena (o neutra, según R16).
+function campoDeCierre(codigo, id) {
+  const s = sesiones.rows().find((r) => r.sesion_id === id);
+  const c = s ? caratulaDeSesion()(s) : { html: caratulaHTML(), pie: '', nombre: '', color: '', codigo: '' };
+  return `<div class="nb-campo nb-campo-pagina" data-color-nino="${esc(c.color)}" data-viaja-de="${esc(codigo ?? '')}"><span class="nb-campo-fondo" data-viaja="campo"></span><div class="nb-campo-dentro"><div class="nb-perfil-id">${c.html}<div><p class="nb-perfil-nombre">${esc(c.nombre)}</p><p class="nb-caratula-pie">${esc(c.pie)}</p></div></div></div></div>`;
+}
+
 // Datos del centro de orientación del inicio (fase 3): sin identificar a nadie (ícono y código abreviado).
 function datosCentro() {
   const filas = sesiones.rows();
   const padron = ninos.rows();
   const planNino = enEstudio() ? null : (padron.find(esNinoDemo) ?? padron[0]);
+  const historias = sesionesConEnsayos();
   const ultima = (codigo) => filas.filter((s) => s.codigo_nino === codigo).map((s) => s.inicio ?? '').sort().at(-1) || '';
   return {
     entorno: state.entorno,
@@ -616,9 +681,10 @@ function datosCentro() {
       return {
         codigo: n.codigo,
         nombre: nombreNino(n),
-        iconoHTML: iconoSVG(n, 48),
-        edad: edadDe(n),
+        color: n.color,
+        caratulaHTML: caratulaDe(n, historias.get(n.codigo)?.at(-1)),
         ultima: ultima(n.codigo),
+        sigue: `${filas.some((s) => s.codigo_nino === n.codigo) ? `Sigue la sesión ${filas.filter((s) => s.codigo_nino === n.codigo).length + 1}` : 'Primera sesión'}`,
         ejemplo: esNinoDemo(n),
         falta: n.consentimiento !== 'vigente' ? `Participación ${n.consentimiento === 'retirado' ? 'retirada' : 'suspendida'}` : pendientes ? (pendientes === 1 ? 'Faltan registros' : `Faltan registros de ${pendientes} sesiones`) : '',
       };
@@ -711,28 +777,37 @@ const edadDe = (n) => {
 };
 const registrosPorCompletar = (codigo) => sesiones.rows().filter((s) => s.codigo_nino === codigo && s.registros_completos === false).length;
 // La misma cabecera en Objetivos, Avance, Modelos del niño, Modo clínico y las vistas de #perfil (v6).
-function cabeceraDelNino(nino, ruta, vista = null) {
+function cabeceraDelNino(nino, ruta, vista = null, datos = {}) {
   if (!nino) return '';
   const estudio = enEstudio();
+  const ultima = (datos.historia ?? sesionesConEnsayos().get(nino.codigo) ?? []).at(-1) ?? null;
   const activos = estudio ? 0 : leerAprendizaje(almacen.storage, nino.codigo).objetivos.filter((o) => o.codigo === nino.codigo && o.estado === 'activo').length;
   const total = sesiones.rows().filter((s) => s.codigo_nino === nino.codigo).length;
-  const vigente = nino.consentimiento === 'vigente';
   return cabeceraNinoHTML({
     codigo: nino.codigo,
     etiqueta: nombreNino(nino),
-    iconoHTML: iconoSVG(nino, 72),
+    color: nino.color,
+    caratulaHTML: caratulaDe(nino, ultima, { etiqueta: ruta === 'perfil' && vista !== 'consentimiento' ? pieDeSesion(ultima) : '' }),
+    pie: pieDeSesion(ultima),
     meta: [edadDe(nino), esNinoDemo(nino) ? 'niño de ejemplo' : `código ${abreviar(nino.codigo)}`].filter(Boolean).join(', '),
+    ...datosDeSecciones(nino, { activos, total }),
+    ubicacion: ubicacionEnPerfil(ruta, vista),
+    estudio,
+  });
+}
+// Lo que llevan al lado las secciones de un niño y si se puede preparar una sesión.
+function datosDeSecciones(nino, { activos, total }) {
+  const estudio = enEstudio();
+  return {
     valores: {
       ...(activos ? { plan: String(activos) } : {}),
       ...(total ? { panel: total === 1 ? '1 sesión' : `${total} sesiones` } : {}),
       consentimiento: { vigente: 'Vigente', suspendido: 'Suspendido', retirado: 'Retirado' }[nino.consentimiento] ?? '',
       ...(!estudio && leerResumenCompartido(almacen.storage, nino.codigo) ? { familia: 'Compartido' } : {}),
     },
-    ...(vigente ? {} : { empezar: null, motivo: `Participación ${nino.consentimiento === 'retirado' ? 'retirada' : 'suspendida'}: no se pueden empezar sesiones.` }),
+    ...(nino.consentimiento === 'vigente' ? {} : { empezar: null, motivo: `Participación ${nino.consentimiento === 'retirado' ? 'retirada' : 'suspendida'}: no se pueden empezar sesiones.` }),
     instrumento: instrumentoHTML(),
-    ubicacion: ubicacionEnPerfil(ruta, vista),
-    estudio,
-  });
+  };
 }
 function mostrarPerfil(params) {
   const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
@@ -743,12 +818,32 @@ function mostrarPerfil(params) {
   const vista = params.get('vista') === 'consentimiento' ? 'consentimiento' : 'ruta';
   const { ap, ruta } = rutaDe(nino);
   const propias = sesiones.rows().filter((s) => s.codigo_nino === nino.codigo);
+  const historia = sesionesConEnsayos().get(nino.codigo) ?? [];
+  const ultima = historia.at(-1) ?? null;
+  const activos = enEstudio() ? 0 : ap.objetivos.filter((o) => o.codigo === nino.codigo && o.estado === 'activo').length;
+  const secciones = datosDeSecciones(nino, { activos, total: propias.length });
+  // Solo las sesiones cuyos resultados puede ver el terapeuta (R16). La numeración cuenta todas.
+  const conteos = historia.filter((x) => resultadosVisibles(x.sesion)).map((x) => ({ id: x.id, numero: x.numero, ...conteoDe(x.ensayos) }));
   const completa = (v) => v === true || v === 'true' || v === 1 || v === '1';
   const cuerpo =
     vista === 'consentimiento'
       ? consentimientoVistaHTML({ codigo: nino.codigo, consentimiento: nino.consentimiento, video: completa(nino.video), consentimientoIA: enEstudio() ? null : consentimientoIA(almacen.storage, nino.codigo), resumenFamilia: enEstudio() ? null : leerResumenCompartido(almacen.storage, nino.codigo), estudio: enEstudio(), demostracion: esNinoDemo(nino) })
-      : rutaVistaHTML({ codigo: nino.codigo, ruta, sesiones: propias.length, registrosPendientes: propias.filter((s) => !completa(s.registros_completos)).length, objetivosActivos: enEstudio() ? null : ap.objetivos.filter((o) => o.codigo === nino.codigo && o.estado === 'activo').length, recientes: recientesDe(propias, { n: 3 }), estudio: enEstudio() });
-  app.innerHTML = `<div class="adulto ancho perfil-nino">${navHTML('perfil')}${cabeceraDelNino(nino, 'perfil', vista)}<h1>${vista === 'consentimiento' ? 'Consentimiento' : 'Resumen'}</h1><div id="contenido">${cuerpo}</div></div>`;
+      : rutaVistaHTML({
+          codigo: nino.codigo,
+          ruta,
+          sesiones: propias.length,
+          registrosPendientes: propias.filter((s) => !completa(s.registros_completos)).length,
+          recientes: recientesDe(propias, { n: 3 }),
+          estudio: enEstudio(),
+          titulo: secciones.motivo ? 'Por ahora, sin sesiones' : propias.length ? `¿Hacemos la sesión ${propias.length + 1}?` : '¿Hacemos la primera sesión?',
+          serie: serieHTML(conteos, { actual: ultima?.id }),
+          ultimaId: ultima?.id ?? null,
+          ultimoNumero: ultima?.numero ?? null,
+          empezar: empezarHTML({ codigo: nino.codigo, ...secciones }),
+          secciones: seccionesNinoHTML({ codigo: nino.codigo, etiqueta: nombreNino(nino), valores: secciones.valores, activa: 'ruta', estudio: enEstudio() }),
+        });
+  app.innerHTML = `<div class="adulto ancho perfil-nino">${navHTML('perfil')}${cabeceraDelNino(nino, 'perfil', vista, { historia })}${vista === 'consentimiento' ? '<h1>Consentimiento</h1>' : ''}<div id="contenido">${cuerpo}</div></div>`;
+  enlazarSerie(app, { caratulas: new Map(historia.map((x) => [x.id, { html: caratulaDe(nino, x, { etiqueta: pieDeSesion(x) }), pie: pieDeSesion(x), nombre: `sesión ${x.numero}` }])), girar });
 }
 
 let hashAnterior = '#inicio'; // v6: a dónde vuelve «Seguir» después de calibrar
@@ -777,7 +872,7 @@ function route() {
   leerInstrumento();
   let irInicio = null;
   if (ruta === 'galeria' && !state.problemas.items) renderGaleria(app, state, new URLSearchParams(query), { variantes: leerVariantes(almacen.storage) });
-  else if (ruta === 'sesiones') renderSesiones(app, { pedida: new URLSearchParams(query).get('sesion'), state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id), certificados: enEstudio() ? null : fuentesDelCertificado() });
+  else if (ruta === 'sesiones') renderSesiones(app, { pedida: new URLSearchParams(query).get('sesion'), caratula: caratulaDeSesion(), girar, state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id), certificados: enEstudio() ? null : fuentesDelCertificado() });
   else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() }) && !pantallaNinoBloqueada()) renderPausa();
   else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state, new URLSearchParams(query));
   else if (ruta === 'laboratorio') {
@@ -876,7 +971,7 @@ function route() {
     const pedida = new URLSearchParams(query).get('actividad');
     if (pedida && state.fichas[pedida] && !state.session) state.form = { ...state.form, actividad: pedida };
     irInicio = new URLSearchParams(query).get('ir');
-    // v6: «Empezar sesión» desde la página de un niño llega con ese niño ya elegido (R6: la confirmación de
+    // v6: «Preparar la sesión» desde la página de un niño llega con ese niño ya elegido (R6: la confirmación de
     // su figura sigue antes del primer bloque).
     const elegido = new URLSearchParams(query).get('nino');
     if (elegido && !state.session && ninos.rows().some((n) => n.codigo === elegido)) state.form = { ...state.form, participante: elegido, experto: '' };
@@ -991,7 +1086,10 @@ const renderInicio = (msg = '') =>
       volumen,
       calibrada: aptitudNino().calibracion.estado === 'valida',
       aptitud: aptitudNino(),
-      centroHTML: () => centroHTML(datosCentro()),
+      centroHTML: () => centroHTML({ ...datosCentro(), vaciaHTML: caratulaHTML() }),
+      // v7: la sesión se prepara dentro del campo del niño, con su carátula todavía vacía.
+      caratulaVacia: (nino) => caratulaHTML({ figuraHTML: iconoSVG(nino, 48) }),
+      numeroDeSesion: (codigo) => sesiones.rows().filter((s) => s.codigo_nino === codigo).length + 1,
       padron: () => ninos.rows(),
       avisoSinRevision,
       registroHTML,
@@ -2399,8 +2497,9 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
   const previasResumidas = f.codigo_nino ? medidasPrevias({ resumenes: resumenes.rows(), codigo: f.codigo_nino, hoy: id }) : [];
   const ficha = resultados && !enEstudio() && state.plantillasClinico ? fichaHTML(fichaDeCalidad(exportados().filter((r) => r.sesion_id === id), previas, { desempeno: conIndicadores, medidasPrevias: previasResumidas }), state.plantillasClinico, esc) : '';
   app.innerHTML = `
-    <div class="adulto cierre-sesion">
+    <div class="adulto nb-dos cierre-sesion">
       ${marcaHTML()}
+      ${campoDeCierre(f.codigo_nino, id)}
       ${tituloHTML(resultados ? 'Resumen de la sesión' : 'Registros de la sesión', `Sesión ${esc(id)} · ${esc(MODO_NOMBRE[modo] ?? modo ?? '')}`)}
       ${bloques
         .map(
@@ -2527,8 +2626,9 @@ function renderResumen(mensajeAnular = '') {
   // Decisión R16 (Protocolo 3.1): fuera de la fase 3 el terapeuta no ve aciertos, omisiones ni tiempos.
   const conIndicadores = muestraIndicadores(s.modo, state.sesion);
   app.innerHTML = `
-    <div class="adulto">
+    <div class="adulto nb-dos">
       ${marcaHTML()}
+      ${campoDeCierre(sesiones.rows().find((r) => r.sesion_id === s.id)?.codigo_nino ?? null, s.id)}
       ${tituloHTML('Resumen del bloque', `${esc(ficha.id)} ${esc(ficha.nombre)} · banda ${esc(banda)} · modalidad ${esc(modalidad)} · sesión ${esc(s.id)}, bloque ${s.bloque}`)}
       <div class="panel">
         ${

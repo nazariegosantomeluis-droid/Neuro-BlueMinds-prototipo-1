@@ -1,11 +1,12 @@
 // Páginas para el adulto y el panel de expertos: galería de ítems y créditos.
 import { figuraSVG, simboloSVG, nombreFigura } from './activities/cambia-regla.js';
-import { PANTALLAS, esPiloto, INVESTIGACION } from './catalogo.js';
+import { ESQUEMAS, PANTALLAS, esPiloto, INVESTIGACION } from './catalogo.js';
 import { esc } from './html.js';
 import { avisoImagenesHTML } from './compuerta.js';
 import { actividadesVisibles, modoExpertoActivo } from './modo-experto.js';
 import { NOMBRE_MODO } from './modo-uso.js';
 import { ETIQUETAS_REVISION, revisadaClinicamente, filtrarPorEstado, notasDe, textoFiguras } from './revision-estado.js';
+import { caratulaHTML } from './caratula.js';
 import { actividadesDelCatalogo, catalogoEducativoHTML, enlazarCatalogo } from './catalogo-educativo.js';
 import { icono } from './diseno/iconos.js';
 
@@ -102,9 +103,13 @@ export const instrumentoHTML = () =>
     : '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="sin-calibrar"><span class="nb-instrumento-texto"><strong>Pantalla sin calibrar</strong><span>Calibrarla toma un minuto</span></span></a>';
 
 // «Saltar al contenido» lleva el foco al título de la pantalla (app.js lo atiende sin cambiar la ruta).
-export const navHTML = (actual) => `
+// v7: a la izquierda, sobre el campo de color, van las secciones; el logo va arriba a la derecha. campo: lo
+// que se dibuja dentro del campo en las pantallas que no son de un niño (las de un niño traen el suyo,
+// cabeceraNinoHTML); color: el del niño al que se refiere, si hay uno.
+export const navHTML = (actual, { campo = '', color = '', codigo = '' } = {}) => `
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   ${bandaRevisionHTML()}
+  <div class="nb-campo nb-campo-pagina" data-color-nino="${esc(color)}" data-viaja-de="${esc(codigo)}"><span class="nb-campo-fondo" data-viaja="campo"></span>${campo}</div>
   <div class="nb-barra">
   ${marcaHTML({ espacio: 'terapeuta' })}
   <nav class="nav" aria-label="Secciones">
@@ -171,7 +176,7 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
 
   app.innerHTML = `
     <div class="adulto ancho">
-      ${navHTML('galeria')}
+      ${navHTML('galeria', { campo: `<div class="nb-campo-dentro nb-campo-dibujo" aria-hidden="true">${caratulaHTML({ figuraHTML: `<span class="nb-dibujo" data-dibujo-actividad>${enfocada ? (ESQUEMAS[ficha.id] ?? '') : ''}</span>` })}</div>` })}
       ${
         enfocada
           ? `${cabeceraHTML({ titulo: `${ficha.nombre}`, })}

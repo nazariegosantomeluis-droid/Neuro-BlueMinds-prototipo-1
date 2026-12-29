@@ -82,9 +82,13 @@ export function actividadesDelCatalogo({ ids, fichas, items = [], mapa = null, p
 
 export function catalogoEducativoHTML(acts) {
   const dominios = [...new Set(acts.flatMap((a) => a.dominios))].sort((a, b) => a.localeCompare(b, 'es'));
-  const ficha = (a) => `
-    <li class="nb-ficha" data-actividad-catalogo="${esc(a.id)}" data-estado="${a.estado}" data-dominios="${esc(a.dominios.join('|'))}" data-texto="${esc(`${a.id} ${a.nombre} ${a.objetivo} ${a.habilidades.map((h) => h.nombre).join(' ')}`.toLowerCase())}"${a.experimental ? ' data-experimental' : ''}>
-      <div class="nb-ficha-cabeza">${ESQUEMAS[a.id] ? `<span class="nb-ficha-esquema" aria-hidden="true">${ESQUEMAS[a.id]}</span>` : ''}<div><h3>${esc(a.nombre)}</h3><p class="meta">${esc(a.objetivo)}</p></div></div>
+  // v7: la lista son nombres; el que se toca se abre ahí mismo (y su dibujo pasa al campo). El estado y la
+  // revisión van siempre junto al objetivo, nunca dentro de «Ficha completa».
+  const ficha = (a, k) => `
+    <li class="nb-ficha nb-ficha-actividad" data-actividad-catalogo="${esc(a.id)}" data-estado="${a.estado}" data-dominios="${esc(a.dominios.join('|'))}" data-texto="${esc(`${a.id} ${a.nombre} ${a.objetivo} ${a.habilidades.map((h) => h.nombre).join(' ')}`.toLowerCase())}"${a.experimental ? ' data-experimental' : ''}>
+      <h3><button type="button" data-elegir-actividad aria-expanded="${k === 0}" aria-controls="act-${esc(a.id)}">${esc(a.nombre)}</button></h3>
+      <div class="nb-ficha-cuerpo" id="act-${esc(a.id)}"${k === 0 ? '' : ' hidden'}>
+      <div class="nb-ficha-cabeza">${ESQUEMAS[a.id] ? `<span class="nb-ficha-esquema" aria-hidden="true">${ESQUEMAS[a.id]}</span>` : ''}<p>${esc(a.objetivo)}</p></div>
       <dl class="nb-ficha-estado"><dt>Estado</dt><dd><span class="nb-tono" data-tono="${a.estado === 'piloto' ? 'ok' : 'neutro'}">${esc(ESTADOS_CATALOGO[a.estado])}</span></dd><dt>Revisión</dt><dd>${esc(a.revision)}</dd></dl>
       <details class="nb-ficha-mas"><summary>Ficha completa</summary><dl>
         <dt>Código</dt><dd>${esc(a.id)}, ${a.experimental ? 'experimental' : 'del Protocolo'}</dd>
@@ -96,7 +100,8 @@ export function catalogoEducativoHTML(acts) {
         <dt>Variantes</dt><dd>${a.variantes ? `${a.variantes} aprobadas` : 'Ninguna aprobada'} · <a href="#biblioteca?vista=variantes">Biblioteca</a></dd>
         <dt>Procedencia</dt><dd>${esc(a.procedencia)}</dd>
       </dl></details>
-      <div class="acciones"><a class="boton" href="${esc(a.enlace)}" data-ver-actividad>${esc(a.accion)}</a>${a.iniciar ? `<a class="boton" href="${esc(a.iniciar)}" data-iniciar-con-nino>Iniciar con un niño</a>` : ''}</div>
+      <div class="acciones"><a class="boton" href="${esc(a.enlace)}" data-ver-actividad>${esc(a.accion)}</a>${a.iniciar ? `<a class="boton primario" href="${esc(a.iniciar)}" data-iniciar-con-nino>Iniciar con un niño</a>` : ''}</div>
+      </div>
     </li>`;
   return `
     <form class="nb-filtros" data-filtros-catalogo role="search" aria-label="Filtrar actividades">
@@ -105,14 +110,30 @@ export function catalogoEducativoHTML(acts) {
       <label>Dominio
         <select name="dominio"><option value="">Todos</option>${dominios.map((d) => `<option>${esc(d)}</option>`).join('')}</select></label>
       <label>Buscar
-        <input name="q" type="search" placeholder="Actividad, objetivo o habilidad" autocomplete="off"></label>
+        <input name="q" type="search" placeholder="Nombre o habilidad" autocomplete="off"></label>
       <p class="meta" role="status" data-cuenta-catalogo>${acts.length} actividades.</p>
     </form>
     <ul class="nb-catalogo" data-catalogo>${acts.map(ficha).join('')}</ul>`;
 }
 
+// Abre una actividad y cierra la que estaba abierta. Su dibujo pasa al campo de la izquierda.
+export function elegirActividad(root, li, { abrir = true } = {}) {
+  for (const x of root.querySelectorAll('[data-actividad-catalogo]')) {
+    const si = x === li && abrir;
+    x.querySelector('[data-elegir-actividad]')?.setAttribute('aria-expanded', String(si));
+    const cuerpo = x.querySelector('.nb-ficha-cuerpo');
+    if (cuerpo) cuerpo.hidden = !si;
+  }
+  const campo = root.querySelector('[data-dibujo-actividad]');
+  if (campo && li) campo.innerHTML = li.querySelector('.nb-ficha-esquema')?.innerHTML ?? '';
+}
+
 // Filtra en la misma pantalla, sin volver a dibujar (el foco se queda en el filtro).
 export function enlazarCatalogo(root) {
+  elegirActividad(root, root.querySelector('[data-actividad-catalogo]'));
+  for (const b of root.querySelectorAll('[data-elegir-actividad]')) {
+    b.addEventListener('click', () => elegirActividad(root, b.closest('[data-actividad-catalogo]'), { abrir: b.getAttribute('aria-expanded') !== 'true' }));
+  }
   const form = root.querySelector('[data-filtros-catalogo]');
   if (!form) return;
   const aplicar = () => {

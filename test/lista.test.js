@@ -71,7 +71,7 @@ test('lista.css solo compone el espacio del adulto: no toca la pantalla del niñ
   assert.doesNotMatch(css, /\.(nino|stage|estimulo|opcion|muestra)(?![\w-])/, 'sin selectores de la pantalla del niño');
   assert.doesNotMatch(css, /--(cm|objetivo|opcion|lado)\s*:/, 'lee --cm, nunca lo cambia');
   const hojas = [...leer('index.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(hojas.at(-1), 'src/diseno/lista.css', 'va al final, sobre el sistema de diseño');
+  assert.deepEqual(hojas.slice(-2), ['src/diseno/lista.css', 'src/diseno/caratula.css'], 'van al final, sobre el sistema de diseño');
   assert.match(leer('sw-archivos.json'), /src\/diseno\/lista\.css/, 'disponible sin conexión');
 });
 

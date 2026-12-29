@@ -103,7 +103,7 @@ export function familiaHTML({ persona, nino, sesiones, estudio = false, resumen 
     : '<p class="nb-vacio">Todavía no hay sesiones registradas en esta tableta.</p>';
   return `<div class="adulto medio familia" id="contenido" data-familia="${esc(nino.codigo)}">
     ${marcaHTML({ sinInterruptor: true, espacio: 'familia' })}
-    <header class="fam-portada">
+    <header class="fam-portada" data-color-nino="${esc(nino.color ?? '')}">
       <span class="fam-portada-icono">${iconoSVG(nino)}</span>
       <div>
         <p class="nb-supra">Sesiones con el terapeuta</p>

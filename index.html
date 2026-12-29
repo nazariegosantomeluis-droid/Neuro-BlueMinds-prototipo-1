@@ -15,7 +15,7 @@
     <link rel="icon" href="assets/marca/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="assets/marca/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="theme-color" content="#1f2937" />
+    <meta name="theme-color" content="#0a2230" />
     <link rel="stylesheet" href="src/styles.css" />
     <link rel="stylesheet" href="src/actividades.css" />
     <link rel="stylesheet" href="src/revision.css" />
@@ -25,20 +25,18 @@
     <link rel="stylesheet" href="src/diseno/sistema.css" />
     <link rel="stylesheet" href="src/inteligencia/aprendizaje.css" />
     <link rel="stylesheet" href="src/biblioteca/biblioteca.css" />
-    <!-- v5: marco y composición del espacio del adulto. Mismos tokens; va al final. -->
+    <!-- Composición del espacio del adulto: v6 (listas y formularios) y, encima, v7 (campo y carátula). -->
     <link rel="stylesheet" href="src/diseno/lista.css" />
+    <link rel="stylesheet" href="src/diseno/caratula.css" />
     <script type="module" src="src/app.js"></script>
   </head>
   <body>
     <main id="app">
       <!-- Pantalla de carga (lote L2): quieta, sin giros, sin animación y sin sonido. app.js la
-           reemplaza una sola vez, en cuanto la aplicación está lista. -->
+           reemplaza una sola vez, en cuanto la aplicación está lista; de su símbolo sale la entrada del
+           logo (v7, entradaDeMarca en src/diseno/movimiento.js). El fondo es siempre tinta. -->
       <div class="carga-inicial" role="status" aria-live="polite" data-carga-inicial>
-        <img src="assets/marca/isotipo.svg" alt="" width="72" height="72" />
-        <picture>
-          <source srcset="assets/marca/logotipo-invertido.svg" media="(prefers-color-scheme: dark)" />
-          <img class="carga-logotipo" src="assets/marca/logotipo.svg" alt="AutiPal" width="160" height="48" />
-        </picture>
+        <span class="carga-marca" data-carga-marca><img src="assets/marca/isotipo-invertido.svg" alt="" width="72" height="72" /><img class="carga-logotipo" data-carga-nombre src="assets/marca/logotipo-invertido.svg" alt="AutiPal" width="160" height="48" /></span>
         <p>Preparando AutiPal…</p>
         <p class="carga-lema">Herramienta de apoyo y medición para el terapeuta. No es una herramienta diagnóstica.</p>
       </div>

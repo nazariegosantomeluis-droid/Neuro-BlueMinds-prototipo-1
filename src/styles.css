@@ -1662,7 +1662,8 @@ details.panel > summary + * {
 /* Pantalla de carga (lote L2). Quieta: no gira, no pulsa, no suena y no se anima (regla RNF-05 de esta
    hoja). Se ve desde el principio y app.js la reemplaza una sola vez: no parpadea. */
 .carga-inicial {
-  min-height: 70vh;
+  position: fixed;
+  inset: 0;
   display: grid;
   place-content: center;
   justify-items: center;
@@ -1670,10 +1671,26 @@ details.panel > summary + * {
   padding: var(--esp-6) var(--esp-4);
   text-align: center;
   font-family: var(--fuente-texto);
-  color: var(--texto);
+  background: #0a2230;
+  color: #ffffff;
 }
-.carga-inicial img {
-  height: auto;
+/* Mismas proporciones que el logo de la esquina (.marca-firma): de aquí sale su viaje. */
+.carga-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.167em;
+  margin-bottom: var(--esp-5);
+  font-size: min(7.5rem, 22vw);
+  line-height: 1;
+}
+.carga-marca img {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+.carga-marca .carga-logotipo {
+  width: auto;
+  height: 0.611em;
 }
 .carga-inicial p {
   margin: 0;
@@ -1682,7 +1699,7 @@ details.panel > summary + * {
 .carga-inicial .carga-lema {
   max-width: 32rem;
   font-size: var(--letra-chica);
-  color: var(--suave);
+  color: #ffffff;
 }
 /* Preparación sin conexión (lote L2): una línea fija abajo, sin animación. */
 .estado-sin-conexion {

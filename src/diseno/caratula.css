@@ -1,0 +1,1602 @@
+/* AutiPal v7, «Campo y carátula» (docs/design/redesign/v7-caratula.md). Va al final: usa los tokens de
+   styles.css, sistema.css y lista.css, y solo compone el espacio del adulto. La pantalla del niño no aparece
+   aquí.
+
+   Cuatro reglas:
+   1. Cada niño es un color. Su campo llena media tableta: siempre se sabe de quién es lo que se ve.
+   2. La sesión es una carátula: una marca por ensayo. Es el único dibujo de la aplicación.
+   3. Lo que se lee (texto, tablas, formularios) va en una hoja clara, nunca sobre el color.
+   4. En cada pantalla manda una sola cosa. Lo demás se abre al tocarlo. */
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../../assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+  --hoja: #ffffff;
+  --campo-tinta: #0a2230;
+  --campo-ancho: 21rem; /* pantallas de lectura */
+  --campo-otra: #ffc861; /* otra respuesta: ámbar y marca partida */
+  --campo-falta: #ffdf9e;
+  --campo-escrito: #14212b; /* lo que se escribe en un campo blanco sobre el color */
+  --campo-linea: #ffffff52;
+  --campo-toque: #ffffff24;
+  --margen-campo: 2.5rem;
+  --margen-hoja: 2.75rem;
+}
+/* El color de cada niño, en oscuro para leer blanco encima (7 a 1 o más), y el de su figura (3 a 1). Son los
+   siete de src/ninos.js (Okabe e Ito), los mismos con los que se inscribe. */
+[data-color-nino] {
+  --campo: var(--campo-tinta);
+  --campo-vivo: #84b3ce;
+}
+[data-color-nino='verde'],
+.adulto:has(> [data-color-nino='verde']) {
+  --campo: #00563f;
+  --campo-vivo: #2bc096;
+}
+[data-color-nino='rosa'],
+.adulto:has(> [data-color-nino='rosa']) {
+  --campo: #6e2a52;
+  --campo-vivo: #e29bc1;
+}
+[data-color-nino='azul'],
+.adulto:has(> [data-color-nino='azul']) {
+  --campo: #123c7a;
+  --campo-vivo: #6fa8f5;
+}
+[data-color-nino='naranja'],
+.adulto:has(> [data-color-nino='naranja']) {
+  --campo: #7a4300;
+  --campo-vivo: #f5b93b;
+}
+[data-color-nino='celeste'],
+.adulto:has(> [data-color-nino='celeste']) {
+  --campo: #0a5468;
+  --campo-vivo: #7ccbef;
+}
+[data-color-nino='amarillo'],
+.adulto:has(> [data-color-nino='amarillo']) {
+  --campo: #565000;
+  --campo-vivo: #f0e442;
+}
+[data-color-nino='rojo'],
+.adulto:has(> [data-color-nino='rojo']) {
+  --campo: #8a2413;
+  --campo-vivo: #ff9a5c;
+}
+
+/* En las pantallas de un niño, lo que se toca lleva su color. */
+.adulto:not(.familia):has(> [data-color-nino]:not([data-color-nino=''])) {
+  --acento: var(--campo);
+  --acento-fuerte: var(--campo);
+  --acento-suave: color-mix(in srgb, var(--campo) 9%, white);
+  --acento-presionado: color-mix(in srgb, var(--campo) 16%, white);
+}
+@media (prefers-color-scheme: dark) {
+  .adulto:not(.familia):has(> [data-color-nino]:not([data-color-nino=''])) {
+    --acento: var(--campo-vivo);
+    --acento-fuerte: var(--campo-vivo);
+    --acento-suave: color-mix(in srgb, var(--campo) 45%, var(--hoja));
+    --acento-presionado: color-mix(in srgb, var(--campo) 65%, var(--hoja));
+  }
+  :root {
+    --hoja: #0f151a;
+  }
+}
+
+/* ---------- 1. Letra y hoja ---------- */
+.adulto {
+  --fuente-texto: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'Noto Sans', sans-serif;
+  --fuente-titulos: var(--fuente-texto);
+  font-family: var(--fuente-texto);
+}
+/* Las muestras de lo que verá el niño conservan la letra de su pantalla. */
+.adulto :is(.previa, .item-tarjeta, .galeria-items, .muestra-item) {
+  --fuente-texto: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'Noto Sans', sans-serif;
+}
+body:has(.adulto) {
+  background: var(--hoja);
+}
+.adulto:is(:has(> .nb-barra), .nb-dos) {
+  --tarjeta: var(--hoja);
+  --fondo: var(--hoja);
+}
+.adulto h1 {
+  font-size: calc(clamp(2.25rem, 1.4rem + 2.2vw, 3.5rem) * var(--escala));
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.03;
+}
+.adulto h2 {
+  font-size: calc(1.375rem * var(--escala));
+  letter-spacing: -0.012em;
+}
+
+/* Sobre el color, los tokens se vuelven blancos: todo lo que se ponga ahí se lee. */
+.adulto :is(.nb-campo, .nb-bienvenida),
+.adulto.nb-confirmar,
+.adulto.nb-entrada-pin,
+.adulto.adulto.adulto[data-guia-paso='directo'] {
+  --texto: #ffffff;
+  --titulo: #ffffff;
+  --suave: #ffffff;
+  --acento: #ffffff;
+  --acento-fuerte: #ffffff;
+  --acento-texto: var(--campo, var(--campo-tinta));
+  --acento-suave: var(--campo-toque);
+  --borde: var(--campo-linea);
+  --borde-campo: #ffffff;
+  --tarjeta: transparent;
+  --fondo: transparent;
+  --relleno-control: var(--campo-toque);
+  --nb-panel-2: var(--campo-toque);
+  --nb-atencion: var(--campo-falta);
+  color: #ffffff;
+}
+.nb-campo-fondo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--campo, var(--campo-tinta));
+  transition: background-color var(--nb-medio) var(--nb-curva);
+}
+
+/* ---------- 2. Carátula ---------- */
+.nb-caratula {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--caratula, 6rem);
+  aspect-ratio: 1;
+}
+.adulto .nb-caratula .nb-caratula-marcas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: visible;
+}
+.nb-caratula [data-gira] {
+  transform-origin: 0 0; /* el centro del dibujo: su viewBox va de -300 a 300 */
+}
+.nb-caratula path[class^='c-'] {
+  fill: none;
+  stroke: #ffffff;
+}
+.nb-caratula .c-vacia {
+  opacity: 0.45;
+}
+.nb-caratula path.c-otra {
+  stroke: var(--campo-otra);
+}
+.nb-caratula-figura {
+  position: absolute;
+  inset: 36.5%;
+}
+.adulto.adulto .nb-caratula-figura .nino-icono {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:is(.nb-caratula-figura, .nb-confirmar) .nino-icono g {
+  fill: var(--campo-vivo);
+  stroke: none;
+}
+
+/* ---------- 3. Barra: secciones a la izquierda, logo arriba a la derecha ---------- */
+.adulto .nb-barra {
+  view-transition-name: nb-barra;
+}
+.adulto .marca-firma {
+  display: flex;
+  align-items: center;
+  gap: 0.167em;
+  font-size: 2.25rem;
+}
+.adulto .marca-firma .marca-logo img {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+.adulto .marca-firma .marca-logotipo {
+  display: block;
+}
+.adulto .marca-firma .marca-logotipo img {
+  display: block;
+  width: auto;
+  height: 0.611em;
+}
+.adulto .nb-barra .marca-firma {
+  gap: 0.167em;
+  min-height: 0;
+}
+.adulto .nb-barra .marca-logo img {
+  width: 1em;
+  height: 1em;
+}
+.adulto .nb-barra .marca-logotipo img {
+  height: 0.611em;
+}
+.adulto .nb-barra .nav a[data-destino] {
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: 0;
+  border-radius: 0;
+  color: #ffffff;
+  font-weight: 600;
+}
+.adulto .nb-barra .nav a[data-destino][aria-current='page'] {
+  background: none;
+  box-shadow: inset 0 -2px 0 #ffffff;
+  color: #ffffff;
+}
+.adulto .nb-barra .nav a[data-destino]:focus-visible {
+  outline-color: #ffffff;
+}
+.adulto .nb-barra .marca-pie {
+  color: #ffffff;
+}
+.adulto .nb-barra .marca-pie .nb-espacio {
+  display: none; /* el espacio ya se distingue por el color y las secciones; el modo y el aviso se quedan */
+}
+.adulto .nb-barra .marca-pie .marca-aviso,
+.adulto .nb-barra .marca-pie a {
+  color: #ffffff;
+}
+
+/* ---------- 4. El campo ---------- */
+.adulto.adulto .nb-campo {
+  max-width: none;
+}
+.adulto .nb-campo {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.adulto:has(> .nb-perfil-nino) > .nb-campo-pagina {
+  display: none;
+}
+.adulto .nb-perfil-nombre {
+  text-wrap: balance;
+}
+.adulto .nb-caratula-pie {
+  margin: 0.25rem 0 0;
+  font-size: calc(1.125rem * var(--escala));
+}
+.adulto.adulto.adulto :is(.nb-campo .nb-perfil-empezar, .nb-bienvenida) .primario {
+  border: 0;
+  border-radius: 99rem;
+  background: #ffffff;
+  color: var(--campo, var(--campo-tinta));
+}
+.adulto .nb-campo .nb-filas {
+  overflow: visible;
+  border-radius: 0;
+}
+.adulto .nb-campo .nb-fila {
+  min-height: 2.875rem;
+  padding-inline: 0;
+}
+.adulto .nb-campo .nb-fila[aria-current='page'] {
+  scroll-margin-block: 2rem;
+}
+.adulto .nb-campo .nb-fila::after {
+  content: none;
+}
+.adulto .nb-campo .nb-fila:hover {
+  background-color: transparent;
+  text-decoration: underline;
+}
+.adulto .nb-campo .nb-fila[aria-current='page'] {
+  background-color: #ffffff;
+  margin-inline: -0.875rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.5rem;
+}
+.adulto .nb-campo .nb-fila[aria-current='page'] :is(strong, span) {
+  color: var(--campo);
+  font-weight: 700;
+}
+.adulto .nb-campo .nb-mas > summary {
+  padding-inline: 0;
+}
+.adulto .nb-campo :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Horizontal: campo fijo a la izquierda, hoja a la derecha. */
+@media (min-width: 60rem) {
+  .adulto:has(> .nb-barra),
+  .adulto.nb-dos {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0 var(--margen-hoja) 4rem calc(var(--campo-ancho) + var(--margen-hoja));
+  }
+  .adulto:has(> .nb-barra) > :not(.nb-barra, .saltar, .banda-ficticia, .nb-campo),
+  .adulto.nb-dos > :not(.nb-campo, .marca) {
+    max-width: 52rem;
+    margin-inline: 0;
+  }
+  /* Su página, las sesiones, las actividades y el cierre: el campo es la mitad de la pantalla. */
+  .adulto:has(> .nb-perfil-nino[data-en-seccion='ruta']),
+  .adulto:has(> .sesiones-lista, > .inicio-columnas > .sesiones-lista),
+  .adulto:has(> .nb-campo-pagina .nb-campo-dibujo),
+  .adulto.nb-dos {
+    --campo-ancho: clamp(24rem, 39vw, 34rem);
+  }
+  .adulto .nb-campo {
+    position: fixed;
+    z-index: 5;
+    inset: 0 auto 0 0;
+    width: var(--campo-ancho);
+  }
+  .adulto .nb-campo-dentro {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 6rem var(--margen-campo) 7.25rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--campo-linea) transparent;
+  }
+  .adulto.adulto > .nb-barra {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: '. fin marca';
+    align-items: center;
+    gap: 1.5rem;
+    height: 5.5rem;
+    margin: 0 calc(var(--margen-hoja) * -1) 0 0;
+    padding: 0 var(--margen-campo) 0 0;
+    background: var(--tarjeta);
+  }
+  .adulto .nb-barra .nav {
+    position: fixed;
+    z-index: 21;
+    top: 1.25rem;
+    left: var(--margen-campo);
+    display: flex;
+    gap: 1.75rem;
+  }
+  .adulto .nb-barra .marca-pie {
+    position: fixed;
+    z-index: 6;
+    bottom: 0;
+    left: 0;
+    box-sizing: border-box;
+    display: block;
+    width: var(--campo-ancho);
+    padding: 0.75rem var(--margen-campo) 1.25rem;
+  }
+  .adulto .nb-barra .marca-pie > * {
+    display: inline;
+  }
+  .adulto:has(> .nb-perfil-nino) .marca-pie {
+    background: var(--campo);
+  }
+  /* El título de la página va en el campo: dice dónde estás y deja la hoja para el contenido. */
+  .adulto:has(> .nb-barra):not(:has(> .nb-perfil-nino)) > :is(.nb-cabecera-pagina, .titulo-pagina),
+  .adulto.nb-dos > .titulo-pagina {
+    position: fixed;
+    z-index: 7;
+    left: 0;
+    bottom: 7.25rem;
+    display: block;
+    box-sizing: border-box;
+    width: var(--campo-ancho);
+    margin: 0;
+    padding: 0 var(--margen-campo);
+    color: #ffffff;
+  }
+  .adulto:not(:has(> .nb-perfil-nino, > .nb-campo-pagina .nb-perfil-id)) > :is(.nb-cabecera-pagina, .titulo-pagina) :is(h1, p, .nb-supra, .nb-volver) {
+    color: #ffffff;
+  }
+  .adulto > :is(.nb-cabecera-pagina, .titulo-pagina) h1 {
+    font-size: calc(2.75rem * var(--escala));
+    overflow-wrap: anywhere;
+  }
+  .adulto > :is(.nb-cabecera-pagina, .titulo-pagina) p {
+    margin-top: 0.75rem;
+  }
+}
+
+/* Vertical y teléfono: el campo va arriba, a todo lo ancho, y sigue en la hoja. */
+@media (max-width: 59.99rem) {
+  .adulto.adulto:has(> .nb-barra),
+  .adulto.adulto.nb-dos {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 var(--borde-hoja) 4rem;
+  }
+  .adulto.adulto > .nb-campo {
+    width: auto;
+    margin-inline: calc(var(--borde-hoja) * -1);
+    padding: 7rem var(--borde-hoja) 1.75rem;
+  }
+  .adulto.nb-dos > .nb-campo {
+    padding-top: 6rem;
+  }
+  .adulto > .nb-campo-pagina:not(:has(.nb-campo-dentro)) {
+    padding-bottom: 0;
+  }
+  .adulto.adulto > .nb-barra {
+    position: absolute;
+    z-index: 20;
+    inset: 0 0 auto;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'nav fin marca' 'pie pie pie';
+    align-items: center;
+    gap: 0 1rem;
+    margin: 0;
+    padding: 0.75rem var(--borde-hoja) 0;
+    background: none;
+  }
+  .adulto .nb-barra .nav {
+    gap: 1.25rem;
+  }
+  .adulto.adulto .nb-barra :is(.nb-ajustes-enlace, .nb-ajustes-enlace[aria-current='page']) {
+    color: #ffffff;
+  }
+  .adulto .nb-perfil-nino {
+    display: block;
+  }
+  .adulto.adulto .nb-perfil-nino:not([data-en-seccion='ruta']) > .nb-campo-dentro {
+    display: block;
+  }
+  .adulto.adulto .nb-perfil-nino:not([data-en-seccion='ruta']) > .nb-campo-fondo {
+    display: block;
+  }
+  .adulto .nb-perfil-nino:not([data-en-seccion='ruta']) .nb-campo-dentro > :not(.nb-volver-nino) {
+    display: none;
+  }
+  .adulto.adulto > .nb-perfil-nino:not([data-en-seccion='ruta']) {
+    padding-bottom: 0.75rem;
+  }
+  .adulto .nb-perfil-nino:not([data-en-seccion='ruta']) .nb-volver {
+    margin: 0;
+  }
+  .adulto.adulto > :is(.nb-cabecera-pagina, .titulo-pagina, h1) {
+    margin-top: var(--esp-5);
+  }
+}
+@media (max-width: 40rem) {
+  .adulto.adulto > .nb-barra {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'marca fin' 'pie pie';
+  }
+  .adulto.adulto > .nb-campo {
+    padding-top: 7.5rem;
+  }
+  .adulto .nb-barra .nav {
+    gap: 0;
+  }
+  .adulto .nb-barra .nav a[data-destino],
+  .adulto .nb-barra .nav a[data-destino][aria-current='page'] {
+    color: var(--titulo);
+  }
+  .adulto .nb-barra .nav a[data-destino][aria-current='page'] {
+    box-shadow: inset 0 3px 0 var(--titulo);
+  }
+}
+
+/* ---------- 5. Niños: un campo por niño ---------- */
+.adulto .nb-ninos {
+  display: grid;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  background: var(--campo-tinta);
+  list-style: none;
+}
+.adulto .nb-ninos > li {
+  display: grid;
+  margin: 0;
+  overflow: clip;
+}
+.adulto .nb-nino-campo {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  color: #ffffff;
+  text-decoration: none;
+}
+.adulto .nb-nino-campo [data-gira] {
+  transition: transform var(--nb-lento) var(--nb-curva);
+}
+.adulto .nb-nino-campo:is(:hover, :focus-visible) [data-gira] {
+  transform: rotate(12deg);
+}
+.adulto .nb-nino-campo:focus-visible {
+  outline: 4px solid #ffffff;
+  outline-offset: -8px;
+}
+.adulto .nb-nino-texto {
+  display: grid;
+  gap: 0.5rem;
+  font-size: calc(1.1875rem * var(--escala));
+}
+.adulto .nb-nino-texto strong {
+  justify-self: start;
+  font-size: calc(2rem * var(--escala));
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.adulto .nb-nino-texto .nb-falta {
+  color: var(--campo-falta);
+}
+.adulto .nb-nino-ejemplo {
+  font-size: calc(1rem * var(--escala));
+}
+.adulto:has(> .nb-ninos, > .nb-bienvenida) > .nb-campo-pagina {
+  display: none;
+}
+.adulto:has(> .nb-ninos, > .nb-bienvenida) .nb-barra {
+  position: absolute;
+  background: none;
+}
+.adulto.adulto:is(:has(> .nb-ninos, > .nb-bienvenida), [data-guia-paso='directo']) .nb-barra .nb-ajustes-enlace {
+  color: #ffffff;
+}
+.adulto .nb-bienvenida {
+  isolation: isolate;
+  position: relative;
+  max-width: none;
+  border-radius: 0;
+  background: var(--campo-tinta);
+  font-size: calc(1.25rem * var(--escala));
+  text-align: start;
+}
+.adulto .nb-bienvenida strong {
+  font-size: calc(2.75rem * var(--escala));
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.adulto .nb-bienvenida p + p {
+  margin-top: var(--esp-4);
+}
+.adulto .nb-bienvenida .acciones {
+  justify-content: flex-start;
+  margin-top: var(--esp-5);
+}
+.adulto .nb-bienvenida .primario {
+  min-height: 4rem;
+  padding-inline: 2rem;
+  font-size: calc(1.25rem * var(--escala));
+}
+/* Debajo de los campos queda a la vista una franja con lo que falta: se entiende que la página sigue. */
+.adulto.adulto > .nb-franja {
+  margin-top: 0;
+}
+.adulto .nb-franja {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1.75rem;
+  min-height: 4.5rem;
+}
+@media (min-width: 60rem) {
+  .adulto:has(> .nb-ninos, > .nb-bienvenida) {
+    --alto-ninos: calc(100dvh - 4.5rem);
+    padding: 0 var(--margen-campo) 4rem;
+  }
+  .adulto.adulto > :is(.nb-ninos, .nb-bienvenida, .nb-franja) {
+    max-width: none;
+  }
+  .adulto.adulto > :is(.nb-ninos, .nb-bienvenida) {
+    height: var(--alto-ninos);
+    min-height: 32rem;
+    margin-inline: calc(var(--margen-campo) * -1);
+  }
+  .adulto.adulto:has(> .nb-ninos, > .nb-bienvenida) > .nb-barra {
+    position: absolute;
+    inset: 0 0 auto;
+    margin: 0;
+    background: none;
+  }
+  .adulto:has(> .nb-ninos, > .nb-bienvenida) .nb-barra :is(.nav, .marca-pie) {
+    position: absolute;
+  }
+  .adulto:has(> .nb-ninos, > .nb-bienvenida) .nb-barra .marca-pie {
+    top: max(calc(100dvh - 4.5rem), 32rem);
+    bottom: auto;
+    display: flex;
+    align-items: center;
+    width: 66%;
+    min-height: 4.5rem;
+    padding-block: 0;
+  }
+  .adulto:has(> .nb-ninos, > .nb-bienvenida) .nb-barra .marca-pie :is(*, a) {
+    color: var(--texto);
+  }
+  .adulto .nb-franja {
+    padding-inline-start: 66%;
+  }
+  .adulto .nb-ninos {
+    grid-template-columns: 1.75fr repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .adulto .nb-ninos[data-cuantos='1'],
+  .adulto .nb-ninos[data-cuantos='2'],
+  .adulto .nb-ninos[data-cuantos='3'],
+  .adulto .nb-ninos[data-cuantos='4'],
+  .adulto .nb-ninos[data-cuantos='5'] {
+    grid-template-columns: minmax(0, 1.75fr);
+  }
+  .adulto .nb-nino-campo {
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 6.5rem 1.5rem 2.25rem;
+  }
+  .adulto .nb-nino-campo .nb-caratula {
+    --caratula: min(100%, 19rem);
+    margin-block: auto;
+  }
+  .adulto .nb-ninos > li:first-child .nb-nino-campo {
+    padding-inline: var(--margen-campo);
+  }
+  .adulto .nb-ninos > li:first-child .nb-caratula {
+    --caratula: min(100%, 27rem, calc(100dvh - 27.5rem));
+    margin-block: 0;
+  }
+  .adulto .nb-ninos > li:first-child strong {
+    font-size: calc(clamp(3rem, 5vw, 4.25rem) * var(--escala));
+    max-width: 5em;
+  }
+  /* Un solo niño: su campo es toda la pantalla. */
+  .adulto .nb-ninos[data-cuantos='1'] .nb-nino-campo {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(3rem, 7vw, 7rem);
+  }
+  .adulto .nb-ninos[data-cuantos='1'] .nb-caratula {
+    --caratula: min(46vw, calc(100dvh - 14rem));
+  }
+  /* De seis en adelante: el primero conserva su lugar y los demás se acomodan en renglones. */
+  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7'], [data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1.75fr) repeat(4, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7']) {
+    grid-template-columns: minmax(0, 1.75fr) repeat(3, minmax(0, 1fr));
+  }
+  .adulto .nb-ninos[data-cuantos='muchos'] {
+    overflow-y: auto; /* más de nueve: la lista se desplaza dentro de su espacio */
+    grid-auto-rows: minmax(20.5rem, 1fr);
+  }
+  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7'], [data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) > li:first-child {
+    grid-row: span 2;
+  }
+  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7'], [data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) > li:not(:first-child) .nb-nino-campo {
+    gap: 1rem;
+    padding: 1.5rem 1.25rem;
+  }
+  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7'], [data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) > li:not(:first-child) .nb-caratula {
+    --caratula: min(70%, 11rem);
+  }
+  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7'], [data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) > li:not(:first-child) strong {
+    font-size: calc(1.5rem * var(--escala));
+  }
+  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7']) > li:is(:nth-child(-n + 4)):not(:first-child) .nb-nino-campo,
+  .adulto .nb-ninos:is([data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) > li:is(:nth-child(-n + 5)):not(:first-child) .nb-nino-campo {
+    padding-top: 5.5rem;
+  }
+  .adulto .nb-bienvenida {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(3rem, 7vw, 7rem);
+    padding: 5.5rem var(--margen-campo) 2rem;
+  }
+  .adulto .nb-bienvenida .nb-caratula {
+    --caratula: min(42vw, calc(100dvh - 15rem));
+  }
+}
+@media (max-width: 59.99rem) {
+  .adulto.adulto > :is(.nb-ninos, .nb-bienvenida) {
+    max-width: none;
+    margin-inline: calc(var(--borde-hoja) * -1);
+  }
+  .adulto .nb-nino-campo {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.25rem var(--borde-hoja);
+  }
+  .adulto .nb-nino-campo .nb-caratula {
+    --caratula: 8.5rem;
+  }
+  .adulto .nb-ninos > li:first-child .nb-nino-campo {
+    padding-block: 8rem 2.5rem;
+  }
+  .adulto .nb-ninos > li:first-child .nb-caratula {
+    --caratula: min(44vw, 21rem);
+  }
+  .adulto .nb-ninos > li:first-child strong {
+    font-size: calc(clamp(2rem, 7vw, 3.5rem) * var(--escala));
+  }
+  .adulto .nb-bienvenida {
+    display: grid;
+    justify-items: start;
+    gap: 2rem;
+    padding: 9rem var(--borde-hoja) 3rem;
+  }
+  .adulto .nb-bienvenida .nb-caratula {
+    --caratula: min(60vw, 22rem);
+  }
+}
+
+/* ---------- 6. La página de un niño ---------- */
+.adulto .nb-campo .nb-volver {
+  margin: 0 0 var(--esp-3);
+}
+.adulto .nb-perfil-nino:not([data-en-seccion='ruta']) .nb-perfil-id,
+.adulto .nb-campo .nb-perfil-id {
+  gap: var(--esp-4);
+  margin: 0 0 var(--esp-5);
+}
+.adulto .nb-perfil-nino:not([data-en-seccion='ruta']) {
+  --caratula: 5.5rem;
+}
+.adulto .nb-perfil-nombre {
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+.adulto .nb-campo .nb-perfil-empezar {
+  gap: 0.375rem;
+}
+.adulto .nb-secciones-nino .nb-rotulo {
+  margin-inline-start: 0;
+}
+.adulto .nb-perfil-nino .nb-secciones-nino .nb-grupo-secciones:first-child .nb-rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* En la hoja, dos columnas de enlaces grandes. */
+.adulto #contenido > .nb-secciones-nino {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0 2.5rem;
+  margin-top: var(--esp-6);
+}
+.adulto #contenido > .nb-secciones-nino .nb-rotulo {
+  margin: 0;
+  color: var(--titulo);
+  font-size: calc(1.25rem * var(--escala));
+  font-weight: 700;
+}
+.adulto #contenido > .nb-secciones-nino .nb-filas {
+  border-radius: 0;
+}
+.adulto #contenido > .nb-secciones-nino .nb-fila {
+  padding-inline: 0 0.25rem;
+}
+.adulto #contenido > .nb-secciones-nino li:has(> [data-seccion-nino='ruta']) {
+  display: none;
+}
+.adulto #contenido > .nb-secciones-nino li:has(> [data-seccion-nino='ruta']) + li > .nb-fila {
+  background-image: none;
+}
+.adulto #contenido > .nb-secciones-nino .nb-mas {
+  grid-column: 1 / -1;
+}
+.adulto #contenido > .nb-secciones-nino .nb-mas .nb-filas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0 2.5rem;
+}
+.adulto #contenido > .nb-secciones-nino .nb-mas > summary,
+.adulto .nb-pasos-trabajo > summary {
+  padding-inline: 0;
+}
+.adulto #contenido > .nb-perfil-empezar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: var(--esp-5) 0 var(--esp-3);
+}
+.adulto.adulto #contenido > .nb-perfil-empezar .primario {
+  min-height: 4.5rem;
+  padding-inline: 2.5rem;
+  border-radius: 99rem;
+  font-size: calc(1.4375rem * var(--escala));
+}
+.adulto .nb-sigue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+}
+@media (min-width: 60rem) {
+  .adulto .nb-perfil-nino[data-en-seccion='ruta'] .nb-campo-dentro,
+  .adulto .nb-campo-pagina .nb-campo-dentro:has(.nb-caratula) {
+    display: flex;
+    flex-direction: column;
+    padding-inline: 0;
+  }
+  .adulto .nb-perfil-nino[data-en-seccion='ruta'] .nb-volver {
+    align-self: flex-start;
+    margin-inline-start: var(--margen-campo);
+  }
+  .adulto .nb-perfil-nino[data-en-seccion='ruta'] .nb-perfil-id,
+  .adulto .nb-campo-pagina .nb-perfil-id {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin: 0;
+  }
+  .adulto .nb-perfil-nino[data-en-seccion='ruta'] .nb-caratula,
+  .adulto .nb-campo-pagina .nb-caratula {
+    --caratula: min(calc(var(--campo-ancho) - 3rem), calc(100dvh - 28.5rem * var(--escala)));
+    align-self: center;
+  }
+  .adulto :is(.nb-perfil-nino[data-en-seccion='ruta'], .nb-campo-pagina) .nb-perfil-id > div {
+    padding-inline: var(--margen-campo);
+  }
+  .adulto .nb-perfil-nino[data-en-seccion='ruta'] .nb-perfil-nombre {
+    width: fit-content;
+    max-width: 5.5em;
+    font-size: calc(4rem * var(--escala));
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+  .adulto .nb-campo-pagina .nb-perfil-nombre {
+    font-size: calc(2.75rem * var(--escala));
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  /* Esta página ya dice su nombre en el campo; el título de la sección va en la hoja. */
+  .adulto:has(> .nb-campo-pagina .nb-perfil-id) > .nb-cabecera-pagina,
+  .adulto.nb-dos > .titulo-pagina {
+    position: static !important;
+    width: auto !important;
+    margin: 0 0 var(--esp-5) !important;
+    padding: 0 !important;
+  }
+}
+@media (max-width: 59.99rem) {
+  .adulto .nb-campo .nb-perfil-id {
+    margin: 0;
+  }
+  .adulto :is(.nb-perfil-nino[data-en-seccion='ruta'], .nb-campo-pagina) .nb-caratula {
+    --caratula: min(38vw, 17rem);
+  }
+  .adulto :is(.nb-perfil-nino[data-en-seccion='ruta'], .nb-campo-pagina) .nb-perfil-nombre {
+    font-size: calc(clamp(1.75rem, 6vw, 3rem) * var(--escala));
+    line-height: 1;
+  }
+  .adulto #contenido {
+    margin-top: var(--esp-5);
+  }
+}
+
+/* Aciertos por sesión: un punto por sesión, con su margen de error. */
+.adulto .nb-seccion-serie > header {
+  align-items: center;
+  margin-bottom: var(--esp-2);
+}
+.adulto .nb-aciertos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.adulto .nb-aciertos-eje {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 9.5rem;
+  color: var(--suave);
+  font-size: calc(0.9375rem * var(--escala));
+  line-height: 1;
+}
+.adulto .nb-aciertos ol {
+  display: flex;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adulto .nb-aciertos li {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.adulto.adulto .nb-aciertos button {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--suave);
+  font-weight: 400;
+}
+.adulto .nb-aciertos-zona {
+  position: relative;
+  display: block;
+  height: 9.5rem;
+  background: linear-gradient(var(--borde), var(--borde)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--borde), var(--borde)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--borde), var(--borde)) 0 100% / 100% 1px no-repeat;
+}
+.adulto .nb-aciertos-rango {
+  position: absolute;
+  bottom: calc(var(--a) * 1%);
+  left: calc(50% - 0.3125rem);
+  width: 0.625rem;
+  height: calc((var(--b) - var(--a)) * 1%);
+  border-radius: 1rem;
+  background: var(--campo-vivo, var(--serie-2));
+  opacity: 0.5;
+}
+.adulto .nb-aciertos-punto {
+  position: absolute;
+  bottom: calc(var(--p) * 1% - 0.4375rem);
+  left: calc(50% - 0.4375rem);
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--acento);
+}
+.adulto .nb-aciertos button[aria-pressed='true'] .nb-aciertos-punto {
+  outline: 0.3125rem solid var(--acento);
+}
+.adulto .nb-aciertos-numero {
+  display: grid;
+  place-content: center;
+  height: 2.25rem;
+  font-size: calc(1rem * var(--escala));
+}
+.adulto .nb-aciertos button[aria-pressed='true'] .nb-aciertos-numero {
+  color: var(--titulo);
+  font-weight: 700;
+}
+
+/* ---------- 7. Antes de empezar, en el color del niño ---------- */
+[data-guia-paso='directo'].adulto {
+  overflow-x: clip;
+}
+[data-guia-paso='directo'].adulto > .nb-campo-pagina {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: auto;
+  margin: 0;
+}
+[data-guia-paso='directo'].adulto > :not(.nb-campo, .nb-barra, .saltar, .banda-ficticia) {
+  position: relative;
+  z-index: 1;
+}
+[data-guia-paso='directo'].adulto.adulto > .nb-barra {
+  background: none;
+}
+.adulto form#inicio.directo {
+  color: #ffffff;
+}
+.adulto form#inicio.directo > :is(.grupo, .nb-recuerda) {
+  padding: 0;
+  border-radius: 0;
+}
+.adulto form#inicio.directo .plan-pasos > li {
+  border-color: var(--campo-linea);
+}
+.adulto form#inicio.directo .plan-pasos > li::before {
+  color: #ffffff;
+}
+.adulto form#inicio.directo > .barra-empezar {
+  position: static;
+  padding: 0;
+}
+.adulto.adulto form#inicio.directo .barra-empezar > button {
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--campo, var(--campo-tinta));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.adulto form#inicio.directo .barra-empezar > button::before {
+  content: none;
+}
+.adulto.adulto form#inicio.directo .barra-empezar > button:disabled {
+  border: 3px dashed #ffffff;
+  background: transparent;
+  color: #ffffff;
+  opacity: 1;
+}
+.adulto form#inicio.directo :is(select, input:not([type='radio'], [type='checkbox'])) {
+  background: #ffffff;
+  color: var(--campo-escrito);
+}
+/* «Empezar» ES el centro de la carátula: el botón y el dibujo comparten celda. --lado: el de la carátula. */
+.adulto form#inicio.directo {
+  --lado: min(84vw, 30rem);
+  --fila-caratula: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 4rem;
+  align-items: start;
+}
+.adulto form#inicio.directo:has(.nb-compuerta) {
+  --fila-caratula: 2;
+}
+.adulto form#inicio.directo > .nb-caratula {
+  --caratula: var(--lado);
+  grid-area: var(--fila-caratula) / 1;
+  justify-self: center;
+  z-index: 3;
+  pointer-events: none;
+  scale: 1.3; /* todavía no hay ensayos: las marcas son cortas y sobra el borde */
+}
+.adulto form#inicio.directo > .nb-caratula .nb-caratula-figura {
+  z-index: 3;
+  inset: 31% 41% 51%;
+  pointer-events: none;
+}
+.adulto form#inicio.directo > .nb-caratula .nb-caratula-figura .nino-icono g {
+  fill: var(--campo);
+}
+.adulto form#inicio.directo:has(button[type='submit']:disabled) .nb-caratula-figura .nino-icono g {
+  fill: var(--campo-vivo);
+}
+.adulto form#inicio.directo > .barra-empezar {
+  display: contents;
+}
+.adulto.adulto form#inicio.directo .barra-empezar > button {
+  z-index: 2;
+  grid-area: var(--fila-caratula) / 1;
+  justify-self: center;
+  align-self: start;
+  box-sizing: border-box;
+  width: calc(var(--lado) * 0.57);
+  height: calc(var(--lado) * 0.57);
+  min-height: 0;
+  margin: calc(var(--lado) * 0.215) 0 0;
+  padding: calc(var(--lado) * 0.19) 0 0;
+  font-size: calc(clamp(1.5rem, 4.4vw, 2.5rem) * var(--escala));
+}
+.adulto form#inicio.directo .barra-empezar > .nb-compuerta {
+  grid-row: 1;
+}
+@media (max-width: 59.99rem) {
+  .adulto.adulto[data-guia-paso='directo'] {
+    padding-top: 7rem;
+  }
+}
+@media (min-width: 60rem) {
+  [data-guia-paso='directo'].adulto.adulto:has(> .nb-barra) {
+    padding: 0 var(--margen-campo) 3rem;
+  }
+  [data-guia-paso='directo'].adulto.adulto > .nueva-sesion {
+    max-width: none;
+    margin: 0;
+  }
+  .adulto.adulto[data-guia-paso='directo'] > .nb-barra {
+    margin: 0;
+    padding: 0;
+  }
+  [data-guia-paso='directo'].adulto > .nb-cabecera-sesion.nb-cabecera-pagina {
+    position: static;
+    width: auto;
+    max-width: none;
+    margin: 0 0 1.25rem;
+    padding: 0 0 0 calc(50% + 2rem);
+  }
+  .adulto form#inicio.directo,
+  .adulto form#inicio.directo:has(.nb-compuerta) {
+    --lado: min(50vw - 4.5rem, 100dvh - 12rem, 40rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .adulto form#inicio.directo > :not(.nb-caratula, .barra-empezar),
+  .adulto form#inicio.directo > .barra-empezar > .nb-compuerta {
+    grid-column: 2;
+  }
+  .adulto.adulto form#inicio.directo > .nb-caratula,
+  .adulto.adulto form#inicio.directo .barra-empezar > button {
+    grid-area: 1 / 1 / span 20 / 2;
+  }
+  .adulto form#inicio.directo > .nb-caratula {
+    margin-top: -6rem;
+  }
+  .adulto.adulto form#inicio.directo .barra-empezar > button {
+    margin-top: calc(var(--lado) * 0.215 - 6rem);
+  }
+}
+
+/* Los números del plan mandan; el código de la actividad, no. */
+.adulto form#inicio.directo .plan-pasos > li {
+  font-size: calc(1.125rem * var(--escala));
+}
+.adulto form#inicio.directo .plan-nino-cuerpo > p:first-child {
+  margin-top: 0;
+  font-size: calc(1.1875rem * var(--escala));
+}
+
+/* ---------- 8. ¿Es este niño? y la entrada ---------- */
+.adulto.nb-confirmar {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-content: center;
+  align-items: center;
+  justify-items: center;
+  gap: 2rem clamp(3rem, 7vw, 7rem);
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+}
+.adulto.nb-confirmar > .nino-icono {
+  width: min(38vw, 28rem);
+  height: auto;
+}
+.adulto.nb-confirmar .nino-confirmar {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  text-align: start;
+}
+.adulto.nb-confirmar h1 {
+  margin: 0;
+  font-size: calc(1.75rem * var(--escala));
+  letter-spacing: -0.01em;
+}
+.adulto.nb-confirmar .nino-nombre.grande {
+  margin: 0;
+  color: #ffffff;
+  font-size: calc(clamp(3rem, 7vw, 5.5rem) * var(--escala));
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+.adulto.nb-confirmar .meta {
+  margin: 0;
+}
+.adulto.nb-confirmar .acciones {
+  margin-top: 1rem;
+}
+.adulto.adulto.adulto.nb-confirmar button {
+  min-height: 4rem;
+  padding-inline: 2rem;
+  border: 2px solid #ffffff;
+  border-radius: 99rem;
+  background: transparent;
+  color: #ffffff;
+  font-size: calc(1.25rem * var(--escala));
+}
+.adulto.adulto.adulto.nb-confirmar button.primario {
+  background: #ffffff;
+  color: var(--campo);
+}
+@media (min-width: 60rem) {
+  .adulto.nb-confirmar {
+    grid-template-columns: auto minmax(0, 34rem);
+  }
+}
+
+.adulto.nb-entrada-pin {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 7rem var(--margen-campo) 5.5rem;
+  background: var(--campo-tinta);
+}
+body:has(.nb-entrada-pin, .carga-inicial) {
+  background: var(--campo-tinta);
+}
+.adulto.nb-entrada-pin .marca {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.adulto.nb-entrada-pin .marca-firma {
+  position: absolute;
+  top: 1.625rem;
+  right: var(--margen-campo);
+}
+.adulto.nb-entrada-pin .marca-pie {
+  position: absolute;
+  bottom: 1.5rem;
+  left: var(--margen-campo);
+  right: var(--margen-campo);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  font-size: calc(0.9375rem * var(--escala));
+}
+.adulto.nb-entrada-pin .marca-pie > * {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font-size: inherit;
+  font-weight: 400;
+}
+.adulto.nb-entrada-pin .marca-pie > *::before {
+  content: none;
+}
+.adulto.nb-entrada-pin .marca-pie > :not(:last-child)::after {
+  content: '.';
+}
+.adulto.nb-entrada-pin .titulo-pagina {
+  display: block;
+  margin: 0;
+}
+.adulto.nb-entrada-pin .titulo-pagina h1 {
+  font-size: calc(clamp(2.75rem, 5.4vw, 4.75rem) * var(--escala));
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+.adulto.nb-entrada-pin .titulo-pagina p {
+  margin-top: 1.25rem;
+  color: #ffffff;
+}
+.adulto.nb-entrada-pin form {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.adulto.nb-entrada-pin :is(input:not([type='radio'], [type='checkbox']), select) {
+  min-height: 4rem;
+  border: 0;
+  background: #ffffff;
+  color: var(--campo-escrito);
+  font-size: calc(1.375rem * var(--escala));
+}
+.adulto.adulto.adulto.nb-entrada-pin button.primario {
+  min-height: 4rem;
+  padding-inline: 2.25rem;
+  border: 0;
+  border-radius: 99rem;
+  background: #ffffff;
+  color: var(--campo-tinta);
+  font-size: calc(1.25rem * var(--escala));
+}
+@media (min-width: 60rem) {
+  .adulto.nb-entrada-pin {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .adulto.nb-entrada-pin > .marca {
+    grid-column: 1 / -1;
+    height: 0;
+  }
+}
+/* Al cerrar una sesión: mismo campo y misma hoja, sin las secciones. */
+.adulto.nb-dos > .marca {
+  display: contents;
+}
+.adulto.nb-dos .marca-pie {
+  color: #ffffff;
+  font-size: calc(0.875rem * var(--escala));
+  line-height: 1.4;
+}
+.adulto.nb-dos .marca-pie > * {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+}
+.adulto.nb-dos .marca-pie > *::before {
+  content: none;
+}
+.adulto.nb-dos .marca-pie > *::after {
+  content: '. ';
+}
+.adulto.nb-dos .marca-pie > .marca-aviso::after {
+  content: none;
+}
+@media (min-width: 60rem) {
+  .adulto.nb-dos {
+    position: relative;
+    padding-top: 1.5rem;
+  }
+  .adulto.nb-dos .marca-firma {
+    position: absolute;
+    top: 1.5rem;
+    right: var(--margen-campo);
+  }
+  .adulto.nb-dos .marca-pie {
+    position: fixed;
+    z-index: 6;
+    bottom: 1.25rem;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--campo-ancho);
+    padding: 0 var(--margen-campo);
+  }
+  .adulto.nb-dos > .titulo-pagina {
+    padding-right: 11rem !important;
+  }
+}
+@media (max-width: 59.99rem) {
+  .adulto.nb-dos .marca-firma {
+    position: absolute;
+    z-index: 6;
+    top: 1rem;
+    right: var(--borde-hoja);
+  }
+  .adulto.nb-dos .marca-pie {
+    position: absolute;
+    z-index: 6;
+    top: 1.25rem;
+    left: var(--borde-hoja);
+    width: calc(100% - 14rem);
+  }
+}
+
+/* «Nueva sesión» paso a paso: una sola columna. */
+.adulto [data-vista-inicio] .inicio-columnas:has(> .guiado),
+.adulto .inicio-columnas:has(> .guiado) {
+  display: block;
+}
+.adulto .nb-consentimiento > div {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  justify-content: start;
+}
+
+/* Espacio de la familia: la portada lleva el color de su niño. No se dibuja la carátula: la familia ve la
+   participación y lo que el terapeuta comparte, no los ensayos. */
+.adulto.familia .fam-portada {
+  isolation: isolate;
+  position: relative;
+  max-width: none;
+  margin: 0 calc(50% - 50vw) var(--esp-6);
+  padding: 2.5rem max(var(--borde-hoja), calc(50vw - 50%));
+  border: 0;
+  border-radius: 0;
+  background: var(--campo, var(--campo-tinta));
+  box-shadow: none;
+  color: #ffffff;
+}
+.adulto.familia .fam-portada :is(h1, p) {
+  color: #ffffff;
+}
+.adulto.familia .fam-portada-icono {
+  width: 7rem;
+  height: 7rem;
+  background: none;
+}
+.adulto.familia .fam-portada-icono .nino-icono {
+  width: 100%;
+  height: 100%;
+}
+.adulto.familia .fam-portada-icono .nino-icono g {
+  fill: var(--campo-vivo);
+  stroke: none;
+}
+
+body:has(.nb-entrada-pin, [data-guia-paso='directo']) .pie-version {
+  position: relative;
+  z-index: 1;
+  color: #ffffff;
+}
+/* El velo de la apertura: el logo de la carga viaja a su esquina (movimiento.js). No recibe toques. */
+.nb-entrada {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: var(--campo-tinta);
+  pointer-events: none;
+}
+
+/* ---------- 9. Logo blanco sobre el color ---------- */
+.adulto:is(.nb-entrada-pin, [data-guia-paso='directo'], :has(> .nb-ninos, > .nb-bienvenida)) .marca-logo img {
+  content: url('../../assets/marca/isotipo-invertido.svg');
+}
+.adulto:is(.nb-entrada-pin, [data-guia-paso='directo'], :has(> .nb-ninos, > .nb-bienvenida)) .marca-logotipo img {
+  content: url('../../assets/marca/logotipo-invertido.svg');
+}
+@media (max-width: 59.99rem) {
+  .adulto:is(:has(> .nb-barra), .nb-dos) .marca-logo img {
+    content: url('../../assets/marca/isotipo-invertido.svg');
+  }
+  .adulto:is(:has(> .nb-barra), .nb-dos) .marca-logotipo img {
+    content: url('../../assets/marca/logotipo-invertido.svg');
+  }
+}
+
+/* ---------- 10. Sesiones, actividades y ajustes ---------- */
+.adulto .nb-filtros {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.adulto:is(:has(> .nb-barra), .nb-dos) :is(.nb-como-funciona, form.nb-panel, .aprendizaje form) {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+}
+.adulto :is(.nb-filas, .sesiones-lista, .nb-catalogo, .nb-mosaico, .nb-primeros-lista) {
+  border-radius: 0;
+}
+.adulto :is(.sesion, .nb-ficha, .nb-primeros-lista > li, .nb-tesela) {
+  padding-inline: 0;
+}
+/* Cada sesión lleva la figura de su niño: con varios, se reconoce de quién es sin leer. */
+.adulto .sesion:has(.sesion-figura) {
+  position: relative;
+  padding-inline-start: 4.25rem;
+}
+.adulto .sesion-figura {
+  position: absolute;
+  top: 1rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--campo);
+}
+.adulto .sesion-figura .nino-icono g {
+  fill: var(--campo-vivo);
+  stroke: none;
+}
+.adulto .sesion-cabeza h2 {
+  font-size: calc(1.375rem * var(--escala));
+}
+/* El dibujo de la actividad, dentro de la misma carátula, todavía sin ensayos. */
+.adulto .nb-campo-dibujo .nb-caratula {
+  --caratula: min(calc(var(--campo-ancho) - 3rem), calc(100dvh - 22rem));
+  margin-inline: auto;
+}
+.adulto .nb-campo-dibujo .nb-caratula-figura {
+  inset: 31%;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+}
+.adulto .nb-campo-dibujo .nb-dibujo,
+.adulto .nb-campo-dibujo .nb-dibujo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.adulto .nb-campo-dibujo .nb-dibujo svg * {
+  stroke-width: 1.4;
+}
+/* En la hoja nada va en cajas: los grupos se separan con su título y con espacio. */
+.adulto:is(:has(> .nb-barra), .nb-dos) :is(.panel, .nb-panel):not(dialog *) {
+  padding-inline: 0;
+}
+.adulto .glosario-termino {
+  padding-inline: 0;
+  border-radius: 0;
+  background: none;
+}
+.adulto #contenido > h1 {
+  margin: 0.5rem 0 0;
+}
+.adulto .nb-ficha-actividad,
+.adulto .nb-ficha-actividad[data-experimental] {
+  display: block;
+  padding: 0;
+}
+.adulto .nb-ficha-actividad[hidden] {
+  display: none;
+}
+.adulto.adulto .nb-ficha-actividad h3 > button {
+  width: 100%;
+  min-height: 4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--titulo);
+  font-size: calc(1.5rem * var(--escala));
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  text-align: start;
+  justify-content: flex-start;
+}
+.adulto.adulto .nb-ficha-actividad h3 > button[aria-expanded='true'] {
+  font-weight: 700;
+}
+.adulto .nb-ficha-actividad .nb-ficha-cuerpo {
+  display: grid;
+  gap: var(--esp-3);
+  padding: 0 0 var(--esp-5);
+}
+.adulto .nb-ficha-actividad .nb-ficha-cuerpo[hidden] {
+  display: none;
+}
+.adulto .nb-ficha-actividad .nb-ficha-cuerpo > * {
+  margin: 0 !important;
+}
+.adulto .nb-ficha-actividad .nb-ficha-cabeza p {
+  margin: 0;
+  font-size: calc(1.1875rem * var(--escala));
+}
+@media (min-width: 60rem) {
+  .adulto .nb-ficha-actividad .nb-ficha-esquema {
+    display: none;
+  }
+  .adulto .nb-ajustes {
+    display: block;
+  }
+  .adulto .nb-ajustes > .nb-indice {
+    position: fixed;
+    z-index: 8;
+    top: 6.5rem;
+    bottom: 12rem;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--campo-ancho);
+    margin: 0;
+    padding: 0 var(--margen-campo);
+    overflow-y: auto;
+  }
+  .adulto .nb-ajustes > .nb-indice ol {
+    border-radius: 0;
+    background: none;
+  }
+  .adulto .nb-ajustes > .nb-indice a {
+    padding-inline: 0;
+    background: none;
+    color: #ffffff;
+  }
+  .adulto .nb-ajustes > .nb-indice li + li a {
+    border-color: var(--campo-linea);
+  }
+}
+
+/* ---------- 11. Paso de una pantalla a otra ---------- */
+::view-transition-group(nb-campo),
+::view-transition-group(nb-caratula),
+::view-transition-group(nb-figura),
+::view-transition-group(nb-nombre) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--nb-curva);
+}
+::view-transition-old(nb-campo),
+::view-transition-new(nb-campo) {
+  width: 100%;
+  height: 100%;
+}

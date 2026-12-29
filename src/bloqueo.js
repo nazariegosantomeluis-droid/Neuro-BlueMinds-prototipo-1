@@ -65,7 +65,7 @@ function renderPin(app, { configurado, personas = [], alCrear, alDesbloquear, me
   const elegir = configurado && personas.length > 1;
   const sinPersonas = configurado && personas.length === 0;
   app.innerHTML = `
-    <div class="adulto bloqueo" data-espacio-entrada="${configurado ? perfil : 'terapeuta'}">
+    <div class="adulto bloqueo nb-entrada-pin" data-espacio-entrada="${configurado ? perfil : 'terapeuta'}">
       ${marcaHTML()}
       ${tituloHTML(configurado ? 'Escribe tu PIN' : 'Crea el PIN del administrador', configurado ? 'Los registros de este dispositivo están cifrados. Se bloquean tras 5 minutos sin uso.' : `Los registros de los niños se guardan cifrados (${PIN_MINIMO} dígitos o más). Sin un PIN no se pueden leer: no hay forma de recuperarlo. Después, el administrador da de alta a cada terapeuta con su propio PIN.`)}
       <form class="panel" id="form-pin" autocomplete="off">

@@ -48,7 +48,7 @@ test('el dibujo de la ruta no depende del color: texto, marca y aria-current', (
 
 test('v6: la ruta vive en la página del niño, con el siguiente paso arriba y el aviso de que no es un orden de desarrollo', () => {
   const h = rutaVistaHTML({ codigo: 'A-07', ruta: rutaDelNino({ codigo: 'A-07' }) });
-  assert.match(h, /data-siguiente-paso><span class="nb-fila-texto"><strong>Definir sus objetivos</);
+  assert.match(h, /data-siguiente-paso>Definir sus objetivos</);
   assert.ok(h.indexOf('data-siguiente-paso') < h.indexOf('class="nb-ruta"'));
   assert.match(h, /no un orden de desarrollo/);
   assert.match(h, /Todavía no hay sesiones/);

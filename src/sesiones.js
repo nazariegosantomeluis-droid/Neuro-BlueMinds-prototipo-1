@@ -11,6 +11,7 @@ import { nombreNino, abreviar } from './ninos.js';
 import { PANTALLAS } from './catalogo.js';
 import { esc, navHTML, cabeceraHTML } from './paginas.js';
 import { utilizable } from './indicadores/nucleo.js';
+import { iconoSVG } from './ninos-pantalla.js';
 import { certificadoDeSesion, certificadoHTML, enlazarCertificados } from './certificado.js';
 import { registrosPendientes } from './registros-terapeuta.js';
 
@@ -164,6 +165,7 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
     : bloquesDeSesion(rows);
   const nEnsayos = bloquesResumidos ? bloquesResumidos.reduce((t, b) => t + b.ensayos, 0) : rows.length;
   const tipo = ETIQUETA_TIPO[tipoDeSesion(sesion.sesion_id)];
+  const nino = padron.find((n) => n.codigo === sesion.codigo_nino);
   const pausas = sesion.pausas ?? [];
   const guiadas = pausas.filter((p) => p.pausa_guiada_ms);
   const notas = [
@@ -176,6 +178,7 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
   return `
     <article class="panel sesion" data-sesion="${esc(sesion.sesion_id)}">
       <header class="sesion-cabeza">
+        ${nino ? `<span class="sesion-figura" data-color-nino="${esc(nino.color)}" aria-hidden="true">${iconoSVG(nino, 28)}</span>` : ''}
         <div>
           <h2>${esc(fechaLocal(sesion.inicio) || sesion.sesion_id)}</h2>
           <p class="meta">${esc(participanteDeSesion(sesion, padron))}, ${plural(nEnsayos, 'ensayo', 'ensayos')} en ${plural(bloques.length, 'bloque', 'bloques')}. Sesión <strong>${esc(sesion.sesion_id)}</strong></p>
@@ -236,9 +239,14 @@ export function renderSesiones(app, ctx) {
   const indice = indiceDeItems(state.items);
   // Certificado de medición (propuesta 1), con todos los ensayos de la sesión. Fuera del modo de estudio.
   const certificado = (s) => (ctx.certificados ? certificadoDeSesion(s, deSesion(s.sesion_id), { ...ctx.certificados, resumen: resumidas.get(s.sesion_id) ?? null }) : null);
+  // v7: el campo de la izquierda muestra al niño y la carátula de la sesión que se está viendo.
+  const primera = conBloques.find((s) => s.sesion_id === ctx.pedida) ?? conBloques[0] ?? null;
+  const cara = (s) => (s && ctx.caratula ? ctx.caratula(s) : null);
+  const campoHTML = (c) => (c ? `<div class="nb-campo-dentro"><div class="nb-perfil-id">${c.html}<div><p class="nb-perfil-nombre">${esc(c.nombre)}</p><p class="nb-caratula-pie">${esc(c.pie)}</p></div></div></div>` : '');
+  const c0 = cara(primera);
   app.innerHTML = `
     <div class="adulto medio">
-      ${navHTML('sesiones')}
+      ${navHTML('sesiones', { campo: campoHTML(c0), color: c0?.color ?? '', codigo: c0?.codigo ?? '' })}
       ${cabeceraHTML({ titulo: 'Sesiones' })}
       <div class="inicio-columnas">
         <div class="sesiones-lista">
@@ -266,6 +274,19 @@ export function renderSesiones(app, ctx) {
   if (ctx.certificados) enlazarCertificados(app, { certificado: (id) => certificado(todas.find((s) => s.sesion_id === id)), ensayos: (id) => paraExportar(enRegistro(id)), descargar: download });
   for (const b of app.querySelectorAll('[data-completar]')) b.onclick = () => ctx.completarRegistros?.(b.dataset.completar);
   bindRegistro(app, () => renderSesiones(app, ctx));
+  // Abrir una sesión la lleva al campo: su color, su carátula y su conteo.
+  const mirar = (id) => {
+    const campo = app.querySelector('.nb-campo-pagina');
+    const c = cara(todas.find((s) => s.sesion_id === id));
+    if (!campo || !c || campo.dataset.sesionVista === id) return;
+    campo.dataset.sesionVista = id;
+    campo.dataset.colorNino = c.color;
+    campo.dataset.viajaDe = c.codigo;
+    campo.querySelector('.nb-campo-dentro')?.remove();
+    campo.insertAdjacentHTML('beforeend', campoHTML(c));
+    ctx.girar?.(campo.querySelector('[data-gira]'));
+  };
+  for (const d of app.querySelectorAll('.sesion-todo')) d.addEventListener('toggle', () => d.open && mirar(d.closest('[data-sesion]').dataset.sesion));
   // v6: desde la página de un niño se llega a una sesión concreta (#sesiones?sesion=…), ya abierta.
   const pedida = ctx.pedida ? [...app.querySelectorAll('[data-sesion]')].find((x) => x.dataset.sesion === ctx.pedida) : null;
   if (pedida) {

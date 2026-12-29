@@ -240,12 +240,13 @@ export function renderNinos(app, { ninos, fichas = {}, estudio = null, clinico =
 export function confirmarNino(app, nino) {
   return new Promise((resolve) => {
     app.innerHTML = `
-      <div class="adulto ninos">
-        <h1>¿Es este niño?</h1>
-        <div class="panel nino-confirmar">
-          ${iconoSVG(nino, 160)}
+      <div class="adulto nb-confirmar" data-color-nino="${esc(nino.color)}">
+        <span class="nb-campo-fondo"></span>
+        ${iconoSVG(nino, 160)}
+        <div class="nino-confirmar">
+          <h1>¿Es este niño?</h1>
           <p class="nino-nombre grande">${esc(nombreNino(nino))}</p>
-          <p class="meta">Código ${esc(abreviar(nino.codigo))} · ${esc(nino.edad_meses)} meses</p>
+          <p class="meta">Código ${esc(abreviar(nino.codigo))}, ${esc(nino.edad_meses)} meses</p>
           <div class="acciones">
             <button type="button" class="primario" data-r="si">Sí, es este niño</button>
             <button type="button" data-r="no">No, volver</button>

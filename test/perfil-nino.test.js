@@ -50,7 +50,8 @@ test('la cabecera marca la sección actual y tiene dos regresos con el nombre de
   assert.match(html, /href="#panel\?nino=NB-007" data-seccion-nino="panel"/, 'Avance lleva al Panel');
   assert.match(html, /<details class="nb-mas" open>/, 'el grupo plegado se abre si la sección está dentro');
   assert.match(cabeceraNinoHTML({ codigo: 'NB-007', etiqueta: 'x', ubicacion: ubicacionEnPerfil('panel') }), /<details class="nb-mas"><summary>Más/);
-  assert.match(html, /nb-volver-lista" href="#inicio">Niños</);
+  // v7: cada pantalla lleva el regreso que le toca; las secciones siempre están arriba.
+  assert.match(cabeceraNinoHTML({ codigo: 'NB-007', etiqueta: 'x', ubicacion: ubicacionEnPerfil('perfil') }), /nb-volver-lista" href="#inicio">Niños</);
   assert.match(html, /nb-volver-nino" href="#perfil\?nino=NB-007">Gato azul NB-007</);
 });
 

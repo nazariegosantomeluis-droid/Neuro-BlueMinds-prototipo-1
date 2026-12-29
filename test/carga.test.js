@@ -88,7 +88,8 @@ test('la pantalla de carga es estática, accesible y sin scripts en línea', () 
   const html = leer('index.html');
   assert.match(html, /<div class="carga-inicial" role="status" aria-live="polite" data-carga-inicial>/);
   assert.match(html, /No es una herramienta diagnóstica\./);
-  assert.match(html, /<source srcset="assets\/marca\/logotipo-invertido\.svg" media="\(prefers-color-scheme: dark\)"/);
+  // v7: el fondo es siempre tinta, así que el logo va siempre en blanco, en claro y en oscuro.
+  assert.match(html, /data-carga-nombre src="assets\/marca\/logotipo-invertido\.svg" alt="AutiPal"/);
   assert.match(html, /<div class="estado-sin-conexion" id="estado-sin-conexion" role="status" aria-live="polite" hidden><\/div>/);
   assert.doesNotMatch(html.replace(/<script type="module" src="src\/app\.js"><\/script>/, ''), /<script/, 'sin scripts en línea (CSP)');
   const css = leer('src/styles.css');

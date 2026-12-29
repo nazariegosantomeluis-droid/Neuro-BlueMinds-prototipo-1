@@ -57,10 +57,10 @@ async def main():
             await pg.goto(BASE + 'index.html#inicio'); await pg.wait_for_timeout(900)
             m = {'ninos': await medir('1-ninos')}
             await tocar('el niño', '[data-fila-nino]'); m['nino'] = await medir('2-nino')
-            await tocar('Empezar sesión', '[data-empezar-nino]'); m['sesion'] = await medir('3-sesion')
+            await tocar('Preparar la sesión', '[data-empezar-nino]'); m['sesion'] = await medir('3-sesion')
             alto = await pg.evaluate("(() => { const b = document.querySelector('#inicio [type=submit]').getBoundingClientRect(); return { abajo: Math.round(b.bottom), ventana: innerHeight }; })()")
             if nombre == 'normal':
-                await tocar('Empezar la sesión', '#inicio [type=submit]')
+                await tocar('Empezar', '#inicio [type=submit]')
                 # R6: la confirmación de que es ese niño es una medida de seguridad de los datos y se queda.
                 await pg.screenshot(path=str(OUT / '3b-confirmar.png'))
                 await tocar('Sí, es este niño', '[data-r=si]')

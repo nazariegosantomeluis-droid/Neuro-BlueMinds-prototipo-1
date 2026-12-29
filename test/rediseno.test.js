@@ -66,7 +66,7 @@ test('centro de orientación: solo lo pendiente que existe, en orden, y sin dato
   // v6: los pasos de una sesión se leen en Ayuda, con los nombres de los botones.
   const ayuda = ayudaHTML();
   assert.equal(COMO_ES_UNA_SESION.length, 5);
-  for (const t of ['Empezar sesión', 'Para el adulto', 'Avance']) assert.ok(ayuda.includes(t), t);
+  for (const t of ['Preparar la sesión', 'Para el adulto', 'Avance']) assert.ok(ayuda.includes(t), t);
   assert.match(ayuda, /no un diagnóstico/);
 });
 

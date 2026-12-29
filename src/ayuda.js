@@ -72,7 +72,7 @@ const normal = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLower
 // v6: el recorrido completo de una sesión, con los nombres que llevan los botones.
 export const COMO_ES_UNA_SESION = Object.freeze([
   ['Elige al niño.', 'Toca su nombre en Niños. Su página dice qué sigue.'],
-  ['Toca «Empezar sesión».', 'Verás qué va a hacer y cuánto dura. Si la pantalla no está calibrada, primero te lo pide.'],
+  ['Toca «Preparar la sesión».', 'Verás qué va a hacer y cuánto dura. Si la pantalla no está calibrada, primero te lo pide.'],
   ['Dale la tableta.', 'La pantalla del niño no tiene menús. Para pausar, mantén pulsado el botón de la esquina superior derecha.'],
   ['Cierra la sesión.', 'Al terminar, toca dos veces «Para el adulto» y anota cómo participó y si hubo algo que registrar.'],
   ['Mira el avance.', 'En su página, «Avance» muestra lo que respondió. Son mediciones de la tarea, no un diagnóstico.'],

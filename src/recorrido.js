@@ -16,7 +16,7 @@ import { movimientoReducido } from './diseno/movimiento.js';
 // v6: tres pasos (eran siete). Con la lista de niños al abrir, la pantalla se explica sola y la evidencia
 // sobre recorridos largos es mala; se conserva corto porque la decisión R-09 pidió que saliera solo.
 export const PASOS_INICIO = Object.freeze([
-  { selector: '[data-lista-ninos], [data-sin-ninos-inicio]', titulo: 'Empieza por un niño', texto: 'Cada niño tiene su página, con el botón «Empezar sesión», sus objetivos y su avance. Se abre tocando su nombre.' },
+  { selector: '[data-lista-ninos] strong, [data-sin-ninos-inicio] [data-primeros-nino], [data-sin-ninos-inicio]:not(:has([data-primeros-nino])) strong', titulo: 'Empieza por un niño', texto: 'Cada niño tiene su página, con el botón «Preparar la sesión», sus objetivos y su avance. Se abre tocando su nombre.' },
   { selector: '.nav', titulo: 'Tres lugares', texto: 'Niños es el principio de todo. Sesiones guarda lo que ya se hizo. Actividades muestra cada tarea antes de usarla.' },
   { selector: '[data-ayuda-enlace]', titulo: 'Si algo no se entiende', texto: 'Ayuda explica cómo es una sesión y qué significa cada abreviatura. Desde ahí se puede repetir este recorrido.' },
 ]);

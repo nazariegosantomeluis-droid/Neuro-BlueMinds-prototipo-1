@@ -2592,14 +2592,6 @@ dialog.nb-asistente-lateral::backdrop {
   min-height: 44px;
 }
 
-/* Fase 2 (lote 2.1, P-01): el isotipo de la pantalla de carga pasa a la esquina de la cabecera. Solo el
-   isotipo se mueve; el resto de la página aparece con el fundido normal. Reducir movimiento lo apaga
-   (reglas de arriba) y movimiento.js ni siquiera lo inicia. */
-::view-transition-group(autipal-isotipo) {
-  animation-duration: 450ms;
-  animation-timing-function: var(--nb-curva);
-}
-
 /* Fase 2 (lote 2.1, P-02/P-26): un color propio por sección. Solo en iconos, en la marca de la pestaña
    actual y en la barra del título de la página: nunca en el texto (contraste ≥ 3:1 de icono contra el
    fondo, claro y oscuro, comprobado en docs/design/redesign/colores-seccion.md). El nombre de la sección

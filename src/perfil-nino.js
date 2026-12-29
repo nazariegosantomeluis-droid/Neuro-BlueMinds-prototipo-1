@@ -70,51 +70,70 @@ export function ubicacionEnPerfil(ruta, vista = null) {
   return pestana ? { pestana: pestana.id, seccion } : null;
 }
 
-// Cabecera común de todas las pantallas de un niño: quién es, «Empezar sesión» y la lista de secciones con
-// la actual marcada. En horizontal queda a la izquierda, siempre a la vista; en vertical, la lista se ve en
-// su página y las demás pantallas solo llevan el enlace de regreso con su nombre. valores: { id de la
-// sección: texto corto } (conteos ya calculados). empezar: null si no se puede iniciar; motivo dice por qué.
-export function cabeceraNinoHTML({ codigo, etiqueta, iconoHTML = '', meta = '', valores = {}, empezar = `#inicio?ir=nueva-sesion&nino=${c(codigo)}`, motivo = '', instrumento = '', ubicacion, estudio = false }) {
-  const grupos = pestanasDisponibles({ estudio });
-  const activa = ubicacion?.seccion ?? null;
+// La lista de secciones de un niño, con la actual marcada. valores: { id de la sección: texto corto } (conteos
+// ya calculados). En su página va en la hoja; en cada sección, dentro del campo de color.
+export function seccionesNinoHTML({ codigo, etiqueta, valores = {}, activa = null, estudio = false }) {
   const fila = (s) => `<li><a class="nb-fila" href="${esc(s.href(codigo))}" data-seccion-nino="${s.id}"${s.id === activa ? ' aria-current="page"' : ''}><span class="nb-fila-texto"><strong>${esc(s.nombre)}</strong>${s.linea ? `<span>${esc(s.linea)}</span>` : ''}</span>${valores[s.id] ? `<span class="nb-fila-valor">${esc(valores[s.id])}</span>` : ''}</a></li>`;
   const grupo = (g) => {
     const filas = `<ul class="nb-filas" data-grupo-nino="${g.id}">${g.secciones.map(fila).join('')}</ul>`;
-    return g.id === 'mas' ? `<details class="nb-mas"${g.secciones.some((s) => s.id === activa) ? ' open' : ''}><summary>${esc(g.nombre)}</summary>${filas}</details>` : `<h2 class="${g.id === 'trabajo' ? 'visualmente-oculto' : 'nb-rotulo'}">${esc(g.nombre)}</h2>${filas}`;
+    return g.id === 'mas' ? `<details class="nb-mas"${g.secciones.some((s) => s.id === activa) ? ' open' : ''}><summary>${esc(g.nombre)}</summary>${filas}</details>` : `<div class="nb-grupo-secciones"><h2 class="nb-rotulo">${esc(g.nombre)}</h2>${filas}</div>`;
   };
-  return `<header class="nb-perfil-nino" data-perfil-nino="${esc(codigo)}" data-en-seccion="${esc(activa ?? '')}">
-    <a class="nb-volver nb-volver-lista" href="#inicio">Niños</a>
-    <a class="nb-volver nb-volver-nino" href="#perfil?nino=${c(codigo)}">${esc(etiqueta)}</a>
-    <div class="nb-perfil-id">${iconoHTML}<div><p class="nb-perfil-nombre">${esc(etiqueta)}</p>${meta || estudio ? `<p class="meta">${esc([meta, estudio ? 'modo de estudio' : ''].filter(Boolean).join(', '))}</p>` : ''}</div></div>
-    <div class="nb-perfil-empezar">${empezar ? `<a class="boton primario" href="${esc(empezar)}" data-empezar-nino>Empezar sesión</a>` : `<p class="nb-falta" data-sin-empezar>${esc(motivo || 'Ahora no se puede empezar una sesión.')}</p>`}${instrumento}</div>
-    <nav class="nb-secciones-nino" aria-label="Página de ${esc(etiqueta)}">${grupos.map(grupo).join('')}</nav>
+  return `<nav class="nb-secciones-nino" aria-label="Página de ${esc(etiqueta)}">${pestanasDisponibles({ estudio }).map(grupo).join('')}</nav>`;
+}
+
+// «Preparar la sesión», o por qué ahora no se puede. empezar: null si no se puede iniciar.
+export const enlaceEmpezar = (codigo) => `#inicio?ir=nueva-sesion&nino=${c(codigo)}`;
+export function empezarHTML({ codigo, empezar = enlaceEmpezar(codigo), motivo = '', instrumento = '' }) {
+  return `<div class="nb-perfil-empezar">${empezar ? `<a class="boton primario" href="${esc(empezar)}" data-empezar-nino>Preparar la sesión</a>` : `<p class="nb-falta" data-sin-empezar>${esc(motivo || 'Ahora no se puede empezar una sesión.')}</p>`}${instrumento}</div>`;
+}
+
+// Campo del niño (v7): su color, su figura dentro de la carátula de la última sesión y su nombre. Es la
+// cabecera común de todas sus pantallas. En su página ocupa casi media tableta y solo dice quién es; en cada
+// sección se estrecha y lleva además «Preparar la sesión» y la lista de secciones. Lo que se lee va en la
+// hoja clara de al lado. caratulaHTML e iconoHTML ya vienen escapados. pie: el conteo de esa sesión.
+export function cabeceraNinoHTML({ codigo, etiqueta, color = '', iconoHTML = '', caratulaHTML = '', pie = '', meta = '', valores = {}, empezar, motivo = '', instrumento = '', ubicacion, estudio = false }) {
+  const activa = ubicacion?.seccion ?? null;
+  const enSuPagina = activa === 'ruta';
+  return `<header class="nb-perfil-nino nb-campo" data-perfil-nino="${esc(codigo)}" data-color-nino="${esc(color)}" data-viaja-de="${esc(codigo)}" data-en-seccion="${esc(activa ?? '')}">
+    <span class="nb-campo-fondo" data-viaja="campo"></span>
+    <div class="nb-campo-dentro">
+    ${enSuPagina ? '<a class="nb-volver nb-volver-lista" href="#inicio">Niños</a>' : `<a class="nb-volver nb-volver-nino" href="#perfil?nino=${c(codigo)}">${esc(etiqueta)}</a>`}
+    <div class="nb-perfil-id">${caratulaHTML || iconoHTML}<div><p class="nb-perfil-nombre" data-viaja="nombre">${esc(etiqueta)}</p>${meta || estudio ? `<p class="meta">${esc([meta, estudio ? 'modo de estudio' : ''].filter(Boolean).join(', '))}</p>` : ''}${enSuPagina && pie ? `<p class="nb-caratula-pie" role="status" data-caratula-pie>${esc(pie)}</p>` : ''}</div></div>
+    ${enSuPagina ? '' : `${empezarHTML({ codigo, empezar, motivo, instrumento })}${seccionesNinoHTML({ codigo, etiqueta, valores, activa, estudio })}`}
+    </div>
   </header>`;
 }
 
-// ---------- Vista «Resumen» ----------
-// datos: { ruta, sesiones, registrosPendientes, objetivosActivos, recientes, estudio }
-export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes = 0, objetivosActivos = null, recientes = [], estudio = false }) {
+// ---------- Vista «Resumen»: la página del niño ----------
+// Una sola pregunta grande, su botón, los aciertos por sesión y a dónde ir. serie: el HTML de serieHTML()
+// (vacío en el modo de estudio, donde no se muestran resultados). titulo: qué se puede hacer ahora.
+// datos: { ruta, sesiones, registrosPendientes, recientes, estudio, titulo, serie, ultimaId, empezar, secciones }
+export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes = 0, recientes = [], estudio = false, titulo = 'Resumen', serie = '', ultimaId = null, ultimoNumero = null, empezar = '', secciones = '' }) {
   const cuenta = (n, una, varias) => `${n} ${n === 1 ? una : varias}`;
-  const conteos = [
-    cuenta(sesiones, 'sesión guardada', 'sesiones guardadas'),
-    registrosPendientes ? cuenta(registrosPendientes, 'con registros por completar', 'con registros por completar') : '',
-    objetivosActivos === null ? '' : cuenta(objetivosActivos, 'objetivo activo', 'objetivos activos'),
-  ].filter(Boolean);
-  return `<section class="nb-seccion" aria-labelledby="perfil-ruta" data-vista-ruta>
-      <header><h2 id="perfil-ruta">Qué sigue</h2></header>
-      <ul class="nb-filas"><li><a class="nb-fila nb-fila-principal" href="${esc(ruta.siguiente.href)}" data-siguiente-paso><span class="nb-fila-texto"><strong>${esc(ruta.siguiente.texto)}</strong></span></a></li></ul>
+  // El siguiente paso solo se dice aparte cuando no es hacer la sesión, que ya es el botón.
+  const otroPaso = ruta.siguiente.href.includes('ir=nueva-sesion') ? '' : `<span>Lo siguiente en su trabajo: <a class="nb-enlace" href="${esc(ruta.siguiente.href)}" data-siguiente-paso>${esc(ruta.siguiente.texto)}</a></span>`;
+  const filaReciente = (r) => `<li><a class="nb-fila" href="#sesiones?sesion=${encodeURIComponent(r.id)}"><span class="nb-fila-texto"><strong>${esc(r.fecha)}</strong><span>${cuenta(r.ensayos, 'ensayo', 'ensayos')}</span></span>${r.pendiente ? '<span class="nb-fila-valor nb-falta">Faltan registros</span>' : ''}</a></li>`;
+  return `<h1>${esc(titulo)}</h1>
+    ${empezar}
+    ${registrosPendientes || otroPaso ? `<p class="nb-sigue" data-vista-ruta>${registrosPendientes ? `<a class="nb-enlace nb-falta" href="#sesiones">${registrosPendientes === 1 ? 'Una sesión tiene' : `${registrosPendientes} sesiones tienen`} registros por completar</a>` : ''}${otroPaso}</p>` : ''}
+    ${
+      serie
+        ? `<section class="nb-seccion nb-seccion-serie" aria-labelledby="perfil-serie">
+      <header><h2 id="perfil-serie">Aciertos por sesión</h2>${ultimaId ? `<a class="nb-enlace" href="#sesiones?sesion=${encodeURIComponent(ultimaId)}" data-abrir-sesion>Abrir la sesión ${ultimoNumero}</a>` : ''}</header>
+      ${serie}
+      <p class="meta">Todas las actividades juntas, con su margen de error. Para comparar una sola, entra a <a href="#panel?nino=${c(codigo)}">Avance</a>. Es un conteo, no una calificación del niño.</p>
+    </section>`
+        : `<section class="nb-seccion" aria-labelledby="perfil-cifras">
+      <header><h2 id="perfil-cifras">Últimas sesiones</h2></header>
+      ${recientes.length ? `<ul class="nb-filas">${recientes.map(filaReciente).join('')}</ul>` : '<p class="nb-vacio">Todavía no hay sesiones. Aquí verás un punto por cada una.</p>'}
+      ${sesiones ? `<p class="meta">${cuenta(sesiones, 'sesión guardada', 'sesiones guardadas')}. ${estudio ? 'El Protocolo fija las sesiones y aquí no se muestran resultados.' : 'Son conteos, no calificaciones del niño.'}</p>` : ''}
+    </section>`
+    }
+    ${secciones}
+    <details class="nb-pasos-trabajo"><summary>Ver los pasos del trabajo</summary>
       <div class="nb-ruta-grande">${rutaHTML(ruta)}</div>
       <p class="meta">${estudio ? 'El Protocolo fija las sesiones.' : 'Los pasos son de tu trabajo con este niño, no un orden de desarrollo. Puedes saltarlos.'}</p>
-    </section>
-    <section class="nb-seccion" aria-labelledby="perfil-cifras">
-      <header><h2 id="perfil-cifras">Últimas sesiones</h2></header>
-      ${
-        recientes.length
-          ? `<ul class="nb-filas">${recientes.map((r) => `<li><a class="nb-fila" href="#sesiones?sesion=${encodeURIComponent(r.id)}"><span class="nb-fila-texto"><strong>${esc(r.fecha)}</strong><span>${cuenta(r.ensayos, 'ensayo', 'ensayos')}</span></span>${r.pendiente ? '<span class="nb-fila-valor nb-falta">Faltan registros</span>' : ''}</a></li>`).join('')}</ul>`
-          : '<p class="nb-vacio">Todavía no hay sesiones. Toca «Empezar sesión» para hacer la primera.</p>'
-      }
-      <p class="meta">${esc(conteos.join(', '))}. Son conteos, no calificaciones del niño.</p>
-    </section>`;
+    </details>`;
 }
 
 // ---------- Vista «Consentimiento» ----------

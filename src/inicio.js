@@ -300,14 +300,15 @@ export function renderInicio(app, ctx, msg = '') {
   alEntrarVista(vista, { directo: Boolean(directo) }); // Fase 1 (lote 1.3): la guía vuelve al primer paso al entrar a «Nueva sesión»
   app.innerHTML = `
     <div class="adulto medio" data-vista-inicio="${vista}">
-      ${navHTML(enSesion ? 'nueva-sesion' : 'inicio')}
+      ${navHTML(enSesion ? 'nueva-sesion' : 'inicio', directo ? { color: directo.color, codigo: directo.codigo } : {})}
       ${msg ? `<p class="mensaje aviso-inicio" role="alert" tabindex="-1" data-aviso-inicio>${esc(msg)}</p>` : ''}
-      ${enSesion ? `<header class="nb-cabecera nb-cabecera-pagina nb-cabecera-sesion">${directo ? `<a class="nb-volver" href="#perfil?nino=${encodeURIComponent(directo.codigo)}">${esc(nombreNino(directo))}</a>` : '<a class="nb-volver" href="#inicio">Niños</a>'}<h1 id="nueva-sesion-titulo">${directo ? `Sesión con ${esc(nombreNino(directo))}` : 'Nueva sesión'}</h1></header>` : ctx.centroHTML ? ctx.centroHTML() : tituloHTML('Preparar el bloque', 'Elige la actividad y sus ajustes.')}
+      ${enSesion ? `<header class="nb-cabecera nb-cabecera-pagina nb-cabecera-sesion">${directo ? `<a class="nb-volver" href="#perfil?nino=${encodeURIComponent(directo.codigo)}">${esc(nombreNino(directo))}</a>` : '<a class="nb-volver" href="#inicio">Niños</a>'}<h1 id="nueva-sesion-titulo">${directo ? `Sesión ${ctx.numeroDeSesion?.(directo.codigo) ?? ''}<span class="visualmente-oculto"> con ${esc(nombreNino(directo))}</span>` : 'Nueva sesión'}</h1></header>` : ctx.centroHTML ? ctx.centroHTML() : tituloHTML('Preparar el bloque', 'Elige la actividad y sus ajustes.')}
       <section class="nb-seccion nueva-sesion" data-ir="nueva-sesion" aria-labelledby="nueva-sesion-titulo"${enSesion ? '' : ' hidden'}>
       ${enSesion ? '' : '<header><h2 id="nueva-sesion-titulo">Nueva sesión</h2></header>'}
       ${directo ? '' : avisoImagenesHTML()}
       <div class="inicio-columnas${lista ? '' : ' una-columna'}">
       <form class="panel" id="inicio" novalidate>
+        ${directo ? (ctx.caratulaVacia?.(directo) ?? '') : ''}
         ${enSesion ? barraGuiaHTML() : ''}
         <div class="grupo paso" role="group" aria-labelledby="grupo-actividad" data-guia="actividad">
           ${paso(1, 'grupo-actividad', 'Actividad')}
@@ -446,7 +447,7 @@ export function renderInicio(app, ctx, msg = '') {
     planNino.hidden = !nino;
     planNino.innerHTML = nino ? planNinoHTML({ nino, config: state.sesion, fichas: state.fichas, historial: ctx.historialFase2(nino.codigo), temas: state.temas, tema: state.form?.tema }) : '';
     const boton = form.querySelector('[type=submit]');
-    boton.textContent = nino ? 'Empezar la sesión' : 'Empezar';
+    boton.textContent = nino && !directo ? 'Empezar la sesión' : 'Empezar'; // en su pantalla, el botón es el centro de la carátula
     form.querySelector('.barra-resumen strong').textContent = nino ? 'Sesión completa con el niño' : `${ficha.id} · ${ficha.nombre}`;
     form.querySelector('#resumen-ajustes').textContent = nino ? '' : resumenAjustes(ficha, elegida(), form.modalidad.value, ensayosOk(form.ensayos) ? form.ensayos.value : '');
   };

@@ -14,6 +14,7 @@ test('renderResumen de un bloque de demostración no lanza errores y muestra los
     const muestraIndicadores = (modo, config) => { visto = { modo }; return !modo; };
     const app = { innerHTML: '', querySelectorAll: () => [], querySelector: () => ({ addEventListener() {}, insertAdjacentHTML() {} }) };
     const esc = (t) => String(t), marcaHTML = () => '', tituloHTML = () => '', chipHTML = () => '', registroHTML = () => '';
+    const campoDeCierre = () => '';
     const NIVELES_APOYO = ['ninguno']; const editSesion = () => {}; const bindRegistro = () => {}; const renderInicio = () => {};
     const twoTaps = () => {}; const empezarBloque = () => {}; const cerrarSesion = () => {}; const runBlock = () => {};
     const cambiosDelBloque = () => []; const anularDesdeResumen = () => ''; // decisión P11
