@@ -826,7 +826,8 @@ body:has(.adulto) {
   gap: 0 2.5rem;
 }
 .adulto #contenido > .nb-secciones-nino .nb-mas > summary,
-.adulto .nb-pasos-trabajo > summary {
+.adulto .nb-pasos-trabajo > summary,
+.adulto .nb-leyenda > summary {
   padding-inline: 0;
 }
 .adulto #contenido > .nb-perfil-empezar {
@@ -841,6 +842,10 @@ body:has(.adulto) {
   padding-inline: 2.5rem;
   border-radius: 99rem;
   font-size: calc(1.4375rem * var(--escala));
+}
+.adulto .nb-leyenda p {
+  max-width: 40rem;
+  margin: 0;
 }
 .adulto .nb-sigue {
   display: flex;

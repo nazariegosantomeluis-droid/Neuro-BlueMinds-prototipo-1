@@ -2,13 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { caratulaHTML, conteoDe, enlazarSerie, marcasDe, MAXIMO_SERIE, RADIO, serieHTML, textoConteo, TOPE_MS, trazosDe } from '../src/caratula.js';
+import { caratulaHTML, COMO_LEER_CARATULA, conteoDe, enlazarSerie, marcasDe, MAXIMO_SERIE, RADIO, serieHTML, textoConteo, TOPE_MS, trazosDe } from '../src/caratula.js';
 import { COLORES } from '../src/ninos.js';
 import { wilson } from '../src/indicadores/estadistica.js';
 import { viajeros } from '../src/diseno/movimiento.js';
 import { navHTML } from '../src/paginas.js';
 import { centroHTML } from '../src/inicio-centro.js';
 import { catalogoEducativoHTML, elegirActividad } from '../src/catalogo-educativo.js';
+import { ayudaHTML } from '../src/ayuda.js';
+import { rutaVistaHTML } from '../src/perfil-nino.js';
+import { rutaDelNino } from '../src/ruta-nino.js';
 import { familiaHTML } from '../src/familia-pantalla.js';
 
 const leer = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -183,4 +186,12 @@ test('la sesión con un niño: «Empezar» es el centro de la carátula y la com
   assert.match(js, /\$\{directo \? \(ctx\.caratulaVacia\?\.\(directo\) \?\? ''\) : ''\}/);
   assert.match(js, /<button type="submit" class="primario" \$\{lista && !bloqueoNino \? '' : 'disabled'\}/);
   assert.match(css, /button:disabled \{[^}]*border: 3px dashed/, 'apagado también se distingue por la forma');
+});
+
+test('la carátula se explica donde se ve y en Ayuda, y dice que no es una calificación', () => {
+  for (const t of ['acertó', 'otra respuesta', 'no respondió', 'No es una calificación']) assert.ok(COMO_LEER_CARATULA.includes(t), t);
+  assert.ok(ayudaHTML().includes(COMO_LEER_CARATULA));
+  const ruta = rutaDelNino({ codigo: 'A' });
+  assert.ok(rutaVistaHTML({ codigo: 'A', ruta, serie: '<div></div>', sesiones: 1 }).includes(COMO_LEER_CARATULA));
+  assert.doesNotMatch(rutaVistaHTML({ codigo: 'A', ruta, sesiones: 1, estudio: true }), /Aciertos por sesión|acertó/, 'en el estudio no se habla de aciertos');
 });

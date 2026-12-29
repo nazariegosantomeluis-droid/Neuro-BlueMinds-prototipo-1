@@ -9,6 +9,7 @@
 // En el modo de estudio el motor está apagado: quedan Resumen, Avance (el Panel) y Consentimiento.
 import { esc } from './html.js';
 import { rutaHTML } from './inicio-centro.js';
+import { COMO_LEER_CARATULA } from './caratula.js';
 
 const c = (codigo) => encodeURIComponent(codigo);
 const apr = (vista) => (codigo) => `#aprendizaje?nino=${c(codigo)}&vista=${vista}`;
@@ -122,6 +123,7 @@ export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes 
       <header><h2 id="perfil-serie">Aciertos por sesión</h2>${ultimaId ? `<a class="nb-enlace" href="#sesiones?sesion=${encodeURIComponent(ultimaId)}" data-abrir-sesion>Abrir la sesión ${ultimoNumero}</a>` : ''}</header>
       ${serie}
       <p class="meta">Todas las actividades juntas, con su margen de error. Para comparar una sola, entra a <a href="#panel?nino=${c(codigo)}">Avance</a>. Es un conteo, no una calificación del niño.</p>
+      <details class="nb-leyenda"><summary>Cómo leer la carátula</summary><p>${esc(COMO_LEER_CARATULA)}</p></details>
     </section>`
         : `<section class="nb-seccion" aria-labelledby="perfil-cifras">
       <header><h2 id="perfil-cifras">Últimas sesiones</h2></header>

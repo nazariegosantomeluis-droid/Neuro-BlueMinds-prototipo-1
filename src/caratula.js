@@ -31,6 +31,8 @@ export function conteoDe(ensayos = []) {
   const m = marcasDe(ensayos);
   return { aciertos: m.filter((x) => x.tipo === 'acierto').length, respuestas: m.filter((x) => x.tipo !== 'sin').length, ensayos: m.length };
 }
+// Cómo se lee, en una frase (página del niño y Ayuda).
+export const COMO_LEER_CARATULA = `Cada marca es un ensayo, en el orden en que pasó. El largo es el tiempo que tardó en responder, hasta ${TOPE_MS / 1000} segundos. Blanca y entera: acertó. Ámbar y partida: dio otra respuesta. Muy corta: no respondió. El hueco separa una actividad de otra. No es una calificación.`;
 export const textoConteo = ({ aciertos, respuestas }) => `${aciertos} ${aciertos === 1 ? 'acierto' : 'aciertos'} en ${respuestas} ${respuestas === 1 ? 'respuesta' : 'respuestas'}`;
 
 // Los trazos del dibujo. Entre una actividad y la siguiente queda un hueco. neutra: sin resultados.

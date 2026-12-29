@@ -86,6 +86,10 @@ Sustituye al marco, la cabecera sobre tinta y la carátula de cifras de la v5.
 | Bienvenida | `.nb-bienvenida` | Sin niños: qué se verá ahí y un solo botón |
 | Tamaño del texto | `--escala` | Todo `font-size` de `lista.css` se multiplica por ella |
 
+## Campo y carátula (v7)
+
+`src/diseno/caratula.css` y `src/caratula.js`. Tokens: `--campo`, `--campo-vivo`, `--campo-tinta`, `--campo-otra`, `--campo-ancho` y `--hoja`. `[data-color-nino]` pone los del niño; dentro de `.nb-campo` los tokens de texto y acento pasan a blanco. `[data-viaja]` marca lo que pasa de una pantalla a la otra. Detalle en `docs/design/redesign/v7-caratula.md`.
+
 ## Reglas
 
 - Ningún estado se comunica solo con color. Todo objetivo táctil mide 44 px o más.

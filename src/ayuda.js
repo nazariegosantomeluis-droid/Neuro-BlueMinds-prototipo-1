@@ -2,6 +2,7 @@
 // abreviaturas»). Cada término dice qué es en lenguaje claro y, cuando aplica, qué NO es. Se puede
 // buscar escribiendo; desde aquí se repite el recorrido guiado del Inicio.
 import { esc } from './html.js';
+import { COMO_LEER_CARATULA } from './caratula.js';
 import { NOMBRES } from './indicadores/parametros.js';
 import { ANTICIPATORIA_MS } from './engine/quality.js';
 
@@ -11,6 +12,7 @@ export const GLOSARIO = Object.freeze([
     'Sesión y actividades',
     [
       ['ACT-01 … ACT-20', 'Actividad', 'Identificador de cada actividad de la tableta. Su ficha describe la tarea, los ítems, las bandas y cómo se registra.'],
+      ['Carátula', '', COMO_LEER_CARATULA],
       ['Ensayo', '', 'Una presentación de un estímulo y la respuesta del niño, o su ausencia.'],
       ['Bloque', '', 'Grupo de ensayos de una misma actividad y banda, uno tras otro.'],
       ['B1, B2, B3', 'Bandas', 'Nivel de dificultad del material dentro de una actividad; B1 es el más sencillo. Es una propiedad de los ítems, no un nivel del niño.'],
