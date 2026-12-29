@@ -38,7 +38,7 @@ CERRAR = "document.querySelectorAll('dialog[open]').forEach((d) => d.close())"
 MOVIMIENTO = """() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity || (a.effect?.getTiming().duration || 0) > 450).length"""
 
 # v6: botones que se ven vacíos (sin texto y con su dibujo oculto). axe no los detecta si llevan aria-label.
-MUDOS = """() => [...document.querySelectorAll('button, a.boton, [role=button]')].filter((b) => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden' && !b.innerText.trim()
+MUDOS = """() => [...document.querySelectorAll('button, a.boton, [role=button]')].filter((b) => b.checkVisibility({ visibilityProperty: true }) && !b.innerText.trim()
   && ![...b.querySelectorAll('svg, img')].some((x) => x.getBoundingClientRect().width > 4)).map((b) => b.getAttribute('aria-label') || b.className).slice(0, 6)"""
 
 

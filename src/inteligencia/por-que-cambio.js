@@ -58,7 +58,7 @@ export function porQueCambio(obs = [], { contextos = new Map() } = {}) {
     f.push({ id: 'tiempo', tipo: 'medido', texto: `Respondió más despacio: mediana de ${Math.round(ultima.rtMediana)} ms (antes, ${Math.round(rtAntes)} ms).`, revisar: 'La velocidad no decide nada en AutiPal; solo acompaña a lo demás.' });
   const modAntes = comun(previas.flatMap((o) => o.modalidades ?? []));
   if ((ultima.modalidades ?? []).length && modAntes && !ultima.modalidades.includes(modAntes))
-    f.push({ id: 'modalidad', tipo: 'observacion', texto: `Cambió la modalidad: antes ${modAntes}, en esta sesión ${ultima.modalidades.join(', ')}.`, revisar: 'Comparar cada modalidad por separado en el panel.' });
+    f.push({ id: 'modalidad', tipo: 'observacion', texto: `Cambió la modalidad: antes ${modAntes}, en esta sesión ${ultima.modalidades.join(', ')}.`, revisar: 'Comparar cada modalidad por separado en «Avance».' });
   // Contexto registrado por el terapeuta al cerrar (observación con fuente, no medición).
   const cx = contextos.get(ultima.sesion_id);
   if (cx) {

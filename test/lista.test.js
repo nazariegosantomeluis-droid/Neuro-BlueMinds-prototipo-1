@@ -137,6 +137,7 @@ test('la pantalla de la sesión directa conserva la compuerta: el botón sigue a
   const js = leer('src/inicio.js');
   assert.match(js, /data-pantalla-nino-bloqueada/);
   assert.match(js, /Calibrar la pantalla/);
+  assert.match(leer('src/sesion-guiada.js'), /\[data-pantalla-nino-bloqueada\]'\)\) form\.prepend\(barra\);/, 'bloqueada, el aviso va primero');
   // Solo se ocultan grupos que no aplican; «Empezar» y la compuerta están en el grupo «empezar».
   assert.match(leer('src/sesion-guiada.js'), /\['nino', 'empezar'\]\.includes\(g\.dataset\.guia\)/);
 });

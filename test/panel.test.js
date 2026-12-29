@@ -306,7 +306,7 @@ test('el panel nunca usa las señales de alerta temprana (INV-9)', () => {
 });
 
 test('el panel se abre desde «Niños inscritos» y funciona con los datos del dispositivo', () => {
-  assert.match(leer('src/ninos-pantalla.js'), /href="#panel\?nino=\$\{encodeURIComponent\(n\.codigo\)\}">Panel<\/a>/);
+  assert.match(leer('src/ninos-pantalla.js'), /href="#panel\?nino=\$\{encodeURIComponent\(n\.codigo\)\}">Avance<\/a>/);
   const app = leer('src/app.js');
   assert.match(app, /else if \(ruta === 'panel'\) renderPanel\(/);
   assert.match(app, /state\.plantillas = await \(await fetch\('src\/panel\/plantillas\.json'\)\)\.json\(\);/);

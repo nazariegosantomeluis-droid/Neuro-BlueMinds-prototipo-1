@@ -83,6 +83,9 @@ export function enlazarGuia(form, { conNino = () => false, validar = () => true,
     form.classList.add('directo');
     raiz.dataset.guiaPaso = 'directo';
     for (const g of grupos) g.hidden = !['nino', 'empezar'].includes(g.dataset.guia) || g.hasAttribute('data-guia-resumen');
+    // Bloqueada: el aviso y su botón van primero, también para el teclado y el lector de pantalla.
+    const barra = form.querySelector('.barra-empezar');
+    if (barra?.querySelector('[data-pantalla-nino-bloqueada]')) form.prepend(barra);
     return { mostrar: () => {}, paso: () => 'directo' };
   }
   if (!estado.guiado) return null;

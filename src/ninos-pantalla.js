@@ -85,7 +85,7 @@ export function filaHTML(n, fichas, estudio = null) {
       <td data-etiqueta="Video">${n.video ? 'Autorizado' : 'No'}</td>
       <td data-etiqueta="Consentimiento"><span class="nb-tono" data-tono="${TONO_CONSENTIMIENTO[n.consentimiento] ?? 'neutro'}">${esc(ETIQUETA_CONSENTIMIENTO[n.consentimiento] ?? n.consentimiento)}</span>${cambios ? `<details class="nino-consentimiento"><summary>Cambiar</summary><div class="acciones">${cambios}</div></details>` : ''}</td>
       <td class="nino-fase" data-etiqueta="Fase">${faseHTML(n, fichas, estudio)}</td>
-      <td data-etiqueta="Ir a"><div class="acciones"><a class="boton primario" href="#perfil?nino=${c}" data-abrir-perfil>Abrir el perfil</a><a class="boton" href="#panel?nino=${encodeURIComponent(n.codigo)}">Panel</a></div></td>
+      <td data-etiqueta="Ir a"><div class="acciones"><a class="boton primario" href="#perfil?nino=${c}" data-abrir-perfil>Abrir el perfil</a><a class="boton" href="#panel?nino=${encodeURIComponent(n.codigo)}">Avance</a></div></td>
     </tr>`;
 }
 
@@ -111,7 +111,7 @@ export const AVISO_ESTUDIO = (numero) =>
 // Fase 1 (lote 1.1, TAB-01): la sección explica en tres líneas cómo funciona.
 export const COMO_FUNCIONA = Object.freeze([
   'Cada fila es un niño, con su ícono y un código seudónimo; la tableta no guarda su nombre.',
-  '«Ir a» abre su perfil: el plan de aprendizaje, el mapa de habilidades, el panel y los modelos.',
+  '«Ir a» abre su página: los objetivos, el avance, el mapa de habilidades y los modelos.',
   'Inscribir niños reales requiere el modo clínico o una configuración firmada del estudio; para probar, usa un niño ficticio.',
 ]);
 

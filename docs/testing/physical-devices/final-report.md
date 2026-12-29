@@ -622,3 +622,47 @@ axe no evalúa el texto que va sobre un fondo con degradado, como los cantos gra
 **No cambió:** criterios de medición, umbrales, algoritmos, parámetros del motor, dimensiones de los estímulos, cifrado, auditoría, consentimiento, modo de estudio, compuertas DISP-07 y DISP-08 y el bloqueo de ACT-18 a ACT-20. Gasto de API: 0 USD.
 
 **Pendiente en la tableta:** P-37 completo, en especial medir con regla la barra de 1 cm del marco y los estímulos. **Pendiente con personas:** el rediseño no se ha probado con terapeutas ni familias; no hay evidencia todavía de que se use mejor que el anterior.
+
+## 27. Rediseño v6: «La lista» (29 de diciembre de 2026)
+
+Rama `mejoras-v6`, desde `revision-especialistas` (`da9517d`). **Todo lo de esta sección se comprobó solo en emulación (Chromium); nada es una prueba física ni una prueba con terapeutas.**
+
+| Qué | Dónde |
+| --- | --- |
+| Al abrir, la lista de niños; barra con tres destinos | `src/inicio-centro.js`, `src/paginas.js` |
+| Página del niño con «Empezar sesión» y una sola lista de secciones | `src/perfil-nino.js` |
+| Sesión en una pantalla cuando el niño ya está elegido | `src/sesion-guiada.js`, `src/inicio.js` |
+| Sesiones, Actividades, Modelos y Ajustes en filas, con menos texto | `src/sesiones.js`, `src/catalogo-educativo.js`, `src/modelos/modelos-pantalla.js`, `src/personas-pantalla.js` |
+| Bienvenida, recorrido de tres pasos y «Cómo es una sesión» en Ayuda | `src/recorrido.js`, `src/ayuda.js` |
+| Diseño, decisiones e investigación | `docs/design/redesign/v6-lista.md`, V6-01 a V6-08, `docs/research/facil-para-terapeutas.md` |
+
+### Resultados
+
+| Comprobación | Resultado |
+| --- | --- |
+| 42 pantallas y estados × 3 tamaños × claro y oscuro (252) | 0 violaciones de axe (WCAG 2.0, 2.1 y 2.2, A y AA), 0 desbordes, 0 errores de consola, 0 zonas de toque menores de 44 px, 0 botones vacíos |
+| Contraste alto y texto muy grande, en el camino a la sesión (tableta calibrada) | 0 violaciones, 0 desbordes; el botón queda a la vista sin desplazarse |
+| De la lista a la pantalla del niño (`toques_v6.py`, tableta calibrada) | 4 toques: el niño, «Empezar sesión», «Empezar la sesión» y «Sí, es este niño». La voz del sistema fue simulada, porque el Chrome sin pantalla no trae ninguna |
+| Espacio de la familia, 3 tamaños | 0 violaciones, 0 desbordes |
+| Sin conexión | 526 de 526 archivos en caché, 8 de 8 pantallas, 0 errores |
+| Primera carga, 4G lento y CPU ×4 (tres corridas de cada versión) | v5: 20,3 a 20,4 s; v6: 20,3 s |
+| Abrir «Avance», mismo perfil lento (tres corridas) | v5: 419 a 522 ms; v6: 469 a 507 ms |
+
+**Pantalla del niño:** un bloque corto de ACT-01, ACT-02 y ACT-07, a 58 px por cm, da los mismos tamaños, colores, márgenes y tiempos de transición que antes de la v5.
+
+### Fallos encontrados durante el rediseño y corregidos
+
+| Hallazgo | Corrección |
+| --- | --- |
+| «Tamaño del texto» de Ajustes no agrandaba la hoja nueva | Todo tamaño se multiplica por `--escala`; prueba nueva |
+| Al quitar los iconos de adorno, el botón de cerrar de dos ventanas quedaba vacío a la vista; axe no lo detecta porque conserva su etiqueta | Dice «Cerrar»; el pase emulado busca ahora botones vacíos |
+| «Empezar la sesión» quedaba debajo de lo visible en la tableta | Se queda fijo abajo; si la pantalla está bloqueada, el aviso va en su sitio |
+| «Iniciar con un niño» desde Actividades heredaba al último niño abierto | Se vuelve a elegir (V6-07) |
+
+### Pruebas que cambiaron
+
+Se sustituyeron las que fijaban la composición anterior (el riel, seis pestañas, siete pasos del recorrido, rutas y cifras en el inicio) por otras que comprueban lo mismo en el diseño nuevo. `test/escuadra.test.js` pasó a `test/lista.test.js` y conserva sus garantías sobre la calibración, el movimiento, las ventanas al bloquear y los límites a la vista. Se retiraron dos comprobaciones de contraste sobre el fondo de tinta, que ya no existe.
+
+**No cambió:** criterios de medición, umbrales, algoritmos, parámetros del motor, dimensiones de los estímulos, cifrado, auditoría, consentimiento, modo de estudio, compuertas DISP-07 y DISP-08 y el bloqueo de ACT-18 a ACT-20. Gasto de API: 0 USD.
+
+**Pendiente:** P-38 en la tableta física y P-39 con cinco terapeutas. Hasta entonces no hay evidencia de que esta versión se entienda sin ayuda.

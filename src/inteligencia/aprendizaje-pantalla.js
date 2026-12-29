@@ -169,7 +169,7 @@ function resumenHTML(r, codigo, guardado) {
   return `
     <section class="oportunidad" aria-labelledby="ap-opo"><h2 id="ap-opo">Siguiente mejor oportunidad</h2>
       <p class="ayuda">Alternativas para comparar, ordenadas por criterios explícitos: ${esc((r.oportunidades?.criterios ?? []).join(', '))}. No es un itinerario: puedes elegir otra cosa.</p>
-      ${alt.length ? `<div class="alternativas">${alt.map((a) => `<div class="alternativa" data-alternativa="${a.orden}"><p class="alt-orden">Opción ${a.orden} · ${esc(a.oportunidad === 'consolidar' ? 'Consolidar' : a.oportunidad === 'practicar' ? 'Practicar' : a.oportunidad === 'generalizar' ? 'Generalizar' : 'Observar más')}</p>${recomendacionHTML(a, { conOrigen: conRespuestas(a, p), decision: porRec.get(a.id), evaluacion: porRec.get(a.id) ? r.evaluaciones[porRec.get(a.id).id] : null })}</div>`).join('')}</div>` : '<p class="mensaje">No hay alternativas con los datos de hoy. Define un objetivo en «Plan» o registra sesiones.</p>'}
+      ${alt.length ? `<div class="alternativas">${alt.map((a) => `<div class="alternativa" data-alternativa="${a.orden}"><p class="alt-orden">Opción ${a.orden} · ${esc(a.oportunidad === 'consolidar' ? 'Consolidar' : a.oportunidad === 'practicar' ? 'Practicar' : a.oportunidad === 'generalizar' ? 'Generalizar' : 'Observar más')}</p>${recomendacionHTML(a, { conOrigen: conRespuestas(a, p), decision: porRec.get(a.id), evaluacion: porRec.get(a.id) ? r.evaluaciones[porRec.get(a.id).id] : null })}</div>`).join('')}</div>` : '<p class="mensaje">No hay alternativas con los datos de hoy. Define un objetivo en «Objetivos» o registra sesiones.</p>'}
     </section>
     ${pan ? `<section aria-labelledby="ap-pan"><h2 id="ap-pan">Panorama</h2>
       <dl class="panorama">
@@ -213,7 +213,7 @@ function habilidadesHTML(r, mapa, codigo) {
   const cob = new Map(r.cobertura.map((c) => [c.dominio, c]));
   const sinTableta = r.perfil.habilidades.filter((h) => h.estado === 'registro_profesional' && mapa.habilidades.find((x) => x.id === h.id)?.estadoValidacion !== 'fuera_de_alcance');
   return `
-    <p class="entradilla">El mapa no es un orden de desarrollo: elige en «Plan» qué trabajar con este niño. Cada estado es el de hoy y cambia con la siguiente sesión.</p>
+    <p class="entradilla">El mapa no es un orden de desarrollo: elige en «Objetivos» qué trabajar con este niño. Cada estado es el de hoy y cambia con la siguiente sesión.</p>
     ${mapa.dominios
       .map((d) => {
         const hs = porDominio.get(d.id) ?? [];
@@ -398,7 +398,7 @@ function generalizacionHTML(guardado, mapa, act20, gate) {
       <div class="acciones"><button type="submit" class="primario">Guardar el registro</button></div>
     </form>` : ''}
     <section aria-labelledby="ap-gen"><h2 id="ap-gen">Registros (${registros.length})</h2>
-      ${registros.length ? `<ul class="decisiones">${registros.map((g) => `<li><p><strong>${esc(nombre(g.habilidad))}</strong> · ${esc(g.contexto)} · <time>${new Date(g.fecha).toLocaleDateString('es-MX')}</time></p><p>${esc(g.situacion)}${g.observacion ? `. ${esc(g.observacion)}` : ''}</p><p class="meta">${esc(g.nivel)} · ${esc(A.FUENTES[g.fuente] ?? g.fuente)} · ${esc(A.EVIDENCIAS[g.evidencia] ?? g.evidencia)}${g.demostracion ? ' · demostración' : ''}</p></li>`).join('')}</ul>` : `<div class="nb-vacio">${icono('oportunidad')}<p>Todavía no hay registros. Aparecerán también en «Evolución», dentro de Generalización, como observaciones con su fuente.</p></div>`}
+      ${registros.length ? `<ul class="decisiones">${registros.map((g) => `<li><p><strong>${esc(nombre(g.habilidad))}</strong> · ${esc(g.contexto)} · <time>${new Date(g.fecha).toLocaleDateString('es-MX')}</time></p><p>${esc(g.situacion)}${g.observacion ? `. ${esc(g.observacion)}` : ''}</p><p class="meta">${esc(g.nivel)} · ${esc(A.FUENTES[g.fuente] ?? g.fuente)} · ${esc(A.EVIDENCIAS[g.evidencia] ?? g.evidencia)}${g.demostracion ? ' · demostración' : ''}</p></li>`).join('')}</ul>` : `<div class="nb-vacio">${icono('oportunidad')}<p>Todavía no hay registros. Aparecerán también en «Avance por periodo», dentro de Generalización, como observaciones con su fuente.</p></div>`}
     </section>`;
 }
 
@@ -415,7 +415,7 @@ export async function renderAprendizaje(app, ctx) {
     return null;
   }
   if (!ctx.nino) {
-    app.innerHTML = cab('<p class="mensaje">Elige un niño desde «Niños inscritos» y abre su panel.</p>');
+    app.innerHTML = cab('<p class="mensaje">Elige un niño en la lista de «Niños».</p>');
     return null;
   }
   const mapa = ctx.mapa ?? (await cargarMapaHabilidades());

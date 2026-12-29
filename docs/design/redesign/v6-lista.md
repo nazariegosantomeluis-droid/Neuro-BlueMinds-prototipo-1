@@ -59,4 +59,4 @@ El informe completo está en `docs/research/facil-para-terapeutas.md`. Lo que m�
 (<https://www.nngroup.com/articles/mobile-tutorials/>). Aquí se conservó, corto, porque la decisión R-09 pidió que
 saliera solo.
 
-Nada de esto demuestra que los terapeutas usen mejor esta versión. Se sabrá con P-38.
+Nada de esto demuestra que los terapeutas usen mejor esta versión. Se sabrá con P-39.

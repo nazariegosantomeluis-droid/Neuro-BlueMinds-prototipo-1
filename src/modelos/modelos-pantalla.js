@@ -298,7 +298,7 @@ export async function renderModelos(app, ctx) {
     <div class="adulto ancho modelos">
       ${cabecera}
       <p class="entradilla">Lo que describen los modelos del registro de este niño, con su incertidumbre. Describen; no diagnostican ni deciden nada. Los que dicen «propuesta» no están validados.</p>
-      <p class="meta">${m.sesiones} sesiones${m.resumidas ? ` (${m.resumidas} ya exportadas: de ellas solo queda el resumen, sin ensayos)` : ''}. <a href="#panel?nino=${encodeURIComponent(nino.codigo)}">Volver al panel</a></p>
+      <p class="meta">${m.sesiones} sesiones${m.resumidas ? ` (${m.resumidas} ya exportadas: de ellas solo queda el resumen, sin ensayos)` : ''}. <a href="#panel?nino=${encodeURIComponent(nino.codigo)}">Ver su avance</a></p>
       ${actividades.length ? actividades.map((a) => actividadHTML(a, m.actividades[a], ctx.state.fichas[a])).join('') : '<p class="mensaje">Todavía no hay ensayos de este niño.</p>'}
       ${globalHTML(m)}
       ${

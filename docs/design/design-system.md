@@ -73,6 +73,19 @@ Tema oscuro: los tokens Sinapsis se redefinen con `prefers-color-scheme: dark`; 
 | Origen de una cifra | `.nb-origen`, `.nb-origen-dialogo` | «¿De dónde sale?» abre los ensayos que la producen |
 | Ficha del equipo | `src/ficha-dispositivo.js` | Croquis con proporción real de la pantalla y grupos de datos |
 
+### v6 («La lista», `redesign/v6-lista.md`)
+
+Sustituye al marco, la cabecera sobre tinta y la carátula de cifras de la v5.
+
+| Componente | Clase | Reglas |
+| --- | --- | --- |
+| Barra | `.nb-barra` (`navHTML`) | Tres destinos con su nombre; Asistente, Ayuda y Ajustes en texto; en teléfono los tres destinos van abajo |
+| Grupo de filas | `.nb-filas > li > .nb-fila` | Nombre, un renglón gris si hace falta, un valor a la derecha y la flecha. Toda la fila se toca (56 px) |
+| Página del niño | `cabeceraNinoHTML`, `.nb-perfil-nino` | «Empezar sesión» y una sola lista de secciones; en vertical, regreso con el nombre del destino |
+| Sesión directa | `form#inicio.directo` | Con el niño elegido: su plan y «Empezar la sesión» siempre a la vista. Bloqueada, el aviso va en su sitio |
+| Bienvenida | `.nb-bienvenida` | Sin niños: qué se verá ahí y un solo botón |
+| Tamaño del texto | `--escala` | Todo `font-size` de `lista.css` se multiplica por ella |
+
 ## Reglas
 
 - Ningún estado se comunica solo con color. Todo objetivo táctil mide 44 px o más.
