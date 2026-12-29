@@ -1514,7 +1514,7 @@ body:has(.nb-entrada-pin, [data-guia-paso='directo']) .pie-version {
   padding-inline: 0;
 }
 /* Cada sesión lleva la figura de su niño: con varios, se reconoce de quién es sin leer. */
-.adulto .sesion:has(.sesion-figura) {
+.adulto.adulto.adulto.adulto .sesion:has(.sesion-figura) {
   position: relative;
   padding-inline-start: 4.25rem;
 }

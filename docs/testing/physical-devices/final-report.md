@@ -667,3 +667,47 @@ Se sustituyeron las que fijaban la composición anterior (el riel, seis pestaña
 **No cambió:** criterios de medición, umbrales, algoritmos, parámetros del motor, dimensiones de los estímulos, cifrado, auditoría, consentimiento, modo de estudio, compuertas DISP-07 y DISP-08 y el bloqueo de ACT-18 a ACT-20. Gasto de API: 0 USD.
 
 **Pendiente:** P-38 en la tableta física y P-39 con cinco terapeutas. Hasta entonces no hay evidencia de que esta versión se entienda sin ayuda.
+
+## 28. Rediseño v7: «Campo y carátula» (29 de diciembre de 2026)
+
+Rama `mejoras-v7`, desde `mejoras-v6` (`74feb96`). Luis eligió la combinación de dos de las tres propuestas que vio. **Todo lo de esta sección se comprobó solo en emulación (Chromium); nada es una prueba física ni una prueba con terapeutas.**
+
+| Qué | Dónde |
+| --- | --- |
+| Campo de color de cada niño y carátula de la sesión | `src/caratula.js`, `src/diseno/caratula.css` |
+| Niños, página del niño, sesión, «¿Es este niño?», cierre, Sesiones, Actividades, Ajustes, PIN y familia | `src/inicio-centro.js`, `src/perfil-nino.js`, `src/inicio.js`, `src/ninos-pantalla.js`, `src/sesiones.js`, `src/catalogo-educativo.js`, `src/bloqueo.js`, `src/familia-pantalla.js` |
+| Entrada del logo y viaje entre pantallas | `src/diseno/movimiento.js` |
+| Diseño, decisiones e investigación | `docs/design/redesign/v7-caratula.md`, V7-01 a V7-10, `docs/research/interfaz-clinica-seria.md` |
+
+### Resultados
+
+| Comprobación | Resultado |
+| --- | --- |
+| 42 pantallas y estados × 3 tamaños × claro y oscuro (252) | 0 violaciones de axe (WCAG 2.0, 2.1 y 2.2, A y AA), 0 desbordes, 0 errores de consola, 0 zonas de toque menores de 44 px, 0 botones vacíos |
+| Contraste alto y texto muy grande, en el camino a la sesión (tableta calibrada) | 0 violaciones, 0 desbordes; «Empezar» a la vista sin desplazarse |
+| De Niños a la pantalla del niño (`toques_v6.py`, tableta calibrada) | 4 toques: el niño, «Preparar la sesión», «Empezar» y «Sí, es este niño». Voz del sistema simulada |
+| Compuertas (`compuerta.py`, 17 escenarios) | Mismas decisiones que antes: sin calibrar, con zoom distinto, con una calibración rota o antigua y en teléfonos, no se abre la pantalla del niño ni forzando el formulario |
+| Modo de estudio con el niño ficticio | Carátulas neutras, sin gráfica de aciertos ni la palabra «aciertos» en Niños, su página y Sesiones |
+| Blanco sobre los siete colores | De 8,0 a 10,8 a 1; figuras, 3,8 a 1 o más (prueba automática) |
+| Espacio de la familia, 3 tamaños | 0 violaciones, 0 desbordes |
+| Sin conexión | 530 de 530 archivos en caché, 8 de 8 pantallas, 0 errores |
+| Perfil lento (una corrida de cada versión) | Primera carga: v6 20,8 s, v7 20,4 s. Abrir Niños: 198 y 246 ms. Abrir «Avance»: 506 y 494 ms |
+
+**Pantalla del niño:** un bloque corto de ACT-01, ACT-02 y ACT-07, a 58 px por cm, da los mismos tamaños, colores, letra, márgenes y tiempos de transición que antes.
+
+### Fallos encontrados durante el rediseño y corregidos
+
+| Hallazgo | Corrección |
+| --- | --- |
+| La gráfica nueva usaba un nombre de clase que ya tenían las gráficas de Avance y las descomponía en el teléfono | Nombre propio; se revisó que ninguna otra clase nueva existiera antes |
+| El recorrido de la primera vez salía transparente sobre el color y tapaba «Probar con un niño de ejemplo» | Fondo opaco y se abre dentro de la carátula vacía |
+| Al cambiar de pantalla, las secciones y el logo se desplazaban | Se quedan quietos mientras viaja el campo |
+| La figura de cada sesión tapaba la fecha; axe no lo detecta | Corregido y revisado a la vista |
+
+### Pruebas que cambiaron
+
+Se adaptaron las que fijaban la composición de la v6 o la animación anterior del isotipo: comprueban lo mismo en el diseño nuevo (la entrada, con casos de velo atascado, destino ausente y toque para saltarla). Se añadió `test/caratula.test.js`.
+
+**No cambió:** criterios de medición, umbrales, algoritmos, parámetros del motor, dimensiones de los estímulos, cifrado, auditoría, consentimiento, modo de estudio, compuertas DISP-07 y DISP-08 y el bloqueo de ACT-18 a ACT-20. Gasto de API: 0 USD.
+
+**Pendiente:** P-40 en la tableta física y P-39 con cinco terapeutas. La fluidez de las animaciones en la Galaxy Tab A9+ no se puede afirmar desde la emulación.
