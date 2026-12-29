@@ -189,8 +189,18 @@ body:has(.adulto) {
 }
 
 /* ---------- 3. Barra: secciones a la izquierda, logo arriba a la derecha ---------- */
-.adulto .nb-barra {
-  view-transition-name: nb-barra;
+/* Al cambiar de pantalla no se mueven: van por encima del campo que viaja. */
+.adulto .nb-barra .nav {
+  view-transition-name: nb-secciones;
+}
+.adulto .nb-barra .marca-firma {
+  view-transition-name: nb-logo;
+}
+.adulto .nb-barra .nb-enlaces-cabecera {
+  view-transition-name: nb-enlaces;
+}
+.adulto .nb-barra .marca-pie {
+  view-transition-name: nb-pie;
 }
 .adulto .marca-firma {
   display: flex;
@@ -273,7 +283,7 @@ body:has(.adulto) {
   margin: 0.25rem 0 0;
   font-size: calc(1.125rem * var(--escala));
 }
-.adulto.adulto.adulto :is(.nb-campo .nb-perfil-empezar, .nb-bienvenida) .primario {
+.adulto.adulto.adulto :is(.nb-campo .nb-perfil-empezar .primario, .nb-bienvenida [data-primeros-nino]) {
   border: 0;
   border-radius: 99rem;
   background: #ffffff;
@@ -580,16 +590,16 @@ body:has(.adulto) {
   justify-content: flex-start;
   margin-top: var(--esp-5);
 }
-.adulto .nb-bienvenida .primario {
+.adulto .nb-bienvenida [data-primeros-nino] {
   min-height: 4rem;
   padding-inline: 2rem;
   font-size: calc(1.25rem * var(--escala));
 }
 /* Debajo de los campos queda a la vista una franja con lo que falta: se entiende que la página sigue. */
-.adulto.adulto > .nb-franja {
+.adulto.adulto > .nb-bajo-ninos {
   margin-top: 0;
 }
-.adulto .nb-franja {
+.adulto .nb-bajo-ninos {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -602,7 +612,7 @@ body:has(.adulto) {
     --alto-ninos: calc(100dvh - 4.5rem);
     padding: 0 var(--margen-campo) 4rem;
   }
-  .adulto.adulto > :is(.nb-ninos, .nb-bienvenida, .nb-franja) {
+  .adulto.adulto > :is(.nb-ninos, .nb-bienvenida, .nb-bajo-ninos) {
     max-width: none;
   }
   .adulto.adulto > :is(.nb-ninos, .nb-bienvenida) {
@@ -631,7 +641,7 @@ body:has(.adulto) {
   .adulto:has(> .nb-ninos, > .nb-bienvenida) .nb-barra .marca-pie :is(*, a) {
     color: var(--texto);
   }
-  .adulto .nb-franja {
+  .adulto .nb-bajo-ninos {
     padding-inline-start: 66%;
   }
   .adulto .nb-ninos {
@@ -1427,6 +1437,46 @@ body:has(.nb-entrada-pin, [data-guia-paso='directo']) .pie-version {
   pointer-events: none;
 }
 
+/* El recorrido se abre encima del color: lleva sus propios tonos y su fondo opaco. */
+.adulto .nb-recorrido {
+  --texto: var(--campo-escrito);
+  --titulo: var(--campo-escrito);
+  --suave: var(--campo-escrito);
+  --acento: var(--campo-tinta);
+  --acento-fuerte: var(--campo-tinta);
+  --acento-texto: #ffffff;
+  --acento-suave: transparent;
+  border: 0;
+  background: #ffffff;
+  color: var(--campo-escrito);
+  text-align: start;
+}
+.adulto.adulto.adulto .nb-recorrido .primario {
+  min-height: 3rem;
+  padding-inline: 1.5rem;
+  border-radius: 99rem;
+  background: var(--campo-tinta);
+  color: #ffffff;
+  font-size: calc(1.0625rem * var(--escala));
+}
+.adulto .nb-recorrido .acciones {
+  justify-content: flex-start;
+}
+.adulto .nb-recorrido h2 {
+  color: var(--campo-escrito);
+}
+/* Sin niños todavía, se abre dentro de la carátula vacía: no tapa el botón para empezar. */
+@supports (position-area: center) {
+  .adulto .nb-bienvenida .nb-recorrido[popover] {
+    margin: 0;
+    position-area: center;
+    position-try-fallbacks: none;
+  }
+}
+.adulto .nb-bienvenida [data-recorrido-objetivo] {
+  outline: 0;
+}
+
 /* ---------- 9. Logo blanco sobre el color ---------- */
 .adulto:is(.nb-entrada-pin, [data-guia-paso='directo'], :has(> .nb-ninos, > .nb-bienvenida)) .marca-logo img {
   content: url('../../assets/marca/isotipo-invertido.svg');
@@ -1591,7 +1641,8 @@ body:has(.nb-entrada-pin, [data-guia-paso='directo']) .pie-version {
 ::view-transition-group(nb-campo),
 ::view-transition-group(nb-caratula),
 ::view-transition-group(nb-figura),
-::view-transition-group(nb-nombre) {
+::view-transition-group(nb-nombre),
+::view-transition-group(nb-pie) {
   animation-duration: 420ms;
   animation-timing-function: var(--nb-curva);
 }
@@ -1599,4 +1650,11 @@ body:has(.nb-entrada-pin, [data-guia-paso='directo']) .pie-version {
 ::view-transition-new(nb-campo) {
   width: 100%;
   height: 100%;
+}
+::view-transition-old(nb-pie),
+::view-transition-new(nb-pie) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left bottom;
 }

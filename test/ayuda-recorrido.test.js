@@ -32,7 +32,7 @@ test('la página de ayuda se puede buscar y ofrece repetir el recorrido', () => 
 
 // v6: tres pasos (eran siete), del contenido a la ayuda.
 test('el recorrido: tres pasos que se entienden solos, con el patrón de popover manual', () => {
-  assert.deepEqual(PASOS_INICIO.map((p) => p.selector), ['[data-lista-ninos] strong, [data-sin-ninos-inicio] [data-primeros-nino], [data-sin-ninos-inicio]:not(:has([data-primeros-nino])) strong', '.nav', '[data-ayuda-enlace]']);
+  assert.deepEqual(PASOS_INICIO.map((p) => p.selector), ['[data-lista-ninos] strong, [data-sin-ninos-inicio] [data-caratula]', '.nav', '[data-ayuda-enlace]']);
   // Cada paso señala algo que existe, con niños y sin ellos.
   assert.match(centroHTML({}), /data-sin-ninos-inicio/);
   assert.match(centroHTML({ lista: [{ codigo: 'a', nombre: 'A' }] }), /data-lista-ninos/);

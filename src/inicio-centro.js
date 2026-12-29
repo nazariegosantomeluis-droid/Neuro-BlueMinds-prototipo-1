@@ -83,7 +83,7 @@ export function centroHTML({ entorno = 'publicacion', lista = [], pendientes = [
              </div>
            </div>`
     }
-    <div class="nb-franja" data-centro-acciones>${porHacer.length ? `<a class="nb-enlace nb-falta" href="#pendientes-titulo" data-ir-pendientes>Por hacer: ${porHacer.length}</a>` : ''}${accion}</div>
+    <div class="nb-bajo-ninos" data-centro-acciones>${porHacer.length ? `<a class="nb-enlace nb-falta" href="#pendientes-titulo" data-ir-pendientes>Por hacer: ${porHacer.length}</a>` : ''}${accion}</div>
     ${invitacionHTML()}
     ${pasos}
     ${
