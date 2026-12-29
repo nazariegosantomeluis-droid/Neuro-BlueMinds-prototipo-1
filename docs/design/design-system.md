@@ -82,7 +82,7 @@ Sustituye al marco, la cabecera sobre tinta y la carátula de cifras de la v5.
 | Barra | `.nb-barra` (`navHTML`) | Tres destinos con su nombre; Asistente, Ayuda y Ajustes en texto; en teléfono los tres destinos van abajo |
 | Grupo de filas | `.nb-filas > li > .nb-fila` | Nombre, un renglón gris si hace falta, un valor a la derecha y la flecha. Toda la fila se toca (56 px) |
 | Página del niño | `cabeceraNinoHTML`, `.nb-perfil-nino` | «Empezar sesión» y una sola lista de secciones; en vertical, regreso con el nombre del destino |
-| Sesión directa | `form#inicio.directo` | Con el niño elegido: su plan y «Empezar la sesión» siempre a la vista. Bloqueada, el aviso va en su sitio |
+| Sesión directa | `form#inicio.directo` | Con el niño elegido: su plan y «Empezar la sesión» siempre a la vista. Bloqueada, el aviso va primero |
 | Bienvenida | `.nb-bienvenida` | Sin niños: qué se verá ahí y un solo botón |
 | Tamaño del texto | `--escala` | Todo `font-size` de `lista.css` se multiplica por ella |
 

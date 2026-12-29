@@ -643,6 +643,7 @@ Rama `mejoras-v6`, desde `revision-especialistas` (`da9517d`). **Todo lo de esta
 | 42 pantallas y estados × 3 tamaños × claro y oscuro (252) | 0 violaciones de axe (WCAG 2.0, 2.1 y 2.2, A y AA), 0 desbordes, 0 errores de consola, 0 zonas de toque menores de 44 px, 0 botones vacíos |
 | Contraste alto y texto muy grande, en el camino a la sesión (tableta calibrada) | 0 violaciones, 0 desbordes; el botón queda a la vista sin desplazarse |
 | De la lista a la pantalla del niño (`toques_v6.py`, tableta calibrada) | 4 toques: el niño, «Empezar sesión», «Empezar la sesión» y «Sí, es este niño». La voz del sistema fue simulada, porque el Chrome sin pantalla no trae ninguna |
+| Compuertas (`compuerta.py`, 17 escenarios) | Sin calibrar, con zoom distinto, con una calibración rota o antigua y en teléfonos, «Empezar» sigue bloqueado y forzar el formulario no abre la pantalla del niño; calibrada, abre |
 | Espacio de la familia, 3 tamaños | 0 violaciones, 0 desbordes |
 | Sin conexión | 526 de 526 archivos en caché, 8 de 8 pantallas, 0 errores |
 | Primera carga, 4G lento y CPU ×4 (tres corridas de cada versión) | v5: 20,3 a 20,4 s; v6: 20,3 s |
@@ -656,7 +657,7 @@ Rama `mejoras-v6`, desde `revision-especialistas` (`da9517d`). **Todo lo de esta
 | --- | --- |
 | «Tamaño del texto» de Ajustes no agrandaba la hoja nueva | Todo tamaño se multiplica por `--escala`; prueba nueva |
 | Al quitar los iconos de adorno, el botón de cerrar de dos ventanas quedaba vacío a la vista; axe no lo detecta porque conserva su etiqueta | Dice «Cerrar»; el pase emulado busca ahora botones vacíos |
-| «Empezar la sesión» quedaba debajo de lo visible en la tableta | Se queda fijo abajo; si la pantalla está bloqueada, el aviso va en su sitio |
+| «Empezar la sesión» quedaba debajo de lo visible en la tableta | Se queda fijo abajo; si la pantalla está bloqueada, el aviso y «Calibrar la pantalla» van primero |
 | «Iniciar con un niño» desde Actividades heredaba al último niño abierto | Se vuelve a elegir (V6-07) |
 
 ### Pruebas que cambiaron
