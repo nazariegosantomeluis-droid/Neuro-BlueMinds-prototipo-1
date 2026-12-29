@@ -1,83 +1,66 @@
 // Perfil del niño (etapa 3, lote L5; docs/propuesta/propuesta.md, A.4). Lógica pura y HTML, sin DOM.
 //
-// Seis pestañas: Ruta · Plan · Evolución · Mapa · Modelos · Consentimiento. No hay un renderizador nuevo
-// para cada una: las pantallas que ya existían (Plan de aprendizaje, Panel, Modelos del niño, Modo
-// clínico) quedan DENTRO del perfil porque todas dibujan la misma cabecera, con la misma ruta y las mismas
-// pestañas. Así las direcciones antiguas siguen funcionando y nada se duplica. Solo Ruta y Consentimiento
-// son vistas nuevas (#perfil).
+// Las pantallas que ya existían (Objetivos, Avance, Modelos del niño, Modo clínico) quedan DENTRO de la
+// página del niño porque todas dibujan la misma cabecera, con la misma lista de secciones. Las direcciones
+// antiguas siguen funcionando. Solo Resumen y Consentimiento son vistas propias (#perfil).
 //
-// Las pestañas son enlaces que cambian de dirección, así que van en un <nav> con aria-current="page"
-// (no role=tablist, que es para paneles en la misma página).
+// Las secciones son enlaces que cambian de dirección, así que van en un <nav> con aria-current="page".
 //
-// En el modo de estudio el motor está apagado (Plan, Mapa y Modelos no se usan) y el modo clínico
-// tampoco: quedan Ruta, Evolución (el Panel) y Consentimiento.
+// En el modo de estudio el motor está apagado: quedan Resumen, Avance (el Panel) y Consentimiento.
 import { esc } from './html.js';
 import { rutaHTML } from './inicio-centro.js';
 
 const c = (codigo) => encodeURIComponent(codigo);
 const apr = (vista) => (codigo) => `#aprendizaje?nino=${c(codigo)}&vista=${vista}`;
 
-// Cada sección: [id, nombre, href(codigo), condiciones]. motor: solo fuera del estudio.
+// v6 (docs/design/redesign/v6-lista.md): la página del niño es una lista, como Ajustes en una tableta. Todo
+// está a un toque; ya no hay pestañas dentro de pestañas. Tres grupos: lo de cada sesión, lo que se comparte
+// y «Más», plegado, con lo que se consulta de vez en cuando. linea: qué se encuentra ahí, solo donde el
+// nombre no basta. motor: solo fuera del estudio.
 export const PESTANAS_NINO = Object.freeze([
   {
-    id: 'ruta',
-    nombre: 'Ruta',
+    id: 'trabajo',
+    nombre: 'Trabajo',
     secciones: [
-      { id: 'ruta', nombre: 'Ruta', href: (k) => `#perfil?nino=${c(k)}` },
-      { id: 'resumen', nombre: 'Perfil de aprendizaje', href: apr('resumen'), motor: true },
-      { id: 'recomendaciones', nombre: 'Recomendaciones', href: apr('recomendaciones'), motor: true },
-      { id: 'decisiones', nombre: 'Decisiones', href: apr('decisiones'), motor: true },
-    ],
-  },
-  {
-    id: 'plan',
-    nombre: 'Plan',
-    secciones: [
-      { id: 'plan', nombre: 'Objetivos y plan', href: apr('plan'), motor: true },
-      { id: 'contexto', nombre: 'Contexto', href: apr('contexto'), motor: true },
-      { id: 'generalizacion', nombre: 'Lo uso en mi día', href: apr('generalizacion'), motor: true },
-      { id: 'familia', nombre: 'Para la familia', href: apr('familia'), motor: true },
-    ],
-  },
-  {
-    id: 'evolucion',
-    nombre: 'Evolución',
-    secciones: [
-      { id: 'panel', nombre: 'Panel longitudinal', href: (k) => `#panel?nino=${c(k)}` },
-      { id: 'evolucion', nombre: 'Por periodo', href: apr('evolucion'), motor: true },
-      { id: 'informe', nombre: 'Informe', href: apr('informe'), motor: true },
-      { id: 'clinico', nombre: 'N-de-1 y apoyo', href: (k) => `#clinico?nino=${c(k)}`, motor: true },
-    ],
-  },
-  {
-    id: 'mapa',
-    nombre: 'Mapa',
-    secciones: [
+      { id: 'ruta', nombre: 'Resumen', href: (k) => `#perfil?nino=${c(k)}` },
+      { id: 'plan', nombre: 'Objetivos', href: apr('plan'), motor: true },
+      { id: 'panel', nombre: 'Avance', href: (k) => `#panel?nino=${c(k)}` },
       { id: 'mapa', nombre: 'Mapa de habilidades', href: apr('mapa'), motor: true },
-      { id: 'habilidades', nombre: 'Lista', href: apr('habilidades'), motor: true },
+      { id: 'recomendaciones', nombre: 'Sugerencias', href: apr('recomendaciones'), motor: true },
     ],
   },
   {
-    id: 'modelos',
-    nombre: 'Modelos',
+    id: 'compartir',
+    nombre: 'Compartir y permisos',
     secciones: [
-      { id: 'modelos', nombre: 'Modelos del niño', href: (k) => `#modelos?nino=${c(k)}`, motor: true },
-      { id: 'asistente', nombre: 'Asistente IA', href: apr('asistente'), motor: true },
+      { id: 'familia', nombre: 'Para la familia', href: apr('familia'), motor: true },
+      { id: 'informe', nombre: 'Informe', href: apr('informe'), motor: true },
+      { id: 'consentimiento', nombre: 'Consentimiento', href: (k) => `#perfil?nino=${c(k)}&vista=consentimiento` },
     ],
   },
   {
-    id: 'consentimiento',
-    nombre: 'Consentimiento',
-    secciones: [{ id: 'consentimiento', nombre: 'Consentimiento', href: (k) => `#perfil?nino=${c(k)}&vista=consentimiento` }],
+    id: 'mas',
+    nombre: 'Más',
+    secciones: [
+      { id: 'resumen', nombre: 'Perfil de aprendizaje', linea: 'Cómo va en cada habilidad', href: apr('resumen'), motor: true },
+      { id: 'evolucion', nombre: 'Avance por periodo', linea: 'Compara dos fechas', href: apr('evolucion'), motor: true },
+      { id: 'habilidades', nombre: 'Lista de habilidades', linea: 'El mapa, en texto', href: apr('habilidades'), motor: true },
+      { id: 'contexto', nombre: 'Contexto', linea: 'Apoyos y preferencias', href: apr('contexto'), motor: true },
+      { id: 'generalizacion', nombre: 'Lo uso en mi día', linea: 'Fuera de la tableta', href: apr('generalizacion'), motor: true },
+      { id: 'decisiones', nombre: 'Decisiones', linea: 'Lo que aceptaste o cambiaste', href: apr('decisiones'), motor: true },
+      { id: 'modelos', nombre: 'Modelos', linea: 'Cómo se calcula cada cifra', href: (k) => `#modelos?nino=${c(k)}`, motor: true },
+      { id: 'clinico', nombre: 'Comparar dos condiciones', linea: 'N-de-1 y segundo observador', href: (k) => `#clinico?nino=${c(k)}`, motor: true },
+      { id: 'asistente', nombre: 'Asistente', linea: 'Borradores que tú revisas', href: apr('asistente'), motor: true },
+    ],
   },
 ]);
 
-// Pestañas y secciones disponibles en este modo.
+// Grupos y secciones disponibles en este modo.
 export function pestanasDisponibles({ estudio = false } = {}) {
   return PESTANAS_NINO.map((p) => ({ ...p, secciones: p.secciones.filter((s) => !(estudio && s.motor)) })).filter((p) => p.secciones.length);
 }
 
-// ¿En qué pestaña y sección está una dirección? ruta: 'perfil' | 'aprendizaje' | 'panel' | 'modelos' | 'clinico'.
+// ¿En qué grupo y sección está una dirección? ruta: 'perfil' | 'aprendizaje' | 'panel' | 'modelos' | 'clinico'.
 export function ubicacionEnPerfil(ruta, vista = null) {
   const seccion =
     ruta === 'perfil' ? (vista === 'consentimiento' ? 'consentimiento' : 'ruta')
@@ -87,48 +70,50 @@ export function ubicacionEnPerfil(ruta, vista = null) {
   return pestana ? { pestana: pestana.id, seccion } : null;
 }
 
-// Cabecera común del perfil: quién es (solo el código y el icono), dónde va su ruta, las pestañas y,
-// si la pestaña tiene más de una, sus secciones. etiqueta e iconoHTML llegan ya preparados.
-export function cabeceraNinoHTML({ codigo, etiqueta, iconoHTML = '', ruta = null, ubicacion, estudio = false }) {
-  const pestanas = pestanasDisponibles({ estudio });
-  const activa = pestanas.find((p) => p.id === ubicacion?.pestana) ?? null;
-  const pestanasHTML = pestanas
-    .map((p) => `<a href="${esc(p.secciones[0].href(codigo))}" data-pestana-nino="${p.id}"${p.id === activa?.id ? ' aria-current="page"' : ''}>${esc(p.nombre)}</a>`)
-    .join('');
-  const secciones =
-    activa && activa.secciones.length > 1
-      ? `<nav class="nb-subpestanas" aria-label="${esc(activa.nombre)}: secciones">${activa.secciones
-          .map((s) => `<a href="${esc(s.href(codigo))}" data-seccion-nino="${s.id}"${s.id === ubicacion.seccion ? ' aria-current="page"' : ''}>${esc(s.nombre)}</a>`)
-          .join('')}</nav>`
-      : '';
-  return `<header class="nb-perfil-nino" data-perfil-nino="${esc(codigo)}">
-    <div class="nb-perfil-id">${iconoHTML}<div><p class="nb-supra">Perfil del niño${estudio ? ' · modo de estudio' : ''}</p><p class="nb-perfil-nombre">${esc(etiqueta)}</p></div></div>
-    ${ruta ? `<div class="nb-perfil-ruta">${rutaHTML(ruta)}</div>` : ''}
-    <nav class="nb-pestanas-nino" aria-label="Perfil de ${esc(etiqueta)}">${pestanasHTML}</nav>
-    ${secciones}
+// Cabecera común de todas las pantallas de un niño: quién es, «Empezar sesión» y la lista de secciones con
+// la actual marcada. En horizontal queda a la izquierda, siempre a la vista; en vertical, la lista se ve en
+// su página y las demás pantallas solo llevan el enlace de regreso con su nombre. valores: { id de la
+// sección: texto corto } (conteos ya calculados). empezar: null si no se puede iniciar; motivo dice por qué.
+export function cabeceraNinoHTML({ codigo, etiqueta, iconoHTML = '', meta = '', valores = {}, empezar = `#inicio?ir=nueva-sesion&nino=${c(codigo)}`, motivo = '', instrumento = '', ubicacion, estudio = false }) {
+  const grupos = pestanasDisponibles({ estudio });
+  const activa = ubicacion?.seccion ?? null;
+  const fila = (s) => `<li><a class="nb-fila" href="${esc(s.href(codigo))}" data-seccion-nino="${s.id}"${s.id === activa ? ' aria-current="page"' : ''}><span class="nb-fila-texto"><strong>${esc(s.nombre)}</strong>${s.linea ? `<span>${esc(s.linea)}</span>` : ''}</span>${valores[s.id] ? `<span class="nb-fila-valor">${esc(valores[s.id])}</span>` : ''}</a></li>`;
+  const grupo = (g) => {
+    const filas = `<ul class="nb-filas" data-grupo-nino="${g.id}">${g.secciones.map(fila).join('')}</ul>`;
+    return g.id === 'mas' ? `<details class="nb-mas"${g.secciones.some((s) => s.id === activa) ? ' open' : ''}><summary>${esc(g.nombre)}</summary>${filas}</details>` : `<h2 class="${g.id === 'trabajo' ? 'visualmente-oculto' : 'nb-rotulo'}">${esc(g.nombre)}</h2>${filas}`;
+  };
+  return `<header class="nb-perfil-nino" data-perfil-nino="${esc(codigo)}" data-en-seccion="${esc(activa ?? '')}">
+    <a class="nb-volver nb-volver-lista" href="#inicio">Niños</a>
+    <a class="nb-volver nb-volver-nino" href="#perfil?nino=${c(codigo)}">${esc(etiqueta)}</a>
+    <div class="nb-perfil-id">${iconoHTML}<div><p class="nb-perfil-nombre">${esc(etiqueta)}</p>${meta || estudio ? `<p class="meta">${esc([meta, estudio ? 'modo de estudio' : ''].filter(Boolean).join(', '))}</p>` : ''}</div></div>
+    <div class="nb-perfil-empezar">${empezar ? `<a class="boton primario" href="${esc(empezar)}" data-empezar-nino>Empezar sesión</a>` : `<p class="nb-falta" data-sin-empezar>${esc(motivo || 'Ahora no se puede empezar una sesión.')}</p>`}${instrumento}</div>
+    <nav class="nb-secciones-nino" aria-label="Página de ${esc(etiqueta)}">${grupos.map(grupo).join('')}</nav>
   </header>`;
 }
 
-// ---------- Vista «Ruta» ----------
-// datos: { ruta, sesiones, registrosPendientes, objetivosActivos, porDecidir|null, estudio }
-export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes = 0, objetivosActivos = null, porDecidir = null, estudio = false }) {
-  const cifra = (valor, etiqueta) => `<li class="nb-kpi"><span class="nb-kpi-valor">${valor}</span><span class="nb-kpi-etiqueta">${esc(etiqueta)}</span></li>`;
-  const cifras = [
-    cifra(sesiones, sesiones === 1 ? 'sesión guardada' : 'sesiones guardadas'),
-    cifra(registrosPendientes, registrosPendientes === 1 ? 'sesión con registros por completar' : 'sesiones con registros por completar'),
-    objetivosActivos === null ? '' : cifra(objetivosActivos, objetivosActivos === 1 ? 'objetivo activo' : 'objetivos activos'),
-    porDecidir === null ? '' : cifra(porDecidir, porDecidir === 1 ? 'propuesta por decidir' : 'propuestas por decidir'),
-  ].join('');
+// ---------- Vista «Resumen» ----------
+// datos: { ruta, sesiones, registrosPendientes, objetivosActivos, recientes, estudio }
+export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes = 0, objetivosActivos = null, recientes = [], estudio = false }) {
+  const cuenta = (n, una, varias) => `${n} ${n === 1 ? una : varias}`;
+  const conteos = [
+    cuenta(sesiones, 'sesión guardada', 'sesiones guardadas'),
+    registrosPendientes ? cuenta(registrosPendientes, 'con registros por completar', 'con registros por completar') : '',
+    objetivosActivos === null ? '' : cuenta(objetivosActivos, 'objetivo activo', 'objetivos activos'),
+  ].filter(Boolean);
   return `<section class="nb-seccion" aria-labelledby="perfil-ruta" data-vista-ruta>
-      <header><h2 id="perfil-ruta">Dónde va el trabajo</h2></header>
-      <p class="ayuda">La ruta describe el trabajo del profesional con este niño, no un orden de desarrollo. Cada paso sale de una regla sobre datos guardados; ningún modelo lo decide y el siguiente paso se puede saltar.${estudio ? ' En el modo de estudio el Protocolo fija las sesiones: la ruta solo tiene Inscrito, Sesión y Registro.' : ''}</p>
+      <header><h2 id="perfil-ruta">Qué sigue</h2></header>
+      <ul class="nb-filas"><li><a class="nb-fila nb-fila-principal" href="${esc(ruta.siguiente.href)}" data-siguiente-paso><span class="nb-fila-texto"><strong>${esc(ruta.siguiente.texto)}</strong></span></a></li></ul>
       <div class="nb-ruta-grande">${rutaHTML(ruta)}</div>
-      <div class="acciones"><a class="boton primario" href="${esc(ruta.siguiente.href)}" data-siguiente-paso>${esc(ruta.siguiente.texto)}</a></div>
+      <p class="meta">${estudio ? 'El Protocolo fija las sesiones.' : 'Los pasos son de tu trabajo con este niño, no un orden de desarrollo. Puedes saltarlos.'}</p>
     </section>
     <section class="nb-seccion" aria-labelledby="perfil-cifras">
-      <header><h2 id="perfil-cifras">Lo que hay guardado</h2></header>
-      <ul class="nb-kpis">${cifras}</ul>
-      <p class="meta">Son conteos de lo registrado, no calificaciones del niño.</p>
+      <header><h2 id="perfil-cifras">Últimas sesiones</h2></header>
+      ${
+        recientes.length
+          ? `<ul class="nb-filas">${recientes.map((r) => `<li><a class="nb-fila" href="#sesiones?sesion=${encodeURIComponent(r.id)}"><span class="nb-fila-texto"><strong>${esc(r.fecha)}</strong><span>${cuenta(r.ensayos, 'ensayo', 'ensayos')}</span></span>${r.pendiente ? '<span class="nb-fila-valor nb-falta">Faltan registros</span>' : ''}</a></li>`).join('')}</ul>`
+          : '<p class="nb-vacio">Todavía no hay sesiones. Toca «Empezar sesión» para hacer la primera.</p>'
+      }
+      <p class="meta">${esc(conteos.join(', '))}. Son conteos, no calificaciones del niño.</p>
     </section>`;
 }
 
@@ -149,11 +134,10 @@ export function consentimientoVistaHTML({ codigo, consentimiento, video = false,
   const [estado, efecto] = PARTICIPACION[consentimiento] ?? ['Desconocido', 'El estado no es válido: no se pueden iniciar sesiones.'];
   const fila = (titulo, valor, detalle, accion = '') => `<li class="nb-consentimiento" data-consentimiento="${esc(titulo)}"><div><span class="nb-lista-titulo">${esc(titulo)}</span><span class="nb-consentimiento-valor">${esc(valor)}</span></div><p class="meta">${detalle}</p>${accion}</li>`;
   const k = c(codigo);
-  return `<section class="nb-seccion" aria-labelledby="perfil-consentimiento" data-vista-consentimiento>
-      <header><h2 id="perfil-consentimiento">Consentimientos y lo que se comparte</h2></header>
-      <p class="ayuda">Resumen de solo lectura. Cada consentimiento se registra donde siempre, después de informar a la familia; aquí se ve su estado en un solo lugar.${demostracion ? ' Este niño es ficticio, de demostración.' : ''}</p>
+  return `<section class="nb-seccion" aria-label="Consentimientos y lo que se comparte" data-vista-consentimiento>
+      ${demostracion ? '<p class="meta">Este niño es ficticio, de demostración.</p>' : ''}
       <ul class="nb-lista">
-        ${fila('Participación', estado, `${esc(efecto)} ${estudio ? 'En el estudio lo fija la configuración firmada por el investigador responsable.' : ''}`, estudio ? '' : '<a class="nb-enlace" href="#ninos">Cambiar en Niños inscritos</a>')}
+        ${fila('Participación', estado, `${esc(efecto)} ${estudio ? 'En el estudio lo fija la configuración firmada por el investigador responsable.' : ''}`, estudio ? '' : '<a class="nb-enlace" href="#ninos">Cambiar la participación</a>')}
         ${fila('Video', video ? 'Autorizado' : 'No autorizado', 'Lo marca quien inscribe al niño. AutiPal no graba video.')}
         ${estudio ? fila('Asistente IA', 'No se usa', 'En el modo de estudio el asistente está apagado.') : fila('Asistente IA', consentimientoIA?.otorgado ? 'Registrado' : 'No registrado', consentimientoIA?.otorgado ? `Registrado el ${esc(fechaLarga(consentimientoIA.fecha))}. Permite mandar datos sin identificadores del niño al asistente, si está configurado.` : 'Sin este registro, ninguna tarea del asistente usa los datos de este niño.', `<a class="nb-enlace" href="#aprendizaje?nino=${k}&vista=asistente">${consentimientoIA?.otorgado ? 'Retirarlo en' : 'Registrarlo en'} Asistente IA</a>`)}
         ${estudio ? fila('Resumen para la familia', 'No se usa', 'En el estudio la familia solo ve la participación.') : fila('Resumen para la familia', resumenFamilia ? 'Compartido' : 'Nada compartido', resumenFamilia ? `Compartido el ${esc(fechaLarga(resumenFamilia.fecha))}${resumenFamilia.por ? ` por ${esc(resumenFamilia.por)}` : ''}. La familia ve solo las líneas elegidas.` : 'La familia todavía no ve ningún resumen.', `<a class="nb-enlace" href="#aprendizaje?nino=${k}&vista=familia">Revisar en Para la familia</a>`)}

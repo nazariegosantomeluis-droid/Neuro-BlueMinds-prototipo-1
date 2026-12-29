@@ -38,14 +38,20 @@ test('primeros pasos: revisión carga un escenario, demostración crea el niño,
   assert.match(primerosPasosHTML({ clinico: true }), /href="#ninos">Ir a Niños/);
   assert.deepEqual(primerosPasosDe({ estudio: true }), []);
   assert.doesNotMatch(centroHTML({ primeros: { estudio: true } }), /data-primeros-pasos/);
-  assert.match(centroHTML({ primeros: {} }), /data-primeros-pasos/);
+  // v6: sin niños se ve la bienvenida, con el mismo botón; con el primero en la lista, los pasos que faltan.
+  assert.match(centroHTML({ primeros: {} }), /data-sin-ninos-inicio[\s\S]*class="primario" data-primeros-nino>Probar con un niño de ejemplo/);
+  assert.doesNotMatch(centroHTML({ primeros: { clinico: true } }), /data-primeros-nino/, 'en el modo clínico no se ofrece un niño ficticio');
+  assert.doesNotMatch(centroHTML({ primeros: { estudio: true } }), /data-primeros-nino/);
+  const lista = [{ codigo: 'demo-nino', nombre: 'Estrella verde', ejemplo: true }];
+  assert.match(centroHTML({ lista, primeros: { conNino: true } }), /data-primeros-pasos/);
+  assert.match(centroHTML({ lista, primeros: { conNino: true } }), /data-primer-paso="calibrar"/);
 });
 
 test('app.js: el niño ficticio nunca se crea en el modo de estudio y abre el perfil', () => {
   const app = leer('src/app.js');
   assert.match(app, /async function crearNinoDePrueba\(\) \{\s*if \(enEstudio\(\)\) throw new Error/);
   assert.match(app, /if \(enRevision\(\)\) \{[\s\S]*?await cargarEscenarioFicticio\(primero\.id\);/);
-  assert.match(app, /location\.hash = `#aprendizaje\?nino=\$\{encodeURIComponent\(NINO_DEMO\)\}`;/);
+  assert.match(app, /location\.hash = `#perfil\?nino=\$\{encodeURIComponent\(NINO_DEMO\)\}`;/);
   assert.match(app, /renderNinos\(app, \{[^}]*crearPrueba: crearNinoDePrueba \}\)/);
 });
 

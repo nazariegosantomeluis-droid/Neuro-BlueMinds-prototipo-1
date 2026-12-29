@@ -34,8 +34,8 @@ async def preparar(pg, demo=True):
     await pg.fill('input[name=confirmar]', pin); await pg.click('button[type=submit]'); await pg.wait_for_timeout(1200)
     if demo:
         await pg.goto(BASE+'index.html#inicio'); await pg.wait_for_timeout(800)
-        if await pg.locator('[data-crear-demo]').count():
-            await pg.click('[data-crear-demo]'); await pg.wait_for_timeout(1500)
+        if await pg.locator('[data-primeros-nino]').count():
+            await pg.click('[data-primeros-nino]'); await pg.wait_for_timeout(1500)
     return pin
 
 def escuchar(pg, errores, actual):

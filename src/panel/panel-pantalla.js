@@ -117,12 +117,12 @@ export function graficasYRedesHTML(codigo, { enSesion = false } = {}) {
 export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null, cabeceraNino = null, decisiones = () => [], certificados = null }) {
   const plantillas = state.plantillas;
   const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
-  const titulo = `<h1 data-plantilla="ETQ-01">${esc(plantillas ? texto(plantillas, 'ETQ-01') : 'Panel del terapeuta')}</h1>`;
+  const titulo = `<h1 data-plantilla="ETQ-01">${esc(plantillas ? texto(plantillas, 'ETQ-01') : 'Avance')}</h1>`;
   // Lote L5: con un niño, el Panel es la pestaña «Evolución» de su perfil (cabecera común con su ruta).
   const perfil = nino && cabeceraNino ? cabeceraNino(nino) : '';
   const cabecera = perfil
-    ? `${navHTML('ninos')}${perfil}<header class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">Seguimiento longitudinal</p>${titulo}</header>`
-    : `${navHTML('ninos')}<header class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra">Seguimiento longitudinal</p>${titulo}${nino ? `<div class="nino-celda">${iconoSVG(nino)}<span class="nino-nombre">${esc(nombreNino(nino))}</span> <strong>${esc(abreviar(nino.codigo))}</strong></div>` : ''}</header>`;
+    ? `${navHTML('ninos')}${perfil}<header class="nb-cabecera nb-cabecera-pagina">${titulo}</header>`
+    : `${navHTML('ninos')}<header class="nb-cabecera nb-cabecera-pagina">${titulo}${nino ? `<div class="nino-celda">${iconoSVG(nino)}<span class="nino-nombre">${esc(nombreNino(nino))}</span> <strong>${esc(abreviar(nino.codigo))}</strong></div>` : ''}</header>`;
   if (!plantillas || !nino) {
     app.innerHTML = `<div class="adulto ancho panel-terapeuta">${cabecera}${!plantillas ? '<p class="mensaje">No se pudieron cargar las plantillas del panel (src/panel/plantillas.json).</p>' : vacioHTML({ icono: 'lista', titulo: 'Elige un niño.', texto: 'El panel muestra la evolución de un niño a la vez: sus sesiones, sus habilidades y la calidad de sus datos.', boceto: 'linea', acciones: [{ href: '#ninos', texto: 'Niños inscritos', primario: true }], atributos: 'data-panel-sin-nino' })}</div>`;
     return;

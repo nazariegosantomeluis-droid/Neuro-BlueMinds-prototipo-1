@@ -28,11 +28,14 @@ export const pasosAplicables = ({ conNino = false } = {}) => (conNino ? ['nino',
 
 // Estado de la guía mientras dura la página: el paso actual sobrevive a los redibujos del Inicio
 // (al cambiar de actividad se vuelve a dibujar todo) y vuelve al primero al entrar de nuevo.
-const estado = { guiado: true, paso: 'nino', dentro: false };
+// directo (v6): se llega desde la página de un niño, con él ya elegido. No hay pasos: su plan y «Empezar»
+// van juntos en una sola pantalla.
+const estado = { guiado: true, paso: 'nino', dentro: false, directo: false };
 export const estadoGuia = () => ({ ...estado });
 
 // Llamar en cada dibujo del Inicio, con la vista que se va a mostrar.
-export function alEntrarVista(vista) {
+export function alEntrarVista(vista, { directo = false } = {}) {
+  estado.directo = vista === 'sesion' && directo;
   if (vista !== 'sesion') estado.dentro = false;
   else if (!estado.dentro) {
     estado.dentro = true;
@@ -45,6 +48,7 @@ export function guiaActiva() {
 }
 
 export function barraGuiaHTML() {
+  if (estado.directo) return '';
   if (!estado.guiado) return '<div class="acciones nb-guia-todo"><button type="button" data-guia-volver>Volver a los pasos</button></div>';
   return `<nav class="nb-guia" aria-label="Pasos de la nueva sesión">
       <div class="nb-guia-progreso" aria-hidden="true"><span data-guia-barra></span></div>
@@ -54,11 +58,11 @@ export function barraGuiaHTML() {
 }
 
 export function pieGuiaHTML() {
-  if (!estado.guiado) return '';
+  if (!estado.guiado || estado.directo) return '';
   return `<div class="nb-guia-pie" data-guia-pie>
       <button type="button" data-guia-atras>Atrás</button>
       <button type="button" class="primario" data-guia-siguiente>Siguiente</button>
-      <button type="button" class="nb-guia-enlace" data-guia-todo>Ver todo en una página</button>
+      <button type="button" class="nb-guia-enlace" data-guia-todo>Ver todo junto</button>
     </div>`;
 }
 
@@ -73,9 +77,16 @@ export function enlazarGuia(form, { conNino = () => false, validar = () => true,
     estado.guiado = true;
     redibujar();
   });
+  const grupos = [...form.querySelectorAll('[data-guia]')];
+  if (estado.directo) {
+    // Con el niño elegido solo aplican su plan (grupo «nino») y «Empezar».
+    form.classList.add('directo');
+    raiz.dataset.guiaPaso = 'directo';
+    for (const g of grupos) g.hidden = !['nino', 'empezar'].includes(g.dataset.guia) || g.hasAttribute('data-guia-resumen');
+    return { mostrar: () => {}, paso: () => 'directo' };
+  }
   if (!estado.guiado) return null;
   form.classList.add('guiado');
-  const grupos = [...form.querySelectorAll('[data-guia]')];
   const pregunta = raiz.querySelector('[data-guia-pregunta]');
   const pie = form.querySelector('[data-guia-pie]');
   const atras = pie?.querySelector('[data-guia-atras]');

@@ -36,15 +36,15 @@ import { hoyLocal } from '../fecha-local.js';
 export const VISTAS = [
   ['resumen', 'Perfil', 'oportunidad', 'Perfil de aprendizaje'],
   ['mapa', 'Mapa', 'mapa', 'Mapa de habilidades'],
-  ['recomendaciones', 'Recomendaciones', 'ia', 'Recomendaciones'],
-  ['evolucion', 'Evolución', 'evolucion', 'Evolución por periodo'],
-  ['plan', 'Plan', 'plan', 'Objetivos y plan'],
+  ['recomendaciones', 'Recomendaciones', 'ia', 'Sugerencias'],
+  ['evolucion', 'Evolución', 'evolucion', 'Avance por periodo'],
+  ['plan', 'Plan', 'plan', 'Objetivos'],
   ['generalizacion', 'Lo uso en mi día', 'oportunidad', 'Lo uso en mi día'],
   ['contexto', 'Contexto', 'recurso', 'Contexto'],
   ['familia', 'Para la familia', 'recurso', 'Para la familia'],
   ['decisiones', 'Decisiones', 'lista', 'Decisiones'],
   ['informe', 'Informe', 'informe', 'Informe'],
-  ['asistente', 'Asistente IA', 'ia', 'Asistente IA'],
+  ['asistente', 'Asistente IA', 'ia', 'Asistente'],
   ['habilidades', 'Lista', 'lista', 'Lista de habilidades'],
 ];
 
@@ -451,14 +451,14 @@ export async function renderAprendizaje(app, ctx) {
   }[vista]();
   const pendientes = r.recomendaciones.filter((x) => !x.decidida).length + (r.oportunidades?.alternativas ?? []).filter((x) => !x.decidida).length;
   app.innerHTML = cab(`
-    <div class="nb-cabecera"><p class="nb-supra">Perfil de aprendizaje · ${esc(codigo)}</p>
+    ${/* v6: en las demás secciones, los conteos ya están en la lista del niño. */ vista === 'resumen' || !cabeceraNino ? `<div class="nb-cabecera">
     <ul class="nb-kpis resumen-kpis">
       <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${r.perfil.datos.sesiones}">${r.perfil.datos.sesiones}</span><span class="nb-kpi-etiqueta">sesiones</span></li>
       <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${r.panorama.trabajadas.length}">${r.panorama.trabajadas.length}</span><span class="nb-kpi-etiqueta">habilidades trabajadas</span></li>
       <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${guardado.objetivos.filter((o) => o.estado === 'activo').length}">${guardado.objetivos.filter((o) => o.estado === 'activo').length}</span><span class="nb-kpi-etiqueta">objetivos activos</span></li>
       <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${pendientes}">${pendientes}</span><span class="nb-kpi-etiqueta">propuestas por decidir</span></li>
     </ul>
-    ${cabeceraNino ? '' : `<p class="meta"><a href="#panel?nino=${encodeURIComponent(codigo)}">Panel</a> · <a href="#modelos?nino=${encodeURIComponent(codigo)}">Modelos</a></p>`}</div>
+    ${cabeceraNino ? '' : `<p class="meta"><a href="#panel?nino=${encodeURIComponent(codigo)}">Panel</a> · <a href="#modelos?nino=${encodeURIComponent(codigo)}">Modelos</a></p>`}</div>` : ''}
     ${cabeceraNino ? '' : segmentosHTML(codigo, vista)}
     <div id="contenido" class="vista-motor" data-vista="${vista}">${cuerpo}</div>
     <p class="pie-motor">Motor adaptativo ${esc(r.version)} (propuesta, sin validar con niños). Describe y propone; no diagnostica ni decide.</p>`);

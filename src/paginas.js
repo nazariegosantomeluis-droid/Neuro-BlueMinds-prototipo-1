@@ -49,14 +49,17 @@ export const fijarModoVisible = (modo) => (modoVisible = NOMBRE_MODO[modo] ? mod
 // solo avisa cuando está encendido, con un enlace para apagarlo.
 // Rediseño R1: cada espacio dice dónde estás (terapeuta o familia) con icono y texto, no solo color.
 const ESPACIOS = Object.freeze({ terapeuta: 'Espacio del terapeuta', familia: 'Espacio de la familia' });
+// v6: el lema, el modo y el aviso van juntos en un renglón discreto (.marca-pie), no repartidos en la cabecera.
 export const marcaHTML = ({ sinInterruptor = false, espacio = '' } = {}) => `
   <header class="marca">
     ${FIRMA}
+    <div class="marca-pie">
     ${espacio in ESPACIOS ? `<span class="nb-espacio" data-espacio-etiqueta="${espacio}">${icono(espacio)}<span>${ESPACIOS[espacio]}</span></span>` : ''}
     <span class="marca-etiqueta" data-modo-uso-etiqueta="${modoVisible}">${NOMBRE_MODO[modoVisible]}</span>
     ${sinInterruptor || !modoExpertoActivo() ? '' : '<a class="marca-etiqueta nb-experto-activo" href="#ajustes?seccion=modo" data-experto-activo>Modo experto activo</a>'}
     <p class="marca-linea">${LINEA_HERRAMIENTA}</p>
     <p class="aviso marca-aviso">${AVISO_PROTOTIPO}</p>
+    </div>
   </header>`;
 
 // Título de cada pantalla con una línea que dice para qué sirve. Recibe texto ya escapado.
@@ -75,22 +78,16 @@ export const bandaRevisionHTML = () =>
     ? '<p class="banda-ficticia" role="note" data-banda-ficticia><strong>DATOS FICTICIOS DE DEMOSTRACIÓN</strong> · Entorno de revisión para especialistas. No es un entorno clínico: no introduzcas datos de niños reales.</p>'
     : '';
 
-// Navegación (fase 3). Cinco destinos principales (los que caben en la barra inferior del teléfono)
-// y dos secundarios que en el teléfono se alcanzan desde el inicio y desde cada niño. «Actividades» es
-// la galería convertida en biblioteca educativa; «Biblioteca» guarda recursos, variantes y prototipos.
-// Etapa 3, lote L4 (propuesta aprobada, A.4): seis destinos del terapeuta en el orden del recorrido.
-// «Ajustes» pasa a un enlace propio en la cabecera; «Biblioteca» (recursos y variantes) se abre desde
-// Actividades y desde el Inicio. [id, nombre, grupo, enlace].
+// Navegación (v6, docs/design/redesign/v6-lista.md): tres secciones con su nombre siempre a la vista. La
+// lista de niños es el inicio; todo lo de un niño (sesión, objetivos, avance, mapa, modelos) se hace desde
+// su página, así que «Nueva sesión» y «Modelos» ya no son secciones. [id, nombre, grupo, enlace].
 export const NAVEGACION = Object.freeze([
-  ['inicio', 'Inicio', 'principal', '#inicio'],
-  ['ninos', 'Niños', 'principal', '#ninos'],
-  ['nueva-sesion', 'Nueva sesión', 'principal', '#inicio?ir=nueva-sesion'],
+  ['inicio', 'Niños', 'principal', '#inicio'],
   ['sesiones', 'Sesiones', 'principal', '#sesiones'],
   ['galeria', 'Actividades', 'principal', '#galeria'],
-  ['modelos', 'Modelos', 'secundaria', '#modelos'],
 ]);
 // Rutas que se señalan con otro destino de la barra (la biblioteca es parte de Actividades).
-const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', panel: 'ninos', aprendizaje: 'ninos', clinico: 'ninos', perfil: 'ninos' };
+const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', ninos: 'inicio', panel: 'inicio', aprendizaje: 'inicio', clinico: 'inicio', perfil: 'inicio', 'nueva-sesion': 'inicio' };
 
 // Estado del instrumento (v5): si la pantalla está calibrada, el marco lo dice y dibuja un centímetro que
 // se puede comprobar con una regla. Sin calibración válida no se dibuja ninguna medida.
@@ -101,20 +98,19 @@ export const instrumentoHTML = () =>
   estadoInstrumento() === 'ajustando'
     ? '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="ajustando"><span class="nb-instrumento-texto"><strong>Ajuste sin guardar</strong><span>Todavía no mide 1 cm</span></span></a>'
     : estadoInstrumento() === 'calibrada'
-    ? '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="calibrada"><span class="nb-un-cm" aria-hidden="true"></span><span class="nb-instrumento-texto"><strong>Calibrada</strong><span>Esta barra mide 1 cm</span></span></a>'
-    : '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="sin-calibrar"><span class="nb-instrumento-texto"><strong>Sin calibrar</strong><span>Mide tu pantalla</span></span></a>';
+    ? '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="calibrada"><span class="nb-un-cm" aria-hidden="true"></span><span class="nb-instrumento-texto"><strong>Pantalla calibrada</strong><span>Esta barra mide 1 cm</span></span></a>'
+    : '<a class="nb-instrumento-estado" href="#calibracion" data-instrumento="sin-calibrar"><span class="nb-instrumento-texto"><strong>Pantalla sin calibrar</strong><span>Calibrarla toma un minuto</span></span></a>';
 
 // «Saltar al contenido» lleva el foco al título de la pantalla (app.js lo atiende sin cambiar la ruta).
 export const navHTML = (actual) => `
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   ${bandaRevisionHTML()}
-  <div class="nb-marco">
+  <div class="nb-barra">
   ${marcaHTML({ espacio: 'terapeuta' })}
   <nav class="nav" aria-label="Secciones">
     ${NAVEGACION.map(([id, label, grupo, href]) => `<a href="${href}" data-nav="${grupo}" data-destino="${id}" ${id === (DESTINO_DE[actual] ?? actual) ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
   </nav>
-  <div class="nb-enlaces-cabecera"><button type="button" class="nb-ajustes-enlace nb-ayuda-enlace nb-asistente-boton" data-asistente-abrir aria-haspopup="dialog">${icono('ia')}Asistente</button><a class="nb-ajustes-enlace nb-ayuda-enlace" href="#ayuda" data-ayuda-enlace ${actual === 'ayuda' ? 'aria-current="page"' : ''}>${icono('ayuda')}Ayuda</a><a class="nb-ajustes-enlace" href="#ajustes" data-ajustes-enlace ${actual === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</a></div>
-  ${instrumentoHTML()}
+  <div class="nb-enlaces-cabecera"><button type="button" class="nb-ajustes-enlace nb-ayuda-enlace nb-asistente-boton" data-asistente-abrir aria-haspopup="dialog">Asistente</button><a class="nb-ajustes-enlace nb-ayuda-enlace" href="#ayuda" data-ayuda-enlace ${actual === 'ayuda' ? 'aria-current="page"' : ''}>Ayuda</a><a class="nb-ajustes-enlace" href="#ajustes" data-ajustes-enlace ${actual === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</a></div>
   </div>`;
 
 // Cabecera de página (fase 3): rótulo pequeño, título, una línea que dice para qué sirve y, si hace
@@ -178,20 +174,21 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
       ${navHTML('galeria')}
       ${
         enfocada
-          ? `${cabeceraHTML({ supra: `Actividades · ${esc(ficha.id)}`, titulo: `${ficha.id} · ${ficha.nombre}`, descripcion: 'Vista para el adulto: la ficha y los ítems de esta actividad. No abre la pantalla del niño.' })}
+          ? `${cabeceraHTML({ titulo: `${ficha.nombre}`, })}
              <div class="acciones galeria-enfocada-acciones" data-galeria-enfocada>
                <a class="boton" href="#galeria" data-volver-actividades>${'\u2190'} Volver a Actividades</a>
                <a class="boton primario" href="#inicio?ir=nueva-sesion&amp;actividad=${encodeURIComponent(ficha.id)}" data-iniciar-con-nino>Iniciar con un niño</a>
              </div>
              <p class="ayuda">«Iniciar con un niño» lleva a Nueva sesión con esta actividad elegida. La pantalla del niño solo se abre en una tableta calibrada.</p>`
-          : `${cabeceraHTML({ supra: 'Actividades', titulo: 'Biblioteca educativa', descripcion: 'Qué habilidad trabaja cada actividad, su complejidad, sus adaptaciones, sus materiales y su estado de revisión. «Ver la actividad» muestra su ficha y sus ítems.' })}
+          : `${cabeceraHTML({ titulo: 'Actividades' })}
       <section class="nb-seccion" aria-labelledby="catalogo-titulo">
-        <header><h2 id="catalogo-titulo">Catálogo de actividades</h2><a class="nb-enlace" href="#biblioteca">Recursos, variantes y prototipos</a></header>
+        <h2 id="catalogo-titulo" class="visualmente-oculto">Catálogo de actividades</h2>
         ${catalogoEducativoHTML(actividadesDelCatalogo({ ids, fichas, items, mapa, prototipos: prototipos?.actividades ?? [], variantes: extra.variantes ?? [] }))}
       </section>`
       }
-      <section class="nb-seccion galeria-items" data-ir="items" aria-labelledby="items-titulo">
-      <header><h2 id="items-titulo">Ítems de ${esc(ficha.id)} · ${esc(ficha.nombre)}</h2></header>
+      ${enfocada ? '' : '<ul class="nb-filas nb-seccion"><li><a class="nb-fila" href="#biblioteca"><span class="nb-fila-texto"><strong>Recursos, variantes y prototipos</strong></span></a></li></ul>'}
+      <details class="nb-seccion galeria-items" data-ir="items"${enfocada || params.has('actividad') || params.has('banda') || params.has('estado') ? ' open' : ''}>
+      <summary><h2 id="items-titulo">Ítems de ${esc(ficha.id)} · ${esc(ficha.nombre)}</h2></summary>
       <p class="meta">Cada ítem con su código, la consigna, las opciones y la respuesta correcta marcada.</p>
       ${avisoImagenesHTML()}
       <form class="panel filtros" id="filtros">
@@ -265,7 +262,7 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
             </section>`;
         })
         .join('')}
-      </section>
+      </details>
     </div>`;
   enlazarCatalogo(app);
 
@@ -451,27 +448,23 @@ function secuenciaHTML(it, pareja, todos) {
 
 // Regla de 5 cm dibujada con --cm. El adulto la compara con una regla física y ajusta
 // los px por centímetro; el valor se guarda solo en este dispositivo.
-export function renderCalibracion(app, { estimated, saved, preview, save, reset, aptitud = null }) {
+// volver (v6): de dónde venía la persona (la página del niño o su sesión); al guardar, un botón la regresa.
+export function renderCalibracion(app, { estimated, saved, preview, save, reset, aptitud = null, volver = '#inicio' }) {
   let px = saved ?? estimated;
   // DISP-07 y DISP-08 (fase 4): la calibración es obligatoria para la pantalla del niño y la usa para
   // saber si el dispositivo es una tableta. Se confirma que se midió con algo físico.
   app.innerHTML = `
     <div class="adulto">
       ${navHTML('calibracion')}
-      ${tituloHTML('Calibración', 'Hace falta una vez en cada tableta, y otra vez si cambias el zoom del navegador o la resolución. Sin ella, la pantalla del niño no se abre.')}
-      <section class="panel" aria-labelledby="cal-estado-titulo">
-        <h2 id="cal-estado-titulo">Estado de este dispositivo</h2>
-        <p data-cal-estado role="status"></p>
-      </section>
+      ${tituloHTML('Calibrar la pantalla', 'Una vez en cada tableta, y otra si cambias el zoom. Sin ella, la pantalla del niño no se abre.')}
+      <p class="nb-info" data-cal-estado role="status"></p>
       <div class="panel">
-        <h2>Cómo calibrar</h2>
         <ol class="cal-pasos">
           <li>Ten a la mano una <strong>regla</strong> o una <strong>tarjeta</strong> de tamaño estándar (bancaria, de transporte o credencial: 8,56 cm de ancho en todo el mundo).</li>
           <li>Apóyala sobre la pantalla, encima de la regla o del rectángulo de abajo.</li>
           <li>Mueve el ajuste hasta que coincidan: las marcas de 0 y 5 cm, o el ancho de la tarjeta.</li>
           <li>Marca la casilla de confirmación y toca «Guardar».</li>
         </ol>
-        <p>En las tabletas, un centímetro de la pantalla no mide un centímetro real. El ajuste se guarda solo en este dispositivo y se usa para el tamaño de las opciones.</p>
         <div class="regla" role="img" aria-label="Regla de 5 centímetros">
           ${[0, 1, 2, 3, 4, 5].map((i) => `<span style="left: calc(var(--cm) * ${i})">${i}</span>`).join('')}
         </div>
@@ -489,12 +482,13 @@ export function renderCalibracion(app, { estimated, saved, preview, save, reset,
           <button type="button" id="cm-estimado">Borrar la calibración</button>
         </div>
         <p class="meta" id="cm-estado" role="status"></p>
+        <div class="acciones" data-cal-seguir hidden><a class="boton primario" href="#inicio">Seguir</a></div>
       </div>
-      <div class="panel">
-        <h2>Tamaño mínimo de las opciones</h2>
+      <details class="nb-panel">
+        <summary>Tamaño mínimo de las opciones</summary>
         <p>Cada opción mide al menos 2 cm de lado y hay al menos 0.5 cm entre opciones. Con la pantalla calibrada, estos dos cuadros miden 2 cm y están separados por 0.5 cm.</p>
         <div class="muestra-minima"><span></span><span></span></div>
-      </div>
+      </details>
     </div>`;
 
   const ajuste = app.querySelector('#cm-ajuste');
@@ -555,6 +549,11 @@ export function renderCalibracion(app, { estimated, saved, preview, save, reset,
     show();
     mostrarAptitud();
     estado.textContent = 'Calibración guardada en este dispositivo.';
+    const seguir = app.querySelector('[data-cal-seguir]');
+    if (seguir) {
+      seguir.hidden = false;
+      seguir.querySelector('a').setAttribute('href', volver);
+    }
   };
   app.querySelector('#cm-estimado').onclick = () => {
     reset();

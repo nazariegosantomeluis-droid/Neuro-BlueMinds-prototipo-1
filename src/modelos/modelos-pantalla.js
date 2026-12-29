@@ -27,9 +27,8 @@ export function catalogoModelosHTML(todos = MODELOS, { revision = false } = {}) 
   const cuenta = (f) => modelos.filter(f).length;
   const ficha = (m) => `
     <li class="nb-ficha" data-modelo="${esc(m.id)}" data-uso="${esc(m.uso)}" data-tipo="${esc(m.tipo)}"${m.tipo === 'exploratorio' || m.uso !== 'recomendaciones' ? ' data-experimental' : ''}>
-      <p class="nb-supra">${esc(m.id)} · ${esc(TIPO_MODELO[m.tipo] ?? m.tipo)}</p>
       <h3>${esc(m.nombre)}</h3>
-      <p><span class="nb-tono" data-tono="${m.uso === 'recomendaciones' ? 'ok' : m.uso === 'descriptivo' ? 'neutro' : 'atencion'}">${esc(USO_MODELO[m.uso] ?? m.uso)}</span></p>
+      <p class="meta">${esc(m.id)}, ${esc((TIPO_MODELO[m.tipo] ?? m.tipo).toLowerCase())}. <span class="nb-tono" data-tono="${m.uso === 'recomendaciones' ? 'ok' : m.uso === 'descriptivo' ? 'neutro' : 'atencion'}">${esc(USO_MODELO[m.uso] ?? m.uso)}</span></p>
       <dl>
         <dt>Propósito</dt><dd>${esc(m.problema)}</dd>
         <dt>No puede concluir</dt><dd>${esc(m.limitaciones)}</dd>
@@ -262,10 +261,10 @@ export async function renderModelos(app, ctx) {
   const { nino, historial, modo } = ctx;
   // Lote L5: con un niño, Modelos es una pestaña de su perfil.
   const cabecera = nino && ctx.cabeceraNino
-    ? `${navHTML('ninos')}${ctx.cabeceraNino}${cabeceraHTML({ supra: 'Modelos del niño', titulo: 'Modelos del niño', descripcion: 'Resultados de cada modelo con su intervalo y su n. Describen; no diagnostican ni deciden.', acciones: '<a class="boton" href="#modelos">Catálogo de modelos</a>' })}`
+    ? `${navHTML('ninos')}${ctx.cabeceraNino}${cabeceraHTML({ titulo: 'Modelos', descripcion: 'Describen; no diagnostican ni deciden.', acciones: '<a class="boton" href="#modelos">Catálogo de modelos</a>' })}`
     : nino
-    ? `${navHTML('modelos')}${cabeceraHTML({ supra: 'Modelos del niño', titulo: 'Modelos del niño', descripcion: 'Resultados de cada modelo con su intervalo y su n. Describen; no diagnostican ni deciden.', acciones: `<a class="boton" href="#panel?nino=${encodeURIComponent(nino.codigo)}">Panel</a><a class="boton" href="#modelos">Catálogo de modelos</a>` })}`
-    : `${navHTML('modelos')}${cabeceraHTML({ supra: 'Ciencia de la plataforma', titulo: 'Catálogo de modelos', descripcion: 'Qué hace cada modelo, qué datos usa, qué no puede concluir y en qué estado está. Para ver los resultados de un niño, ábrelo desde su panel.' })}`;
+    ? `${navHTML('modelos')}${cabeceraHTML({ titulo: 'Modelos', descripcion: 'Describen; no diagnostican ni deciden.', acciones: `<a class="boton" href="#panel?nino=${encodeURIComponent(nino.codigo)}">Panel</a><a class="boton" href="#modelos">Catálogo de modelos</a>` })}`
+    : `${navHTML('modelos')}${cabeceraHTML({ titulo: 'Catálogo de modelos', descripcion: 'Qué calcula cada modelo y qué no puede concluir.' })}`;
   if (modo === 'estudio') {
     app.innerHTML = `<div class="adulto ancho modelos">${cabecera}<p class="mensaje">En el modo de estudio los modelos no se muestran: el estudio usa solo los indicadores del Protocolo.</p></div>`;
     return null;

@@ -20,8 +20,11 @@ test('DISP-04: la navegación y los enlaces sueltos tienen 44 px de zona de toqu
   const ultima = estilos.slice(estilos.lastIndexOf('\n.nav a {'));
   assert.match(ultima.slice(0, ultima.indexOf('}')), /min-height: var\(--toque\);/);
   assert.match(regla(leer('src/diseno/sistema.css'), '.adulto a.nb-enlace'), /min-height: var\(--toque\)/);
-  assert.match(leer('src/inicio-centro.js'), /<a class="nb-enlace" href="#sesiones">Todas las sesiones<\/a>/);
-  assert.match(leer('src/paginas.js'), /<a class="nb-enlace" href="#biblioteca">Recursos, variantes y prototipos<\/a>/);
+  // v6: los enlaces sueltos del inicio y de Actividades son filas completas de 60 px.
+  assert.match(leer('src/paginas.js'), /<a class="nb-fila" href="#biblioteca">/);
+  const lista = leer('src/diseno/lista.css');
+  assert.match(lista, /--fila: 3\.5rem;/);
+  assert.match(regla(lista, '.nb-fila'), /min-height: var\(--fila\)/);
   assert.match(leer('src/app.js'), /<a class="nb-enlace" href="#sesiones">Ver sesión por sesión<\/a>/);
 });
 
@@ -74,9 +77,10 @@ test('DISP-12: el salto a una sección del inicio se hace después de subir la p
   assert.ok(!/irA\(new URLSearchParams\(query\)\.get\('ir'\)\);\n  \}\n  scrollTo\(0, 0\);/.test(app));
 });
 
-test('DISP-14: en tabletas en vertical la barra deja fuera los destinos secundarios salvo el actual', () => {
+test('DISP-14: la barra lleva pocos destinos y lo secundario sigue a un toque de donde se usa', () => {
   assert.match(leer('src/diseno/sistema.css'), /@media \(min-width: 40\.01rem\) and \(max-width: 60rem\) \{\s*\.adulto \.nav a\[data-nav='secundaria'\]:not\(\[aria-current='page'\]\) \{\s*display: none;/);
-  // Siguen alcanzables desde el inicio.
-  const centro = leer('src/inicio-centro.js');
-  for (const destino of ['#biblioteca', '#modelos']) assert.ok(centro.includes(destino), destino);
+  // v6: Modelos ya no está en la barra; se abre desde Ajustes y desde la página del niño. Biblioteca, desde Actividades.
+  assert.match(leer('src/personas-pantalla.js'), /<a href="#modelos">Modelos y cálculos<\/a>/);
+  assert.match(leer('src/perfil-nino.js'), /id: 'modelos'/);
+  assert.match(leer('src/paginas.js'), /href="#biblioteca"/);
 });

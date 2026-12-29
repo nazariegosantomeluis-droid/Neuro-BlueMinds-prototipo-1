@@ -1,10 +1,6 @@
-// Centro de orientación del inicio (fase 3). Lógica pura: app.js reúne los datos de la tableta y
-// aquí se decide qué está pendiente y cómo se muestra. Sin saturar: tres datos de estado, lo pendiente
-// (solo si hay algo), la actividad reciente (cuatro sesiones) y seis accesos.
-import { vacioHTML } from './diseno/vacio.js';
+// Inicio del terapeuta (v6): la lista de sus niños y, debajo, lo que falta hacer. Lógica pura: app.js reúne
+// los datos de la tableta y aquí se decide qué está pendiente y cómo se muestra.
 import { esc } from './html.js';
-import { NOMBRE_MODO } from './modo-uso.js';
-import { icono } from './diseno/iconos.js';
 import { invitacionHTML } from './recorrido.js';
 
 const fecha = (iso) => {
@@ -48,91 +44,54 @@ export function rutaHTML(ruta) {
     .join('')}</ol>`;
 }
 
-// Franja «Rutas de los niños» (lote L4). rutas: [{ etiqueta, iconoHTML, ruta }]; ya escapado lo que haga falta.
-export function rutasHTML(rutas = [], { total = rutas.length } = {}) {
-  if (!rutas.length) return '';
-  return `<section class="nb-seccion" aria-labelledby="rutas-titulo" data-rutas>
-      <header><h2 id="rutas-titulo">Rutas de los niños</h2>${total > rutas.length ? `<a class="nb-enlace" href="#ninos">Ver los ${total}</a>` : ''}</header>
-      <p class="ayuda">Dónde va el trabajo con cada niño. No es un orden de desarrollo: el siguiente paso se puede saltar.</p>
-      <ul class="nb-rutas">${rutas
-        .map((r) => `<li class="nb-ruta-fila" data-ruta-nino="${esc(r.ruta.codigo)}">
-          <div class="nb-ruta-nino">${r.iconoHTML ?? ''}<strong>${esc(r.etiqueta)}</strong></div>
-          ${rutaHTML(r.ruta)}
-          <a class="boton" href="${esc(r.ruta.siguiente.href)}" data-siguiente-paso>${esc(r.ruta.siguiente.texto)}</a>
-        </li>`)
-        .join('')}</ul>
-    </section>`;
+// v6: la lista de niños ES el inicio. Una fila por niño: su figura, su nombre, un dato y qué sigue; tocar la
+// fila abre su página. Sin tarjetas ni cifras sueltas. filas: [{ codigo, nombre, iconoHTML, edad, ultima,
+// sigue, falta, ejemplo }]; iconoHTML ya viene escapado. Van primero los que tienen algo por completar y
+// después los de la sesión más reciente.
+export function ordenarNinos(filas = []) {
+  return [...filas].sort((a, b) => Number(Boolean(b.falta)) - Number(Boolean(a.falta)) || String(b.ultima ?? '').localeCompare(String(a.ultima ?? '')) || a.nombre.localeCompare(b.nombre, 'es'));
 }
+export const filaNinoHTML = (n) => `<li><a class="nb-fila" href="#perfil?nino=${encodeURIComponent(n.codigo)}" data-fila-nino="${esc(n.codigo)}">
+        ${n.iconoHTML ?? ''}
+        <span class="nb-fila-texto"><strong>${esc(n.nombre)}</strong><span>${esc([n.edad, n.ultima ? `última sesión el ${fecha(n.ultima)}` : 'sin sesiones todavía'].filter(Boolean).join(', '))}</span></span>
+        ${n.falta ? `<span class="nb-fila-valor nb-falta">${esc(n.falta)}</span>` : n.ejemplo ? '<span class="nb-fila-valor">Ejemplo</span>' : ''}
+      </a></li>`;
 
-// Franja «Todas las actividades» (lote L4): las del catálogo y los prototipos, con su estado.
-export function actividadesFranjaHTML(actividades = []) {
-  if (!actividades.length) return '';
-  return `<section class="nb-seccion" aria-labelledby="todas-actividades-titulo" data-todas-actividades>
-      <header><h2 id="todas-actividades-titulo">Todas las actividades</h2><a class="nb-enlace" href="#galeria">Abrir Actividades</a></header>
-      <ul class="nb-franja">${actividades
-        .map((a) => `<li><a href="${esc(a.href)}" class="nb-chip-actividad" data-actividad-franja="${esc(a.id)}"><strong>${esc(a.id)}</strong> ${esc(a.nombre)}${a.estado ? ` <span class="nb-tono" data-tono="atencion">${esc(a.estado)}</span>` : ''}</a></li>`)
-        .join('')}</ul>
-    </section>`;
-}
-
-export function centroHTML({ modo = 'prototipo', entorno = 'publicacion', ninos = 0, sesiones = 0, pendientes = [], recientes = [], planHref = '#ninos', rutas = [], totalRutas = rutas.length, actividades = [], primeros = null }) {
-  const estado = [
-    ['Modo de uso', NOMBRE_MODO[modo] ?? modo],
-    ['Niños', ninos ? String(ninos) : 'ninguno'],
-    ['Sesiones guardadas', String(sesiones)],
-  ];
-  const accesos = [
-    ['#inicio?ir=nueva-sesion', 'cubo', 'Nueva sesión', 'Prepara un bloque o la sesión de un niño.'],
-    ['#ninos', 'lista', 'Niños', 'Padrón, consentimiento y fase.'],
-    [planHref, 'plan', 'Plan de aprendizaje', 'Perfil, mapa, recomendaciones y evolución.'],
-    ['#galeria', 'biblioteca', 'Actividades', 'Biblioteca educativa con su estado de revisión.'],
-    ['#biblioteca', 'recurso', 'Recursos y variantes', 'Materiales con licencia y prototipos.'],
-    ['#modelos', 'evolucion', 'Modelos', 'Qué calcula cada modelo y qué no puede concluir.'],
-  ];
+export function centroHTML({ entorno = 'publicacion', lista = [], pendientes = [], primeros = null }) {
+  const revision = entorno === 'revision';
+  const estudio = Boolean(primeros?.estudio);
+  const clinico = Boolean(primeros?.clinico);
+  const ejemplo = lista.some((n) => n.ejemplo);
+  const crear = `<button type="button" ${lista.length ? '' : 'class="primario" '}data-primeros-nino>${revision ? 'Cargar un niño ficticio' : 'Probar con un niño de ejemplo'}</button>`;
+  const pasos = primeros && lista.length ? primerosPasosHTML(primeros) : '';
+  // La calibración ya está en «Para la primera sesión»: no se repite entre los pendientes.
+  const porHacer = pendientes.filter((p) => !(pasos && p.enlace === '#calibracion'));
   return `
     <header class="nb-cabecera nb-cabecera-pagina">
-      <p class="nb-supra">${entorno === 'revision' ? 'Entorno de revisión · datos ficticios' : 'Centro de orientación'}</p>
-      <h1>Inicio</h1>
-      <p class="nb-descripcion">Qué hay en esta tableta, qué falta atender y por dónde seguir.</p>
-      <div class="acciones nb-cabecera-acciones" data-centro-acciones><a class="boton primario" href="#inicio?ir=nueva-sesion">${icono('cubo')}Preparar una sesión</a><a class="boton" href="#ninos">${icono('lista')}Niños inscritos</a></div>
+      <h1>Niños</h1>
+      <div class="acciones" data-centro-acciones>${estudio ? '' : clinico && !revision ? `<a class="boton${lista.length ? '' : ' primario'}" href="#ninos?ir=inscribir">Agregar niño</a>` : lista.length && !ejemplo ? crear : ''}</div>
     </header>
     ${invitacionHTML()}
-    <div class="nb-centro">
-    <div class="nb-centro-principal">
-    ${primeros ? primerosPasosHTML(primeros) : ''}
-    ${rutasHTML(rutas, { total: totalRutas })}
     ${
-      pendientes.length
-        ? `<section class="nb-seccion" aria-labelledby="pendientes-titulo" data-pendientes>
-             <header><h2 id="pendientes-titulo">Pendiente</h2></header>
-             <ul class="nb-lista">${pendientes
-               .map((p) => `<li><span class="nb-lista-titulo">${p.tono === 'atencion' ? '<span class="nb-tono" data-tono="atencion">Atender</span> ' : ''}${esc(p.titulo)}</span><span class="meta">${esc(p.detalle)}</span><a class="boton nb-lista-accion" href="${esc(p.enlace)}">${esc(p.accion)}</a></li>`)
-               .join('')}</ul>
-           </section>`
-        : '<p class="nb-info" data-sin-pendientes>No hay nada pendiente en esta tableta.</p>'
+      lista.length
+        ? `<ul class="nb-filas" data-lista-ninos>${ordenarNinos(lista).map(filaNinoHTML).join('')}</ul>`
+        : `<div class="nb-bienvenida" data-sin-ninos-inicio>
+             <img src="assets/marca/isotipo.svg" alt="" width="96" height="96">
+             <p><strong>Aquí verás a los niños con los que trabajas.</strong></p>
+             <p>${estudio ? 'La lista llega con la configuración firmada del estudio.' : 'Empieza con uno de ejemplo: trae 12 sesiones inventadas y puedes probar todo sin riesgo.'}</p>
+             ${estudio || (clinico && !revision) ? '' : `<div class="acciones">${crear}</div>`}
+             <p class="meta" role="status" data-primeros-estado></p>
+           </div>`
     }
-    </div>
-    <div class="nb-centro-lateral">
-    <dl class="nb-kpis nb-kpis-lateral" data-centro-estado>
-      ${estado.map(([k, v]) => `<div class="nb-kpi"><dt class="nb-kpi-etiqueta">${esc(k)}</dt><dd class="nb-kpi-valor">${esc(v)}</dd></div>`).join('')}
-    </dl>
-    <section class="nb-seccion" aria-labelledby="recientes-titulo" data-recientes>
-      <header><h2 id="recientes-titulo">Actividad reciente</h2>${recientes.length ? '<a class="nb-enlace" href="#sesiones">Todas las sesiones</a>' : ''}</header>
-      ${
-        recientes.length
-          ? `<ul class="nb-lista">${recientes
-              .map((r) => `<li><span class="nb-lista-titulo">${esc(r.fecha)} · ${esc(r.quien)}</span><span class="meta">Sesión ${esc(r.id)} · ${r.ensayos} ensayos${r.pendiente ? ' · <span class="nb-tono" data-tono="atencion">faltan registros</span>' : ''}</span></li>`)
-              .join('')}</ul>`
-          : vacioHTML({ icono: 'calendario', titulo: 'Todavía no hay sesiones.', texto: 'Las cuatro más recientes aparecerán aquí, con su fecha, el niño y sus ensayos.', boceto: 'lista', acciones: [{ href: '#inicio?ir=nueva-sesion', texto: 'Preparar una sesión' }] })
-      }
-    </section>
-    </div>
-    </div>
-    ${actividadesFranjaHTML(actividades)}
-    <section class="nb-seccion" aria-labelledby="accesos-titulo">
-      <header><h2 id="accesos-titulo">Ir a</h2></header>
-      <ul class="nb-mosaico" data-accesos>${accesos.map(([href, ic, t, d]) => `<li><a class="nb-tesela" href="${esc(href)}">${icono(ic)}<strong>${esc(t)}</strong><span>${esc(d)}</span></a></li>`).join('')}</ul>
-    </section>`;
+    ${pasos}
+    ${
+      porHacer.length
+        ? `<section class="nb-seccion" aria-labelledby="pendientes-titulo" data-pendientes>
+             <header><h2 id="pendientes-titulo">Por hacer</h2></header>
+             <ul class="nb-filas">${porHacer.map((p) => `<li><a class="nb-fila" href="${esc(p.enlace)}"><span class="nb-fila-texto"><strong>${esc(p.titulo)}</strong><span>${esc(p.detalle)}</span></span><span class="nb-fila-valor">${esc(p.accion)}</span></a></li>`).join('')}</ul>
+           </section>`
+        : ''
+    }`;
 }
 
 // Fase 1 (lote 1.1, TAB-01): primeros pasos hasta la primera sesión. Se marcan solos con lo que ya
@@ -150,8 +109,8 @@ export function primerosPasosDe({ entorno = 'publicacion', estudio = false, clin
       hecho: conNino,
       accion: clinico && !revision ? { href: '#ninos', texto: 'Ir a Niños' } : { boton: 'data-primeros-nino', texto: revision ? 'Cargar y abrir su perfil' : 'Crear y abrir su perfil' },
     },
-    { id: 'plan', titulo: 'Elegir un objetivo en su plan', detalle: 'En el plan de aprendizaje: qué habilidad trabajar, con qué actividades y cómo se sabrá que se logró.', hecho: conPlan, accion: conNino ? { href: planHref, texto: 'Abrir su plan' } : null },
-    { id: 'calibrar', titulo: 'Calibrar la pantalla', detalle: 'Un minuto con una regla o una tarjeta. Sin calibrar no se abre la pantalla del niño.', hecho: calibrada, accion: { href: '#calibracion', texto: 'Calibrar' } },
+    { id: 'plan', titulo: 'Elegir un objetivo', detalle: 'Qué habilidad van a trabajar y con qué actividades.', hecho: conPlan, accion: conNino ? { href: planHref, texto: 'Abrir su plan' } : null },
+    { id: 'calibrar', titulo: 'Calibrar la pantalla', detalle: 'Un minuto con una regla o una tarjeta. Sin esto no se abre la pantalla del niño.', hecho: calibrada, accion: { href: '#calibracion', texto: 'Calibrar' } },
   ];
   const siguiente = pasos.find((p) => !p.hecho);
   return pasos.map((p) => ({ ...p, estado: p.hecho ? 'hecho' : p === siguiente ? 'actual' : 'pendiente' }));
@@ -163,8 +122,7 @@ export function primerosPasosHTML(datos = {}) {
   const hechos = pasos.filter((p) => p.hecho).length;
   const accion = (a, actual) => (!a ? '' : a.boton ? `<button type="button" class="${actual ? 'primario' : ''}" ${a.boton}>${esc(a.texto)}</button>` : `<a class="boton${actual ? ' primario' : ''}" href="${esc(a.href)}">${esc(a.texto)}</a>`);
   return `<section class="nb-seccion nb-primeros" aria-labelledby="primeros-titulo" data-primeros-pasos>
-      <header><h2 id="primeros-titulo">Primeros pasos</h2><span class="meta">${hechos} de ${pasos.length} hechos</span></header>
-      <p class="ayuda">Lo necesario para llegar a la primera sesión. Se marcan solos y este recuadro desaparece al terminar.</p>
+      <header><h2 id="primeros-titulo">Para la primera sesión</h2><span class="meta">${hechos} de ${pasos.length} hechos</span></header>
       <ol class="nb-primeros-lista">${pasos
         .map((p, k) => `<li data-primer-paso="${p.id}" data-estado="${p.estado}"${p.estado === 'actual' ? ' aria-current="step"' : ''}>
           <span class="nb-primeros-numero" aria-hidden="true">${p.hecho ? MARCA_HECHO : k + 1}</span>
@@ -175,7 +133,3 @@ export function primerosPasosHTML(datos = {}) {
       <p class="meta" role="status" data-primeros-estado></p>
     </section>`;
 }
-
-// Recorrido de una sesión (fase 3). aqui: los pasos que se hacen en esta pantalla.
-export const PASOS_SESION = Object.freeze(['Perfil', 'Objetivo', 'Actividad', 'Adaptaciones', 'Ejecución', 'Registro', 'Revisión', 'Cierre']);
-export const pasosHTML = (aqui = []) => `<ol class="nb-pasos" aria-label="Recorrido de una sesión">${PASOS_SESION.map((p, k) => `<li${aqui.includes(k) ? ' data-paso="aqui"' : ''}>${esc(p)}</li>`).join('')}</ol>`;

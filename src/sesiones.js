@@ -10,7 +10,6 @@ import { REF_MIN_VALIDOS } from './engine/referencia.js';
 import { nombreNino, abreviar } from './ninos.js';
 import { PANTALLAS } from './catalogo.js';
 import { esc, navHTML, cabeceraHTML } from './paginas.js';
-import { pasosHTML } from './inicio-centro.js';
 import { utilizable } from './indicadores/nucleo.js';
 import { certificadoDeSesion, certificadoHTML, enlazarCertificados } from './certificado.js';
 import { registrosPendientes } from './registros-terapeuta.js';
@@ -35,7 +34,11 @@ const ETIQUETA_TIPO = { experto: 'Modo experto', demo: 'Demostración', 'demo-ni
 // De quién es la sesión, sin nada que identifique al niño: su ícono y su color (si sigue en el
 // padrón de este dispositivo) y el código abreviado. El registro guarda el código completo.
 export function participanteDeSesion(sesion, padron = []) {
-  if (tipoDeSesion(sesion.sesion_id) === 'demo-nino') return 'niño de demostración (ficticio)';
+  if (tipoDeSesion(sesion.sesion_id) === 'demo-nino') {
+    // La etiqueta «Niño de demostración» va al lado: con el padrón a la mano basta su nombre.
+    const demo = padron.find((n) => n.codigo === sesion.codigo_nino);
+    return demo ? nombreNino(demo) : 'niño de demostración (ficticio)';
+  }
   if (tipoDeSesion(sesion.sesion_id) !== 'nino') return 'sin niño';
   const codigo = String(sesion.codigo_nino ?? '');
   const nino = padron.find((n) => n.codigo === codigo);
@@ -175,7 +178,7 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
       <header class="sesion-cabeza">
         <div>
           <h2>${esc(fechaLocal(sesion.inicio) || sesion.sesion_id)}</h2>
-          <p class="meta">Sesión <strong>${esc(sesion.sesion_id)}</strong> · ${esc(participanteDeSesion(sesion, padron))} · ${plural(nEnsayos, 'ensayo', 'ensayos')} en ${plural(bloques.length, 'bloque', 'bloques')}</p>
+          <p class="meta">${esc(participanteDeSesion(sesion, padron))}, ${plural(nEnsayos, 'ensayo', 'ensayos')} en ${plural(bloques.length, 'bloque', 'bloques')}. Sesión <strong>${esc(sesion.sesion_id)}</strong></p>
         </div>
         <p class="sesion-etiquetas">
           ${abierta ? '<span class="etiqueta">En curso</span>' : ''}
@@ -184,8 +187,9 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
         </p>
       </header>
       ${resumenSesionHTML(sesion, rows, { abierta, resumida: Boolean(bloquesResumidos) })}
-      ${notas.length ? `<p class="meta">${esc(mayuscula(notas.join(' · ')))}.</p>` : ''}
-      ${!abierta && registrosPendientes(sesion) ? '<p class="aviso">Faltan los registros del terapeuta de esta sesión (participación, episodios y eventos adversos).</p>' : ''}
+      ${!abierta && registrosPendientes(sesion) ? `<div class="acciones"><button type="button" class="primario" data-completar="${esc(sesion.sesion_id)}">Completar los registros</button></div>` : ''}
+      <details class="sesion-todo"><summary>Ver la sesión</summary>
+      ${notas.length ? `<p class="meta">${esc(mayuscula(notas.join(', ')))}.</p>` : ''}
       ${
         bloques.length
           ? `<details class="sesion-detalle">
@@ -196,13 +200,13 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
           : '<p class="meta">Esta sesión no tiene ensayos guardados.</p>'
       }
       ${LUGAR_CERTIFICADO}
-      ${!abierta && registrosPendientes(sesion) ? `<div class="acciones"><button type="button" class="primario" data-completar="${esc(sesion.sesion_id)}">Completar los registros</button></div>` : ''}
       <details class="sesion-mas">
         <summary>Más acciones</summary>
         <div class="acciones">
           ${!abierta && sesion.registros_completos === true ? `<button type="button" data-completar="${esc(sesion.sesion_id)}">Agregar un evento adverso posterior</button>` : ''}
           <button type="button" data-descargar-sesion="${esc(sesion.sesion_id)}" ${descargable ? '' : 'disabled'}>Descargar esta sesión (CSV)</button>
         </div>
+      </details>
       </details>
     </article>`;
 }
@@ -235,10 +239,7 @@ export function renderSesiones(app, ctx) {
   app.innerHTML = `
     <div class="adulto medio">
       ${navHTML('sesiones')}
-      ${cabeceraHTML({ supra: 'Registro de esta tableta', titulo: 'Sesiones', descripcion: 'Cada sesión con lo que se midió, el apoyo marcado y lo que falta. Nada se envía a ningún servidor.', acciones: '<a class="boton primario" href="#inicio?ir=nueva-sesion">Nueva sesión</a>' })}
-      ${sesiones.rows().length ? consultorioHTML(resumenConsultorio({ sesiones: sesiones.rows(), ninos: padron, ensayos, ahora: Date.now() }), { fichas: state.fichas }) : '' /* Fase 1 (lote 1.2): sin sesiones, el resumen solo mostraría ceros */}
-      ${pasosHTML([4, 5, 6, 7])}
-      <p class="meta sesiones-ayuda">Después de preparar la sesión en el inicio (perfil, objetivo, actividad y adaptaciones), aquí quedan su ejecución, el registro del terapeuta, la revisión y el cierre.</p>
+      ${cabeceraHTML({ titulo: 'Sesiones' })}
       <div class="inicio-columnas">
         <div class="sesiones-lista">
           ${ocultas ? `<p class="meta">Hay ${ocultas} ensayos de actividades fuera del piloto. Se ven con el modo experto encendido.</p>` : ''}
@@ -249,6 +250,7 @@ export function renderSesiones(app, ctx) {
           }
         </div>
         <details class="nb-panel datos-tableta"${state.estudio ? ' open' : ''}><summary>Registro y descargas</summary>${registroHTML({ enlaceSesiones: false })}</details>
+        ${sesiones.rows().length ? consultorioHTML(resumenConsultorio({ sesiones: sesiones.rows(), ninos: padron, ensayos, ahora: Date.now() }), { fichas: state.fichas }) : '' /* Fase 1 (lote 1.2): sin sesiones, el resumen solo mostraría ceros */}
       </div>
     </div>`;
   const estado = app.querySelector('.estado');
@@ -264,4 +266,10 @@ export function renderSesiones(app, ctx) {
   if (ctx.certificados) enlazarCertificados(app, { certificado: (id) => certificado(todas.find((s) => s.sesion_id === id)), ensayos: (id) => paraExportar(enRegistro(id)), descargar: download });
   for (const b of app.querySelectorAll('[data-completar]')) b.onclick = () => ctx.completarRegistros?.(b.dataset.completar);
   bindRegistro(app, () => renderSesiones(app, ctx));
+  // v6: desde la página de un niño se llega a una sesión concreta (#sesiones?sesion=…), ya abierta.
+  const pedida = ctx.pedida ? [...app.querySelectorAll('[data-sesion]')].find((x) => x.dataset.sesion === ctx.pedida) : null;
+  if (pedida) {
+    pedida.querySelector('.sesion-todo').open = true;
+    requestAnimationFrame(() => pedida.scrollIntoView({ block: 'center' }));
+  }
 }

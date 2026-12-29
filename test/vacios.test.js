@@ -24,7 +24,8 @@ test('el boceto es decorativo: oculto a los lectores de pantalla y sin números 
 });
 
 test('las pantallas usan el componente en sus estados vacíos y las acciones miden 44 px', () => {
-  for (const f of ['src/sesiones.js', 'src/inicio-centro.js', 'src/panel/panel-pantalla.js', 'src/inteligencia/evolucion-pantalla.js', 'src/app.js']) assert.match(leer(f), /vacioHTML\(\{/, f);
+  for (const f of ['src/sesiones.js', 'src/panel/panel-pantalla.js', 'src/inteligencia/evolucion-pantalla.js', 'src/app.js']) assert.match(leer(f), /vacioHTML\(\{/, f);
+  assert.match(leer('src/inicio-centro.js'), /class="nb-bienvenida" data-sin-ninos-inicio/, 'v6: el inicio vacío es la bienvenida');
   assert.match(leer('src/app.js'), /atributos: 'data-datos-vacio'/);
   assert.match(leer('src/inicio.js'), /\$\{ctx\.datosResumenHTML\?\.\(\) \?\? ''\}/, '«Datos y revisión» ya no queda vacío');
   assert.match(leer('src/diseno/sistema.css'), /\.nb-vacio-guia \.acciones :is\(a\.boton, button\) \{\s*min-height: 44px;/);

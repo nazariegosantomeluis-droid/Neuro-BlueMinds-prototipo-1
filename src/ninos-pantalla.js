@@ -130,19 +130,16 @@ export function renderNinos(app, { ninos, fichas = {}, estudio = null, clinico =
     app.innerHTML = `
       <div class="adulto ancho ninos">
         ${navHTML('ninos')}
-        ${cabeceraHTML({ supra: 'Padrón de esta tableta', titulo: 'Niños inscritos', descripcion: 'Cada niño con su ícono y un código seudónimo. Desde aquí se abre su panel, su plan de aprendizaje y sus modelos.' })}
-        ${filas.length ? '' : `<div class="nb-vacio" data-sin-ninos><p><strong>Todavía no hay niños inscritos.</strong> ${estudio ? 'El padrón llega con la configuración firmada del estudio.' : clinico ? 'Inscribe al primero con el formulario de abajo.' : 'Para conocer el flujo completo, empieza con un niño ficticio: un toque y se abre su perfil.'}</p>${estudio || clinico ? '' : pruebaHTML({ revision })}</div>`}
-        <details class="nb-como-funciona" data-como-funciona${filas.length ? '' : ' open'}><summary>Cómo funciona esta sección</summary><ol>${COMO_FUNCIONA.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>
-        ${filas.length ? resumenPadronHTML(filas) : ''}
-        <p class="nb-info" id="sin-identidad">${esc(LINEA_SIN_IDENTIDAD)}</p>
-        <p class="meta" data-aviso-padron>${esc(estudio ? AVISO_ESTUDIO(estudio.numero) : AVISO_PADRON)}</p>
+        <a class="nb-volver" href="#inicio">Niños</a>
+        ${cabeceraHTML({ titulo: 'Inscribir y administrar' })}
+        ${filas.length ? '' : `<div class="nb-vacio" data-sin-ninos><p><strong>Todavía no hay niños inscritos.</strong> ${estudio ? 'El padrón llega con la configuración firmada del estudio.' : clinico ? 'Inscribe al primero con el formulario de abajo.' : 'Empieza con un niño ficticio: un toque y se abre su página.'}</p>${estudio || clinico ? '' : pruebaHTML({ revision })}</div>`}
         ${ninos.stored ? '' : '<p class="mensaje">No se pudo guardar en el dispositivo. Los cambios se pierden al cerrar esta página.</p>'}
         ${
           filas.length
             ? `<div class="panel"><table class="nino-tabla nb-tabla-apilable">
                 <thead><tr><th scope="col">Niño</th><th scope="col">Edad</th><th scope="col">Video</th><th scope="col">Consentimiento</th><th scope="col">Fase</th><th scope="col">Ir a</th></tr></thead>
                 <tbody>${filas.map((n) => filaHTML(n, fichas, estudio)).join('')}</tbody></table>
-                ${estudio ? '' : `<p class="ayuda">${esc(AVISO_FASE)}</p>`}</div>`
+                </div>`
             : ''
         }
         ${
@@ -152,6 +149,12 @@ export function renderNinos(app, { ninos, fichas = {}, estudio = null, clinico =
               ? `<section><h2>Inscribir un niño</h2>${inscripcionHTML()}</section>`
               : `<section><h2>Inscribir un niño</h2><p class="aviso" data-sin-configuracion>${esc(SIN_CONFIGURACION)}</p>${filas.length ? pruebaHTML({ hayDemo: filas.some((n) => n.codigo === NINO_DEMO), revision }) : ''}<p class="mensaje meta" role="status" id="ninos-msg"></p></section>`
         }
+        <details class="nb-como-funciona" data-como-funciona${filas.length ? '' : ' open'}><summary>Cómo funciona esta sección</summary>
+          <ol>${COMO_FUNCIONA.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+          <p class="meta" id="sin-identidad">${esc(LINEA_SIN_IDENTIDAD)}</p>
+          <p class="meta" data-aviso-padron>${esc(estudio ? AVISO_ESTUDIO(estudio.numero) : AVISO_PADRON)}</p>
+          ${estudio || !filas.length ? '' : `<p class="meta">${esc(AVISO_FASE)}</p>`}
+        </details>
       </div>`;
     const mensaje = app.querySelector('#ninos-msg');
     mensaje.textContent = msg;

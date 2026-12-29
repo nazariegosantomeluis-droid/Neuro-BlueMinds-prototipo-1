@@ -114,7 +114,7 @@ test('inicio: tableta calibrada deja empezar; sin calibrar o en teléfono, Empez
   const sin = inicioCon(aptitud(IPAD, false));
   assert.match(boton(sin), /disabled aria-describedby="pantalla-nino-motivo"/);
   assert.match(sin, /La pantalla del niño está bloqueada en este dispositivo\.<\/strong> Antes de empezar hay que calibrar/);
-  assert.match(sin, /<a href="#calibracion">Ir a la calibración<\/a>/);
+  assert.match(sin, /<a class="boton primario" href="#calibracion">Calibrar la pantalla<\/a>/);
 
   const tel = inicioCon(aptitud(IPHONE));
   assert.match(boton(tel), /disabled/);

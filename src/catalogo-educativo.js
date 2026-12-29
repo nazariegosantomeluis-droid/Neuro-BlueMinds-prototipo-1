@@ -84,15 +84,12 @@ export function catalogoEducativoHTML(acts) {
   const dominios = [...new Set(acts.flatMap((a) => a.dominios))].sort((a, b) => a.localeCompare(b, 'es'));
   const ficha = (a) => `
     <li class="nb-ficha" data-actividad-catalogo="${esc(a.id)}" data-estado="${a.estado}" data-dominios="${esc(a.dominios.join('|'))}" data-texto="${esc(`${a.id} ${a.nombre} ${a.objetivo} ${a.habilidades.map((h) => h.nombre).join(' ')}`.toLowerCase())}"${a.experimental ? ' data-experimental' : ''}>
-      <div class="nb-ficha-cabeza">${ESQUEMAS[a.id] ? `<span class="nb-ficha-esquema" aria-hidden="true">${ESQUEMAS[a.id]}</span>` : ''}<div><p class="nb-supra">${esc(a.id)} · ${a.experimental ? 'Experimental' : 'Protocolo'}</p><h3>${esc(a.nombre)}</h3></div></div>
-      <p class="meta">${esc(a.objetivo)}</p>
-      <p><span class="nb-tono" data-tono="${a.estado === 'piloto' ? 'ok' : 'atencion'}">${esc(ESTADOS_CATALOGO[a.estado])}</span></p>
-      <dl>
+      <div class="nb-ficha-cabeza">${ESQUEMAS[a.id] ? `<span class="nb-ficha-esquema" aria-hidden="true">${ESQUEMAS[a.id]}</span>` : ''}<div><h3>${esc(a.nombre)}</h3><p class="meta">${esc(a.objetivo)}</p></div></div>
+      <dl class="nb-ficha-estado"><dt>Estado</dt><dd><span class="nb-tono" data-tono="${a.estado === 'piloto' ? 'ok' : 'neutro'}">${esc(ESTADOS_CATALOGO[a.estado])}</span></dd><dt>Revisión</dt><dd>${esc(a.revision)}</dd></dl>
+      <details class="nb-ficha-mas"><summary>Ficha completa</summary><dl>
+        <dt>Código</dt><dd>${esc(a.id)}, ${a.experimental ? 'experimental' : 'del Protocolo'}</dd>
         <dt>Habilidad</dt><dd>${a.habilidades.length ? esc(a.habilidades.map((h) => h.nombre).join('; ')) : 'Sin habilidad del mapa asignada'}</dd>
         <dt>Complejidad</dt><dd>${esc(a.complejidad)}</dd>
-        <dt>Revisión</dt><dd>${esc(a.revision)}</dd>
-      </dl>
-      <details class="nb-ficha-mas"><summary>Ficha completa</summary><dl>
         <dt>Dominio</dt><dd>${a.dominios.length ? esc(a.dominios.join('; ')) : '—'}</dd>
         <dt>Adaptaciones</dt><dd>${esc(a.adaptaciones)}</dd>
         <dt>Materiales</dt><dd>${esc(a.materiales)}</dd>

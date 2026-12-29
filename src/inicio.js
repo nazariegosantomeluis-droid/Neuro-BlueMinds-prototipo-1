@@ -10,7 +10,6 @@ import { PAUSA_SOLO_EXPERTO, pausaGuiadaPermitida } from './pausa-permiso.js';
 import { planNinoHTML } from './plan-pantalla.js';
 import { DEMO, nombreNino, abreviar } from './ninos.js';
 import { REF_MIN_APARICIONES, REF_MAX_APARICIONES } from './engine/referencia.js';
-import { pasosHTML } from './inicio-centro.js';
 import { alEntrarVista, barraGuiaHTML, pieGuiaHTML, enlazarGuia } from './sesion-guiada.js';
 
 // DISP-27: «V» y «AV» sin explicar hacían pensar que el audio fallaba. La etiqueta dice primero si habla.
@@ -296,17 +295,17 @@ export function renderInicio(app, ctx, msg = '') {
   // muestra lo suyo y el otro queda oculto (sigue en el documento para no perder lo elegido).
   const vista = ctx.vista === 'sesion' ? 'sesion' : 'centro';
   const enSesion = vista === 'sesion';
-  alEntrarVista(vista); // Fase 1 (lote 1.3): la guía vuelve al primer paso al entrar a «Nueva sesión»
+  // v6: con un niño inscrito ya elegido (se llega desde su página), una sola pantalla: su plan y «Empezar».
+  const directo = enSesion && !state.session && !forzado && Boolean(state.sesion) ? (padron.find((n) => n.codigo === f.participante) ?? null) : null;
+  alEntrarVista(vista, { directo: Boolean(directo) }); // Fase 1 (lote 1.3): la guía vuelve al primer paso al entrar a «Nueva sesión»
   app.innerHTML = `
     <div class="adulto medio" data-vista-inicio="${vista}">
       ${navHTML(enSesion ? 'nueva-sesion' : 'inicio')}
       ${msg ? `<p class="mensaje aviso-inicio" role="alert" tabindex="-1" data-aviso-inicio>${esc(msg)}</p>` : ''}
-      ${enSesion ? '<header class="nb-cabecera nb-cabecera-pagina"><p class="nb-supra"><a class="nb-enlace" href="#inicio">Inicio</a> · Recorrido de la sesión</p><h1 id="nueva-sesion-titulo">Nueva sesión</h1></header>' : ctx.centroHTML ? ctx.centroHTML() : tituloHTML('Preparar el bloque', 'Elige la actividad y sus ajustes.')}
+      ${enSesion ? `<header class="nb-cabecera nb-cabecera-pagina nb-cabecera-sesion">${directo ? `<a class="nb-volver" href="#perfil?nino=${encodeURIComponent(directo.codigo)}">${esc(nombreNino(directo))}</a>` : '<a class="nb-volver" href="#inicio">Niños</a>'}<h1 id="nueva-sesion-titulo">${directo ? `Sesión con ${esc(nombreNino(directo))}` : 'Nueva sesión'}</h1></header>` : ctx.centroHTML ? ctx.centroHTML() : tituloHTML('Preparar el bloque', 'Elige la actividad y sus ajustes.')}
       <section class="nb-seccion nueva-sesion" data-ir="nueva-sesion" aria-labelledby="nueva-sesion-titulo"${enSesion ? '' : ' hidden'}>
       ${enSesion ? '' : '<header><h2 id="nueva-sesion-titulo">Nueva sesión</h2></header>'}
-      ${pasosHTML([0, 2, 3])}
-      <p class="meta nueva-sesion-ayuda">Aquí eliges la actividad, sus ajustes y el participante. El objetivo se elige en el plan de aprendizaje de cada niño; el registro, la revisión y el cierre llegan al terminar.</p>
-      ${avisoImagenesHTML()}
+      ${directo ? '' : avisoImagenesHTML()}
       <div class="inicio-columnas${lista ? '' : ' una-columna'}">
       <form class="panel" id="inicio" novalidate>
         ${enSesion ? barraGuiaHTML() : ''}
@@ -327,13 +326,13 @@ export function renderInicio(app, ctx, msg = '') {
         }
         <p class="mensaje" role="alert"></p>
         ${enSesion ? `<dl class="nb-guia-resumen" data-guia="empezar" data-guia-resumen></dl>${pieGuiaHTML()}` : ''}
-        ${lista ? '<p class="ayuda" data-guia="empezar">Durante la sesión, para pausar o terminar, mantén pulsado casi un segundo el botón de la esquina superior derecha: aparece un anillo alrededor del botón y, al cumplirse el segundo, se abre el menú del terapeuta, donde ves cuántos ensayos van. Al final, cuando aparece la pantalla de cierre, toca dos veces el botón «Para el adulto», abajo a la derecha, para ver el resumen y llenar los registros.</p>' : ''}
+        ${lista ? '<ul class="nb-recuerda" data-guia="empezar" aria-label="Durante la sesión"><li><strong>Para pausar:</strong> mantén pulsado casi un segundo el botón de la esquina superior derecha.</li><li><strong>Para terminar:</strong> Al final, cuando aparece la pantalla de cierre, toca dos veces el botón «Para el adulto».</li></ul>' : ''}
         <div class="barra-empezar" data-guia="empezar">
           <p class="barra-resumen">
             <strong>${lista ? `${esc(ficha.id)} · ${esc(ficha.nombre)}` : 'Elige una actividad'}</strong>
             <span id="resumen-ajustes">${lista ? esc(resumenAjustes(ficha, banda0, modalidad0, f.ensayos ?? ficha.ensayosPorBloque)) : ''}</span>
           </p>
-          ${bloqueoNino ? `<p class="nb-compuerta pantalla-nino-bloqueada" role="note" id="pantalla-nino-motivo" data-pantalla-nino-bloqueada><strong>${ctx.aptitud.clasificacion?.clase === 'telefono' ? 'La pantalla del niño no se usa en teléfonos.' : 'La pantalla del niño está bloqueada en este dispositivo.'}</strong> ${esc(detalleBloqueo)} <a href="#calibracion">Ir a la calibración</a></p>` : ''}
+          ${bloqueoNino ? `<p class="nb-compuerta pantalla-nino-bloqueada" role="note" id="pantalla-nino-motivo" data-pantalla-nino-bloqueada><strong>${ctx.aptitud.clasificacion?.clase === 'telefono' ? 'La pantalla del niño no se usa en teléfonos.' : 'La pantalla del niño está bloqueada en este dispositivo.'}</strong> ${esc(detalleBloqueo)} <a class="boton primario" href="#calibracion">${ctx.aptitud.clasificacion?.clase === 'telefono' ? 'Ver por qué' : 'Calibrar la pantalla'}</a></p>` : ''}
           <button type="submit" class="primario" ${lista && !bloqueoNino ? '' : 'disabled'}${bloqueoNino ? ' aria-describedby="pantalla-nino-motivo"' : ''}>Empezar</button>
         </div>
       </form>
@@ -351,9 +350,10 @@ export function renderInicio(app, ctx, msg = '') {
           : ''
       }
       </div>
+      ${directo ? avisoImagenesHTML() : ''}
       </section>
-      <section class="nb-seccion herramientas" data-ir="datos" aria-labelledby="datos-titulo"${enSesion ? ' hidden' : ''}>
-        <header><h2 id="datos-titulo">Datos y revisión</h2></header>
+      <details class="nb-seccion herramientas" data-ir="datos"${enSesion ? ' hidden' : ''}${msg ? ' open' : ''}>
+        <summary><h2 id="datos-titulo">Datos y revisión</h2></summary>
         ${ctx.datosResumenHTML?.() ?? ''}
         ${ctx.expertosHTML?.() ?? ''}
         <details class="nb-panel datos-tableta" data-datos-tableta${msg || state.estudio ? ' open' : ''}>
@@ -373,7 +373,7 @@ export function renderInicio(app, ctx, msg = '') {
                </section>`
             : ''
         }
-      </section>
+      </details>
     </div>`;
 
   const form = app.querySelector('#inicio');

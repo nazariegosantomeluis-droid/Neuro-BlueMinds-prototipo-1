@@ -7,6 +7,7 @@ import { marcaHTML, navHTML } from '../src/paginas.js';
 import { familiaHTML, cifrasFamiliaHTML, graficaMinutosHTML } from '../src/familia-pantalla.js';
 import { PERFILES, participacion } from '../src/perfiles.js';
 import { centroHTML } from '../src/inicio-centro.js';
+import { cabeceraNinoHTML } from '../src/perfil-nino.js';
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
 
@@ -72,16 +73,24 @@ test('Inicio y Nueva sesión son dos vistas: la barra marca la que está abierta
   assert.match(js, /const vista = ctx\.vista === 'sesion' \? 'sesion' : 'centro';/);
   assert.match(js, /navHTML\(enSesion \? 'nueva-sesion' : 'inicio'\)/);
   assert.match(js, /data-ir="nueva-sesion" aria-labelledby="nueva-sesion-titulo"\$\{enSesion \? '' : ' hidden'\}/);
-  assert.match(navHTML('nueva-sesion'), /data-destino="nueva-sesion" aria-current="page"/);
+  assert.match(navHTML('nueva-sesion'), /data-destino="inicio" aria-current="page">Niños/, 'v6: la sesión pertenece al niño');
   const app = leer('src/app.js');
   assert.match(app, /vistaInicio = irInicio === 'nueva-sesion' \? 'sesion' : 'centro';/);
   // Desde el plan de aprendizaje, «Preparar» abre directamente la vista de la sesión.
   assert.equal((app.match(/location\.hash = '#inicio\?ir=nueva-sesion'/g) ?? []).length, 2);
 });
 
-test('el centro del inicio ofrece preparar una sesión desde la cabecera', () => {
-  const html = centroHTML({});
-  assert.match(html, /data-centro-acciones><a class="boton primario" href="#inicio\?ir=nueva-sesion">/);
+test('v6: al abrir está la lista de niños y cada fila lleva a su página, donde se empieza la sesión', () => {
+  const html = centroHTML({ lista: [{ codigo: 'A-07', nombre: 'Gato azul', edad: '6 años', ultima: '2026-11-12T10:00:00Z' }] });
+  assert.match(html, /<h1>Niños<\/h1>/);
+  assert.match(html, /data-lista-ninos><li><a class="nb-fila" href="#perfil\?nino=A-07" data-fila-nino="A-07">/);
+  const pagina = cabeceraNinoHTML({ codigo: 'A-07', etiqueta: 'Gato azul' });
+  assert.match(pagina, /<a class="boton primario" href="#inicio\?ir=nueva-sesion&amp;nino=A-07" data-empezar-nino>Empezar sesión<\/a>/);
+  assert.equal((pagina.match(/primario/g) ?? []).length, 1, 'un solo botón principal');
+  // Sin poder empezar, no hay botón: hay un motivo.
+  const sin = cabeceraNinoHTML({ codigo: 'A-07', etiqueta: 'Gato azul', empezar: null, motivo: 'Consentimiento suspendido.' });
+  assert.doesNotMatch(sin, /data-empezar-nino/);
+  assert.match(sin, /data-sin-empezar>Consentimiento suspendido\./);
 });
 
 test('la ruta del niño no aprieta los nombres de los pasos (se desplaza si no caben)', () => {

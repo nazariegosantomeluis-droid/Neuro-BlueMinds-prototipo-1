@@ -30,19 +30,21 @@ test('la página de ayuda se puede buscar y ofrece repetir el recorrido', () => 
   assert.match(navHTML('ayuda'), /href="#ayuda" data-ayuda-enlace aria-current="page">/);
 });
 
-// Fase 2 (lote 2.2, P-05): siete pasos en el orden de lectura (antes seis, en otro orden).
-test('el recorrido: siete pasos en orden de lectura que se entienden solos, con el patrón de popover manual', () => {
-  assert.equal(PASOS_INICIO.length, 7);
-  assert.deepEqual(PASOS_INICIO.map((p) => p.selector).slice(0, 4), ['[data-espacio-etiqueta="terapeuta"]', '.nav', '[data-asistente-abrir]', '[data-ayuda-enlace]'], 'primero la cabecera, después el contenido');
+// v6: tres pasos (eran siete), del contenido a la ayuda.
+test('el recorrido: tres pasos que se entienden solos, con el patrón de popover manual', () => {
+  assert.deepEqual(PASOS_INICIO.map((p) => p.selector), ['[data-lista-ninos], [data-sin-ninos-inicio]', '.nav', '[data-ayuda-enlace]']);
+  // Cada paso señala algo que existe, con niños y sin ellos.
+  assert.match(centroHTML({}), /data-sin-ninos-inicio/);
+  assert.match(centroHTML({ lista: [{ codigo: 'a', nombre: 'A' }] }), /data-lista-ninos/);
   for (const p of PASOS_INICIO) {
     assert.ok(p.texto.length > 60, p.titulo);
     assert.doesNotMatch(p.texto, /\b(aquí|haz clic|esto)\b/i, 'sin depender de lo que se ve alrededor');
   }
-  const html = pasoHTML(PASOS_INICIO[0], 0, 7);
-  assert.match(html, /Paso 1 de 7/);
+  const html = pasoHTML(PASOS_INICIO[0], 0, 3);
+  assert.match(html, /Paso 1 de 3/);
   assert.match(html, /<h2 id="recorrido-titulo">/);
   assert.doesNotMatch(html, /data-recorrido-anterior/, 'el primer paso no tiene «Anterior»');
-  assert.match(pasoHTML(PASOS_INICIO[6], 6, 7), />Terminar<\/button>/);
+  assert.match(pasoHTML(PASOS_INICIO[2], 2, 3), />Terminar<\/button>/);
   const js = leer('src/recorrido.js');
   assert.match(js, /pop\.setAttribute\('popover', 'manual'\)/);
   assert.match(js, /pop\.setAttribute\('role', 'dialog'\);\s*pop\.setAttribute\('aria-labelledby', 'recorrido-titulo'\);/);

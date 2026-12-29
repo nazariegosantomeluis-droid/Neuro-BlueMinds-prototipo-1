@@ -13,22 +13,17 @@
 import { esc } from './html.js';
 import { movimientoReducido } from './diseno/movimiento.js';
 
-// Fase 2 (lote 2.2, P-05): los pasos siguen el orden de lectura de la pantalla, de arriba abajo
-// (cabecera, barra, enlaces de la cabecera y después el contenido), en vez de saltar entre la cabecera
-// y el contenido. Se añaden el asistente y los primeros pasos; Ayuda y Ajustes van en un solo paso.
+// v6: tres pasos (eran siete). Con la lista de niños al abrir, la pantalla se explica sola y la evidencia
+// sobre recorridos largos es mala; se conserva corto porque la decisión R-09 pidió que saliera solo.
 export const PASOS_INICIO = Object.freeze([
-  { selector: '[data-espacio-etiqueta="terapeuta"]', titulo: 'Estás en el espacio del terapeuta', texto: 'La familia entra con su propio PIN a un espacio aparte, donde solo ve la participación de su niño y lo que tú le compartas.' },
-  { selector: '.nav', titulo: 'Las seis secciones del terapeuta', texto: 'Van en el orden del trabajo: Inicio, Niños, Nueva sesión, Sesiones, Actividades y Modelos. Cada una tiene su color y la sección abierta queda marcada.' },
-  { selector: '[data-asistente-abrir]', titulo: 'El asistente, siempre a mano', texto: 'Abre un panel con las tareas útiles en la pantalla donde estés: resumir sesiones, explicar una recomendación, preparar variantes. Todo es un borrador que revisas tú.' },
-  { selector: '[data-ayuda-enlace]', titulo: 'Ayuda y Ajustes', texto: 'Ayuda explica cada abreviatura (ACT, B1, TR, IC 95 %…) y deja repetir este recorrido. Ajustes guarda el movimiento reducido, el contraste, el tamaño del texto y la privacidad.' },
-  { selector: '[data-primeros-pasos]', titulo: 'Primeros pasos', texto: 'Tres pasos para llegar a la primera sesión: un niño ficticio, un objetivo en su plan y la calibración de la pantalla. Se marcan solos y el recuadro desaparece al terminar.' },
-  { selector: '[data-centro-acciones]', titulo: 'Preparar una sesión', texto: 'El botón «Preparar una sesión» abre Nueva sesión, que va paso a paso: niño, actividad, ajustes y empezar. La pantalla del niño solo se abre en una tableta calibrada.' },
-  { selector: '[data-rutas]', titulo: 'La ruta de cada niño', texto: 'Siete pasos por niño: inscrito, plan, actividades, sesión, registro, revisión y evolución. Los pasos hechos llevan palomita y el botón de la derecha lleva al siguiente.' },
+  { selector: '[data-lista-ninos], [data-sin-ninos-inicio]', titulo: 'Empieza por un niño', texto: 'Cada niño tiene su página, con el botón «Empezar sesión», sus objetivos y su avance. Se abre tocando su nombre.' },
+  { selector: '.nav', titulo: 'Tres lugares', texto: 'Niños es el principio de todo. Sesiones guarda lo que ya se hizo. Actividades muestra cada tarea antes de usarla.' },
+  { selector: '[data-ayuda-enlace]', titulo: 'Si algo no se entiende', texto: 'Ayuda explica cómo es una sesión y qué significa cada abreviatura. Desde ahí se puede repetir este recorrido.' },
 ]);
 
 export const invitacionHTML = () => `<aside class="nb-invitacion" data-recorrido-invitacion aria-labelledby="invitacion-titulo">
-    <div><h2 id="invitacion-titulo">¿Primera vez en AutiPal?</h2><p>Un recorrido corto por el espacio del terapeuta, de arriba abajo. Tarda un minuto y lo puedes repetir desde Ayuda.</p></div>
-    <div class="acciones"><button type="button" class="primario" data-recorrido-empezar>Empezar el recorrido</button><button type="button" data-recorrido-omitir>Ahora no</button></div>
+    <div><h2 id="invitacion-titulo">¿Primera vez en AutiPal?</h2><p>Tres pasos y menos de un minuto.</p></div>
+    <div class="acciones"><button type="button" data-recorrido-empezar>Empezar el recorrido</button><button type="button" data-recorrido-omitir>Ahora no</button></div>
   </aside>`;
 
 export function pasoHTML(paso, i, total) {

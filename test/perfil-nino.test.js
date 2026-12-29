@@ -7,11 +7,13 @@ import { rutaDelNino } from '../src/ruta-nino.js';
 import { rutaPermitida } from '../src/perfiles.js';
 import { VISTAS } from '../src/inteligencia/aprendizaje-pantalla.js';
 import { filaHTML } from '../src/ninos-pantalla.js';
+import { navHTML } from '../src/paginas.js';
 
 const ruta = (extra = {}) => rutaDelNino({ codigo: 'NB-007', objetivos: [{ codigo: 'NB-007', estado: 'activo', actividades: [] }], sesiones: [{ codigo_nino: 'NB-007', registros_completos: 'false' }], ...extra });
 
-test('las seis pestañas, en el orden aprobado', () => {
-  assert.deepEqual(PESTANAS_NINO.map((p) => p.nombre), ['Ruta', 'Plan', 'Evolución', 'Mapa', 'Modelos', 'Consentimiento']);
+test('v6: tres grupos en una sola lista, sin pestañas dentro de pestañas', () => {
+  assert.deepEqual(PESTANAS_NINO.map((p) => p.nombre), ['Trabajo', 'Compartir y permisos', 'Más']);
+  assert.deepEqual(PESTANAS_NINO[0].secciones.map((s) => s.nombre), ['Resumen', 'Objetivos', 'Avance', 'Mapa de habilidades', 'Sugerencias']);
 });
 
 test('cada vista del plan de aprendizaje pertenece a exactamente una pestaña', () => {
@@ -21,37 +23,35 @@ test('cada vista del plan de aprendizaje pertenece a exactamente una pestaña', 
   for (const r of ['panel', 'modelos', 'clinico']) assert.ok(secciones.includes(r), r);
 });
 
-test('en el modo de estudio quedan Ruta, Evolución (solo el Panel) y Consentimiento', () => {
+test('en el modo de estudio quedan Resumen, Avance (el Panel) y Consentimiento', () => {
   const estudio = pestanasDisponibles({ estudio: true });
-  assert.deepEqual(estudio.map((p) => p.id), ['ruta', 'evolucion', 'consentimiento']);
-  assert.deepEqual(estudio.find((p) => p.id === 'evolucion').secciones.map((s) => s.id), ['panel']);
-  assert.deepEqual(estudio.find((p) => p.id === 'ruta').secciones.map((s) => s.id), ['ruta']);
-  assert.equal(pestanasDisponibles().length, 6);
+  assert.deepEqual(estudio.flatMap((p) => p.secciones.map((s) => s.id)), ['ruta', 'panel', 'consentimiento']);
+  assert.equal(pestanasDisponibles().length, 3);
 });
 
-test('cada dirección se ubica en su pestaña y sección', () => {
-  assert.deepEqual(ubicacionEnPerfil('perfil'), { pestana: 'ruta', seccion: 'ruta' });
-  assert.deepEqual(ubicacionEnPerfil('perfil', 'consentimiento'), { pestana: 'consentimiento', seccion: 'consentimiento' });
-  assert.deepEqual(ubicacionEnPerfil('aprendizaje'), { pestana: 'ruta', seccion: 'resumen' });
-  assert.deepEqual(ubicacionEnPerfil('aprendizaje', 'plan'), { pestana: 'plan', seccion: 'plan' });
-  assert.deepEqual(ubicacionEnPerfil('aprendizaje', 'familia'), { pestana: 'plan', seccion: 'familia' });
-  assert.deepEqual(ubicacionEnPerfil('aprendizaje', 'habilidades'), { pestana: 'mapa', seccion: 'habilidades' });
-  assert.deepEqual(ubicacionEnPerfil('panel'), { pestana: 'evolucion', seccion: 'panel' });
-  assert.deepEqual(ubicacionEnPerfil('clinico'), { pestana: 'evolucion', seccion: 'clinico' });
-  assert.deepEqual(ubicacionEnPerfil('modelos'), { pestana: 'modelos', seccion: 'modelos' });
+test('cada dirección se ubica en su grupo y sección', () => {
+  assert.deepEqual(ubicacionEnPerfil('perfil'), { pestana: 'trabajo', seccion: 'ruta' });
+  assert.deepEqual(ubicacionEnPerfil('perfil', 'consentimiento'), { pestana: 'compartir', seccion: 'consentimiento' });
+  assert.deepEqual(ubicacionEnPerfil('aprendizaje'), { pestana: 'mas', seccion: 'resumen' });
+  assert.deepEqual(ubicacionEnPerfil('aprendizaje', 'plan'), { pestana: 'trabajo', seccion: 'plan' });
+  assert.deepEqual(ubicacionEnPerfil('aprendizaje', 'familia'), { pestana: 'compartir', seccion: 'familia' });
+  assert.deepEqual(ubicacionEnPerfil('aprendizaje', 'habilidades'), { pestana: 'mas', seccion: 'habilidades' });
+  assert.deepEqual(ubicacionEnPerfil('panel'), { pestana: 'trabajo', seccion: 'panel' });
+  assert.deepEqual(ubicacionEnPerfil('clinico'), { pestana: 'mas', seccion: 'clinico' });
+  assert.deepEqual(ubicacionEnPerfil('modelos'), { pestana: 'mas', seccion: 'modelos' });
   assert.equal(ubicacionEnPerfil('aprendizaje', 'inventada'), null);
 });
 
-test('la cabecera marca la pestaña y la sección actuales, y lleva la ruta con su paso actual', () => {
-  const html = cabeceraNinoHTML({ codigo: 'NB-007', etiqueta: 'Gato azul NB-007', ruta: ruta(), ubicacion: ubicacionEnPerfil('aprendizaje', 'contexto') });
-  assert.match(html, /data-pestana-nino="plan" aria-current="page"/);
+test('la cabecera marca la sección actual y tiene dos regresos con el nombre del destino', () => {
+  const html = cabeceraNinoHTML({ codigo: 'NB-007', etiqueta: 'Gato azul NB-007', ubicacion: ubicacionEnPerfil('aprendizaje', 'contexto') });
   assert.match(html, /data-seccion-nino="contexto" aria-current="page"/);
-  assert.equal((html.match(/aria-current="page"/g) ?? []).length, 2);
-  assert.match(html, /aria-current="step"/);
-  assert.match(html, /aria-label="Perfil de Gato azul NB-007"/);
-  assert.match(html, /href="#panel\?nino=NB-007"/, 'Evolución lleva al Panel');
-  // Una pestaña con una sola sección no dibuja la barra de secciones.
-  assert.doesNotMatch(cabeceraNinoHTML({ codigo: 'NB-007', etiqueta: 'x', ubicacion: ubicacionEnPerfil('perfil', 'consentimiento') }), /nb-subpestanas/);
+  assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
+  assert.match(html, /aria-label="Página de Gato azul NB-007"/);
+  assert.match(html, /href="#panel\?nino=NB-007" data-seccion-nino="panel"/, 'Avance lleva al Panel');
+  assert.match(html, /<details class="nb-mas" open>/, 'el grupo plegado se abre si la sección está dentro');
+  assert.match(cabeceraNinoHTML({ codigo: 'NB-007', etiqueta: 'x', ubicacion: ubicacionEnPerfil('panel') }), /<details class="nb-mas"><summary>Más/);
+  assert.match(html, /nb-volver-lista" href="#inicio">Niños</);
+  assert.match(html, /nb-volver-nino" href="#perfil\?nino=NB-007">Gato azul NB-007</);
 });
 
 test('en el estudio la cabecera no enlaza nada del motor', () => {
@@ -70,7 +70,7 @@ test('vista Ruta: la ruta grande, el siguiente paso y conteos que no califican',
   const html = rutaVistaHTML({ codigo: 'NB-007', ruta: ruta(), sesiones: 1, registrosPendientes: 1, objetivosActivos: 1 });
   assert.match(html, /nb-ruta-grande/);
   assert.match(html, /data-siguiente-paso/);
-  assert.match(html, /1<\/span><span class="nb-kpi-etiqueta">sesión guardada/);
+  assert.match(html, /1 sesión guardada/);
   assert.match(html, /no un orden de desarrollo/);
   assert.match(html, /no calificaciones del niño/);
   const estudio = rutaVistaHTML({ codigo: 'NB-007', ruta: ruta({ estudio: true }), sesiones: 0, estudio: true });
@@ -105,9 +105,8 @@ test('el padrón abre el perfil del niño', () => {
   assert.match(html, /href="#perfil\?nino=NB-007" data-abrir-perfil/);
 });
 
-test('la navegación marca «Niños» dentro del perfil', () => {
-  const fuente = readFileSync(new URL('../src/paginas.js', import.meta.url), 'utf8');
-  assert.match(fuente, /perfil: 'ninos'/);
+test('la navegación marca «Niños» dentro de la página del niño', () => {
+  for (const r of ['perfil', 'aprendizaje', 'panel', 'clinico', 'ninos']) assert.match(navHTML(r), /data-destino="inicio" aria-current="page">Niños/, r);
 });
 
 test('toda tabla que se desplaza a los lados se puede alcanzar con el teclado (axe: scrollable-region-focusable)', async () => {

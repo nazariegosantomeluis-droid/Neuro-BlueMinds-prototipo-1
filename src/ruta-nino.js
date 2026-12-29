@@ -49,23 +49,24 @@ export function rutaDelNino({ codigo, objetivos = [], sesiones = [], decisiones 
 export function siguientePaso(actual, codigo, nSesiones = 0, { estudio = false } = {}) {
   const c = encodeURIComponent(codigo);
   const plan = `#aprendizaje?nino=${c}&vista=plan`;
+  const sesion = `#inicio?ir=nueva-sesion&nino=${c}`; // v6: con el niño ya elegido
   switch (actual) {
     case 'plan':
       return { texto: 'Definir sus objetivos', href: plan };
     case 'actividades':
       return { texto: 'Asignar actividades a sus objetivos', href: plan };
     case 'sesion':
-      return { texto: 'Preparar su primera sesión', href: '#inicio?ir=nueva-sesion' };
+      return { texto: 'Preparar su primera sesión', href: sesion };
     case 'registro':
       return { texto: 'Completar los registros pendientes', href: '#sesiones' };
     case 'revision':
       return { texto: 'Revisar las recomendaciones', href: `#aprendizaje?nino=${c}&vista=recomendaciones` };
     case 'evolucion': {
       const faltan = Math.max(0, MINIMO_EVOLUCION - nSesiones);
-      return { texto: `Seguir con las sesiones (faltan ${faltan} para leer su evolución)`, href: '#inicio?ir=nueva-sesion' };
+      return { texto: `Seguir con las sesiones (faltan ${faltan} para leer su evolución)`, href: sesion };
     }
     default:
       // En el estudio no hay plan ni evolución del motor: el siguiente paso es la sesión que fija el Protocolo.
-      return estudio ? { texto: 'Preparar su siguiente sesión', href: '#inicio?ir=nueva-sesion' } : { texto: 'Ver su evolución', href: `#aprendizaje?nino=${c}&vista=evolucion` };
+      return estudio ? { texto: 'Preparar su siguiente sesión', href: sesion } : { texto: 'Ver su evolución', href: `#aprendizaje?nino=${c}&vista=evolucion` };
   }
 }

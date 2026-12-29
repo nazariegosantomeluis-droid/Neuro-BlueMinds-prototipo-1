@@ -50,18 +50,20 @@ export function planNinoHTML({ nino, config, fichas, historial = [], temas = nul
     <div class="plan-nino-cuerpo">
       <p><strong>Sesión completa</strong> · ${esc(NOMBRE_MODO[modo])}</p>
       <ol class="plan-pasos">
-        <li>Rutina de inicio y referencia motora: un círculo aparece y el niño lo toca, una vez por sesión. Mide la rapidez del toque para no confundirla con la rapidez de comprensión.</li>
+        <li>Rutina de inicio y referencia motora: aparece un círculo y el niño lo toca.</li>
         ${bloques.map((b) => `<li>${linea(b)}</li>`).join('')}
         <li>Rutina de cierre y registros del terapeuta</li>
       </ol>
-      <p class="plan-total" data-plan-total><strong>En total: ${totalTexto(bloques)}.</strong> Durante la sesión, el menú del terapeuta dice en qué ensayo va cada bloque.</p>
+      <p class="plan-total" data-plan-total><strong>En total: ${totalTexto(bloques)}.</strong></p>
+      ${selectorTemaHTML(temas, tema, esc, { soloGeneral: !esNinoDemo(nino) })}
+      <details class="plan-porque"><summary>De dónde sale este plan</summary>
       ${notaFase2}
       ${
         config.modos[modo]?.escalera
           ? `<p class="ayuda">La plataforma propone como banda inicial de la fase 1 la última banda aprobada (${esc(fichas[config.modos[modo].escalera.actividades[0]]?.bandas[0].id ?? 'B1')} si no aprueba ninguna); al cerrar la confirmas o la cambias con un motivo (decisión R6).</p>`
           : ''
       }
-      ${selectorTemaHTML(temas, tema, esc, { soloGeneral: !esNinoDemo(nino) })}
       <p class="ayuda">El modo de fase y la banda los fija el investigador en <a href="#ninos">Niños inscritos</a>. Entre actividades hay una transición de ${config.transicionMs / 1000} s; a los ${config.limiteMinutos} minutos no empieza otro bloque.</p>
+      </details>
     </div>`;
 }

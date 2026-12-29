@@ -24,7 +24,7 @@ test('la barra de pasos es navegable, dice el paso con texto y los botones miden
   assert.match(html, /<nav class="nb-guia" aria-label="Pasos de la nueva sesión">/);
   assert.match(html, /data-guia-pregunta tabindex="-1"/);
   assert.equal((html.match(/data-guia-ir=/g) ?? []).length, 4);
-  assert.match(pieGuiaHTML(), /data-guia-atras>Atrás<\/button>[\s\S]*data-guia-siguiente>Siguiente<\/button>[\s\S]*data-guia-todo>Ver todo en una página/);
+  assert.match(pieGuiaHTML(), /data-guia-atras>Atrás<\/button>[\s\S]*data-guia-siguiente>Siguiente<\/button>[\s\S]*data-guia-todo>Ver todo junto/);
   const css = leer('src/diseno/sistema.css');
   assert.match(css, /\.nb-guia button \{[^}]*min-height: 44px;/);
   assert.match(css, /\.nb-guia-pie button \{\s*min-height: 44px;/);

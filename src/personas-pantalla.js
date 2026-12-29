@@ -131,11 +131,11 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
   app.innerHTML = `
     <div class="adulto medio personas" id="contenido">
       ${navHTML('ajustes')}
-      ${cabeceraHTML({ supra: 'Configuración', titulo: 'Ajustes', descripcion: 'Accesibilidad, personas y seguridad, privacidad, asistente de IA y datos de esta tableta.' })}
+      ${cabeceraHTML({ titulo: 'Ajustes' })}
       <p class="${mensaje ? 'estado-ok' : 'mensaje'}" role="status" data-personas-mensaje>${esc(mensaje)}</p>
       ${pinNuevo ? `<section class="panel">${pinGeneradoHTML(pinNuevo.pin, pinNuevo.nombre)}<div class="acciones"><button type="button" class="primario" data-pin-entregado>Ya lo anoté</button></div></section>` : ''}
       <div class="nb-ajustes">
-      <nav class="nb-indice" aria-label="Secciones de ajustes"><ol>${GRUPOS_AJUSTES.map(([id, t]) => `<li><a href="#ajustes?seccion=${id}" data-ir-ajuste="${id}">${esc(t)}</a></li>`).join('')}</ol></nav>
+      <nav class="nb-indice" aria-label="Secciones de ajustes"><ol>${GRUPOS_AJUSTES.map(([id, t]) => `<li><a href="#ajustes?seccion=${id}" data-ir-ajuste="${id}">${esc(t)}</a></li>`).join('')}<li><a href="#modelos">Modelos y cálculos</a></li><li><a href="#creditos">Créditos</a></li></ol></nav>
       <div class="nb-ajustes-cuerpo">
       <div class="nb-grupo-ajustes" id="ajustes-preferencias"><h2>Preferencias y accesibilidad</h2>${preferenciasHTML(ctx)}</div>
       <div class="nb-grupo-ajustes" id="ajustes-personas"><h2>Personas y seguridad</h2>

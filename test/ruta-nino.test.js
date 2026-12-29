@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rutaDelNino, MINIMO_EVOLUCION } from '../src/ruta-nino.js';
-import { rutaHTML, rutasHTML, actividadesFranjaHTML, centroHTML } from '../src/inicio-centro.js';
+import { rutaHTML } from '../src/inicio-centro.js';
+import { rutaVistaHTML } from '../src/perfil-nino.js';
 
 const ses = (n, extra = {}) => Array.from({ length: n }, (_, k) => ({ codigo_nino: 'A-07', sesion_id: `s${k}`, registros_completos: 'true', ...extra }));
 
@@ -34,7 +35,7 @@ test('en el modo de estudio la ruta solo tiene Inscrito, Sesión y Registro', ()
   const r = rutaDelNino({ codigo: 'A-07', sesiones: ses(2), estudio: true });
   assert.deepEqual(r.pasos.map((p) => p.id), ['inscrito', 'sesion', 'registro']);
   assert.equal(r.actual, null);
-  assert.equal(r.siguiente.href, '#inicio?ir=nueva-sesion', 'en el estudio no lleva a la evolución del motor');
+  assert.equal(r.siguiente.href, '#inicio?ir=nueva-sesion&nino=A-07', 'en el estudio no lleva a la evolución del motor');
 });
 
 test('el dibujo de la ruta no depende del color: texto, marca y aria-current', () => {
@@ -45,14 +46,10 @@ test('el dibujo de la ruta no depende del color: texto, marca y aria-current', (
   assert.equal((h.match(/data-estado="hecho"/g) ?? []).length, 3);
 });
 
-test('el Inicio muestra las rutas, la franja de las actividades y avisa que la ruta no es un orden de desarrollo', () => {
-  const ruta = rutaDelNino({ codigo: 'A-07' });
-  const h = centroHTML({ rutas: [{ etiqueta: 'A-07', iconoHTML: '', ruta }], totalRutas: 15, actividades: [{ id: 'ACT-18', nombre: 'Mi rutina', href: '#prototipo?actividad=ACT-18', estado: 'Prototipo' }] });
-  assert.match(h, /data-rutas/);
-  assert.match(h, /No es un orden de desarrollo/);
-  assert.match(h, /Ver los 15/);
-  assert.match(h, /data-siguiente-paso>Definir sus objetivos</);
-  assert.match(h, /data-actividad-franja="ACT-18"/);
-  assert.equal(rutasHTML([]), '');
-  assert.equal(actividadesFranjaHTML([]), '');
+test('v6: la ruta vive en la página del niño, con el siguiente paso arriba y el aviso de que no es un orden de desarrollo', () => {
+  const h = rutaVistaHTML({ codigo: 'A-07', ruta: rutaDelNino({ codigo: 'A-07' }) });
+  assert.match(h, /data-siguiente-paso><span class="nb-fila-texto"><strong>Definir sus objetivos</);
+  assert.ok(h.indexOf('data-siguiente-paso') < h.indexOf('class="nb-ruta"'));
+  assert.match(h, /no un orden de desarrollo/);
+  assert.match(h, /Todavía no hay sesiones/);
 });

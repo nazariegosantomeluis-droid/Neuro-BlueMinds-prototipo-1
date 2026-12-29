@@ -137,7 +137,7 @@ async def preparar_desde_formulario(pg):
     pin = (await pg.inner_text('[data-pin-generado]')).replace(' ', '')
     await pg.fill('input[name=confirmar]', pin); await pg.click('button[type=submit]'); await pg.wait_for_timeout(2500)
     await pg.goto(BASE + 'index.html#inicio'); await pg.wait_for_timeout(1500)
-    if await pg.locator('[data-crear-demo]').count(): await pg.click('[data-crear-demo]'); await pg.wait_for_timeout(3000)
+    if await pg.locator('[data-primeros-nino]').count(): await pg.click('[data-primeros-nino]'); await pg.wait_for_timeout(3000)
     return pin
 
 async def interrupcion(p, b, disp):
@@ -207,7 +207,7 @@ async def datos_y_errores(p, b, disp):
         vacios[r] = await pg.evaluate("""() => ({ h1: document.querySelector('h1')?.textContent?.trim() || null,
           vacio: [...document.querySelectorAll('.nb-vacio, .nb-info, [data-panel-sin-nino], [data-sin-pendientes], .mensaje, [role=alert]')].map(e => e.textContent.trim().replace(/\\s+/g,' ').slice(0, 110)).slice(0, 2) })""")
     await pg.goto(BASE + 'index.html#inicio'); await pg.wait_for_timeout(600)
-    if await pg.locator('[data-crear-demo]').count(): await pg.click('[data-crear-demo]'); await pg.wait_for_timeout(1500)
+    if await pg.locator('[data-primeros-nino]').count(): await pg.click('[data-primeros-nino]'); await pg.wait_for_timeout(1500)
     # Descargas desde Ajustes → Datos.
     await pg.goto(BASE + 'index.html#ajustes?seccion=datos'); await pg.wait_for_timeout(1000)
     desc = []

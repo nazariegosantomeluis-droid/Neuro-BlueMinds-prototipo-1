@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { navHTML, cabeceraHTML, NAVEGACION } from '../src/paginas.js';
-import { pendientesDe, recientesDe, centroHTML, pasosHTML, PASOS_SESION } from '../src/inicio-centro.js';
+import { pendientesDe, recientesDe, centroHTML } from '../src/inicio-centro.js';
+import { ayudaHTML, COMO_ES_UNA_SESION } from '../src/ayuda.js';
 import { resumenLongitudinal } from '../src/panel/resumen-longitudinal.js';
 import { resumenLongitudinalHTML, COMO_LEER, LEYENDA_EVOLUCION } from '../src/panel/panel-pantalla.js';
 import { historialDelNino } from '../src/panel/panel.js';
@@ -23,24 +24,19 @@ const fichas = Object.fromEntries(readdirSync(new URL('../fichas/', import.meta.
 const mapa = j('config/mapa-habilidades.json');
 const items = j('items/items.json').items;
 
-test('navegación: cinco destinos principales (barra inferior del teléfono) y uno secundario, en el orden del recorrido', () => {
-  // Etapa 3, lote L4 (propuesta aprobada, A.4): Inicio, Niños, Nueva sesión, Sesiones, Actividades y
-  // Modelos. Ajustes pasa a un enlace propio; Biblioteca se abre desde Actividades.
-  assert.deepEqual(NAVEGACION.filter(([, , g]) => g === 'principal').map(([id]) => id), ['inicio', 'ninos', 'nueva-sesion', 'sesiones', 'galeria']);
-  assert.deepEqual(NAVEGACION.filter(([, , g]) => g === 'secundaria').map(([id]) => id), ['modelos']);
-  const h = navHTML('modelos');
+test('navegación: tres destinos con su nombre y Asistente, Ayuda y Ajustes aparte', () => {
+  // v6 (docs/design/redesign/v6-lista.md): se empieza por el niño. «Nueva sesión» está en su página y
+  // Modelos se abre desde ahí y desde Ajustes.
+  assert.deepEqual(NAVEGACION.map(([id, nombre]) => [id, nombre]), [['inicio', 'Niños'], ['sesiones', 'Sesiones'], ['galeria', 'Actividades']]);
+  const h = navHTML('sesiones');
   const barra = h.slice(h.indexOf('<nav class="nav"'), h.indexOf('</nav>'));
-  assert.equal((barra.match(/<a href="#/g) ?? []).length, 6, 'seis destinos en la barra');
+  assert.equal((barra.match(/<a href="#/g) ?? []).length, 3, 'tres destinos en la barra');
+  assert.doesNotMatch(barra, /<svg/, 'con su nombre, sin iconos de adorno');
   assert.equal((h.match(/data-ajustes-enlace/g) ?? []).length, 1, 'y el enlace de Ajustes fuera de la barra');
-  assert.match(h, /href="#modelos" data-nav="secundaria" data-destino="modelos" aria-current="page">Modelos/);
-  assert.match(h, /href="#inicio\?ir=nueva-sesion" data-nav="principal" data-destino="nueva-sesion"/);
-  assert.match(h, /<a class="nb-ajustes-enlace" href="#ajustes" data-ajustes-enlace >Ajustes<\/a>/);
+  assert.match(h, /data-destino="sesiones" aria-current="page">Sesiones/);
   assert.equal((h.match(/aria-current/g) ?? []).length, 1);
   assert.match(navHTML('biblioteca'), /data-destino="galeria" aria-current="page">Actividades/, 'la biblioteca es parte de Actividades');
   assert.match(navHTML('ajustes'), /href="#ajustes" data-ajustes-enlace aria-current="page"/);
-  const css = leer('src/diseno/sistema.css');
-  assert.match(css, /\.adulto \.nav a\[data-nav='secundaria'\] \{\s*display: none;/, 'en el teléfono solo los cinco principales');
-  assert.match(css, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
   assert.match(cabeceraHTML({ supra: 'X', titulo: 'T', descripcion: 'D' }), /<h1>T<\/h1>/);
 });
 
@@ -59,13 +55,19 @@ test('centro de orientación: solo lo pendiente que existe, en orden, y sin dato
   );
   assert.deepEqual(r.map((x) => x.id), ['B', 'A']);
   assert.equal(r[0].pendiente, true);
-  const h = centroHTML({ modo: 'prototipo', ninos: 1, sesiones: 2, pendientes: [], recientes: r });
-  assert.match(h, /data-sin-pendientes/);
-  assert.match(h, /<h1>Inicio<\/h1>/);
-  assert.doesNotMatch(h, /codigo_nino|>x</);
-  assert.equal((h.match(/class="nb-kpi"/g) ?? []).length, 3, 'tres datos de estado: sin saturar');
-  assert.equal(PASOS_SESION.length, 8);
-  assert.equal((pasosHTML([0, 2, 3]).match(/data-paso="aqui"/g) ?? []).length, 3);
+  const lista = [{ codigo: 'cod-secreto', nombre: 'Estrella verde', ultima: '2026-11-05T10:00:00Z', falta: 'Faltan registros' }, { codigo: 'b', nombre: 'Luna roja', ultima: '2026-11-09T10:00:00Z' }];
+  const sin = centroHTML({ lista, pendientes: [] });
+  assert.doesNotMatch(sin, /data-pendientes/, 'sin pendientes no hay sección vacía');
+  assert.ok(sin.indexOf('Estrella verde') < sin.indexOf('Luna roja'), 'primero quien tiene algo por completar');
+  assert.doesNotMatch(sin, />[^<]*cod-secreto/, 'el código no se escribe en pantalla');
+  assert.doesNotMatch(sin, /nb-kpi/, 'sin cifras sueltas');
+  const con = centroHTML({ lista, pendientes: p });
+  assert.equal((con.slice(con.indexOf('data-pendientes')).match(/class="nb-fila"/g) ?? []).length, p.length);
+  // v6: los pasos de una sesión se leen en Ayuda, con los nombres de los botones.
+  const ayuda = ayudaHTML();
+  assert.equal(COMO_ES_UNA_SESION.length, 5);
+  for (const t of ['Empezar sesión', 'Para el adulto', 'Avance']) assert.ok(ayuda.includes(t), t);
+  assert.match(ayuda, /no un diagnóstico/);
 });
 
 test('panel longitudinal: datos del motor, naturaleza de cada dato y sin causalidad; nunca en el estudio', () => {

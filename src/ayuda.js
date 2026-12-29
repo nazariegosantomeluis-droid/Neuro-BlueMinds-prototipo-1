@@ -69,14 +69,26 @@ export const GLOSARIO = Object.freeze([
 
 const normal = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+// v6: el recorrido completo de una sesión, con los nombres que llevan los botones.
+export const COMO_ES_UNA_SESION = Object.freeze([
+  ['Elige al niño.', 'Toca su nombre en Niños. Su página dice qué sigue.'],
+  ['Toca «Empezar sesión».', 'Verás qué va a hacer y cuánto dura. Si la pantalla no está calibrada, primero te lo pide.'],
+  ['Dale la tableta.', 'La pantalla del niño no tiene menús. Para pausar, mantén pulsado el botón de la esquina superior derecha.'],
+  ['Cierra la sesión.', 'Al terminar, toca dos veces «Para el adulto» y anota cómo participó y si hubo algo que registrar.'],
+  ['Mira el avance.', 'En su página, «Avance» muestra lo que respondió. Son mediciones de la tarea, no un diagnóstico.'],
+]);
+
 export function ayudaHTML() {
   return `<header class="nb-cabecera nb-cabecera-pagina">
-      <p class="nb-supra">Ayuda</p>
-      <h1>Glosario y ayuda</h1>
-      <p class="nb-descripcion">Cada abreviatura y cada término de AutiPal en lenguaje claro.</p>
+      <h1>Ayuda</h1>
       <div class="acciones"><a class="boton" href="#inicio?recorrido=1" data-repetir-recorrido>Repetir el recorrido guiado</a></div>
     </header>
-    <section class="nb-seccion">
+    <section class="nb-seccion" aria-labelledby="ayuda-sesion">
+      <h2 id="ayuda-sesion">Cómo es una sesión</h2>
+      <ol class="ayuda-pasos">${COMO_ES_UNA_SESION.map(([t, d]) => `<li><strong>${esc(t)}</strong> ${esc(d)}</li>`).join('')}</ol>
+    </section>
+    <section class="nb-seccion" aria-labelledby="ayuda-palabras">
+      <h2 id="ayuda-palabras">Qué significa cada palabra</h2>
       <label class="ayuda-buscar"><span>Buscar un término</span><input type="search" data-glosario-buscar autocomplete="off" placeholder="Por ejemplo: TR, banda, intervalo"></label>
       <p class="meta" role="status" aria-live="polite" data-glosario-cuenta></p>
       ${GLOSARIO.map(

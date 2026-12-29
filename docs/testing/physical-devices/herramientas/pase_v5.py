@@ -19,11 +19,11 @@ VISTAS = [(1280, 800), (800, 1280), (390, 844)]
 N = 'nino=demo-nino'
 # nombre, ruta, JavaScript opcional para llegar a un estado que no tiene dirección propia
 RUTAS = [
-    ('inicio', 'inicio', None), ('nueva-sesion', 'inicio?ir=nueva-sesion', None), ('ninos', 'ninos', None),
+    ('inicio', 'inicio', None), ('nueva-sesion', 'inicio?ir=nueva-sesion', None), ('sesion-directa', f'inicio?ir=nueva-sesion&{N}', None), ('ninos', 'ninos', None),
     ('perfil-ruta', f'perfil?{N}', None), ('perfil-consentimiento', f'perfil?{N}&vista=consentimiento', None),
     ('panel', f'panel?{N}', None), ('panel-sesion', f'panel?{N}&sesion=11', None),
     *[(f'aprendizaje-{v}', f'aprendizaje?{N}&vista={v}', None) for v in ('resumen', 'mapa', 'recomendaciones', 'evolucion', 'plan', 'generalizacion', 'contexto', 'familia', 'decisiones', 'informe', 'asistente', 'habilidades')],
-    ('sesiones', 'sesiones', None),
+    ('sesiones', 'sesiones', None), ('sesion-abierta', 'sesiones?sesion=DN-11', None),
     ('certificado', 'sesiones', "(() => { const c = document.querySelector('.nb-certificado'); c.open = true; c.scrollIntoView({block: 'center'}); })()"),
     ('origen', f'aprendizaje?{N}&vista=resumen', "document.querySelector('.nb-origen').click()"),
     ('cierre-sesion', 'sesiones', "document.querySelector('[data-completar]').click()"),
