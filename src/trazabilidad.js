@@ -167,7 +167,7 @@ export function origenDeIndicador({ indicador, actividad, sesion_id }, historial
   // A7: la n del indicador es la del grupo más chico (tras error o tras acierto), como en a7().
   const trasError = indicador === 'A7' ? pares(candidatos).filter(([a, b]) => error(a.r) && b.r.acierto && validoLatencia(b.r)).length : 0;
   return parte({
-    titulo: `${NOMBRES[indicador] ?? indicador} · ${actividad}`,
+    titulo: `${NOMBRES[indicador] ?? indicador}, ${actividad}`,
     cifra: `Sesión ${historial[k].numero}, con ${usados.length} ${usados.length === 1 ? 'ensayo' : 'ensayos'}${indicador === 'A7' ? `: ${trasError} tras un error y ${usados.length - trasError} tras un acierto` : ''}`,
     regla: def[1],
     usados,

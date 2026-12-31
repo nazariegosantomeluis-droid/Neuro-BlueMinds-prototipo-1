@@ -6,7 +6,6 @@
 // (vista=asistente&tarea=…). El panel no llama a ningún proveedor ni envía nada: solo lleva a la
 // tarea, donde siguen el consentimiento, la vista previa de lo que se enviaría y el presupuesto.
 import { esc } from '../html.js';
-import { icono } from '../diseno/iconos.js';
 import { TAREAS_EDUCATIVAS } from './tareas.js';
 
 // Qué hace, qué usa y qué devuelve cada tarea, para el terapeuta (las diez de la PR #35, sin quitar
@@ -22,6 +21,20 @@ export const EN_UNA_LINEA_TAREA = Object.freeze({
   variantes: 'Propone variantes de una actividad con los mismos recursos: cambia la presentación, nunca la corrección ni las bandas.',
   adaptar_instrucciones: 'Propone consignas más cortas y concretas, sin cambiar lo que la tarea pide hacer.',
   apoyos_visuales: 'Propone apoyos visuales (secuencias, primero-después) con los recursos de la biblioteca.',
+});
+
+// La misma tarea, dicha como la pregunta que se hace el terapeuta. Es el título en todas las pantallas.
+export const PREGUNTA_TAREA = Object.freeze({
+  explicar_recomendacion: '¿Por qué me propone esto?',
+  resumir_sesiones: '¿Qué pasó en las últimas sesiones?',
+  interpretar_patrones: '¿Qué puede haber detrás de un cambio?',
+  informe_longitudinal: '¿Qué pongo en su informe?',
+  proponer_actividades: '¿Qué otras actividades le servirían?',
+  plan_educativo: '¿Cómo ordeno su plan?',
+  oportunidades_generalizacion: '¿Dónde puedo observarlo fuera de la tableta?',
+  variantes: '¿Cómo hago la misma actividad con otras imágenes?',
+  adaptar_instrucciones: '¿Cómo digo la consigna más corta?',
+  apoyos_visuales: '¿Qué apoyo visual le preparo?',
 });
 
 // Tareas por pantalla: lo que se pregunta el terapeuta donde está. El resto sigue a un toque.
@@ -50,20 +63,16 @@ export function asistenteLateralHTML({ ruta = 'inicio', codigo = null, etiquetaN
   const tarea = (k) => {
     const t = TAREAS_EDUCATIVAS[k];
     return `<li class="nb-asistente-tarea" data-tarea-lateral="${k}">
-        <p class="nb-asistente-tarea-titulo"><strong>${esc(t.titulo)}</strong></p>
-        <p>${esc(EN_UNA_LINEA_TAREA[k])}</p>
-        <p class="meta">${t.usaNino ? 'Usa datos del niño, sin su código' : 'No usa datos del niño'}${t.local ? ' · tiene versión local sin IA' : ''}</p>
-        ${codigo ? `<a class="boton" href="${esc(enlaceTarea(codigo, k))}" data-cerrar-asistente>Abrir esta tarea</a>` : ''}
+        ${codigo ? `<a class="nb-fila" href="${esc(enlaceTarea(codigo, k))}" data-cerrar-asistente><span class="nb-fila-texto"><strong>${esc(PREGUNTA_TAREA[k])}</strong><span>${esc(EN_UNA_LINEA_TAREA[k])}</span></span></a>` : `<p><strong>${esc(PREGUNTA_TAREA[k])}</strong></p><p>${esc(EN_UNA_LINEA_TAREA[k])}</p>`}
+        ${t.local || activo ? '' : '<p class="meta">Necesita un modelo de IA, que está apagado.</p>'}
       </li>`;
   };
   return `<form method="dialog" class="nb-asistente-cabeza">
-      <h2 id="asistente-lateral-titulo">${icono('ia')} Asistente</h2>
+      <h2 id="asistente-lateral-titulo">Asistente</h2>
       <button type="submit" class="nb-icono-boton" aria-label="Cerrar el asistente">Cerrar</button>
     </form>
-    <p class="entradilla">Prepara borradores con los datos que ya tiene la tableta. Nada se aplica solo: todo lo revisas tú.</p>
-    <p class="nb-tono-aviso nb-asistente-estado" role="note">${activo ? 'Asistente configurado. Antes de enviar, cada tarea muestra lo que se enviaría.' : 'Sin asistente configurado: las tareas con versión local funcionan sin IA y las demás se ven en modo simulado. No se envía nada.'}</p>
-    ${codigo ? `<p class="meta" data-asistente-nino>Datos de: <strong>${esc(etiquetaNino || codigo)}</strong></p>` : `<div class="nb-vacio"><p><strong>Elige un niño primero.</strong> Las tareas se abren en su plan de aprendizaje.</p><div class="acciones"><a class="boton primario" href="#ninos" data-cerrar-asistente>Ir a Niños</a></div></div>`}
-    <h3 class="nb-asistente-sub">Útiles en esta pantalla</h3>
+    ${codigo ? `<p data-asistente-nino>Datos de: <strong>${esc(etiquetaNino || codigo)}</strong></p>` : `<div class="nb-vacio"><p><strong>Elige un niño primero.</strong> Las respuestas salen de lo que ya registró la tableta.</p><div class="acciones"><a class="boton primario" href="#ninos" data-cerrar-asistente>Ir a Niños</a></div></div>`}
     <ul class="nb-asistente-tareas">${tareas.map(tarea).join('')}</ul>
-    ${codigo ? `<p><a class="nb-enlace" href="${esc(`#aprendizaje?nino=${encodeURIComponent(codigo)}&vista=asistente`)}" data-cerrar-asistente>Ver las diez tareas</a></p>` : ''}`;
+    ${codigo ? `<p><a class="nb-enlace" href="${esc(`#aprendizaje?nino=${encodeURIComponent(codigo)}&vista=asistente`)}" data-cerrar-asistente>Todas las preguntas</a></p>` : ''}
+    <p class="meta nb-asistente-estado" role="note">${activo ? 'Usa datos del niño, sin su código. Antes de enviar algo, cada pregunta muestra qué se enviaría.' : 'Contesta la tableta con reglas. Usa datos del niño, sin su código. No se envía nada.'}</p>`;
 }

@@ -9,7 +9,7 @@
 // En el modo de estudio el motor está apagado: quedan Resumen, Avance (el Panel) y Consentimiento.
 import { esc } from './html.js';
 import { rutaHTML } from './inicio-centro.js';
-import { COMO_LEER_CARATULA } from './caratula.js';
+import { COMO_LEER_CARATULA, textoConteo } from './caratula.js';
 
 const c = (codigo) => encodeURIComponent(codigo);
 const apr = (vista) => (codigo) => `#aprendizaje?nino=${c(codigo)}&vista=${vista}`;
@@ -51,7 +51,7 @@ export const PESTANAS_NINO = Object.freeze([
       { id: 'decisiones', nombre: 'Decisiones', linea: 'Lo que aceptaste o cambiaste', href: apr('decisiones'), motor: true },
       { id: 'modelos', nombre: 'Modelos', linea: 'Cómo se calcula cada cifra', href: (k) => `#modelos?nino=${c(k)}`, motor: true },
       { id: 'clinico', nombre: 'Comparar dos condiciones', linea: 'N-de-1 y segundo observador', href: (k) => `#clinico?nino=${c(k)}`, motor: true },
-      { id: 'asistente', nombre: 'Asistente', linea: 'Borradores que tú revisas', href: apr('asistente'), motor: true },
+      { id: 'asistente', nombre: 'Preguntas sobre su trabajo', linea: 'Contesta la tableta', href: apr('asistente'), motor: true },
     ],
   },
 ]);
@@ -109,7 +109,10 @@ export function cabeceraNinoHTML({ codigo, etiqueta, color = '', iconoHTML = '',
 // Una sola pregunta grande, su botón, los aciertos por sesión y a dónde ir. serie: el HTML de serieHTML()
 // (vacío en el modo de estudio, donde no se muestran resultados). titulo: qué se puede hacer ahora.
 // datos: { ruta, sesiones, registrosPendientes, recientes, estudio, titulo, serie, ultimaId, empezar, secciones }
-export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes = 0, recientes = [], estudio = false, titulo = 'Resumen', serie = '', ultimaId = null, ultimoNumero = null, empezar = '', secciones = '' }) {
+// La gráfica, dicha con sus dos últimos conteos. No dice si subió o bajó: con dos sesiones no se sabe.
+const comparacionHTML = (ultimas) => (ultimas.length ? `<p class="nb-dicho">${ultimas.map((x, i) => (i ? `la ${x.numero}, ${x.aciertos} en ${x.respuestas}` : `En la sesión ${x.numero}, ${textoConteo(x)}`)).join('; en ')}.</p>` : '');
+
+export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes = 0, recientes = [], estudio = false, titulo = 'Resumen', serie = '', ultimaId = null, ultimoNumero = null, empezar = '', secciones = '', proxima = false, ultimas = [] }) {
   const cuenta = (n, una, varias) => `${n} ${n === 1 ? una : varias}`;
   // El siguiente paso solo se dice aparte cuando no es hacer la sesión, que ya es el botón.
   const otroPaso = ruta.siguiente.href.includes('ir=nueva-sesion') ? '' : `<span>Lo siguiente en su trabajo: <a class="nb-enlace" href="${esc(ruta.siguiente.href)}" data-siguiente-paso>${esc(ruta.siguiente.texto)}</a></span>`;
@@ -117,11 +120,12 @@ export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes 
   return `<h1>${esc(titulo)}</h1>
     ${empezar}
     ${registrosPendientes || otroPaso ? `<p class="nb-sigue" data-vista-ruta>${registrosPendientes ? `<a class="nb-enlace nb-falta" href="#sesiones">${registrosPendientes === 1 ? 'Una sesión tiene' : `${registrosPendientes} sesiones tienen`} registros por completar</a>` : ''}${otroPaso}</p>` : ''}
+    ${proxima ? '<div data-proxima-sesion></div>' : ''}
     ${
       serie
         ? `<section class="nb-seccion nb-seccion-serie" aria-labelledby="perfil-serie">
       <header><h2 id="perfil-serie">Aciertos por sesión</h2>${ultimaId ? `<a class="nb-enlace" href="#sesiones?sesion=${encodeURIComponent(ultimaId)}" data-abrir-sesion>Abrir la sesión ${ultimoNumero}</a>` : ''}</header>
-      ${serie}
+      ${comparacionHTML(ultimas)}${serie}
       <p class="meta">Todas las actividades juntas, con su margen de error. Para comparar una sola, entra a <a href="#panel?nino=${c(codigo)}">Avance</a>. Es un conteo, no una calificación del niño.</p>
       <details class="nb-leyenda"><summary>Cómo leer la carátula</summary><p>${esc(COMO_LEER_CARATULA)}</p></details>
     </section>`

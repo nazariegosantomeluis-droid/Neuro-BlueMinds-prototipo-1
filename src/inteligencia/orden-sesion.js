@@ -42,7 +42,7 @@ export function ordenSesionHTML(orden, esc, nombre = (id) => id) {
   return `<section aria-labelledby="ap-orden" data-orden-sesion><h2 id="ap-orden">Orden propuesto para la próxima sesión</h2>
       <p class="nb-tono-aviso orden-aviso" role="note">${esc(ESTADO_PROTOTIPO)}</p>
       <p class="ayuda">Intercala bloques cortos de lo que ya sale bien entre los bloques de lo que se está aprendiendo, y empieza y termina con algo que sale bien. Los bloques de mantenimiento van en su propia banda, así que no cuentan para el acierto de la banda en práctica.</p>
-      ${orden.bloques.length ? `<ol class="orden-bloques">${orden.bloques.map((b) => `<li data-papel="${b.papel}"><span class="etiqueta">${b.papel === 'mantenimiento' ? 'Mantenimiento' : 'Aprendizaje'}</span> <strong>${esc(nombre(b.actividad))}</strong> · ${esc(b.banda ?? '')}${b.ensayos ? ` · ${b.ensayos} ensayos` : ''}<br><span class="meta">${esc(b.razon)}</span></li>`).join('')}</ol>` : ''}
+      ${orden.bloques.length ? `<ol class="orden-bloques">${orden.bloques.map((b) => `<li data-papel="${b.papel}"><span class="etiqueta">${b.papel === 'mantenimiento' ? 'Mantenimiento' : 'Aprendizaje'}</span> <strong>${esc(nombre(b.actividad))}</strong>, ${esc(b.banda ?? '')}${b.ensayos ? `, ${b.ensayos} ensayos` : ''}<br><span class="meta">${esc(b.razon)}</span></li>`).join('')}</ol>` : ''}
       ${orden.motivo ? `<p class="meta">${esc(orden.motivo)}</p>` : ''}
     </section>`;
 }

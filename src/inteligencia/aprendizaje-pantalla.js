@@ -32,6 +32,7 @@ import { puedeUsarse, nivelDe, NOMBRE_NIVEL } from '../biblioteca/compuerta-prot
 import { esNinoDemo } from '../ninos.js';
 import { asistenteHTML, enlazarAsistente } from '../ia/asistente-pantalla.js';
 import { hoyLocal } from '../fecha-local.js';
+import { enLlano, nombresDe } from '../llano.js';
 
 export const VISTAS = [
   ['resumen', 'Perfil', 'oportunidad', 'Perfil de aprendizaje'],
@@ -44,12 +45,12 @@ export const VISTAS = [
   ['familia', 'Para la familia', 'recurso', 'Para la familia'],
   ['decisiones', 'Decisiones', 'lista', 'Decisiones'],
   ['informe', 'Informe', 'informe', 'Informe'],
-  ['asistente', 'Asistente IA', 'ia', 'Asistente'],
+  ['asistente', 'Asistente IA', 'ia', 'Preguntas sobre su trabajo'],
   ['habilidades', 'Lista', 'lista', 'Lista de habilidades'],
 ];
 
 export { ETIQUETA_PROCEDENCIA };
-const INCERTIDUMBRE = { baja: 'Incertidumbre baja', media: 'Incertidumbre media', alta: 'Incertidumbre alta' };
+const INCERTIDUMBRE = { baja: 'Hay pocas dudas', media: 'Hay algunas dudas', alta: 'Hay muchas dudas' };
 const ESTADO_COBERTURA = { cubierto: 'Con actividad', brecha: 'Sin actividad todavía', fuera_de_alcance: 'Fuera de la tableta', sin_habilidades: 'Sin habilidades' };
 
 let mapaCache = null;
@@ -94,50 +95,101 @@ export function robustezHTML(rb) {
       <h4>Qué tan firme es</h4>
       <ul>${rb.resumen.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
       <details><summary>Las cuatro previas</summary><table class="tabla-compacta"><caption>Misma decisión con otras previas razonables</caption><thead><tr><th scope="col">Previa</th><th scope="col">P(sobre el umbral alto)</th><th scope="col">P(bajo el umbral bajo)</th><th scope="col">Resultado</th></tr></thead><tbody>${rb.sensibilidad.map((s) => `<tr><td>${esc(s.nombre)}</td><td>${Math.round(100 * s.pAlto)} %</td><td>${Math.round(100 * s.pBajo)} %</td><td>${esc(LADOS[s.lado])}</td></tr>`).join('')}</tbody></table></details>
-      <p class="meta">${esc(rb.componente)} · ${esc(rb.limite)}</p>
+      <p class="meta">${esc(rb.componente)}, ${esc(rb.limite)}</p>
     </section>`;
 }
 
-// conOrigen: si las respuestas que la respaldan se pueden abrir («¿De dónde sale?»).
-export function recomendacionHTML(r, { decision = null, evaluacion = null, conOrigen = false } = {}) {
+// Motivos que se pueden elegir de un toque al decir que no. Los escribe la persona solo si quiere.
+export const MOTIVOS_NO = Object.freeze(['No coincide con lo que veo', 'Ahora no es el momento', 'Ya lo trabajamos fuera de la tableta']);
+
+// A dónde lleva una propuesta aceptada que no es un cambio de nivel.
+const DESTINO = { 'REC-10': ['plan', 'Abrir sus objetivos'], 'REC-11': ['plan', 'Elegir sus objetivos'], 'REC-12': ['contexto', 'Contar cómo se comunica'] };
+export const destinoDe = (r, codigo) => (DESTINO[r.regla] && codigo ? { href: hrefVista(codigo, DESTINO[r.regla][0]), texto: DESTINO[r.regla][1] } : null);
+
+// A la vista, lo que se contó y su margen; los modelos (probabilidades, BKT), en «Detalle técnico», porque
+// un «100 %» de un modelo sin validar se lee como certeza.
+const aLaVista = (d) => ['medido', 'observacion', 'observado', 'contexto'].includes(d.tipo) || /^Precisión/.test(d.etiqueta);
+
+// Una propuesta del motor (v8): qué, por qué y la decisión, que siempre es de la persona. Los datos, la
+// evidencia y la incertidumbre están a un toque, en «En qué se basa». conOrigen: si las respuestas que la
+// respaldan se pueden abrir. nombres: { ACT-07: 'Cambia la regla' }. codigo: el del niño, para sus enlaces.
+export function recomendacionHTML(r, { decision = null, evaluacion = null, conOrigen = false, nombres = {}, codigo = null, nivel = 'h3' } = {}) {
   const ev = r.evaluacion ?? {};
   const modelos = (r.modelos ?? []).map((id) => `${id} ${modeloPorId(id)?.nombre ?? ''}`).join('; ');
   const cambia = r.bandaPropuesta && r.actividad;
+  const t = (x) => esc(enLlano(x, nombres));
+  const destino = destinoDe(r, codigo);
+  const e = evidenciaDe(r.regla);
+  const datos = (r.datos ?? []).map((d) => ({ ...d, etiqueta: enLlano(d.etiqueta, nombres), valor: enLlano(d.valor, nombres) }));
+  // Los tres botones pesan lo mismo a propósito: ninguno se sugiere (docs/research, reglas de la IA en el flujo clínico).
   return `<article class="recomendacion" data-recomendacion="${esc(r.id)}" data-tipo="${esc(r.tipo)}">
-    <p class="rec-tipo"><span>${esc(TIPOS[r.tipo] ?? r.tipo)}</span><span class="etiqueta">${esc(INCERTIDUMBRE[r.incertidumbre?.nivel] ?? '')}</span>${r.robustez?.disponible ? `<span class="etiqueta" data-firmeza="${esc(r.robustez.firmeza)}">${r.robustez.fragil ? 'Margen estrecho' : 'Margen amplio'}</span>` : ''}${decision ? `<span class="etiqueta decidida">${esc(DECISIONES[decision.decision])} el ${fecha(decision.fecha)}</span>` : ''}</p>
-    <h3>${esc(r.que)}</h3>
-    ${evidenciaEtiquetaHTML(r.regla)}
-    <p class="rec-porque"><strong>Por qué.</strong> ${esc(r.porque)}</p>
-    ${conOrigen ? botonOrigenHTML(`recomendacion|${r.id}`, `la propuesta: ${r.que}`) : ''}
-    ${r.ventaja ? `<dl class="rec-comparacion"><div><dt>Qué aporta</dt><dd>${esc(r.ventaja)}</dd></div><div><dt>Qué limita</dt><dd>${esc(r.limite)}</dd></div></dl>` : ''}
-    <details class="rec-explicacion">
-      <summary>Datos, evidencia e incertidumbre</summary>
-      <h4>Datos que usó</h4>${datosHTML(r.datos)}
-      <h4>Evidencia</h4><p class="rec-nivel-evidencia" data-nivel-evidencia="${esc(evidenciaDe(r.regla).id)}"><strong>${esc(evidenciaDe(r.regla).nombre)}.</strong> ${esc(evidenciaDe(r.regla).detalle)} ${esc(evidenciaDe(r.regla).umbrales)} <em>${esc(evidenciaDe(r.regla).estado)}</em></p><p>${esc(r.fundamento || r.evidencia)}</p>${r.evidencia && r.evidencia !== r.fundamento ? `<p>${esc(r.evidencia)}</p>` : ''}
-      <h4>Incertidumbre</h4><p>${esc(INCERTIDUMBRE[r.incertidumbre?.nivel] ?? '')}. ${esc(r.incertidumbre?.detalle ?? '')}</p>
-      ${r.robustez?.disponible ? robustezHTML(r.robustez) : ''}
-      ${r.concordancia ? concordanciaHTML(r.concordancia) : ''}
-      <h4>Qué se espera observar</h4><p>${esc(r.esperado)}</p>
-      <h4>Cómo se sabrá si sirvió</h4><p>${esc(ev.criterio ?? '')}${ev.sesiones ? ` (${ev.sesiones} ${ev.sesiones === 1 ? 'sesión' : 'sesiones'})` : ''}</p>
-      <p class="meta">Regla ${esc(r.regla)} · motor ${esc(r.version)}${modelos ? ` · componentes: ${esc(modelos)}` : ''}</p>
-    </details>
-    ${evaluacion ? evaluacionHTML(evaluacion) : ''}
+    <${nivel} class="rec-que">${t(r.que)}</${nivel}>
+    <p class="rec-porque">${t(r.porque)}</p>
+    ${r.robustez?.disponible && r.robustez.fragil ? '<p class="rec-aviso">Con pocas respuestas más, esta propuesta podría cambiar.</p>' : ''}
+    ${r.ventaja ? `<dl class="rec-comparacion"><div><dt>Qué aporta</dt><dd>${t(r.ventaja)}</dd></div><div><dt>Qué limita</dt><dd>${t(r.limite)}</dd></div></dl>` : ''}
     ${
       decision
-        ? cambia && decision.decision === 'aceptada'
-          ? `<div class="acciones"><button type="button" class="primario" data-preparar="${esc(r.actividad)}|${esc(r.bandaPropuesta)}">Preparar la sesión con ${esc(r.actividad)} en ${esc(r.bandaPropuesta)}</button></div>`
-          : ''
+        ? `<p class="rec-decidida" role="status"><strong>${esc({ aceptada: 'De acuerdo', modificada: 'Con cambios', rechazada: 'No, por ahora' }[decision.decision])}</strong>, ${fecha(decision.fecha)}.${decision.modificacion ? ` ${esc(decision.modificacion)}` : ''}${decision.motivo ? ` ${esc(decision.motivo)}` : ''}</p>
+      ${decision.decision === 'aceptada' && cambia ? `<div class="acciones"><button type="button" class="primario" data-preparar="${esc(r.actividad)}|${esc(r.bandaPropuesta)}">Preparar la sesión con este cambio</button></div>` : decision.decision !== 'rechazada' && destino ? `<div class="acciones"><a class="boton primario" href="${esc(destino.href)}">${esc(destino.texto)}</a></div>` : ''}`
         : `<form class="decidir" data-decidir="${esc(r.id)}">
-      <fieldset><legend>Tu decisión</legend>
-        ${Object.entries(DECISIONES).map(([k, l]) => `<label class="chip"><input type="radio" name="decision" value="${k}" required><span>${l === 'Aceptada' ? 'Aceptar' : l === 'Modificada' ? 'Modificar' : 'Rechazar'}</span></label>`).join('')}
-      </fieldset>
-      <label class="campo" data-solo="modificada">Qué cambias<textarea name="modificacion" rows="2" maxlength="500"></textarea></label>
-      <label class="campo">Motivo (opcional)<textarea name="motivo" rows="2" maxlength="500"></textarea></label>
+      <div class="acciones">
+        <button type="button" data-decision="aceptada">De acuerdo</button>
+        <button type="button" data-abrir-decision="modificada" aria-expanded="false">Con cambios</button>
+        <button type="button" data-abrir-decision="rechazada" aria-expanded="false">Ahora no</button>
+      </div>
+      <div data-solo="modificada" hidden><label class="campo">Qué vas a cambiar<textarea name="modificacion" rows="2" maxlength="500"></textarea></label><button type="button" data-decision="modificada">Guardar el cambio</button></div>
+      <div data-solo="rechazada" hidden><fieldset><legend>¿Por qué? Puedes dejarlo en blanco.</legend>${MOTIVOS_NO.map((m) => `<label class="chip"><input type="radio" name="motivo" value="${esc(m)}"><span>${esc(m)}</span></label>`).join('')}</fieldset><button type="button" data-decision="rechazada">Guardar</button></div>
       <p class="error-campo" role="alert" hidden></p>
-      <div class="acciones"><button type="submit">Registrar la decisión</button></div>
     </form>`
     }
+    ${evaluacion ? evaluacionHTML(evaluacion) : ''}
+    <details class="rec-explicacion">
+      <summary>En qué se basa</summary>
+      <h4>Lo que se registró</h4>${datosHTML(datos.filter(aLaVista))}
+      ${conOrigen ? botonOrigenHTML(`recomendacion|${r.id}`, `la propuesta: ${enLlano(r.que, nombres)}`) : ''}
+      <h4>Qué tan segura es</h4><p>${esc(INCERTIDUMBRE[r.incertidumbre?.nivel] ?? '')}. ${t(r.incertidumbre?.detalle ?? '')}</p>
+      ${r.concordancia ? concordanciaHTML(r.concordancia) : ''}
+      <h4>De dónde viene la práctica</h4>${evidenciaEtiquetaHTML(r.regla)}<p class="rec-nivel-evidencia" data-nivel-evidencia="${esc(e.id)}">${esc(e.detalle)} ${esc(e.umbrales)} ${t(r.fundamento || r.evidencia)}</p>
+      <h4>Cómo se sabrá si sirvió</h4><p>${t(r.esperado)} ${t(ev.criterio ?? '')}${ev.sesiones ? ` Se revisa en ${ev.sesiones} ${ev.sesiones === 1 ? 'sesión' : 'sesiones'}.` : ''}</p>
+      <details class="rec-tecnico"><summary>Detalle técnico</summary>
+      ${datos.some((d) => !aLaVista(d)) ? `<h4>Cálculos del motor</h4>${datosHTML(datos.filter((d) => !aLaVista(d)))}` : ''}
+      ${r.robustez?.disponible ? `<p><span class="etiqueta" data-firmeza="${esc(r.robustez.firmeza)}">${r.robustez.fragil ? 'Margen estrecho' : 'Margen amplio'}</span></p>${robustezHTML(r.robustez)}` : ''}
+      <p class="meta">${esc(e.estado)} ${r.evidencia && r.evidencia !== r.fundamento ? esc(r.evidencia) : ''} Regla ${esc(r.regla)}, motor ${esc(r.version)}${modelos ? `. Componentes: ${esc(modelos)}` : ''}</p></details>
+    </details>
   </article>`;
+}
+
+// Guarda la decisión al tocar un botón. alGuardar recibe la decisión ya registrada.
+export function enlazarDecisiones(raiz, { recomendaciones, codigo, storage, persona = null, auditar = () => {}, ahora = () => Date.now(), alGuardar }) {
+  for (const form of raiz.querySelectorAll('form[data-decidir]')) {
+    const rec = recomendaciones.find((x) => x.id === form.dataset.decidir);
+    if (!rec) continue;
+    const abrir = [...form.querySelectorAll('[data-abrir-decision]')];
+    for (const b of abrir)
+      b.addEventListener('click', () => {
+        const cual = b.getAttribute('aria-expanded') === 'true' ? null : b.dataset.abrirDecision;
+        for (const x of abrir) x.setAttribute('aria-expanded', String(x.dataset.abrirDecision === cual));
+        for (const caja of form.querySelectorAll('[data-solo]')) caja.hidden = caja.dataset.solo !== cual;
+        form.querySelector('[data-solo]:not([hidden]) :is(textarea, input)')?.focus();
+      });
+    // Cada botón dice su decisión: la tecla Intro dentro de un campo nunca decide por la persona.
+    form.addEventListener('submit', (ev) => ev.preventDefault());
+    const decidir = (decision) => {
+      const f = new FormData(form);
+      const msg = form.querySelector('.error-campo');
+      try {
+        const d = nuevaDecision(rec, { codigo, decision, modificacion: decision === 'modificada' ? (f.get('modificacion') ?? '') : '', motivo: decision === 'rechazada' ? (f.get('motivo') ?? '') : '', persona, ahora: ahora() });
+        A.guardarDecision(storage, d);
+        auditar('aprendizaje_decision', { codigo, decision: d.decision, regla: rec.regla, recomendacion: rec.id, version: rec.version });
+        alGuardar(d);
+      } catch (err) {
+        if (!(err instanceof A.AprendizajeError || err instanceof DecisionError)) throw err;
+        msg.hidden = false;
+        msg.textContent = err.message;
+      }
+    };
+    for (const b of form.querySelectorAll('[data-decision]')) b.addEventListener('click', () => decidir(b.dataset.decision));
+  }
 }
 
 function evaluacionHTML(e) {
@@ -156,9 +208,9 @@ function condicionHTML(observaciones = [], d) {
 }
 
 // ¿La propuesta nombra una habilidad o una actividad con respuestas? Si no, no hay ensayos que mostrar.
-const conRespuestas = (rec, perfil) => Boolean((rec.habilidad && perfil.habilidades.find((h) => h.id === rec.habilidad)?.n) || (rec.actividad && perfil.dificultad.find((d) => d.actividad === rec.actividad)?.n));
+export const conRespuestas = (rec, perfil) => Boolean((rec.habilidad && perfil.habilidades.find((h) => h.id === rec.habilidad)?.n) || (rec.actividad && perfil.dificultad.find((d) => d.actividad === rec.actividad)?.n));
 
-function resumenHTML(r, codigo, guardado) {
+function resumenHTML(r, codigo, guardado, nombres = {}) {
   const p = r.perfil;
   const cuenta = Object.fromEntries(Object.keys(ESTADOS_HABILIDAD).map((k) => [k, p.habilidades.filter((h) => h.estado === k).length]));
   const primeras = r.recomendaciones.filter((x) => !x.decidida).slice(0, 3);
@@ -169,7 +221,7 @@ function resumenHTML(r, codigo, guardado) {
   return `
     <section class="oportunidad" aria-labelledby="ap-opo"><h2 id="ap-opo">Siguiente mejor oportunidad</h2>
       <p class="ayuda">Alternativas para comparar, ordenadas por criterios explícitos: ${esc((r.oportunidades?.criterios ?? []).join(', '))}. No es un itinerario: puedes elegir otra cosa.</p>
-      ${alt.length ? `<div class="alternativas">${alt.map((a) => `<div class="alternativa" data-alternativa="${a.orden}"><p class="alt-orden">Opción ${a.orden} · ${esc(a.oportunidad === 'consolidar' ? 'Consolidar' : a.oportunidad === 'practicar' ? 'Practicar' : a.oportunidad === 'generalizar' ? 'Generalizar' : 'Observar más')}</p>${recomendacionHTML(a, { conOrigen: conRespuestas(a, p), decision: porRec.get(a.id), evaluacion: porRec.get(a.id) ? r.evaluaciones[porRec.get(a.id).id] : null })}</div>`).join('')}</div>` : '<p class="mensaje">No hay alternativas con los datos de hoy. Define un objetivo en «Objetivos» o registra sesiones.</p>'}
+      ${alt.length ? `<div class="alternativas">${alt.map((a) => `<div class="alternativa" data-alternativa="${a.orden}"><p class="alt-orden">Opción ${a.orden}, ${esc(a.oportunidad === 'consolidar' ? 'Consolidar' : a.oportunidad === 'practicar' ? 'Practicar' : a.oportunidad === 'generalizar' ? 'Generalizar' : 'Observar más')}</p>${recomendacionHTML(a, { nombres, codigo, conOrigen: conRespuestas(a, p), decision: porRec.get(a.id), evaluacion: porRec.get(a.id) ? r.evaluaciones[porRec.get(a.id).id] : null })}</div>`).join('')}</div>` : '<p class="mensaje">No hay alternativas con los datos de hoy. Define un objetivo en «Objetivos» o registra sesiones.</p>'}
     </section>
     ${pan ? `<section aria-labelledby="ap-pan"><h2 id="ap-pan">Panorama</h2>
       <dl class="panorama">
@@ -181,10 +233,10 @@ function resumenHTML(r, codigo, guardado) {
     ${porQueCambioHTML([...new Set(p.observaciones.map((o) => o.actividad))].map((id) => porQueCambio(p.observaciones.filter((o) => o.actividad === id), { contextos: A.contextosDeSesion(guardado.registros) })), esc)}
     ${ordenSesionHTML(ordenSesion(p.dificultad, { objetivosActividades: guardado.objetivos.filter((o) => o.estado === 'activo').flatMap((o) => o.actividades ?? []) }), esc)}
     <section aria-labelledby="ap-prox"><h2 id="ap-prox">Para la próxima sesión</h2>
-      ${primeras.length ? `<ol class="lista-recs">${primeras.map((x) => `<li><a href="${hrefVista(codigo, 'recomendaciones')}#${esc(x.id)}">${esc(x.que)}</a> <span class="etiqueta">${esc(TIPOS[x.tipo])}</span></li>`).join('')}</ol>` : '<p class="mensaje">No hay recomendaciones pendientes.</p>'}
+      ${primeras.length ? `<ol class="lista-recs">${primeras.map((x) => `<li><a href="${hrefVista(codigo, 'recomendaciones')}#${esc(x.id)}">${esc(enLlano(x.que, nombres))}</a> <span class="etiqueta">${esc(TIPOS[x.tipo])}</span></li>`).join('')}</ol>` : '<p class="mensaje">No hay recomendaciones pendientes.</p>'}
     </section>
     <section aria-labelledby="ap-dif"><h2 id="ap-dif">Dificultad de cada actividad</h2>
-      ${p.dificultad.length ? `<ul class="tarjetas-motor">${p.dificultad.map((d) => `<li class="tarjeta-motor" data-dificultad="${esc(d.estado)}"><p class="tm-titulo"><strong>${esc(d.actividad)}</strong> ${d.banda ? `banda ${esc(d.banda)}${d.totalBandas ? ` de ${d.totalBandas}` : ''}` : ''}${d.fijada ? ' · banda fijada por el terapeuta' : ''}</p><p class="tm-estado">${esc(ESTADOS_DIFICULTAD[d.estado])}</p><p>${esc(d.razones.join(' '))}</p>${condicionHTML(p.observaciones, d)}${d.n ? botonOrigenHTML(`dificultad|${d.actividad}`, `la dificultad de ${d.actividad}`) : ''}<details><summary>Datos</summary>${datosHTML(d.datos)}</details></li>`).join('')}</ul>` : '<p class="mensaje">Todavía no hay sesiones con ensayos.</p>'}
+      ${p.dificultad.length ? `<ul class="tarjetas-motor">${p.dificultad.map((d) => `<li class="tarjeta-motor" data-dificultad="${esc(d.estado)}"><p class="tm-titulo"><strong>${esc(d.actividad)}</strong> ${d.banda ? `banda ${esc(d.banda)}${d.totalBandas ? ` de ${d.totalBandas}` : ''}` : ''}${d.fijada ? ', banda fijada por el terapeuta' : ''}</p><p class="tm-estado">${esc(ESTADOS_DIFICULTAD[d.estado])}</p><p>${esc(d.razones.join(' '))}</p>${condicionHTML(p.observaciones, d)}${d.n ? botonOrigenHTML(`dificultad|${d.actividad}`, `la dificultad de ${d.actividad}`) : ''}<details><summary>Datos</summary>${datosHTML(d.datos)}</details></li>`).join('')}</ul>` : '<p class="mensaje">Todavía no hay sesiones con ensayos.</p>'}
     </section>
     <section aria-labelledby="ap-hab"><h2 id="ap-hab">Habilidades en la tarea</h2>
       <ul class="conteos">${['consolidada', 'dominio_estadistico', 'emergente', 'en_aprendizaje', 'sin_datos', 'registro_profesional'].map((k) => `<li><span class="conteo">${cuenta[k]}</span> ${esc(ESTADOS_HABILIDAD[k])}</li>`).join('')}</ul>
@@ -193,17 +245,27 @@ function resumenHTML(r, codigo, guardado) {
     <section aria-labelledby="ap-plan"><h2 id="ap-plan">Plan</h2>
       <p>${guardado.plan ? `${esc(A.ESTADOS_PLAN[guardado.plan.estado])} el ${fecha(guardado.plan.fecha)}.` : 'Sin plan.'} ${guardado.objetivos.filter((o) => o.estado === 'activo').length} objetivos activos. <a href="${hrefVista(codigo, 'plan')}">Abrir el plan</a></p>
     </section>
-    ${r.anomalias.length ? `<section aria-labelledby="ap-cal"><h2 id="ap-cal">Calidad del dato</h2><ul>${r.anomalias.map((a) => `<li>${esc(a.sesion_id)} · ${esc(a.actividad)}: ${esc(a.motivos.join(', '))}</li>`).join('')}</ul></section>` : ''}
+    ${r.anomalias.length ? `<section aria-labelledby="ap-cal"><h2 id="ap-cal">Calidad del dato</h2><ul>${r.anomalias.map((a) => `<li>${esc(a.sesion_id)}, ${esc(a.actividad)}: ${esc(a.motivos.join(', '))}</li>`).join('')}</ul></section>` : ''}
     <ul class="avisos-motor">${p.avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>`;
 }
 
-function recomendacionesHTML(r, guardado) {
+// Preparan el expediente (objetivos y contexto): no son de la próxima sesión y van después.
+export const PREPARAN_EXPEDIENTE = Object.freeze(['REC-11', 'REC-12']);
+
+function recomendacionesHTML(r, guardado, { nombres = {}, codigo = null } = {}) {
   const porRec = new Map(guardado.decisiones.map((d) => [d.recomendacion.id, d]));
+  const una = (x) => `<li id="${esc(x.id)}">${recomendacionHTML(x, { conOrigen: conRespuestas(x, r.perfil), decision: porRec.get(x.id), evaluacion: porRec.get(x.id) ? r.evaluaciones[porRec.get(x.id).id] : null, nombres, codigo, nivel: 'h3' })}</li>`;
+  const faltan = r.recomendaciones.filter((x) => !porRec.has(x.id));
+  const deExpediente = faltan.filter((x) => PREPARAN_EXPEDIENTE.includes(x.regla));
+  const deSesion = faltan.filter((x) => !PREPARAN_EXPEDIENTE.includes(x.regla));
+  const ya = r.recomendaciones.filter((x) => porRec.has(x.id));
   return `
-    <p class="entradilla">Propuestas para la sesión siguiente. Tú decides: acepta, modifica o rechaza cada una; la decisión queda registrada con lo que se observe después.</p>
-    ${r.recomendaciones.length ? r.recomendaciones.map((x) => `<div id="${esc(x.id)}">${recomendacionHTML(x, { conOrigen: conRespuestas(x, r.perfil), decision: porRec.get(x.id), evaluacion: porRec.get(x.id) ? r.evaluaciones[porRec.get(x.id).id] : null })}</div>`).join('') : '<p class="mensaje">No hay recomendaciones con los datos de hoy.</p>'}
-    <details class="bloqueadas"><summary>Lo que el motor no recomendó y por qué (${r.bloqueadas.length})</summary>
-      ${r.bloqueadas.length ? `<ul>${r.bloqueadas.map((b) => `<li><strong>${esc(b.que)}</strong> Regla ${esc(b.bloqueadaPor)}: ${esc(b.motivoBloqueo)}</li>`).join('')}</ul>` : '<p>Ninguna propuesta se bloqueó.</p>'}
+    <p class="entradilla">${faltan.length ? 'Nada cambia hasta que decidas.' : 'No hay propuestas por decidir con los datos de hoy.'}</p>
+    ${deSesion.length ? `<h2 class="nb-rotulo">Para la próxima sesión</h2><ol class="nb-propuestas">${deSesion.map(una).join('')}</ol>` : ''}
+    ${deExpediente.length ? `<h2 class="nb-rotulo">Para completar su expediente</h2><ol class="nb-propuestas">${deExpediente.map(una).join('')}</ol>` : ''}
+    ${ya.length ? `<h2>Ya decidiste</h2><ol class="nb-propuestas">${ya.map(una).join('')}</ol>` : ''}
+    <details class="bloqueadas"><summary>Lo que se descartó y por qué (${r.bloqueadas.length})</summary>
+      ${r.bloqueadas.length ? `<ul>${r.bloqueadas.map((b) => `<li><strong>${esc(enLlano(b.que, nombres))}</strong> ${esc(enLlano(b.motivoBloqueo, nombres))} <span class="meta">Regla ${esc(b.bloqueadaPor)}</span></li>`).join('')}</ul>` : '<p>Ninguna propuesta se descartó.</p>'}
     </details>`;
 }
 
@@ -225,7 +287,7 @@ function habilidadesHTML(r, mapa, codigo) {
             return `<details class="habilidad" data-habilidad="${esc(h.id)}" data-estado="${esc(h.estado)}"><summary><span class="hab-nombre">${esc(h.nombre)}</span><span class="etiqueta">${esc(ESTADOS_HABILIDAD[h.estado])}</span></summary>
             <p><strong>Definición operacional.</strong> ${esc(def.definicionOperacional)}</p>
             <p>${esc((h.razones ?? []).join(' '))}</p>${datosHTML(h.datos)}${h.n ? botonOrigenHTML(`habilidad|${h.id}`, h.nombre) : ''}
-            <p class="meta">${esc(h.id)} · actividades: ${esc((def.actividades ?? []).map((a) => a.id).join(', ') || 'ninguna')} · evidencia: ${esc(def.evidencia)} · estado: ${esc(def.estadoValidacion)}${def.sinActividad ? ` · ${esc(def.sinActividad)}` : ''}</p></details>`;
+            <p class="meta">${esc(h.id)}, actividades: ${esc((def.actividades ?? []).map((a) => a.id).join(', ') || 'ninguna')}, evidencia: ${esc(def.evidencia)}, estado: ${esc(def.estadoValidacion)}${def.sinActividad ? `, ${esc(def.sinActividad)}` : ''}</p></details>`;
           })
           .join('')}</section>`;
       })
@@ -259,7 +321,7 @@ function planHTML(r, mapa, guardado, preseleccion = null) {
               .map((o) => {
                 const h = r.perfil.habilidades.find((x) => x.id === o.habilidad);
                 return `<li class="objetivo-plan" data-objetivo="${esc(o.id)}"><p><strong>${esc(o.descripcion)}</strong> <span class="etiqueta">${esc(A.ESTADOS_OBJETIVO[o.estado])}</span></p>
-              <p class="meta">${esc(nombre(o.habilidad))} · ${esc(o.actividades.join(', ') || 'fuera de la tableta')} · hoy: ${esc(ESTADOS_HABILIDAD[h?.estado] ?? '—')}${o.criterio ? ` · criterio: ${esc(o.criterio)}` : ''}${o.apoyos ? ` · apoyos: ${esc(o.apoyos)}` : ''}</p>
+              <p class="meta">${esc(nombre(o.habilidad))}, ${esc(o.actividades.join(', ') || 'fuera de la tableta')}, hoy: ${esc(ESTADOS_HABILIDAD[h?.estado] ?? '—')}${o.criterio ? `, criterio: ${esc(o.criterio)}` : ''}${o.apoyos ? `, apoyos: ${esc(o.apoyos)}` : ''}</p>
               <div class="acciones">${['activo', 'pausado', 'logrado', 'retirado'].filter((e) => e !== o.estado).map((e) => `<button type="button" data-estado-objetivo="${esc(o.id)}|${e}">${e === 'activo' ? 'Activar' : e === 'pausado' ? 'Pausar' : e === 'logrado' ? 'Marcar logrado' : 'Retirar'}</button>`).join('')}</div></li>`;
               })
               .join('')}</ul>`
@@ -319,7 +381,7 @@ export function calibracionHTML(c) {
   return `<section aria-labelledby="ap-calibracion" data-calibracion="${esc(c.estado)}"><h2 id="ap-calibracion">¿Acierta el motor en lo que espera?</h2>
       <p>${esc(c.lectura)}</p>
       ${c.n ? `<p class="meta">${c.dentro} de ${c.n} dentro del intervalo del ${Math.round(100 * c.esperado)} %${c.ic ? ` (intervalo de Wilson ${Math.round(100 * c.ic[0])} a ${Math.round(100 * c.ic[1])} %)` : ''}.</p>` : ''}
-      <p class="meta">${esc(c.componente)} · ${esc(c.limite)}</p>
+      <p class="meta">${esc(c.componente)}, ${esc(c.limite)}</p>
     </section>`;
 }
 
@@ -329,7 +391,7 @@ function decisionesHTML(r, guardado) {
   return `
     <p class="entradilla">Qué recomendó el motor, qué decidiste y qué se observó después. Las comparaciones son descriptivas: no prueban que la decisión causara el cambio.</p>
     <section aria-labelledby="ap-dec"><h2 id="ap-dec">Registro</h2>
-      ${filas.length ? `<ul class="decisiones">${filas.map((d) => `<li><p><strong>${esc(DECISIONES[d.decision])}</strong> el ${fecha(d.fecha)}: ${esc(d.recomendacion.que)}</p>${d.modificacion ? `<p>Cambio: ${esc(d.modificacion)}</p>` : ''}${d.motivo ? `<p>Motivo: ${esc(d.motivo)}</p>` : ''}${evaluacionHTML(r.evaluaciones[d.id])}<p class="meta">Regla ${esc(d.recomendacion.regla)} · motor ${esc(d.versionMotor)}</p></li>`).join('')}</ul>` : '<p class="mensaje">Todavía no hay decisiones.</p>'}
+      ${filas.length ? `<ul class="decisiones">${filas.map((d) => `<li><p><strong>${esc(DECISIONES[d.decision])}</strong> el ${fecha(d.fecha)}: ${esc(d.recomendacion.que)}</p>${d.modificacion ? `<p>Cambio: ${esc(d.modificacion)}</p>` : ''}${d.motivo ? `<p>Motivo: ${esc(d.motivo)}</p>` : ''}${evaluacionHTML(r.evaluaciones[d.id])}<p class="meta">Regla ${esc(d.recomendacion.regla)}, motor ${esc(d.versionMotor)}</p></li>`).join('')}</ul>` : '<p class="mensaje">Todavía no hay decisiones.</p>'}
     </section>
     ${calibracionHTML(r.calibracion)}
     ${resumen.length ? `<section aria-labelledby="ap-reglas"><h2 id="ap-reglas">Por regla</h2><ul>${resumen.map(([k, s]) => `<li>${esc(k)}: ${s.aceptada} aceptadas, ${s.modificada} modificadas, ${s.rechazada} rechazadas; ${s.descritas} con resultado descrito, ${s.enDireccionEsperada} en la dirección esperada.</li>`).join('')}</ul><p class="ayuda">Sirve para revisar las reglas en la próxima versión del motor. El motor no cambia sus reglas solo.</p></section>` : ''}
@@ -343,7 +405,7 @@ function decisionesHTML(r, guardado) {
 
 // ---------- Lote L8: resumen para la familia (plantillas cerradas, revisado y compartido por el terapeuta) ----------
 function borradorDe(r, guardado, ctx, mapa, codigo) {
-  const nombreActividad = (id) => (ctx.fichas?.[id]?.nombre ? `${id} · ${ctx.fichas[id].nombre}` : id);
+  const nombreActividad = (id) => (ctx.fichas?.[id]?.nombre ? `${id}, ${ctx.fichas[id].nombre}` : id);
   const nombreHabilidad = (id) => mapa.habilidades.find((h) => h.id === id)?.nombre ?? id;
   return borradorResumen({ codigo, sesiones: (ctx.historial ?? []).map((h) => h.sesion).filter(Boolean), observaciones: r.perfil.observaciones, objetivos: guardado.objetivos, nombreActividad, nombreHabilidad });
 }
@@ -384,7 +446,7 @@ function generalizacionHTML(guardado, mapa, act20, gate) {
   const hoy = hoyLocal();
   return `
     <p class="entradilla">Registra cuándo y dónde el niño usó fuera de la tableta una habilidad trabajada. Es una observación con su fuente, no una medición estandarizada.</p>
-    <div class="nb-compuerta"><strong>${esc(act20.id)} · ${esc(NOMBRE_NIVEL[nivelDe(act20)])}</strong><span>${esc(gate.permitido ? gate.motivo || 'Revisada por los especialistas.' : gate.motivo)}</span></div>
+    <div class="nb-compuerta"><strong>${esc(act20.id)}, ${esc(NOMBRE_NIVEL[nivelDe(act20)])}</strong><span>${esc(gate.permitido ? gate.motivo || 'Revisada por los especialistas.' : gate.motivo)}</span></div>
     ${gate.permitido ? `<form class="formulario-motor" data-generalizacion>
       <label class="campo">Habilidad<select name="habilidad" required>${mapa.dominios.map((d) => { const hs = mapa.habilidades.filter((h) => h.dominio === d.id && h.estadoValidacion !== 'fuera_de_alcance'); return hs.length ? `<optgroup label="${esc(d.nombre)}">${hs.map((h) => `<option value="${esc(h.id)}"${h.id === 'HAB-AF-01' ? ' selected' : ''}>${esc(h.nombre)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>
       <label class="campo">Contexto<select name="contexto" required>${opcion(A.CONTEXTOS)}</select></label>
@@ -398,7 +460,7 @@ function generalizacionHTML(guardado, mapa, act20, gate) {
       <div class="acciones"><button type="submit" class="primario">Guardar el registro</button></div>
     </form>` : ''}
     <section aria-labelledby="ap-gen"><h2 id="ap-gen">Registros (${registros.length})</h2>
-      ${registros.length ? `<ul class="decisiones">${registros.map((g) => `<li><p><strong>${esc(nombre(g.habilidad))}</strong> · ${esc(g.contexto)} · <time>${new Date(g.fecha).toLocaleDateString('es-MX')}</time></p><p>${esc(g.situacion)}${g.observacion ? `. ${esc(g.observacion)}` : ''}</p><p class="meta">${esc(g.nivel)} · ${esc(A.FUENTES[g.fuente] ?? g.fuente)} · ${esc(A.EVIDENCIAS[g.evidencia] ?? g.evidencia)}${g.demostracion ? ' · demostración' : ''}</p></li>`).join('')}</ul>` : `<div class="nb-vacio">${icono('oportunidad')}<p>Todavía no hay registros. Aparecerán también en «Avance por periodo», dentro de Generalización, como observaciones con su fuente.</p></div>`}
+      ${registros.length ? `<ul class="decisiones">${registros.map((g) => `<li><p><strong>${esc(nombre(g.habilidad))}</strong>, ${esc(g.contexto)}, <time>${new Date(g.fecha).toLocaleDateString('es-MX')}</time></p><p>${esc(g.situacion)}${g.observacion ? `. ${esc(g.observacion)}` : ''}</p><p class="meta">${esc(g.nivel)}, ${esc(A.FUENTES[g.fuente] ?? g.fuente)}, ${esc(A.EVIDENCIAS[g.evidencia] ?? g.evidencia)}${g.demostracion ? ', demostración' : ''}</p></li>`).join('')}</ul>` : `<div class="nb-vacio">${icono('oportunidad')}<p>Todavía no hay registros. Aparecerán también en «Avance por periodo», dentro de Generalización, como observaciones con su fuente.</p></div>`}
     </section>`;
 }
 
@@ -435,16 +497,17 @@ export async function renderAprendizaje(app, ctx) {
   const total = ctx.historial.length;
   const periodo = Math.min(total, Math.max(1, Number(ctx.params?.get('hasta')) || total));
   const ahora = ctx.ahora?.() ?? Date.now();
+  const nombres = nombresDe(ctx.fichas);
   const cuerpo = {
-    resumen: () => resumenHTML(r, codigo, guardado),
+    resumen: () => resumenHTML(r, codigo, guardado, nombres),
     mapa: () => mapaHTML({ analisis: r, mapa, guardado, total, periodo: total }),
-    recomendaciones: () => recomendacionesHTML(r, guardado),
+    recomendaciones: () => recomendacionesHTML(r, guardado, { nombres, codigo }),
     evolucion: () => evolucionHTML({ analisis: r, mapa, guardado, codigo, params: ctx.params }),
-    informe: () => informeHTML({ analisis: r, mapa, guardado, codigo, ahora }),
+    informe: () => informeHTML({ analisis: r, mapa, guardado, codigo, ahora, nino: ctx.nino, nombres }),
     habilidades: () => habilidadesHTML(r, mapa, codigo),
     plan: () => planHTML(r, mapa, guardado, ctx.params?.get('habilidad')),
     generalizacion: () => generalizacionHTML(guardado, mapa, act20, gate20),
-    asistente: () => asistenteHTML({ analisis: r, guardado, storage: ctx.storage, codigo, modo: ctx.modo, servicio: ctx.servicio ?? null, redactor, biblioteca, pedida: ctx.params?.get?.('tarea') ?? null, recomendacion: ctx.params?.get?.('recomendacion') ?? null }),
+    asistente: () => asistenteHTML({ nombres, analisis: r, guardado, storage: ctx.storage, codigo, modo: ctx.modo, servicio: ctx.servicio ?? null, redactor, biblioteca, pedida: ctx.params?.get?.('tarea') ?? null, recomendacion: ctx.params?.get?.('recomendacion') ?? null }),
     contexto: () => contextoHTML(guardado),
     familia: () => paraLaFamiliaHTML(borradorDe(r, guardado, ctx, mapa, codigo), leerResumenCompartido(ctx.storage, codigo)),
     decisiones: () => decisionesHTML(r, guardado),
@@ -458,7 +521,7 @@ export async function renderAprendizaje(app, ctx) {
       <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${guardado.objetivos.filter((o) => o.estado === 'activo').length}">${guardado.objetivos.filter((o) => o.estado === 'activo').length}</span><span class="nb-kpi-etiqueta">objetivos activos</span></li>
       <li class="nb-kpi"><span class="nb-kpi-valor" data-contar="${pendientes}">${pendientes}</span><span class="nb-kpi-etiqueta">propuestas por decidir</span></li>
     </ul>
-    ${cabeceraNino ? '' : `<p class="meta"><a href="#panel?nino=${encodeURIComponent(codigo)}">Panel</a> · <a href="#modelos?nino=${encodeURIComponent(codigo)}">Modelos</a></p>`}</div>` : ''}
+    ${cabeceraNino ? '' : `<p class="meta"><a href="#panel?nino=${encodeURIComponent(codigo)}">Panel</a>, <a href="#modelos?nino=${encodeURIComponent(codigo)}">Modelos</a></p>`}</div>` : ''}
     ${cabeceraNino ? '' : segmentosHTML(codigo, vista)}
     <div id="contenido" class="vista-motor" data-vista="${vista}">${cuerpo}</div>
     <p class="pie-motor">Motor adaptativo ${esc(r.version)} (propuesta, sin validar con niños). Describe y propone; no diagnostica ni decide.</p>`);
@@ -497,20 +560,7 @@ function enlazar(app, { ctx, r, mapa, codigo, vista }) {
       msg.textContent = err.message;
     }
   };
-  for (const form of app.querySelectorAll('form[data-decidir]')) {
-    const rec = [...r.recomendaciones, ...(r.oportunidades?.alternativas ?? [])].find((x) => x.id === form.dataset.decidir);
-    const mod = form.querySelector('[data-solo="modificada"]');
-    mod.hidden = true;
-    form.addEventListener('change', () => (mod.hidden = form.decision.value !== 'modificada'));
-    form.addEventListener(
-      'submit',
-      conError(form, (f) => {
-        const d = nuevaDecision(rec, { codigo, decision: f.get('decision'), modificacion: f.get('modificacion') ?? '', motivo: f.get('motivo') ?? '', persona, ahora: ctx.ahora?.() ?? Date.now() });
-        A.guardarDecision(ctx.storage, d);
-        auditar('aprendizaje_decision', { codigo, decision: d.decision, regla: rec.regla, recomendacion: rec.id, version: rec.version });
-      }),
-    );
-  }
+  enlazarDecisiones(app, { recomendaciones: [...r.recomendaciones, ...(r.oportunidades?.alternativas ?? [])], codigo, storage: ctx.storage, persona, auditar, ahora: ctx.ahora, alGuardar: volver });
   for (const b of app.querySelectorAll('[data-preparar]')) {
     b.addEventListener('click', () => {
       const [actividad, banda] = b.dataset.preparar.split('|');

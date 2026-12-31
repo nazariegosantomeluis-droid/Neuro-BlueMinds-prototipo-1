@@ -63,13 +63,13 @@ function recursosHTML({ recursos, params }) {
     <p class="meta" role="status">${visibles.length} de ${res.total}</p>
     <ul class="bib-recursos">${visibles.slice(0, 120).map((r) => `<li class="bib-recurso">
       <div class="bib-recurso-media">${r.tipo === 'audio' ? icono('recurso') : `<img src="${esc(r.ruta)}" alt="" loading="lazy">`}</div>
-      <div><p class="bib-recurso-nombre">${esc(r.nombre)}</p><p class="meta">${esc(TIPOS_RECURSO[r.tipo])}${r.categoria ? ` · ${esc(r.categoria)}` : ''}</p>
+      <div><p class="bib-recurso-nombre">${esc(r.nombre)}</p><p class="meta">${esc(TIPOS_RECURSO[r.tipo])}${r.categoria ? `, ${esc(r.categoria)}` : ''}</p>
       <dl class="bib-meta"><div><dt>Licencia</dt><dd>${esc(r.licencia)}</dd></div><div><dt>Procedencia</dt><dd>${esc(r.procedencia || '—')}</dd></div><div><dt>Versión</dt><dd>${esc(r.version)}</dd></div><div><dt>Revisión</dt><dd>${esc(ESTADOS_REVISION[r.estado])}</dd></div></dl></div></li>`).join('')}</ul>
     ${visibles.length > 120 ? `<p class="meta">Se muestran 120; usa los filtros para ver el resto.</p>` : ''}`;
 }
 
 function variantesHTML({ actividades, variantes, asistente }) {
-  const grupo = (g, titulo) => `<optgroup label="${titulo}">${actividades.filter((a) => a.grupo === g).map((a) => `<option value="${esc(a.id)}">${esc(a.id)} ${esc(a.nombre)}${soloBorrador(a.id) ? ' · solo borrador' : ' · se prueba en la demostración'}</option>`).join('')}</optgroup>`;
+  const grupo = (g, titulo) => `<optgroup label="${titulo}">${actividades.filter((a) => a.grupo === g).map((a) => `<option value="${esc(a.id)}">${esc(a.id)} ${esc(a.nombre)}${soloBorrador(a.id) ? ', solo borrador' : ', se prueba en la demostración'}</option>`).join('')}</optgroup>`;
   return `
     <p class="entradilla">Pide variantes de una actividad (otros estímulos, consignas o contextos). Ninguna puede cambiar lo que se mide: la verificación automática rechaza cualquier cambio al objetivo, al tipo de respuesta, a la corrección, al registro o a las bandas. Tú apruebas; cada versión queda registrada.</p>
     <form class="formulario-motor" data-generar>
@@ -83,12 +83,12 @@ function variantesHTML({ actividades, variantes, asistente }) {
     </form>
     <section aria-labelledby="var-lista"><h2 id="var-lista">Variantes (${variantes.length})</h2>
       ${variantes.length ? `<ul class="bib-variantes">${[...variantes].reverse().map((v) => `<li class="nb-panel" data-variante="${esc(v.id)}">
-        <p class="nb-supra">${esc(v.actividad)} · versión ${v.version} · ${esc(v.generadoPor)}</p>
+        <p class="nb-supra">${esc(v.actividad)}, versión ${v.version}, ${esc(v.generadoPor)}</p>
         <h3>${esc(v.titulo)}</h3>
         <p><span class="nb-validacion" data-nivel="${v.estado === 'aprobada' ? 'revisada' : 'prototipo'}">${esc(ESTADOS_VARIANTE[v.estado])}</span> <span class="meta">Contenido generado: no está validado.</span></p>
         ${v.problemas?.length ? `<ul class="problemas">${v.problemas.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
         <details><summary>Cambios propuestos</summary><pre>${esc(JSON.stringify(v.cambios, null, 2))}</pre><p>${esc(v.justificacion)}</p></details>
-        <details><summary>Historial y usos (${v.historial.length} · ${v.usos.length})</summary><ol>${v.historial.map((h) => `<li>${new Date(h.fecha).toLocaleString('es-MX')}: ${esc(h.estado)} ${esc(h.nota ?? '')}</li>`).join('')}</ol></details>
+        <details><summary>Historial y usos (${v.historial.length}, ${v.usos.length})</summary><ol>${v.historial.map((h) => `<li>${new Date(h.fecha).toLocaleString('es-MX')}: ${esc(h.estado)} ${esc(h.nota ?? '')}</li>`).join('')}</ol></details>
         ${soloBorrador(v.actividad) ? '<p class="nb-info" data-solo-borrador>Borrador de revisión: no cambia la actividad ni entra en ninguna sesión.</p>' : ''}
         <div class="acciones">${v.estado === 'verificada' && !soloBorrador(v.actividad) ? `<button type="button" class="primario" data-aprobar="${esc(v.id)}">Aprobar</button>` : ''}${v.estado !== 'retirada' ? `<button type="button" data-retirar="${esc(v.id)}">Retirar</button>` : ''}${v.estado === 'aprobada' && !soloBorrador(v.actividad) ? `<a class="boton" href="#prototipo?actividad=${esc(v.actividad)}&variante=${esc(v.id)}">Probar en demostración</a>` : ''}</div>
       </li>`).join('')}</ul>` : `<div class="nb-vacio">${icono('ia')}<p>Todavía no hay variantes.</p></div>`}
@@ -141,7 +141,7 @@ function enlazar(app, { ctx, datos, vista }) {
       msg.textContent = 'No hay recursos suficientes para esa categoría.';
       return;
     }
-    const nuevas = propuestas.map((p) => ({ ...nuevaVariante({ ...p, titulo: `${p.titulo} · ${f.get('objetivo')}` }, act, { recursos: datos.recursos }), objetivoProfesional: String(f.get('objetivo')).slice(0, 200), soloBorrador: soloBorrador(act.id) }));
+    const nuevas = propuestas.map((p) => ({ ...nuevaVariante({ ...p, titulo: `${p.titulo}, ${f.get('objetivo')}` }, act, { recursos: datos.recursos }), objetivoProfesional: String(f.get('objetivo')).slice(0, 200), soloBorrador: soloBorrador(act.id) }));
     guardarVariantes(ctx.storage, [...leerVariantes(ctx.storage), ...nuevas]);
     ctx.auditar?.('biblioteca_variantes', { actividad: act.id, origen, n: nuevas.length, verificadas: nuevas.filter((v) => v.estado === 'verificada').length });
     volver();

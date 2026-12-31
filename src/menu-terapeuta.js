@@ -136,7 +136,7 @@ export function progresoDelBloque({ actividad, nombre = '', banda = '', ensayo, 
 export function menuHTML({ donde = 'bloque', bandas = [], banda = null, adaptacion = false, hayCambios = false, uso = '', aviso = '', bandaFija = false, progreso = '' }) {
   return `
     <div class="menu-terapeuta">
-      <p class="meta">Sesión en pausa${uso ? ` · ${esc(uso)} de uso` : ''}. ${EN_CURSO[donde]}</p>
+      <p class="meta">Sesión en pausa${uso ? `, ${esc(uso)} de uso` : ''}. ${EN_CURSO[donde]}</p>
       ${progreso ? `<p class="menu-progreso" data-menu-progreso><strong>${esc(progreso)}</strong></p>` : ''}
       ${aviso ? `<p class="aviso" role="alert">${esc(aviso)}</p>` : ''}
       <div class="acciones"><button type="button" class="primario" data-menu="continuar">Reanudar</button>

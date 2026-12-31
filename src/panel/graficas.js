@@ -104,7 +104,7 @@ export function lecturaDeSerie(puntos, { consecutivas = P.bandaVariacion.sesione
 export function evolucionSVG({ titulo, unidad = '', puntos, proporcion = false, nota = '' }) {
   const conDato = puntos.filter((p) => N(p.valor));
   const u = unidad.trim();
-  const cabecera = `<figcaption><strong>${esc(titulo)}</strong>${u ? ` <span class="g-unidad">(${esc(u)})</span>` : ''}<span class="g-n"> · ${conDato.length} de ${puntos.length} sesiones con dato</span></figcaption>`;
+  const cabecera = `<figcaption><strong>${esc(titulo)}</strong>${u ? ` <span class="g-unidad">(${esc(u)})</span>` : ''}<span class="g-n">, ${conDato.length} de ${puntos.length} sesiones con dato</span></figcaption>`;
   if (conDato.length < 2) {
     return `<figure class="grafica grafica-evolucion" data-grafica="evolucion" data-insuficiente>${cabecera}<p class="g-vacio">Faltan datos: se necesitan al menos 2 sesiones con este indicador para dibujar su evolución.</p></figure>`;
   }
@@ -177,7 +177,7 @@ export function evolucionSVG({ titulo, unidad = '', puntos, proporcion = false, 
 export const MINIMO_HISTOGRAMA = 10;
 export function histogramaSVG({ titulo, tiempos }) {
   const ts = tiempos.filter((t) => N(t) && t > 0).sort((a, b) => a - b);
-  const cabecera = `<figcaption><strong>${esc(titulo)}</strong> <span class="g-unidad">(ms)</span><span class="g-n"> · n = ${ts.length}</span></figcaption>`;
+  const cabecera = `<figcaption><strong>${esc(titulo)}</strong> <span class="g-unidad">(ms)</span><span class="g-n">, n = ${ts.length}</span></figcaption>`;
   if (ts.length < MINIMO_HISTOGRAMA) return `<figure class="grafica grafica-histograma" data-grafica="histograma" data-insuficiente>${cabecera}<p class="g-vacio">Faltan datos: se necesitan al menos ${MINIMO_HISTOGRAMA} tiempos válidos.</p></figure>`;
   const q = (p) => ts[Math.min(ts.length - 1, Math.floor(p * (ts.length - 1)))];
   const iqr = q(0.75) - q(0.25);

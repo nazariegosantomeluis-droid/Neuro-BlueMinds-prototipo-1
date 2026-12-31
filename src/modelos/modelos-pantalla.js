@@ -60,7 +60,7 @@ export function catalogoModelosHTML(todos = MODELOS, { revision = false } = {}) 
       revision && pendientes.length
         ? `<details class="nb-seccion" data-modelos-pendientes><summary>Esperan datos del piloto o están en diseño (${pendientes.length}): para los especialistas</summary>
         <p class="ayuda">No se usan en la aplicación. Cada uno dice qué lo desbloquearía.</p>
-        <ul class="nb-lista">${pendientes.map((m) => `<li data-modelo-pendiente="${esc(m.id)}"><span class="nb-lista-titulo">${esc(m.id)} · ${esc(m.nombre)}</span><span class="meta">${esc(ESTADOS_MODELO[m.estado] ?? m.estado)}. Necesita: ${esc(m.minimo)}. ${esc(m.limitaciones)}</span></li>`).join('')}</ul>
+        <ul class="nb-lista">${pendientes.map((m) => `<li data-modelo-pendiente="${esc(m.id)}"><span class="nb-lista-titulo">${esc(m.id)}, ${esc(m.nombre)}</span><span class="meta">${esc(ESTADOS_MODELO[m.estado] ?? m.estado)}. Necesita: ${esc(m.minimo)}. ${esc(m.limitaciones)}</span></li>`).join('')}</ul>
       </details>`
         : pendientes.length
           ? `<p class="meta" data-modelos-fuera>${pendientes.length} componentes más esperan datos del piloto o están en diseño; no se usan en la aplicación y los revisan los especialistas.</p>`
@@ -155,7 +155,7 @@ function actividadHTML(act, r, ficha) {
       r.retencion.disponible
         ? `<p>${Object.entries(r.retencion.porDemora)
             .map(([d, x]) => `A ${d} ${Number(d) === 1 ? 'sesión' : 'sesiones'}: ${x.aciertos} de ${x.n}`)
-            .join(' · ')}</p><div class="datos">${valor('Nivel a largo plazo R∞', r.retencion.rinf, 2)}${valor('Constante T (sesiones)', r.retencion.T, 1)}</div>`
+            .join(', ')}</p><div class="datos">${valor('Nivel a largo plazo R∞', r.retencion.rinf, 2)}${valor('Constante T (sesiones)', r.retencion.T, 1)}</div>`
         : noDisponible(r.retencion),
       'Anexo M4.5, con las reapariciones a 1, 3 y 7 sesiones de los conceptos ya dominados.',
       'retencion',
@@ -176,7 +176,7 @@ function actividadHTML(act, r, ficha) {
       tarjeta(
         'Aprendizaje con la recompensa',
         r.refuerzo.disponible
-          ? `<div class="datos">${valor('α⁺ (tras encontrar la estrella)', r.refuerzo.alfaMas, 2)}${valor('α⁻ (tras un cofre vacío)', r.refuerzo.alfaMenos, 2)}${valor('β (constancia al elegir)', r.refuerzo.beta, 2)}</div><p class="n">${r.refuerzo.n} elecciones · ajuste frente al azar (R² de McFadden): ${num(r.refuerzo.pseudoR2, 2)}</p>`
+          ? `<div class="datos">${valor('α⁺ (tras encontrar la estrella)', r.refuerzo.alfaMas, 2)}${valor('α⁻ (tras un cofre vacío)', r.refuerzo.alfaMenos, 2)}${valor('β (constancia al elegir)', r.refuerzo.beta, 2)}</div><p class="n">${r.refuerzo.n} elecciones, ajuste frente al azar (R² de McFadden): ${num(r.refuerzo.pseudoR2, 2)}</p>`
           : noDisponible(r.refuerzo),
         'Rescorla–Wagner con dos tasas (anexo M4.3). ACT-12 está en investigación: lectura exploratoria.',
         'refuerzo',
@@ -201,10 +201,10 @@ function actividadHTML(act, r, ficha) {
     );
   const filasT = INDICADORES_SERIE.map((id) => {
     const x = r.tendencias[id];
-    if (!x.disponible) return `<tr><th>${id} · ${esc(NOMBRE_INDICADOR[id])}</th><td colspan="3" class="no-disponible">${esc(x.motivo)}</td></tr>`;
+    if (!x.disponible) return `<tr><th>${id}, ${esc(NOMBRE_INDICADOR[id])}</th><td colspan="3" class="no-disponible">${esc(x.motivo)}</td></tr>`;
     const u = x.ultimo;
     const d = id === 'A2' || id === 'A3' ? 0 : 3;
-    return `<tr><th>${id} · ${esc(NOMBRE_INDICADOR[id])}</th><td>${num(u.nivel, d)} <span class="ic">(${num(u.nivelIC[0], d)} a ${num(u.nivelIC[1], d)})</span></td><td>${num(u.pendiente, d)} <span class="ic">(${num(u.pendienteIC[0], d)} a ${num(u.pendienteIC[1], d)})</span></td><td>${x.cambios.length ? `en la sesión ${x.cambios.map((c) => c + 1).join(', ')}` : 'ninguno'}</td></tr>`;
+    return `<tr><th>${id}, ${esc(NOMBRE_INDICADOR[id])}</th><td>${num(u.nivel, d)} <span class="ic">(${num(u.nivelIC[0], d)} a ${num(u.nivelIC[1], d)})</span></td><td>${num(u.pendiente, d)} <span class="ic">(${num(u.pendienteIC[0], d)} a ${num(u.pendienteIC[1], d)})</span></td><td>${x.cambios.length ? `en la sesión ${x.cambios.map((c) => c + 1).join(', ')}` : 'ninguno'}</td></tr>`;
   }).join('');
   t.push(
     tarjeta(
@@ -231,7 +231,7 @@ function actividadHTML(act, r, ficha) {
     ),
   );
   const apoyo = r.conApoyo ? `<p class="meta" data-con-apoyo>${r.conApoyo} ensayos con apoyo del terapeuta no entran en estos modelos: describen lo que el niño hizo sin ayuda.</p>` : '';
-  return `<section class="modelos-actividad" aria-labelledby="mod-${act}"><h2 id="mod-${act}">${esc(act)} · ${esc(ficha?.nombre ?? '')}</h2>${apoyo}${rejillaHTML(t)}</section>`;
+  return `<section class="modelos-actividad" aria-labelledby="mod-${act}"><h2 id="mod-${act}">${esc(act)}, ${esc(ficha?.nombre ?? '')}</h2>${apoyo}${rejillaHTML(t)}</section>`;
 }
 
 export function globalHTML(m) {

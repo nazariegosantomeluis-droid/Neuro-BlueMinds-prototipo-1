@@ -133,8 +133,8 @@ export function renderLatencia(app, ctx) {
       <h1>Prueba de latencia de la tableta</h1>
       <div class="panel">
         <p>Se hace una vez por modelo de tableta (y otra vez si cambia la versión mayor de Android), nunca con niños. El paso a paso, con el material, está en <code>docs/pendientes-del-equipo.md</code>, sección «Latencia de las tabletas».</p>
-        <p class="meta" data-latencia-modelo>Modelo: ${esc(ctx.modelo || 'el navegador no lo informa')} · Android ${esc(ctx.sistema || '?')} · pantalla ${esc(ctx.pantalla)} · versión ${esc(ctx.version)}</p>
-        <nav class="acciones" aria-label="Modo de la prueba">${PRUEBAS.map((p) => `<a href="#latencia?prueba=${p}" ${p === prueba ? 'aria-current="page"' : ''}>${esc(TEXTOS[p].titulo)}</a>`).join(' · ')}</nav>
+        <p class="meta" data-latencia-modelo>Modelo: ${esc(ctx.modelo || 'el navegador no lo informa')}, Android ${esc(ctx.sistema || '?')}, pantalla ${esc(ctx.pantalla)}, versión ${esc(ctx.version)}</p>
+        <nav class="acciones" aria-label="Modo de la prueba">${PRUEBAS.map((p) => `<a href="#latencia?prueba=${p}" ${p === prueba ? 'aria-current="page"' : ''}>${esc(TEXTOS[p].titulo)}</a>`).join(', ')}</nav>
         <h2>${esc(TEXTOS[prueba].titulo)}</h2>
         <ol>
           <li>Conecta la tableta a la corriente, quita el ahorro de energía, sube el brillo al máximo y cierra las demás aplicaciones.</li>

@@ -74,8 +74,8 @@ export function consultorioHTML(r, { fichas = {} } = {}) {
         <p class="ayuda">Uso de esta tableta, sin nombres ni códigos y sin resultados de ningún niño. Sirve para organizar la agenda, no para evaluar.</p>
         <dl class="nb-kpis">${kpi('Niños inscritos', String(r.ninos))}${kpi('Niños con sesiones (30 días)', String(r.activos))}${kpi('Sesiones (30 días)', String(r.sesiones30))}${kpi('Minutos de sesión (30 días)', String(r.minutos30))}</dl>
         <div class="nb-tablero-rejilla">
-          <figure class="grafica nb-tablero-grafica" data-grafica="semanas"><figcaption><strong>Sesiones por semana</strong><span class="g-n"> · últimas ${r.porSemana.length}</span><span class="nb-tablero-pregunta">¿Cómo va la agenda? Cada barra es una semana, de lunes a domingo.</span></figcaption>${semanasSVG(r.porSemana)}</figure>
-          <figure class="grafica nb-tablero-grafica" data-grafica="uso-actividades"><figcaption><strong>Actividades más usadas</strong><span class="g-n"> · ${totalUsos} ensayos</span><span class="nb-tablero-pregunta">¿Qué materiales se usan más? Cuenta ensayos, no resultados.</span></figcaption>${actividades}</figure>
+          <figure class="grafica nb-tablero-grafica" data-grafica="semanas"><figcaption><strong>Sesiones por semana</strong><span class="g-n">, últimas ${r.porSemana.length}</span><span class="nb-tablero-pregunta">¿Cómo va la agenda? Cada barra es una semana, de lunes a domingo.</span></figcaption>${semanasSVG(r.porSemana)}</figure>
+          <figure class="grafica nb-tablero-grafica" data-grafica="uso-actividades"><figcaption><strong>Actividades más usadas</strong><span class="g-n">, ${totalUsos} ensayos</span><span class="nb-tablero-pregunta">¿Qué materiales se usan más? Cuenta ensayos, no resultados.</span></figcaption>${actividades}</figure>
         </div>
       </div>
     </details>`;

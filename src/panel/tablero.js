@@ -49,7 +49,7 @@ export function tiposDeRespuesta(historial) {
 // destaca (no hay «ganador»). Separación de 2 px del fondo entre partes.
 export function donaSVG({ titulo, pregunta, partes, nota = '' }) {
   const total = partes.reduce((a, p) => a + p.n, 0);
-  const cabecera = `<figcaption><strong>${esc(titulo)}</strong><span class="g-n"> · n = ${total}</span><span class="nb-tablero-pregunta">${esc(pregunta)}</span></figcaption>`;
+  const cabecera = `<figcaption><strong>${esc(titulo)}</strong><span class="g-n">, n = ${total}</span><span class="nb-tablero-pregunta">${esc(pregunta)}</span></figcaption>`;
   if (total < 10) return `<figure class="grafica nb-tablero-grafica" data-grafica="dona" data-insuficiente>${cabecera}<p class="g-vacio">Faltan datos: se necesitan al menos 10 ensayos.</p></figure>`;
   const R = 60;
   const r = 38;
@@ -72,7 +72,7 @@ export function donaSVG({ titulo, pregunta, partes, nota = '' }) {
     .join('');
   const etiqueta = `${titulo}: ${partes.map((p) => `${p.etiqueta} ${p.n} (${pct(p.n / total)})`).join('; ')}.`;
   const leyenda = `<ul class="nb-tablero-leyenda">${partes
-    .map((p) => `<li data-parte="${esc(p.id)}"><span class="nb-muestra" style="--muestra: var(--${p.color})" aria-hidden="true"></span><span class="nb-tablero-nombre">${esc(p.etiqueta)}</span><span class="nb-tablero-valor">${p.n} · ${pct(p.n / total)}</span></li>`)
+    .map((p) => `<li data-parte="${esc(p.id)}"><span class="nb-muestra" style="--muestra: var(--${p.color})" aria-hidden="true"></span><span class="nb-tablero-nombre">${esc(p.etiqueta)}</span><span class="nb-tablero-valor">${p.n}, ${pct(p.n / total)}</span></li>`)
     .join('')}</ul>`;
   return `<figure class="grafica nb-tablero-grafica" data-grafica="dona">${cabecera}
     <div class="nb-dona"><svg viewBox="0 0 140 140" role="img" aria-label="${esc(etiqueta)}">${arcos}<text class="nb-dona-centro" x="${cx}" y="${cy - 2}" text-anchor="middle">${total}</text><text class="nb-dona-sub" x="${cx}" y="${cy + 14}" text-anchor="middle">ensayos</text></svg>${leyenda}</div>

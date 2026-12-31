@@ -24,6 +24,11 @@ import { renderLatencia, latenciaDelModelo } from './latencia.js';
 import { CLAVE_MODO_CLINICO, leerModoClinico, modoDeUso } from './modo-uso.js';
 import { renderModelos } from './modelos/modelos-pantalla.js';
 import { renderAprendizaje, cargarMapaHabilidades } from './inteligencia/aprendizaje-pantalla.js';
+import { enlazarProxima } from './inteligencia/proxima-sesion.js';
+import { analizar } from './inteligencia/motor.js';
+import { enlazarOrigen } from './trazabilidad-pantalla.js';
+import { notaDeSesion, notaHTML, enlazarNota } from './nota-sesion.js';
+import { nombresDe } from './llano.js';
 import { resumenLongitudinal } from './panel/resumen-longitudinal.js';
 import { borrarDelNino as borrarAprendizaje, guardarGeneralizacion, leerTodo as leerAprendizaje, guardarContextoSesion, contextosDeSesion } from './inteligencia/almacen-aprendizaje.js';
 import { entornoDe, cargarEscenario, CLAVE_ESCENARIO, MARCA_FICTICIA } from './revision/escenarios.js';
@@ -126,6 +131,7 @@ const LIMITE_MSG = 'Se llegaron a los 15 minutos de uso de la sesión: se propon
 // La regla de adaptación detectó una señal de regulación y ofrece una pausa (Modelo 9.2; Arquitectura 7.2).
 const PAUSA_OFRECIDA_MSG = 'La plataforma ofrece una pausa: hubo una señal de regulación en los últimos 10 ensayos (más omisiones o respuestas prematuras de lo habitual, o una orden de malestar). Reanuda cuando el niño esté listo.';
 const NIVELES_APOYO = ['ninguno', 'verbal', 'gestual', 'físico'];
+const MODALIDAD_LLANA = { V: 'solo con imagen', AV: 'con imagen y sonido', mixta: 'con y sin sonido' };
 const MODO_NOMBRE = { familiarizacion: 'Familiarización', fase1: 'Fase 1', fase2: 'Fase 2', fase3: 'Fase 3', cierre: 'Cierre' };
 
 const ICONO_PAUSA =
@@ -837,13 +843,64 @@ function mostrarPerfil(params) {
           estudio: enEstudio(),
           titulo: secciones.motivo ? 'Por ahora, sin sesiones' : propias.length ? `¿Hacemos la sesión ${propias.length + 1}?` : '¿Hacemos la primera sesión?',
           serie: serieHTML(conteos, { actual: ultima?.id }),
+          ultimas: conteos.filter((x) => x.respuestas > 0).slice(-2).reverse(),
           ultimaId: ultima?.id ?? null,
           ultimoNumero: ultima?.numero ?? null,
           empezar: empezarHTML({ codigo: nino.codigo, ...secciones }),
+          proxima: !enEstudio() && historia.length > 0 && Boolean(state.mapa),
           secciones: seccionesNinoHTML({ codigo: nino.codigo, etiqueta: nombreNino(nino), valores: secciones.valores, activa: 'ruta', estudio: enEstudio() }),
         });
   app.innerHTML = `<div class="adulto ancho perfil-nino">${navHTML('perfil')}${cabeceraDelNino(nino, 'perfil', vista, { historia })}${vista === 'consentimiento' ? '<h1>Consentimiento</h1>' : ''}<div id="contenido">${cuerpo}</div></div>`;
   enlazarSerie(app, { caratulas: new Map(historia.map((x) => [x.id, { html: caratulaDe(nino, x, { etiqueta: pieDeSesion(x) }), pie: pieDeSesion(x), nombre: `sesión ${x.numero}` }])), girar });
+  const caja = app.querySelector('[data-proxima-sesion]');
+  if (caja) mostrarProxima(caja, nino);
+}
+// v8: la propuesta del motor en la página del niño. Mismo análisis y mismo registro que en «Sugerencias».
+function mostrarProxima(caja, nino) {
+  const historial = historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items });
+  try {
+    enlazarProxima(caja, {
+      analizar: () => analizar({ historial, fichas: state.fichas, mapa: state.mapa, nino, guardado: leerAprendizaje(almacen.storage, nino.codigo), estudio: false, ahora: Date.now() }),
+      codigo: nino.codigo,
+      nombres: nombresDe(state.fichas),
+      storage: almacen.storage,
+      persona: almacen.persona?.id ?? null,
+      auditar,
+      preparar: (campos) => {
+        auditar('aprendizaje_preparar', { codigo: nino.codigo, actividad: campos.actividad, banda: campos.banda });
+        prepararCon(campos);
+      },
+      enlazarOrigen: (raiz, r) => enlazarOrigen(raiz, () => ({ historial, perfil: r.perfil, mapa: state.mapa, recomendaciones: [...(r.oportunidades?.alternativas ?? []), ...r.recomendaciones] })),
+    });
+  } catch {
+    // Sin propuesta la página sigue completa; «Sugerencias» dice qué falló.
+    caja.remove();
+  }
+}
+const prepararCon = (campos) => {
+  state.form = { ...state.form, ...campos, experto: '' };
+  location.hash = '#inicio?ir=nueva-sesion';
+};
+
+// ---------- Nota de la sesión (v8) ----------
+// Borrador escrito con lo registrado. Nunca en el estudio; en las fases sin indicadores solo cuenta (R16).
+function notaDe(id) {
+  const s = sesiones.rows().find((x) => x.sesion_id === id);
+  if (!s || !s.codigo_nino || enEstudio()) return null;
+  return notaDeSesion({ sesion: s, ensayos: ensayosHistoricos().filter((r) => r.sesion_id === id), fichas: state.fichas, decisiones: leerAprendizaje(almacen.storage, s.codigo_nino).decisiones.filter((d) => sesionDeDecision(d) === id), resultados: resultadosVisibles(s) });
+}
+// Una decisión pertenece a la última sesión que ya había empezado cuando se tomó.
+const sesionDeDecision = (d) => sesiones.rows().filter((s) => s.codigo_nino === d.codigo && Date.parse(s.inicio) <= d.fecha).at(-1)?.sesion_id ?? null;
+const enlazarNotas = (raiz) => enlazarNota(raiz, { descargar: download, auditar });
+// Después de guardar los registros: la nota, con todo ya anotado.
+function mostrarNota(id, seguir) {
+  const s = sesiones.rows().find((x) => x.sesion_id === id);
+  const nota = notaDe(id);
+  if (!nota) return seguir();
+  app.innerHTML = `<div class="adulto nb-dos cierre-nota">${marcaHTML()}${campoDeCierre(s.codigo_nino, id)}${tituloHTML('Nota de la sesión', 'Registros guardados. Este es el borrador para tu expediente.')}${notaHTML(nota, { id })}<div class="acciones"><button type="button" data-nota-terminar>Terminar</button></div></div>`;
+  enlazarNotas(app);
+  app.querySelector('[data-nota-terminar]').onclick = seguir;
+  scrollTo(0, 0);
 }
 
 let hashAnterior = '#inicio'; // v6: a dónde vuelve «Seguir» después de calibrar
@@ -872,7 +929,7 @@ function route() {
   leerInstrumento();
   let irInicio = null;
   if (ruta === 'galeria' && !state.problemas.items) renderGaleria(app, state, new URLSearchParams(query), { variantes: leerVariantes(almacen.storage) });
-  else if (ruta === 'sesiones') renderSesiones(app, { pedida: new URLSearchParams(query).get('sesion'), caratula: caratulaDeSesion(), girar, state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id), certificados: enEstudio() ? null : fuentesDelCertificado() });
+  else if (ruta === 'sesiones') renderSesiones(app, { pedida: new URLSearchParams(query).get('sesion'), caratula: caratulaDeSesion(), nota: (id) => { const n = notaDe(id); return n && notaHTML(n, { id }); }, enlazarNotas, girar, state, log, sesiones, padron: ninos.rows(), registroHTML, bindRegistro, completarRegistros: (id) => renderRegistros(id, { volver: 'sesiones' }), ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), puedeDescargar: (id) => !enEstudio() || !esDeNino(id), certificados: enEstudio() ? null : fuentesDelCertificado() });
   else if (ruta === 'pausa' && state.pausa && pausaGuiadaPermitida({ sesion: state.session, estudio: enEstudio() }) && !pantallaNinoBloqueada()) renderPausa();
   else if (ruta === 'revision' && !state.problemas.items) renderRevision(app, state, new URLSearchParams(query));
   else if (ruta === 'laboratorio') {
@@ -909,7 +966,7 @@ function route() {
     const params = new URLSearchParams(query);
     const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
     const historia = nino ? historialDelNino({ codigo: nino.codigo, sesiones: sesiones.rows(), ensayos: ensayosHistoricos(), resumenes: resumenes.rows(), fichas: state.fichas, items: state.items }) : [];
-    renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: (campos) => { state.form = { ...state.form, ...campos, experto: '' }; location.hash = '#inicio?ir=nueva-sesion'; }, descargar: (nombre, texto, tipo = 'application/json') => download(nombre, texto, tipo), servicio: state.redactorServicio, leerRedactor: () => leerRedactor(almacen.storage), cabeceraNino: (vista) => cabeceraDelNino(nino, 'aprendizaje', vista) });
+    renderAprendizaje(app, { nino, historial: historia, modo: modoActual(), fichas: state.fichas, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params, preparar: prepararCon, descargar: (nombre, texto, tipo = 'application/json') => download(nombre, texto, tipo), servicio: state.redactorServicio, leerRedactor: () => leerRedactor(almacen.storage), cabeceraNino: (vista) => cabeceraDelNino(nino, 'aprendizaje', vista) });
   } else if (ruta === 'panel') renderPanel(app, { state, ensayos: ensayosHistoricos, resumenes: () => resumenes.rows(), clinico: !enEstudio(), sesiones, ninos, editSesion, auditar, params: new URLSearchParams(query), resultados: (codigo) => salida?.estado().configuracion?.resultados?.[codigo] ?? null, resumenLongitudinal: enEstudio() ? null : async (nino, historial) => resumenLongitudinal({ historial, fichas: state.fichas, mapa: await cargarMapaHabilidades(), nino, storage: almacen.storage, estudio: enEstudio() }), cabeceraNino: (nino) => cabeceraDelNino(nino, 'panel'), certificados: enEstudio() ? null : fuentesDelCertificado(), decisiones: (codigo) => leerAprendizaje(almacen.storage, codigo).decisiones });
   else if (ruta === 'biblioteca') renderBiblioteca(app, { modo: modoActual(), fichas: state.fichas, pausa: state.pausa, storage: almacen.storage, persona: almacen.persona?.id ?? null, auditar, params: new URLSearchParams(query), asistente: state.redactorServicio ? asistenteBiblioteca : null });
   else if (ruta === 'prototipo') renderPrototipo(app, { modo: modoActual(), storage: almacen.storage, auditar, params: new URLSearchParams(query), motivoPantallaNino: () => (aptitudNino().apta ? null : aptitudNino().mensaje), pantallaNino: pantallaNinoBloqueada });
@@ -2414,7 +2471,7 @@ function renderPausa(msg = '') {
         }
       </div>
       <section class="panel ficha">
-        <h2>${esc(p.id)} ${esc(p.nombre)} · ${esc(p.estado)}</h2>
+        <h2>${esc(p.id)} ${esc(p.nombre)}, ${esc(p.estado)}</h2>
         <dl>
           <dt>Paradigma</dt><dd>${esc(p.paradigma)}</dd>
           <dt>Evidencia</dt><dd>${esc(p.evidencia)}</dd>
@@ -2500,13 +2557,13 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
     <div class="adulto nb-dos cierre-sesion">
       ${marcaHTML()}
       ${campoDeCierre(f.codigo_nino, id)}
-      ${tituloHTML(resultados ? 'Resumen de la sesión' : 'Registros de la sesión', `Sesión ${esc(id)} · ${esc(MODO_NOMBRE[modo] ?? modo ?? '')}`)}
+      ${tituloHTML(resultados ? 'Resumen de la sesión' : 'Registros de la sesión', [MODO_NOMBRE[modo] ?? modo, `sesión ${id}`].filter(Boolean).map(esc).join(', '))}
       ${bloques
         .map(
           (b) => `
         <section class="panel cierre-bloque">
-          <h2>Bloque ${b.bloque}: ${esc(b.ficha.id)} ${esc(b.ficha.nombre)}</h2>
-          <p class="meta">Banda ${esc(b.banda)}, modalidad ${esc(b.modalidad === 'mixta' ? 'V y AV' : b.modalidad)}</p>
+          <h2>${esc(b.ficha.nombre)}</h2>
+          <p class="meta">Bloque ${b.bloque}, banda ${esc(b.banda)}, ${MODALIDAD_LLANA[b.modalidad] ?? esc(b.modalidad)}</p>
           ${conIndicadores && b.lineas.length ? `<ul class="resumen">${b.lineas.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
           <fieldset class="chips">
             <legend>Nivel de apoyo en este bloque</legend>
@@ -2545,6 +2602,11 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
     if (volver === 'sesiones') route();
     else renderInicio();
   };
+  // Con los registros completos, la nota ya puede escribirse entera.
+  const conNota = () => {
+    if (state.session?.id === id) cerrarSesion();
+    mostrarNota(id, salir);
+  };
   const guardar = (completos) => {
     const reg = leerRegistros(datosDelFormulario(form), { marcados, fase3, bandaInicial });
     if (completos) {
@@ -2562,7 +2624,8 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
         const n = rows.find((x) => x.codigo === f.codigo_nino);
         if (n) for (const [a, b] of elegidas) n.bandas = fijarBanda(n.bandas, state.fichas[a], b);
       });
-    salir();
+    if (completos) conNota();
+    else salir();
   };
   form.onsubmit = (e) => {
     e.preventDefault();
@@ -2629,7 +2692,7 @@ function renderResumen(mensajeAnular = '') {
     <div class="adulto nb-dos">
       ${marcaHTML()}
       ${campoDeCierre(sesiones.rows().find((r) => r.sesion_id === s.id)?.codigo_nino ?? null, s.id)}
-      ${tituloHTML('Resumen del bloque', `${esc(ficha.id)} ${esc(ficha.nombre)} · banda ${esc(banda)} · modalidad ${esc(modalidad)} · sesión ${esc(s.id)}, bloque ${s.bloque}`)}
+      ${tituloHTML('Resumen del bloque', `${esc(ficha.id)} ${esc(ficha.nombre)}, banda ${esc(banda)}, modalidad ${esc(modalidad)}, sesión ${esc(s.id)}, bloque ${s.bloque}`)}
       <div class="panel">
         ${
           ultimo && !yaAnulado

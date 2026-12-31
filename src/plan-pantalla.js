@@ -48,7 +48,7 @@ export function planNinoHTML({ nino, config, fichas, historial = [], temas = nul
     : '';
   return `
     <div class="plan-nino-cuerpo">
-      <p><strong>Sesión completa</strong> · ${esc(NOMBRE_MODO[modo])}</p>
+      <p><strong>Sesión completa</strong>, ${esc(NOMBRE_MODO[modo])}</p>
       <ol class="plan-pasos">
         <li>Rutina de inicio y referencia motora: aparece un círculo y el niño lo toca.</li>
         ${bloques.map((b) => `<li>${linea(b)}</li>`).join('')}

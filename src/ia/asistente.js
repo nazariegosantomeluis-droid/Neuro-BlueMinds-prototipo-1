@@ -105,7 +105,10 @@ export function tareaLocal(tarea, f, { storage = null, ahora = Date.now() } = {}
     }
     case 'resumir_sesiones': {
       const e = construirEntrada('resumir_sesiones', f);
-      bloques = e.sesiones.length ? e.sesiones.map((s) => b('dato', `Sesión ${s.sesion}, ${s.actividad}${s.banda ? ` ${s.banda}` : ''}: ${s.aciertos_sin_apoyo} de ${s.sin_apoyo} sin apoyo${s.sin_apoyo ? ` (${pct(s.aciertos_sin_apoyo / s.sin_apoyo)})` : ''}; ${s.omisiones} sin respuesta de ${s.ensayos}; calidad ${s.calidad === null ? '—' : s.calidad.toFixed(2)}${s.con_apoyo ? `; ${s.con_apoyo} con apoyo` : ''}.`)) : [b('observacion', 'Todavía no hay sesiones.')];
+// Una línea por sesión, de la más reciente a la más antigua. Solo se dice lo que se aparta de lo normal.
+      const parte = (s) => `${s.actividad}${s.banda ? `, banda ${s.banda}` : ''}: ${s.aciertos_sin_apoyo} de ${s.sin_apoyo} sin apoyo${s.sin_apoyo ? ` (${pct(s.aciertos_sin_apoyo / s.sin_apoyo)})` : ''}${s.omisiones ? `, ${s.omisiones} sin respuesta` : ''}${s.con_apoyo ? `, ${s.con_apoyo} con apoyo` : ''}${s.calidad !== null && s.calidad < 1 ? `, calidad del dato ${s.calidad.toFixed(2)}` : ''}`;
+      const ids = [...new Set(e.sesiones.map((s) => s.sesion))].sort((x, y) => y - x);
+      bloques = ids.length ? ids.map((id) => b('dato', `Sesión ${id}. ${e.sesiones.filter((s) => s.sesion === id).map(parte).join('; ')}.`)) : [b('observacion', 'Todavía no hay sesiones.')];
       break;
     }
     case 'oportunidades_generalizacion': {

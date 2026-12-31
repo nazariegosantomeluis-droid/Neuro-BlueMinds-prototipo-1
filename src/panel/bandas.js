@@ -120,7 +120,7 @@ export function bandasSVG(linea, { nombre = linea.actividad, ordenBandas = null 
     .join('');
   const etiqueta = `${nombre}: banda de inicio por sesión, ${sesiones.map((s) => `sesión ${s.numero} ${s.banda}`).join('; ')}.`;
   return `<figure class="grafica grafica-bandas" data-grafica="bandas" data-actividad="${esc(linea.actividad)}">
-    <figcaption><strong>${esc(nombre)}</strong><span class="g-n"> · ${sesiones.length} ${sesiones.length === 1 ? 'sesión' : 'sesiones'}</span></figcaption>
+    <figcaption><strong>${esc(nombre)}</strong><span class="g-n">, ${sesiones.length} ${sesiones.length === 1 ? 'sesión' : 'sesiones'}</span></figcaption>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(etiqueta)}">${g.join('')}</svg>
     <ul class="g-cambios">${lista}</ul>
     ${botonOrigenHTML(`bandas|${linea.actividad}`, `las bandas de ${linea.actividad}`)}

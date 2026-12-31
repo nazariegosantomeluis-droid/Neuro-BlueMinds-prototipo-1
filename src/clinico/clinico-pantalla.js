@@ -105,7 +105,7 @@ export function renderClinico(app, ctx) {
         <label>Niño inscrito
           <select data-clinico-nino>
             <option value="">Elige un niño</option>
-            ${ninos.map((n) => `<option value="${esc(n.codigo)}" ${n.codigo === nino?.codigo ? 'selected' : ''}>${esc(nombreNino(n))} · ${esc(abreviar(n.codigo))}</option>`).join('')}
+            ${ninos.map((n) => `<option value="${esc(n.codigo)}" ${n.codigo === nino?.codigo ? 'selected' : ''}>${esc(nombreNino(n))}, ${esc(abreviar(n.codigo))}</option>`).join('')}
           </select>
         </label>
       </section>
@@ -133,7 +133,7 @@ export function renderClinico(app, ctx) {
                    const k = planes.findIndex((x) => x.id === p.id);
                    const siguiente = p.hechos.length < p.n ? p.plan[p.hechos.length] : null;
                    return `<article class="panel" data-plan="${esc(p.id)}">
-                     <h3>${esc(PREGUNTAS.find((q) => q.id === p.pregunta)?.texto ?? p.pregunta)} · ${esc(p.actividad)}</h3>
+                     <h3>${esc(PREGUNTAS.find((q) => q.id === p.pregunta)?.texto ?? p.pregunta)}, ${esc(p.actividad)}</h3>
                      ${resultadoHTML(p, P)}
                      ${siguiente !== null ? `<p>Siguiente bloque: <strong data-siguiente>${esc(condicion(p.pregunta, siguiente))}</strong>${p.pregunta === 'apoyo' ? '. Al terminarlo, marca su nivel de apoyo en el resumen del bloque.' : '.'}</p>` : ''}
                      ${v.esperan.length ? '<p class="aviso">El último bloque espera su nivel de apoyo: márcalo en «Sesiones» o en el resumen del bloque.</p>' : ''}

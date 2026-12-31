@@ -29,7 +29,7 @@ export function bibliotecaDeRecursos(filas, conceptos = { conceptos: [], categor
         categoria: c ? nombreCat.get(c.categoria) ?? c.categoria : null,
         ejemplar: f.ejemplar || null,
         licencia: f.licencia || 'Sin licencia registrada',
-        procedencia: [f.origen, f.autor].filter(Boolean).join(' · '),
+        procedencia: [f.origen, f.autor].filter(Boolean).join(', '),
         url: f.url_origen || null,
         version: `${f.id_origen || 'propio'}`,
         estado,

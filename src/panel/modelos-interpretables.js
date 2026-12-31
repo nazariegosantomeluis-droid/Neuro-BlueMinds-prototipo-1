@@ -63,7 +63,7 @@ export function modelosInterpretablesHTML(historial, { codigo = null } = {}) {
   if (!historial.length) return '';
   const p = prestamoEntreActividades(aciertosPorActividad(historial));
   const r = rachasPorSesion(historial);
-  const ficha = (id, titulo, pregunta, cuerpo) => `<figure class="grafica nb-tablero-grafica" data-modelo-panel="${id}"><figcaption><strong>${esc(titulo)}</strong><span class="g-n"> · <a href="#modelos?modelo=${id}">${id}</a></span><span class="nb-tablero-pregunta">${esc(pregunta)}</span></figcaption>${cuerpo}</figure>`;
+  const ficha = (id, titulo, pregunta, cuerpo) => `<figure class="grafica nb-tablero-grafica" data-modelo-panel="${id}"><figcaption><strong>${esc(titulo)}</strong><span class="g-n">, <a href="#modelos?modelo=${id}">${id}</a></span><span class="nb-tablero-pregunta">${esc(pregunta)}</span></figcaption>${cuerpo}</figure>`;
   const prestamo = p.disponible
     ? `${prestamoSVG(p)}
       <ul class="nb-tablero-leyenda nb-leyenda-fila"><li><span class="nb-forma nb-forma-hueca" aria-hidden="true"></span><span class="nb-tablero-nombre">Porcentaje bruto</span></li><li><span class="nb-forma nb-forma-llena" aria-hidden="true"></span><span class="nb-tablero-nombre">Estimación con préstamo y su intervalo de 95 %</span></li><li><span class="nb-forma nb-forma-linea" aria-hidden="true"></span><span class="nb-tablero-nombre">Promedio del niño</span></li></ul>

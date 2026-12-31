@@ -97,7 +97,7 @@ export function catalogoEducativoHTML(acts) {
         <dt>Dominio</dt><dd>${a.dominios.length ? esc(a.dominios.join('; ')) : '—'}</dd>
         <dt>Adaptaciones</dt><dd>${esc(a.adaptaciones)}</dd>
         <dt>Materiales</dt><dd>${esc(a.materiales)}</dd>
-        <dt>Variantes</dt><dd>${a.variantes ? `${a.variantes} aprobadas` : 'Ninguna aprobada'} · <a href="#biblioteca?vista=variantes">Biblioteca</a></dd>
+        <dt>Variantes</dt><dd>${a.variantes ? `${a.variantes} aprobadas` : 'Ninguna aprobada'}, <a href="#biblioteca?vista=variantes">Biblioteca</a></dd>
         <dt>Procedencia</dt><dd>${esc(a.procedencia)}</dd>
       </dl></details>
       <div class="acciones"><a class="boton" href="${esc(a.enlace)}" data-ver-actividad>${esc(a.accion)}</a>${a.iniciar ? `<a class="boton primario" href="${esc(a.iniciar)}" data-iniciar-con-nino>Iniciar con un niño</a>` : ''}</div>

@@ -28,7 +28,7 @@ export function resumenFamiliaHTML(compartido) {
 export function usoEnElDiaHTML({ permitido, motivo, habilidades = [], registros = [] }) {
   const hoy = hoyLocal();
   const lista = registros.length
-    ? `<ul class="nb-lista">${registros.map((g) => `<li><span class="nb-lista-titulo">${esc(g.nombreHabilidad ?? g.habilidad)} · ${esc(CONTEXTOS[g.contexto] ?? g.contexto)}</span><span class="meta">${esc(fecha(g.fecha))} · ${esc(g.situacion)}</span></li>`).join('')}</ul>`
+    ? `<ul class="nb-lista">${registros.map((g) => `<li><span class="nb-lista-titulo">${esc(g.nombreHabilidad ?? g.habilidad)}, ${esc(CONTEXTOS[g.contexto] ?? g.contexto)}</span><span class="meta">${esc(fecha(g.fecha))}, ${esc(g.situacion)}</span></li>`).join('')}</ul>`
     : '<p class="nb-vacio">Todavía no registras ningún uso.</p>';
   if (!permitido) return `<section class="nb-seccion" aria-labelledby="fam-uso"><header><h2 id="fam-uso">Lo uso en mi día</h2></header><p class="nb-info">${esc(motivo)}</p></section>`;
   if (!habilidades.length) return `<section class="nb-seccion" aria-labelledby="fam-uso"><header><h2 id="fam-uso">Lo uso en mi día</h2></header><p class="nb-info">Cuando el terapeuta defina objetivos, aquí podrás contar cuándo los viste en casa o fuera de la tableta.</p></section>`;

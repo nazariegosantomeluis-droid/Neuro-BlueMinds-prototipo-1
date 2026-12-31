@@ -14,20 +14,22 @@ export const LINEA_SIN_IDENTIDAD =
 const AVISO_PADRON =
   'Padrón de esta tableta. En el estudio lo entrega la configuración firmada por el investigador responsable y el terapeuta no cambia el consentimiento ni el modo de fase (Arquitectura 9.6; decisión D6). Inscribe solo a niños cuya familia ya firmó el consentimiento.';
 
+// Las figuras se dibujaron con la mano del logotipo: por fuera redondas, por dentro casi en pico y sin
+// simetría perfecta. Son las mismas ocho de siempre: el niño y el terapeuta las reconocen igual.
 const FORMAS = {
-  circulo: '<circle cx="12" cy="12" r="9"/>',
-  cuadrado: '<rect x="4" y="4" width="16" height="16" rx="2"/>',
-  triangulo: '<polygon points="12,3 22,21 2,21"/>',
-  estrella: '<polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6"/>',
-  rombo: '<polygon points="12,2 22,12 12,22 2,12"/>',
-  corazon: '<path d="M12 21s-8-5.6-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.4-8 11-8 11z"/>',
-  luna: '<path d="M20 14.5A9 9 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
-  hexagono: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/>',
+  circulo: 'M50.5 5C76.5 4.2 95.8 24.5 95.5 50.8C95.2 77 75.8 95.6 49.4 95.3C23.4 95 4.6 75.6 4.8 49.4C5 23.8 24.6 5.8 50.5 5Z',
+  cuadrado: 'M26.0 7.8Q50.0 9.0 74.0 10.1C85.2 10.7 91.7 17.8 91.3 29.0Q90.5 53.0 89.6 77.0C89.2 86.9 82.9 92.7 73.0 92.2Q48.5 91.0 24.0 89.9C12.8 89.3 6.3 82.2 6.9 71.0Q8.0 47.0 9.2 23.0C9.7 13.1 16.1 7.3 26.0 7.8Z',
+  triangulo: 'M66.5 21.9Q80.9 45.0 91.5 70.1C99.3 84.9 93.8 93.5 77.0 92.7Q50.4 93.6 24.0 90.3C7.2 89.5 2.4 80.3 11.3 66.1Q23.7 42.4 39.7 20.9C48.6 6.7 58.7 7.1 66.5 21.9Z',
+  estrella: 'M59.7 10.8Q62.8 19.0 65.9 27.2C66.6 28.9 68.1 30.1 70.0 30.2Q78.6 30.6 87.3 31.0C98.9 31.6 100.7 37.3 92.1 45.9Q85.6 52.4 79.1 58.9C77.8 60.2 77.3 62.1 77.8 63.9Q80.2 73.4 82.7 82.8C86.0 95.3 81.1 99.0 69.8 92.4Q61.2 87.5 52.6 82.5C51.0 81.6 49.0 81.6 47.4 82.5Q38.6 87.7 29.7 93.0C18.1 99.8 13.4 96.2 17.2 83.4Q20.2 73.6 23.1 63.9C23.7 62.1 23.2 60.2 21.8 59.0Q15.1 53.0 8.4 47.0C-0.5 38.9 1.5 33.3 13.7 32.1Q22.8 31.2 32.0 30.3C33.9 30.1 35.5 29.0 36.3 27.3Q40.3 19.0 44.4 10.8C49.7 -0.3 55.6 -0.3 59.7 10.8Z',
+  rombo: 'M65.2 8.8Q78.5 24.0 91.8 39.2C98.7 47.1 98.3 56.4 90.5 63.6Q75.0 78.0 59.5 92.4C51.7 99.6 42.7 99.1 35.8 91.2Q22.0 75.5 8.2 59.8C1.3 51.9 1.8 42.7 9.7 35.7Q25.5 21.5 41.3 7.3C49.2 0.3 58.3 0.9 65.2 8.8Z',
+  corazon: 'M50.8 27.5C52.2 27.5 53 25.8 54.6 23.6C60.4 15.4 69.6 10.6 79 12.4C90.6 14.6 97.4 25.4 96 39C94 58.6 75.4 76.6 57.4 91.4C52.8 95.2 48.6 95 44.2 91.2C26.4 76 6.4 57.4 4.6 37.4C3.4 23.8 11.4 13 23.4 11.4C32.6 10.2 41 15 46.6 23.2C48.2 25.6 49.4 27.5 50.8 27.5Z',
+  luna: 'M41.6 6.2C47.4 4.4 51.6 9.4 48.8 14.6C38.6 33.6 46 59.8 74.4 63.4C79.4 64 83.8 63.4 88 62.4C93.6 61 97 65.8 94.4 70.8C86.4 86.4 70.6 95.8 52.4 95.4C25.8 94.8 5.2 74.8 5 48.6C4.8 28.8 19.4 13 41.6 6.2Z',
+  hexagono: 'M58.8 4.9Q72.0 11.5 85.2 18.1C91.3 21.1 94.8 27.2 94.6 34.0Q94.0 49.5 93.4 65.0C93.2 71.8 89.4 78.1 83.5 81.6Q72.5 88.0 61.5 94.4C55.6 97.9 48.3 98.1 42.2 95.1Q29.0 88.5 15.8 81.9C9.7 78.9 6.1 72.8 6.2 66.0Q6.5 51.0 6.8 36.0C6.9 29.2 10.6 22.9 16.5 19.4Q28.0 12.5 39.5 5.6C45.4 2.1 52.7 1.9 58.8 4.9Z',
 };
 
 export function iconoSVG(nino, px = 36) {
   const hex = COLORES.find((c) => c.id === nino.color)?.hex ?? '#888888';
-  return `<svg class="nino-icono" viewBox="0 0 24 24" width="${px}" height="${px}" role="img" aria-label="${esc(nombreNino(nino))}"><g fill="${hex}" stroke="#1d2226" stroke-width="1.5" stroke-linejoin="round">${FORMAS[nino.icono] ?? ''}</g></svg>`;
+  return `<svg class="nino-icono" viewBox="0 0 100 100" width="${px}" height="${px}" role="img" aria-label="${esc(nombreNino(nino))}"><g fill="${hex}" stroke="#1d2226" stroke-width="4" stroke-linejoin="round"><path d="${FORMAS[nino.icono] ?? ''}"/></g></svg>`;
 }
 
 // Solo un número y una casilla: sin campos de texto, de correo, de teléfono ni de fecha.

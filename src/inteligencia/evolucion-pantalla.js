@@ -4,9 +4,11 @@
 import { vacioHTML } from '../diseno/vacio.js';
 import { esc } from '../paginas.js';
 import { botonOrigenHTML } from '../trazabilidad-pantalla.js';
-import { serieHabilidad, tendenciaDe, periodosDe, retencionesDe, generalizacionDe, evolucionObjetivo, compararEstrategias, informeLongitudinal, NATURALEZA } from './longitudinal.js';
+import { serieHabilidad, tendenciaDe, periodosDe, retencionesDe, generalizacionDe, evolucionObjetivo, compararEstrategias, informeLongitudinal } from './longitudinal.js';
 import { trayectoriaSVG, chispaSVG } from '../diseno/graficas.js';
 import { icono } from '../diseno/iconos.js';
+import { nombreNino } from '../ninos.js';
+import { enLlano, enLista } from '../llano.js';
 
 const pct = (x) => (x === null || x === undefined ? '—' : `${Math.round(100 * x)} %`);
 const fecha = (t) => (t ? new Date(t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
@@ -41,7 +43,7 @@ export function evolucionHTML({ analisis, mapa, guardado, codigo, params }) {
       <p class="ayuda">${esc(t.texto)} La banda es el intervalo de 95 % de cada sesión; con pocas respuestas es ancha.</p>
       <h3>Periodos de observación</h3>
       ${botonOrigenHTML(`habilidad|${elegida.id}`, elegida.nombre)}
-      <ol class="evo-periodos">${per.map((x) => `<li><strong>${esc(FASE[x.fase] ?? x.fase ?? 'Sin fase')}</strong> · sesiones ${x.desde} a ${x.hasta} · ${pct(x.p)} (IC ${ic(x)}; n ${x.n})</li>`).join('')}</ol>
+      <ol class="evo-periodos">${per.map((x) => `<li><strong>${esc(FASE[x.fase] ?? x.fase ?? 'Sin fase')}</strong>, sesiones ${x.desde} a ${x.hasta}, ${pct(x.p)} (IC ${ic(x)}; n ${x.n})</li>`).join('')}</ol>
     </section>
     <div class="evo-rejilla">
       <section class="nb-panel" aria-labelledby="evo-ret"><h2 id="evo-ret">Retención</h2>
@@ -54,7 +56,7 @@ export function evolucionHTML({ analisis, mapa, guardado, codigo, params }) {
       </section>
     </div>
     <section class="nb-panel" aria-labelledby="evo-obj"><h2 id="evo-obj">Objetivos</h2>
-      ${objetivos.length ? objetivos.map((o) => `<article class="evo-objetivo"><h3>${esc(o.descripcion)} <span class="etiqueta">${esc(o.estado)}</span></h3><p>Desde ${fecha(o.inicio)} · ${o.sesiones} sesiones · actividades ${esc(o.actividadesUsadas.join(', ') || 'ninguna todavía')} · incertidumbre ${o.incertidumbre}</p><p>Evidencia: ${o.evidencia.n ? `${pct(o.evidencia.p)} (IC ${ic(o.evidencia)}; n ${o.evidencia.n})` : 'sin respuestas'}${o.ultimas ? `. Primeras 3 sesiones ${pct(o.primeras.p)}; últimas 3 ${pct(o.ultimas.p)}` : ''}.</p><details><summary>Cambios del plan (${o.cambios.length})</summary><ol>${o.cambios.map((c) => `<li><time>${fecha(c.fecha)}</time> ${esc(c.texto)}</li>`).join('')}</ol></details></article>`).join('') : '<p>Sin objetivos. Se crean en «Objetivos».</p>'}
+      ${objetivos.length ? objetivos.map((o) => `<article class="evo-objetivo"><h3>${esc(o.descripcion)} <span class="etiqueta">${esc(o.estado)}</span></h3><p>Desde ${fecha(o.inicio)}, ${o.sesiones} sesiones, actividades ${esc(o.actividadesUsadas.join(', ') || 'ninguna todavía')}, incertidumbre ${o.incertidumbre}</p><p>Evidencia: ${o.evidencia.n ? `${pct(o.evidencia.p)} (IC ${ic(o.evidencia)}; n ${o.evidencia.n})` : 'sin respuestas'}${o.ultimas ? `. Primeras 3 sesiones ${pct(o.primeras.p)}; últimas 3 ${pct(o.ultimas.p)}` : ''}.</p><details><summary>Cambios del plan (${o.cambios.length})</summary><ol>${o.cambios.map((c) => `<li><time>${fecha(c.fecha)}</time> ${esc(c.texto)}</li>`).join('')}</ol></details></article>`).join('') : '<p>Sin objetivos. Se crean en «Objetivos».</p>'}
     </section>
     <section class="nb-panel" aria-labelledby="evo-est"><h2 id="evo-est">Comparación de estrategias</h2>
       <p class="ayuda">Descriptiva: qué se aplicó, cuándo y qué se observó antes y después. No atribuye causas; para eso, un plan n-de-1 del modo clínico.</p>
@@ -63,17 +65,65 @@ export function evolucionHTML({ analisis, mapa, guardado, codigo, params }) {
     <p><a class="boton" href="#aprendizaje?nino=${encodeURIComponent(codigo)}&vista=informe">${icono('informe')} Generar el informe longitudinal</a></p>`;
 }
 
-export function informeHTML({ analisis, mapa, guardado, codigo, ahora }) {
+// El informe se lee como un documento: primero lo que se midió, en una tabla; después cómo lo lee el
+// sistema, aparte y dicho así; al final, los límites y el lugar para la firma de quien lo revisa. Usa las
+// mismas funciones que informeLongitudinal(): no calcula nada nuevo.
+const fechaLarga = (t) => new Date(t).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+const cuantas = (n, una, varias) => `${n} ${n === 1 ? una : varias}`;
+
+export function informeHTML({ analisis, mapa, guardado, codigo, ahora, nino = null, nombres = {} }) {
   const inf = informeLongitudinal({ codigo, analisis, mapa, guardado, ahora });
+  const p = analisis.perfil;
+  const fechas = p.sesiones.map((s) => s.fecha).filter(Boolean);
+  const filas = p.habilidades
+    .filter((h) => (h.n ?? 0) > 0)
+    .map((h) => {
+      const def = mapa.habilidades.find((x) => x.id === h.id);
+      const serie = serieHabilidad(def, p.observaciones);
+      return { h, t: tendenciaDe(serie), r: retencionesDe(serie), g: generalizacionDe(def, serie, guardado.registros ?? []) };
+    });
+  const de = (f) => filas.filter(f).map((x) => x.h.nombre);
+  const oracion = (xs, antes, despues = '') => (xs.length ? `<li>${antes}: <strong>${esc(enLista(xs))}</strong>.${despues ? ` ${despues}` : ''}</li>` : '');
+  const lectura = [
+    oracion(de(({ h }) => ['dominio_estadistico', 'consolidada'].includes(h.estado)), 'Aciertos consistentes en la tarea', 'Se refiere a la tarea de la tableta, no a la vida diaria.'),
+    oracion(de(({ t }) => t.estado === 'sube'), 'Los aciertos suben de sesión a sesión'),
+    oracion(de(({ t }) => t.estado === 'baja'), 'Los aciertos bajan de sesión a sesión', 'Puede deberse a la tarea, al día o al entorno.'),
+    oracion(de(({ t }) => t.estado === 'estable'), 'Sin un cambio claro entre sesiones'),
+    oracion(de(({ t }) => t.estado === 'insuficiente'), 'Todavía no se puede hablar de tendencia', 'Hacen falta 4 sesiones con 5 respuestas o más.'),
+    oracion(de(({ g }) => g.estado !== 'solo_misma_tarea'), 'Hay registros en más de una condición', 'Los de fuera de la tableta son observaciones, no mediciones.'),
+  ].join('');
+  const recs = [...analisis.recomendaciones, ...(analisis.oportunidades?.alternativas ?? [])].slice(0, 6);
+  const objetivos = inf.secciones.find((s) => s.titulo === 'Objetivos').lineas;
+  const calidad = inf.secciones.find((s) => s.titulo === 'Calidad de los datos').lineas;
+  const limites = inf.secciones.find((s) => s.titulo === 'Limitaciones').lineas;
   return `
-    <article class="informe nb-panel" data-informe>
-      <header><p class="nb-supra">Neuro-BlueMinds · AutiPal</p><h2>${esc(inf.titulo)}</h2><p class="meta">Generado el ${fecha(inf.fecha)} con el motor ${esc(inf.version)}. Describe; no diagnostica.</p>
-      <p class="informe-claves"><span class="naturaleza" data-naturaleza="hecho">Hecho</span> ${esc(NATURALEZA.hecho)} · <span class="naturaleza" data-naturaleza="interpretacion">Interpretación</span> ${esc(NATURALEZA.interpretacion)}</p></header>
-      ${inf.secciones.map((s) => `<section><h3>${esc(s.titulo)}</h3><ul>${s.lineas.map((l) => `<li data-naturaleza="${l.tipo}"><span class="naturaleza" data-naturaleza="${l.tipo}">${l.tipo === 'hecho' ? 'Hecho' : 'Interpretación'}</span> ${esc(l.texto)}</li>`).join('')}</ul></section>`).join('')}
+    <article class="informe" data-informe>
+      <header><h2>Informe de avance de ${esc(nino?.icono ? nombreNino(nino) : codigo)}</h2>
+        ${nino?.edad_meses ? `<p>${cuantas(Math.floor(nino.edad_meses / 12), 'año', 'años')}.</p>` : ''}
+        <p>${cuantas(p.sesiones.length, 'sesión', 'sesiones')}${fechas.length ? `, del ${fechaLarga(Math.min(...fechas))} al ${fechaLarga(Math.max(...fechas))}` : ''}. Escrito el ${fechaLarga(ahora)}.</p></header>
+      <section data-naturaleza="hecho"><h3>Lo que se midió</h3>
+        ${
+          filas.length
+            ? `<table><thead><tr><th scope="col">Habilidad</th><th scope="col">Aciertos sin apoyo</th><th scope="col">Sesiones</th><th scope="col">Tras días sin practicar</th></tr></thead><tbody>${filas
+                .map(({ h, r }) => {
+                  const c = r.controles.at(-1);
+                  return `<tr><th scope="row">${esc(h.nombre)}</th><td>${h.a ?? 0} de ${h.n}</td><td>${h.sesiones}</td><td>${c ? `${pct(c.p)} a los ${c.dias} días (${cuantas(c.n, 'respuesta', 'respuestas')})` : 'Sin comprobar'}</td></tr>`;
+                })
+                .join('')}</tbody></table>`
+            : '<p>Todavía no hay respuestas registradas.</p>'
+        }
+        ${calidad.map((l) => `<p class="meta">${esc(enLlano(l.texto, nombres))}</p>`).join('')}
+      </section>
+      <section data-naturaleza="hecho"><h3>Objetivos</h3>${objetivos.map((l) => `<p>${esc(enLlano(l.texto, nombres))}</p>`).join('')}</section>
+      ${lectura ? `<section data-naturaleza="interpretacion"><h3>Cómo lo lee el sistema</h3><ul>${lectura}</ul></section>` : ''}
+      ${recs.length ? `<section data-naturaleza="interpretacion"><h3>Propuestas para decidir</h3><ul>${recs.map((x) => `<li>${esc(enLlano(x.que, nombres))}</li>`).join('')}</ul></section>` : ''}
+      <section><h3>Qué no dice este informe</h3>${limites.map((l) => `<p>${esc(l.texto)}</p>`).join('')}</section>
+      <footer class="informe-firma"><p>Revisó</p><p>Cédula</p><p>Fecha</p></footer>
+      <p class="meta">AutiPal, motor ${esc(inf.version)}. Código ${esc(codigo)}.</p>
     </article>
-    <div class="acciones"><button type="button" data-imprimir>Imprimir o guardar como PDF</button><button type="button" data-descargar-informe>Descargar (HTML)</button></div>`;
+    <div class="acciones"><button type="button" class="primario" data-imprimir>Imprimir o guardar como PDF</button><button type="button" data-descargar-informe>Descargar</button></div>`;
 }
 
 export function informeDescargable(html, titulo) {
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1d1d1f}.naturaleza{font-size:12px;border:1px solid #86868b;border-radius:999px;padding:0 .5rem;margin-right:.25rem}[data-naturaleza=interpretacion].naturaleza{border-style:dashed}h3{margin-top:1.5rem}</style></head><body>${html}</body></html>`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>body{font:16px/1.55 'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,sans-serif;max-width:44rem;margin:2.5rem auto;padding:0 1rem;color:#14212b}h2{font-size:2rem;margin:0}h3{font-size:1.2rem;margin:2rem 0 .5rem}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:.5rem .75rem .5rem 0;border-bottom:1px solid #c9d1d6;font-weight:400}thead th{font-weight:700}.informe-firma{display:flex;gap:2rem;margin-top:4rem}.informe-firma p{flex:1;border-top:1px solid #14212b;padding-top:.5rem}.meta{color:#4a5963;font-size:14px}</style></head><body>${html}</body></html>`;
 }

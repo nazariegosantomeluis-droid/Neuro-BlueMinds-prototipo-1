@@ -200,13 +200,13 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
         ${enfocada ? `<input type="hidden" name="actividad" value="${esc(ficha.id)}"><input type="hidden" name="ver" value="items">` : ''}
         ${enfocada ? '' : `<fieldset class="chips">
           <legend>${posteriores.length || enInvestigacion.length ? 'Actividades del piloto' : 'Actividad'}</legend>
-          ${ids.filter(esPiloto).map((id) => chipHTML('actividad', id, `${id} · ${fichas[id].nombre}`, id === actividad)).join('')}
+          ${ids.filter(esPiloto).map((id) => chipHTML('actividad', id, `${id}, ${fichas[id].nombre}`, id === actividad)).join('')}
         </fieldset>`}
         ${
           !enfocada && posteriores.length
             ? `<fieldset class="chips">
                 <legend>En preparación: uso posterior</legend>
-                ${posteriores.map((id) => chipHTML('actividad', id, `${id} · ${fichas[id].nombre}`, id === actividad)).join('')}
+                ${posteriores.map((id) => chipHTML('actividad', id, `${id}, ${fichas[id].nombre}`, id === actividad)).join('')}
               </fieldset>`
             : ''
         }
@@ -214,7 +214,7 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
           !enfocada && enInvestigacion.length
             ? `<fieldset class="chips">
                 <legend>En investigación</legend>
-                ${enInvestigacion.map((id) => chipHTML('actividad', id, `${id} · ${fichas[id].nombre}`, id === actividad)).join('')}
+                ${enInvestigacion.map((id) => chipHTML('actividad', id, `${id}, ${fichas[id].nombre}`, id === actividad)).join('')}
               </fieldset>`
             : ''
         }
@@ -251,7 +251,7 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
             : '<p class="nota-pantalla">Actividad fuera del estudio de validación. Su contenido clínico es una propuesta que revisan los especialistas.</p>'
       }
       <details class="panel ficha">
-        <summary>Ficha técnica de ${esc(ficha.id)} (versión ${esc(ficha.version)}) · ${revisada ? `revisada por ${esc(ficha.revisionClinica.revisor)}, ${esc(ficha.revisionClinica.fecha)}` : 'sin revisión clínica'}</summary>
+        <summary>Ficha técnica de ${esc(ficha.id)} (versión ${esc(ficha.version)}), ${revisada ? `revisada por ${esc(ficha.revisionClinica.revisor)}, ${esc(ficha.revisionClinica.fecha)}` : 'sin revisión clínica'}</summary>
         ${fichaHTML(ficha)}
       </details>
       ${catalogo.length > 3 && !enfocada ? catalogoHTML(catalogo) : ''}
@@ -262,7 +262,7 @@ export function renderGaleria(app, { items, fichas, conceptos, catalogo = [], re
           const deBanda = visibles.filter((i) => i.banda === b.id);
           return `
             <section>
-              <h2 class="banda-titulo">${esc(b.id)} <span class="meta">${esc(b.descripcion)} · ${cuantos(deBanda.length)}</span></h2>
+              <h2 class="banda-titulo">${esc(b.id)} <span class="meta">${esc(b.descripcion)}, ${cuantos(deBanda.length)}</span></h2>
               ${deBanda.length ? `<div class="galeria">${deBanda.map(tarjeta).join('')}</div>` : `<p class="vacio">${bandaVacia}</p>`}
             </section>`;
         })
@@ -300,7 +300,7 @@ function fichaHTML(f) {
       <dt>Lecturas permitidas</dt><dd>${lista(f.lecturasPermitidas)}</dd>
       <dt>Lecturas no permitidas</dt><dd>${lista(f.lecturasNoPermitidas)}</dd>
       <dt>Contraindicaciones</dt><dd>${lista(f.contraindicaciones)}</dd>
-      <dt>Tiempos</dt><dd>Intervalo ${f.intervaloMs} ms · consigna V ${f.consignaVMs} ms · límite de respuesta ${f.limiteRespuestaMs} ms · retroalimentación ${f.retroalimentacionMs} ms</dd>
+      <dt>Tiempos</dt><dd>Intervalo ${f.intervaloMs} ms, consigna V ${f.consignaVMs} ms, límite de respuesta ${f.limiteRespuestaMs} ms, retroalimentación ${f.retroalimentacionMs} ms</dd>
       ${f.notaPrototipo ? `<dt>Nota del prototipo</dt><dd>${esc(f.notaPrototipo)}</dd>` : ''}
     </dl>`;
 }
@@ -310,7 +310,7 @@ function catalogoHTML(catalogo) {
   const con = catalogo.filter((a) => a.prototipo).length;
   return `
     <details class="panel ficha">
-      <summary>Las ${catalogo.length} actividades del Catálogo · ${con} con prototipo</summary>
+      <summary>Las ${catalogo.length} actividades del Catálogo, ${con} con prototipo</summary>
       <div class="tabla-ancha" tabindex="0" role="region" aria-label="Actividades del Catálogo; se desplaza a los lados">
         <table class="catalogo">
           <thead><tr><th scope="col">Actividad</th><th scope="col">Paradigma</th><th scope="col">Estado</th><th scope="col">En este prototipo</th></tr></thead>
@@ -359,7 +359,7 @@ function itemHTML(it, nombre, todos, clinica) {
       <header><strong class="codigo">${esc(it.codigo)}</strong> ${estadoHTML(it, todos)}</header>
       <div class="item-consigna">
         <img src="${esc(it.consigna.src)}" alt="" loading="lazy">
-        <p>${consigna}: <strong>${esc(c.articulo)} ${esc(c.nombre)}</strong>${it.mitad ? ` · mitad ${it.mitad}` : ''}<br>
+        <p>${consigna}: <strong>${esc(c.articulo)} ${esc(c.nombre)}</strong>${it.mitad ? `, mitad ${it.mitad}` : ''}<br>
            <span class="ayuda">Voz en AV: «${esc(it.consigna.texto)}»</span></p>
       </div>
       <ul class="item-opciones">
@@ -440,7 +440,7 @@ function secuenciaHTML(it, pareja, todos) {
               <span class="mini-cajas">${pareja
                 .map((c, k) => `<span class="mini caja-mini ${k + 1 === e.caja ? 'correcta' : ''}">${figuraSVG(c.forma, c.color)}</span>`)
                 .join('')}</span>
-              <span class="ayuda">por ${esc(e.regla)} · caja ${e.caja === 1 ? 'izquierda' : 'derecha'}</span>
+              <span class="ayuda">por ${esc(e.regla)}, caja ${e.caja === 1 ? 'izquierda' : 'derecha'}</span>
             </li>`;
           })
           .join('')}
@@ -513,7 +513,7 @@ export function renderCalibracion(app, { estimated, saved, preview, save, reset,
   };
   const show = () => {
     app.querySelector('#cm-valor').textContent =
-      `${px.toFixed(1)} px (píxeles) por centímetro · valor estimado para este dispositivo: ${estimated.toFixed(1)}` + (saved ? ' · hay un valor guardado' : '');
+      `${px.toFixed(1)} px (píxeles) por centímetro, valor estimado para este dispositivo: ${estimated.toFixed(1)}` + (saved ? ', hay un valor guardado' : '');
   };
   // Hallazgo de la revisión (DISP-21): con el ajuste al máximo la tarjeta salía de la pantalla. El
   // máximo es lo que deja caber la regla de 5 cm; si la tarjeta de 8,56 cm ya no cabe, se oculta y se

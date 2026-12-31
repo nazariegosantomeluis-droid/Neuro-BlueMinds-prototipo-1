@@ -50,7 +50,7 @@ export function autopruebaHTML(registro) {
     r.audio_ms !== null && r.audio_ms !== undefined ? `retraso del audio que reporta el navegador: ${r.audio_ms} ms` : 'el navegador no reporta el retraso del audio',
   ].filter(Boolean);
   return `<p class="${r.apta ? 'meta' : 'aviso'}" data-autoprueba="${r.apta ? 'apta' : 'no-apta'}">${r.apta ? 'Pasó la autoprueba' : `No pasó la autoprueba: ${esc(r.motivos.join('; '))}. Sus sesiones no tendrán indicadores de tiempo`} (${esc(fecha(registro.fecha))}).</p>
-    <p class="meta">${esc(datos.join(' · '))}.</p>`;
+    <p class="meta">${esc(datos.join(', '))}.</p>`;
 }
 
 // ---------- Fase 3: Ajustes organizados por grupos, con índice ----------
@@ -146,7 +146,7 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
         <ul class="resumen" data-lista-personas>
           ${personas
             .map(
-              (p) => `<li>${esc(p.nombre)} · ${esc(NOMBRE_ROL[p.rol])}${p.rol === 'familia' ? ` de ${esc(p.codigo ?? '—')}` : ''}${p.id === yo?.id ? ' (tú)' : ''}${
+              (p) => `<li>${esc(p.nombre)}, ${esc(NOMBRE_ROL[p.rol])}${p.rol === 'familia' ? ` de ${esc(p.codigo ?? '—')}` : ''}${p.id === yo?.id ? ' (tú)' : ''}${
                 admin && p.id !== yo?.id ? ` <button type="button" data-restablecer="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Generar PIN nuevo</button> <button type="button" class="peligro" data-quitar="${esc(p.id)}" data-nombre="${esc(p.nombre)}">Dar de baja</button>` : ''
               }</li>`,
             )

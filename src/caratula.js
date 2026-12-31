@@ -75,6 +75,29 @@ export function caratulaHTML({ marcas = [], neutra = false, etiqueta = '', figur
   return `<span class="nb-caratula" data-caratula><svg class="nb-caratula-marcas" data-viaja="caratula" viewBox="-300 -300 600 600" ${etiqueta ? `role="img" aria-label="${esc(etiqueta)}"` : 'aria-hidden="true"'} focusable="false"><g data-gira>${trazo('vacia', t.vacia)}${trazo('neutra', t.neutra)}${trazo('acierto', t.acierto)}${trazo('otra', t.otra)}${trazo('sin', t.sin, 3)}</g></svg>${figuraHTML ? `<span class="nb-caratula-figura" data-viaja="figura">${figuraHTML}</span>` : ''}</span>`;
 }
 
+// ---------- Tira de ensayos ----------
+// La misma información en línea recta, para leerla y comparar: el tiempo va de izquierda a derecha, un ensayo
+// por marca, y la altura es lo que tardó en responder. Las mismas tres marcas que la carátula.
+export function tiraHTML(ensayos = [], { neutra = false, leyenda = true } = {}) {
+  const marcas = marcasDe(ensayos);
+  if (!marcas.length) return '';
+  const [PASO, ALTO] = [8, 56];
+  const ancho = marcas.length * PASO;
+  const t = { acierto: '', otra: '', sin: '', neutra: '' };
+  const linea = (x, a, b) => `M${x} ${(ALTO - a).toFixed(1)}V${(ALTO - b).toFixed(1)}`;
+  marcas.forEach((m, i) => {
+    const x = i * PASO + PASO / 2;
+    const alto = 14 + Math.min(1, (m.ms ?? 0) / TOPE_MS) * (ALTO - 18);
+    if (neutra) t.neutra += linea(x, 3, 22);
+    else if (m.tipo === 'sin') t.sin += linea(x, 3, 5);
+    else if (m.tipo === 'otra') t.otra += linea(x, 3, 7) + linea(x, 13, alto);
+    else t.acierto += linea(x, 3, alto);
+  });
+  const c = conteoDe(ensayos);
+  const nombre = neutra ? `${marcas.length} ensayos en orden` : `${marcas.length} ensayos en orden: ${textoConteo(c)}`;
+  return `<figure class="nb-tira"><svg viewBox="0 0 ${ancho} ${ALTO}" style="--ensayos:${marcas.length}" role="img" aria-label="${esc(nombre)}" focusable="false">${Object.entries(t).map(([k, d]) => (d ? `<path class="t-${k}" d="${d}"/>` : '')).join('')}</svg>${neutra || !leyenda ? '' : '<figcaption>Un ensayo por marca, en orden. Más alta: tardó más. Partida: otra respuesta. Punto: sin respuesta.</figcaption>'}</figure>`;
+}
+
 // ---------- Aciertos por sesión ----------
 // sesiones: [{ id, numero, fecha, aciertos, respuestas }] en orden. Un punto por sesión con respuestas y su
 // intervalo del 95 %. Tocar un punto muestra la carátula de esa sesión. Junta todas las actividades: por eso

@@ -188,9 +188,9 @@ const DE_ESTADO = {
 
 // Quién participa: un niño del padrón (ninos.js) o la demostración, sin niño. No hay ningún campo
 // de texto: la tableta no guarda nada que diga quién es el niño.
-const quien = (s) => (s.nino ? `${nombreNino(s.nino)} · ${abreviar(s.nino.codigo)}` : 'sin niño');
+const quien = (s) => (s.nino ? `${nombreNino(s.nino)}, ${abreviar(s.nino.codigo)}` : 'sin niño');
 const tipoDeSesion = (s) => (s.experto ? 'Sesión de modo experto' : s.tipo === 'demo' ? 'Sesión de demostración' : 'Sesión en curso');
-const CONSENTIMIENTO_NO_VIGENTE = { suspendido: ' · consentimiento suspendido', retirado: ' · consentimiento retirado' };
+const CONSENTIMIENTO_NO_VIGENTE = { suspendido: ', consentimiento suspendido', retirado: ', consentimiento retirado' };
 const ELIGE_PARTICIPANTE = 'Elige al niño o la demostración.';
 const NOTA_REFERENCIA = `La sesión empieza con la referencia motora: antes del primer bloque, el niño toca un círculo que aparece de ${REF_MIN_APARICIONES} a ${REF_MAX_APARICIONES} veces.`;
 
@@ -207,7 +207,7 @@ function sesionHTML(state, f, forzado, padron, estado) {
   const s = state.session;
   const elegido = participanteElegido(f.participante, padron, forzado);
   const opcionNino = (n) =>
-    `<option value="${esc(n.codigo)}" ${elegido === n.codigo ? 'selected' : ''}>${esc(nombreNino(n))} · ${esc(abreviar(n.codigo))} · ${esc(n.edad_meses)} meses${CONSENTIMIENTO_NO_VIGENTE[n.consentimiento] ?? ''}</option>`;
+    `<option value="${esc(n.codigo)}" ${elegido === n.codigo ? 'selected' : ''}>${esc(nombreNino(n))}, ${esc(abreviar(n.codigo))}, ${esc(n.edad_meses)} meses${CONSENTIMIENTO_NO_VIGENTE[n.consentimiento] ?? ''}</option>`;
   // Las actividades de uso posterior y las de investigación no se usan con niños: solo
   // demostración y modo experto.
   const participante = forzado
@@ -239,7 +239,7 @@ function sesionHTML(state, f, forzado, padron, estado) {
       ${paso(3, 'grupo-sesion', 'Sesión')}
       ${
         s
-          ? `<div class="sesion-actual"><p class="meta">${tipoDeSesion(s)} <strong>${esc(s.id)}</strong> · ${esc(quien(s))} · bloques: ${s.bloque}</p>
+          ? `<div class="sesion-actual"><p class="meta">${tipoDeSesion(s)} <strong>${esc(s.id)}</strong>, ${esc(quien(s))}, bloques: ${s.bloque}</p>
              <div class="acciones"><button type="button" id="cerrar-sesion">Terminar sesión</button></div></div>`
           : `${participante}
              <div class="plan-nino" id="plan-nino" hidden></div>
@@ -265,7 +265,7 @@ function pieDePrevia(state, ficha, banda, modalidad) {
   return `Ejemplo: ítem ${item.codigo}.${voz ? ` La voz dice «${voz}».` : ''}${nota ? ` ${nota}` : ''}`;
 }
 
-const resumenAjustes = (ficha, banda, modalidad, ensayos) => `Banda ${banda.id} · modalidad ${modalidad} · ${ensayos || '—'} ${unidadDelBloque(ficha).varias}`;
+const resumenAjustes = (ficha, banda, modalidad, ensayos) => `Banda ${banda.id}, modalidad ${modalidad}, ${ensayos || '—'} ${unidadDelBloque(ficha).varias}`;
 
 // ---------- Pantalla ----------
 
@@ -330,7 +330,7 @@ export function renderInicio(app, ctx, msg = '') {
         ${lista ? '<ul class="nb-recuerda" data-guia="empezar" aria-label="Durante la sesión"><li><strong>Para pausar:</strong> mantén pulsado casi un segundo el botón de la esquina superior derecha.</li><li><strong>Para terminar:</strong> Al final, cuando aparece la pantalla de cierre, toca dos veces el botón «Para el adulto».</li></ul>' : ''}
         <div class="barra-empezar" data-guia="empezar">
           <p class="barra-resumen">
-            <strong>${lista ? `${esc(ficha.id)} · ${esc(ficha.nombre)}` : 'Elige una actividad'}</strong>
+            <strong>${lista ? `${esc(ficha.id)}, ${esc(ficha.nombre)}` : 'Elige una actividad'}</strong>
             <span id="resumen-ajustes">${lista ? esc(resumenAjustes(ficha, banda0, modalidad0, f.ensayos ?? ficha.ensayosPorBloque)) : ''}</span>
           </p>
           ${bloqueoNino ? `<p class="nb-compuerta pantalla-nino-bloqueada" role="note" id="pantalla-nino-motivo" data-pantalla-nino-bloqueada><strong>${ctx.aptitud.clasificacion?.clase === 'telefono' ? 'La pantalla del niño no se usa en teléfonos.' : 'La pantalla del niño está bloqueada en este dispositivo.'}</strong> ${esc(detalleBloqueo)} <a class="boton primario" href="#calibracion">${ctx.aptitud.clasificacion?.clase === 'telefono' ? 'Ver por qué' : 'Calibrar la pantalla'}</a></p>` : ''}
@@ -448,7 +448,7 @@ export function renderInicio(app, ctx, msg = '') {
     planNino.innerHTML = nino ? planNinoHTML({ nino, config: state.sesion, fichas: state.fichas, historial: ctx.historialFase2(nino.codigo), temas: state.temas, tema: state.form?.tema }) : '';
     const boton = form.querySelector('[type=submit]');
     boton.textContent = nino && !directo ? 'Empezar la sesión' : 'Empezar'; // en su pantalla, el botón es el centro de la carátula
-    form.querySelector('.barra-resumen strong').textContent = nino ? 'Sesión completa con el niño' : `${ficha.id} · ${ficha.nombre}`;
+    form.querySelector('.barra-resumen strong').textContent = nino ? 'Sesión completa con el niño' : `${ficha.id}, ${ficha.nombre}`;
     form.querySelector('#resumen-ajustes').textContent = nino ? '' : resumenAjustes(ficha, elegida(), form.modalidad.value, ensayosOk(form.ensayos) ? form.ensayos.value : '');
   };
   form.participante?.addEventListener('change', () => {
@@ -490,7 +490,7 @@ export function renderInicio(app, ctx, msg = '') {
             ? [{ etiqueta: 'Actividades', valor: 'Las decide su plan de sesión (paso 1).' }]
             : lista
             ? [
-                { etiqueta: 'Actividad', valor: `${ficha.id} · ${ficha.nombre}` },
+                { etiqueta: 'Actividad', valor: `${ficha.id}, ${ficha.nombre}` },
                 { etiqueta: 'Ajustes', valor: form.querySelector('#resumen-ajustes')?.textContent ?? '' },
               ]
             : [{ etiqueta: 'Actividad', valor: 'Sin elegir' }]),

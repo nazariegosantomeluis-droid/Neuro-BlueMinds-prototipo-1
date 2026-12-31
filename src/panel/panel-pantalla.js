@@ -60,7 +60,7 @@ export function resumenLongitudinalHTML(d, { aprendizaje = '#' } = {}) {
       <div class="nb-kpi"><dt class="nb-kpi-etiqueta">Generalización observada</dt><dd class="nb-kpi-valor">${gen}</dd></div>
     </dl>
     <div class="tabla-ancha" tabindex="0" role="region" aria-label="Tabla por habilidad; se desplaza a los lados"><table class="catalogo nb-tabla-apilable" data-tabla-longitudinal>
-      <caption class="meta">Cada fila es una habilidad. ${naturaleza('medicion', 'Medición')} respuestas e intervalo · ${naturaleza('inferencia', 'Inferencia')} estado, tendencia, retención y generalización.</caption>
+      <caption class="meta">Cada fila es una habilidad. ${naturaleza('medicion', 'Medición')} respuestas e intervalo, ${naturaleza('inferencia', 'Inferencia')} estado, tendencia, retención y generalización.</caption>
       <thead><tr><th scope="col">Habilidad</th><th scope="col">Estado (inferencia)</th><th scope="col">Respuestas</th><th scope="col">Aciertos, IC 95 %</th><th scope="col">Tendencia</th><th scope="col">Retención</th><th scope="col">Generalización</th></tr></thead>
       <tbody>${d.habilidades
         .map(
