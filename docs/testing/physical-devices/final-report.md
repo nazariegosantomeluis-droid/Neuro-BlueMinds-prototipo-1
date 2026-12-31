@@ -711,3 +711,50 @@ Se adaptaron las que fijaban la composición de la v6 o la animación anterior d
 **No cambió:** criterios de medición, umbrales, algoritmos, parámetros del motor, dimensiones de los estímulos, cifrado, auditoría, consentimiento, modo de estudio, compuertas DISP-07 y DISP-08 y el bloqueo de ACT-18 a ACT-20. Gasto de API: 0 USD.
 
 **Pendiente:** P-40 en la tableta física y P-39 con cinco terapeutas. La fluidez de las animaciones en la Galaxy Tab A9+ no se puede afirmar desde la emulación.
+
+## 29. v8: apoyo a la decisión (30 de diciembre de 2026)
+
+Rama `mejoras-v8`, desde `mejoras-v7` (`0c60f19`). Conserva la composición que Luis aprobó y rehace la parte del motor y del asistente. **Todo lo de esta sección se comprobó solo en emulación (Chromium); nada es una prueba física ni una prueba con terapeutas.**
+
+| Qué | Dónde |
+| --- | --- |
+| «Para la próxima sesión» en la página del niño | `src/inteligencia/proxima-sesion.js` |
+| Propuesta con tres respuestas iguales | `src/inteligencia/aprendizaje-pantalla.js` |
+| Nota de la sesión | `src/nota-sesion.js` |
+| Asistente en preguntas, informe como documento | `src/ia/asistente-pantalla.js`, `src/ia/asistente-lateral.js`, `src/inteligencia/evolucion-pantalla.js` |
+| Avance por actividad y tira de ensayos | `src/panel/panel-pantalla.js`, `src/caratula.js` |
+| Figuras de los niños, textos sin códigos | `src/ninos-pantalla.js`, `src/llano.js` |
+| Diseño, decisiones e investigación | `docs/design/redesign/v8-apoyo-a-la-decision.md`, V8-01 a V8-08, `docs/research/plataforma-ia-para-terapia.md` |
+
+### Resultados
+
+| Comprobación | Resultado |
+| --- | --- |
+| Las mismas 42 pantallas y estados × 3 tamaños × claro y oscuro | 0 violaciones de axe (A y AA), 0 desbordes, 0 errores de consola |
+| Lo nuevo con todo abierto: propuesta y sus respuestas, preguntas, informe, objetivos, avance, sesión y nota (9 estados × 3 tamaños × 2 temas) | 0 violaciones, 0 desbordes, 0 controles de menos de 44 px |
+| Cierre de una sesión: registros, nota, copiar y terminar | La nota copiada coincide con los conteos de la sesión |
+| De Niños a la pantalla del niño (tableta calibrada) | 4 toques, igual que antes |
+| Compuertas (17 escenarios) | Idénticas a la v7 |
+| Modo de estudio con el niño ficticio | Sin propuesta, sin nota y sin resultados |
+| Espacio de la familia, 3 tamaños | 0 violaciones, 0 desbordes |
+| Sin conexión | 533 de 533 archivos en caché, 8 de 8 pantallas |
+| Perfil lento (una corrida de cada versión) | Primera carga: v7 20,3 s, v8 20,3 s. Abrir «Avance»: 521 y 396 ms |
+| Abrir la página del niño con su propuesta, CPU ×4 (cuatro veces) | De 190 a 225 ms |
+
+**Pantalla del niño:** un bloque corto de ACT-01, ACT-02 y ACT-07, a 58 px por cm, da los mismos tamaños, colores, letra, márgenes y tiempos de transición que antes.
+
+### Fallos encontrados y corregidos
+
+| Hallazgo | Corrección |
+| --- | --- |
+| Al desplazar la lista de secciones de un niño, el texto pasaba por debajo de «Niños, Sesiones, Actividades» y se encimaban (venía de la v7; axe no lo detecta) | La lista empieza debajo de la navegación |
+| El informe decía «en 1 sesiones» y llevaba el código del niño en el título | Corregido |
+| El motivo de una propuesta rechazada se pedía con un formulario de cinco controles | Un toque, y es opcional |
+
+### Pruebas que cambiaron
+
+Se añadieron 13 (`test/apoyo-decision.test.js` y una en `test/asistente-lateral.test.js`). Se adaptaron dos que fijaban el orden de «Avance» en el código: siguen comprobando que las gráficas y los modelos solo salen fuera del modo de estudio.
+
+**No cambió:** criterios de medición, umbrales, algoritmos, parámetros y orden del motor, dimensiones de los estímulos, cifrado, auditoría, consentimiento, modo de estudio, compuertas DISP-07 y DISP-08 y el bloqueo de ACT-18 a ACT-20. Gasto de API: 0 USD.
+
+**Pendiente:** P-41 y P-40 en la tableta física, P-39 con cinco terapeutas. Y tres huecos que la investigación pone antes que el diseño y que necesitan decisión, porque tocan el registro o el cifrado: anular un ensayo mal registrado dejando rastro, una copia cifrada que la clínica pueda restaurar en otra tableta, y separar «petición del niño» de «petición de la familia» al terminar una sesión.

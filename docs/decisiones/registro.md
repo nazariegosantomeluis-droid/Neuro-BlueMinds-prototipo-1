@@ -233,3 +233,11 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | V7-08 | «Aciertos por sesión» usa una línea de puntos con intervalo, no el círculo | Las posiciones sobre una escala común se comparan mejor que los ángulos | Ponerla en la carátula |
 | V7-09 | El botón se llama «Preparar la sesión» y el de la carátula, «Empezar» | Antes había dos botones casi iguales: «Empezar sesión» y «Empezar la sesión» | Mantenerlos |
 | V7-10 | Atkinson Hyperlegible Next solo en el espacio del adulto | Trae los pesos que piden los títulos grandes; cambiar la letra de la pantalla del niño cambiaría sus estímulos | Usarla en toda la aplicación |
+| V8-01 | La propuesta del motor aparece en la página del niño, de una en una | Es donde se decide la sesión; la ayuda que hay que ir a buscar se usa menos | Dejarla solo en «Sugerencias» |
+| V8-02 | «De acuerdo», «Con cambios» y «Ahora no» pesan lo mismo | Destacar uno empuja a aceptar; una sugerencia equivocada también se acepta aunque haya quien la revise | «De acuerdo» como botón principal |
+| V8-03 | Las probabilidades de los modelos van en «Detalle técnico» | «100 %» de un modelo sin validar se lee como certeza; el conteo y su margen se pueden comprobar | Mostrarlas arriba |
+| V8-04 | La nota de la sesión la escriben reglas, no un modelo de lenguaje | No inventa cifras, funciona sin conexión y no cuesta. Lo que no se registró se dice como faltante | Redactarla con IA |
+| V8-05 | La nota no se guarda en AutiPal | Puede llevar nombres (RNF-07); el expediente es de la clínica | Guardarla en la sesión |
+| V8-06 | El asistente son preguntas que contesta la tableta; el modelo externo es un extra y va al final | Estaba apagado y ocupaba toda la pantalla | Quitar las tareas que necesitan IA |
+| V8-07 | «Definir objetivos» y «Registrar contexto» no cuentan como propuestas de la próxima sesión | Preparan el expediente. El orden del motor no cambia: es solo dónde se muestran | Mostrarlas primero, como salen |
+| V8-08 | La carátula se queda como identidad; para leer hay puntos por sesión y una tira recta | Luis aprobó la v7, y la investigación dice que en círculo se lee más lento | Quitarla |

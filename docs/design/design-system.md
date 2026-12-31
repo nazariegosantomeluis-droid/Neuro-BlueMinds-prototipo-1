@@ -90,6 +90,18 @@ Sustituye al marco, la cabecera sobre tinta y la carátula de cifras de la v5.
 
 `src/diseno/caratula.css` y `src/caratula.js`. Tokens: `--campo`, `--campo-vivo`, `--campo-tinta`, `--campo-otra`, `--campo-ancho` y `--hoja`. `[data-color-nino]` pone los del niño; dentro de `.nb-campo` los tokens de texto y acento pasan a blanco. `[data-viaja]` marca lo que pasa de una pantalla a la otra. Detalle en `docs/design/redesign/v7-caratula.md`.
 
+## Apoyo a la decisión (v8)
+
+Sección 12 en adelante de `src/diseno/caratula.css`. Diseño y reglas en [redesign/v8-apoyo-a-la-decision.md](redesign/v8-apoyo-a-la-decision.md).
+
+| Componente | Clase | Reglas |
+| --- | --- | --- |
+| Propuesta | `.nb-proxima`, `.recomendacion` | Qué, por qué y tres botones iguales; nunca uno destacado. Lo técnico, plegado |
+| Nota | `.nb-nota` | Texto editable, lo que falta y copiar. No se guarda |
+| Pregunta | `.nb-pregunta` | El título es una pregunta; la respuesta se abre en su lugar y separa lo registrado de lo que se lee |
+| Tira de ensayos | `.nb-tira` | Una marca por ensayo; partida si fue otra respuesta. Neutra cuando R16 oculta los indicadores |
+| Lo que se abre | `details.nb-abre` | Lo que se consulta de vez en cuando, en una lista |
+
 ## Reglas
 
 - Ningún estado se comunica solo con color. Todo objetivo táctil mide 44 px o más.
