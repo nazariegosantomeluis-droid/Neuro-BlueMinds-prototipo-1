@@ -13,6 +13,7 @@ import { PREGUNTA_TAREA } from '../src/ia/asistente-lateral.js';
 import { TAREAS_EDUCATIVAS } from '../src/ia/tareas.js';
 import { informeHTML } from '../src/inteligencia/evolucion-pantalla.js';
 import { tiraHTML } from '../src/caratula.js';
+import { porActividadHTML } from '../src/panel/panel-pantalla.js';
 import { iconoSVG } from '../src/ninos-pantalla.js';
 import { analizar } from '../src/inteligencia/motor.js';
 import { historialDelNino } from '../src/panel/panel.js';
@@ -163,4 +164,16 @@ test('las ocho figuras de los niños conservan su nombre y su contorno', () => {
     assert.match(h, /stroke="#1d2226"/);
   }
   assert.doesNotMatch(leer('src/activities/patron.js'), /ninos-pantalla/, 'las figuras de la tarea del niño son otras');
+});
+
+test('avance empieza por cada actividad, en palabras y con su nombre; las fases sin indicadores no entran (R16)', () => {
+  const historial = historialDelNino({ codigo: 'demo-nino', sesiones, ensayos, fichas, items: [] });
+  const config = j('fichas/sesion.json');
+  const h = porActividadHTML(historial, { fichas, config });
+  assert.match(h, /<h2 id="act-ACT-07">Cambia la regla<\/h2>\s*<p class="nb-dicho">Sesión 12: 27 aciertos en 30 respuestas\. En la 11, 26 en 30\.<\/p>/);
+  assert.doesNotMatch(h, /mejor|empeor|subi|baj/i, 'con dos conteos no se dice que cambió');
+  assert.doesNotMatch(h, /sesion=DN-0[1-8]"/, 'solo la fase 3');
+  assert.match(h, /<a href="#sesiones\?sesion=DN-12"/);
+  assert.equal(porActividadHTML(historial.slice(0, 5), { fichas, config }), '');
+  assert.match(leer('src/panel/panel-pantalla.js'), /\$\{clinico \? porActividadHTML\(/, 'nunca en el modo de estudio');
 });

@@ -313,8 +313,7 @@ function planHTML(r, mapa, guardado, preseleccion = null) {
   const elegibles = mapa.habilidades.filter((h) => h.estadoValidacion !== 'fuera_de_alcance');
   const plan = guardado.plan;
   return `
-    <p class="entradilla">Objetivos individualizados según las fortalezas, necesidades, contexto y preferencias del niño. La IA puede sugerir; la responsabilidad educativa es tuya.</p>
-    <section aria-labelledby="ap-obj"><h2 id="ap-obj">Objetivos</h2>
+    <section aria-labelledby="ap-obj"><h2 id="ap-obj" class="visualmente-oculto">Los de este niño</h2>
       ${
         objetivos.length
           ? `<ul class="objetivos">${objetivos
@@ -325,10 +324,10 @@ function planHTML(r, mapa, guardado, preseleccion = null) {
               <div class="acciones">${['activo', 'pausado', 'logrado', 'retirado'].filter((e) => e !== o.estado).map((e) => `<button type="button" data-estado-objetivo="${esc(o.id)}|${e}">${e === 'activo' ? 'Activar' : e === 'pausado' ? 'Pausar' : e === 'logrado' ? 'Marcar logrado' : 'Retirar'}</button>`).join('')}</div></li>`;
               })
               .join('')}</ul>`
-          : '<p class="vacio">Todavía no hay objetivos. Escribe el primero en el formulario de abajo.</p>'
+          : '<p class="entradilla">Todavía no tiene. Con uno o dos basta para empezar: qué quieres que logre y cómo se verá.</p>'
       }
       <form class="formulario-motor" data-objetivo-nuevo>
-        <h3>Nuevo objetivo</h3>
+        ${objetivos.length ? '<h3>Otro objetivo</h3>' : ''}
         <label class="campo">Habilidad<select name="habilidad" required><option value="">Elige…</option>${mapa.dominios
           .map((d) => {
             const hs = elegibles.filter((h) => h.dominio === d.id);
@@ -336,13 +335,13 @@ function planHTML(r, mapa, guardado, preseleccion = null) {
           })
           .join('')}</select></label>
         <label class="campo">Objetivo, con tus palabras<input name="descripcion" required maxlength="300"></label>
-        <label class="campo">Criterio de logro (opcional)<input name="criterio" maxlength="300" placeholder="Por ejemplo: 4 conceptos nuevos con el criterio de dominio"></label>
-        <label class="campo">Apoyos (opcional)<input name="apoyos" maxlength="300"></label>
+        <details><summary>Agregar criterio de logro y apoyos</summary><label class="campo">Criterio de logro<input name="criterio" maxlength="300" placeholder="Por ejemplo: 4 conceptos nuevos con el criterio de dominio"></label>
+        <label class="campo">Apoyos<input name="apoyos" maxlength="300"></label></details>
         <p class="error-campo" role="alert" hidden></p>
         <div class="acciones"><button type="submit" class="primario">Agregar el objetivo</button></div>
       </form>
     </section>
-    <section aria-labelledby="ap-aprob"><h2 id="ap-aprob">Aprobación del plan</h2>
+    <details class="nb-abre"><summary>Aprobación del plan: ${plan ? esc(A.ESTADOS_PLAN[plan.estado]).toLowerCase() : 'en borrador'}</summary><section aria-labelledby="ap-aprob"><h2 id="ap-aprob" class="visualmente-oculto">Aprobación del plan</h2>
       <p>${plan ? `${esc(A.ESTADOS_PLAN[plan.estado])} el ${fecha(plan.fecha)}${plan.notas ? `: ${esc(plan.notas)}` : '.'}` : 'El plan está en borrador.'}</p>
       <form class="formulario-motor" data-plan>
         <label class="campo">Estado<select name="estado">${Object.entries(A.ESTADOS_PLAN).map(([k, l]) => `<option value="${k}"${plan?.estado === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -350,7 +349,7 @@ function planHTML(r, mapa, guardado, preseleccion = null) {
         <p class="error-campo" role="alert" hidden></p>
         <div class="acciones"><button type="submit">Guardar el estado del plan</button></div>
       </form>
-    </section>`;
+    </section></details>`;
 }
 
 function contextoHTML(guardado) {

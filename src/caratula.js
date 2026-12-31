@@ -103,16 +103,18 @@ export function tiraHTML(ensayos = [], { neutra = false, leyenda = true } = {}) 
 // intervalo del 95 %. Tocar un punto muestra la carátula de esa sesión. Junta todas las actividades: por eso
 // el texto manda a «Avance» para comparar una misma actividad.
 export const MAXIMO_SERIE = 14;
-export function serieHTML(sesiones = [], { actual = null } = {}) {
+// enlace(id): si se da, cada punto abre su sesión en vez de cambiar la carátula.
+export function serieHTML(sesiones = [], { actual = null, enlace = null, titulo = 'Aciertos por sesión' } = {}) {
   const con = sesiones.filter((s) => s.respuestas > 0).slice(-MAXIMO_SERIE);
   if (!con.length) return '';
   const pct = (x) => (100 * x).toFixed(1);
-  return `<div class="nb-aciertos" data-serie role="group" aria-label="Aciertos por sesión">
+  return `<div class="nb-aciertos" data-serie role="group" aria-label="${esc(titulo)}">
       <div class="nb-aciertos-eje" aria-hidden="true"><span>100 %</span><span>50</span><span>0</span></div>
       <ol data-traza>${con
         .map((s) => {
           const [a, b] = wilson(s.aciertos, s.respuestas);
-          return `<li><button type="button" data-ver-caratula="${esc(s.id)}" aria-pressed="${s.id === actual}" aria-label="Sesión ${s.numero}: ${textoConteo(s)}" style="--p:${pct(s.aciertos / s.respuestas)};--a:${pct(a)};--b:${pct(b)}"><span class="nb-aciertos-zona" aria-hidden="true"><span class="nb-aciertos-rango"></span><span class="nb-aciertos-punto"></span></span><span class="nb-aciertos-numero" aria-hidden="true">${s.numero}</span></button></li>`;
+          const [abre, cierra] = enlace ? [`a href="${esc(enlace(s.id))}"`, 'a'] : [`button type="button" data-ver-caratula="${esc(s.id)}" aria-pressed="${s.id === actual}"`, 'button'];
+          return `<li><${abre} aria-label="Sesión ${s.numero}: ${textoConteo(s)}" style="--p:${pct(s.aciertos / s.respuestas)};--a:${pct(a)};--b:${pct(b)}"><span class="nb-aciertos-zona" aria-hidden="true"><span class="nb-aciertos-rango"></span><span class="nb-aciertos-punto"></span></span><span class="nb-aciertos-numero" aria-hidden="true">${s.numero}</span></${cierra}></li>`;
         })
         .join('')}</ol>
     </div>`;

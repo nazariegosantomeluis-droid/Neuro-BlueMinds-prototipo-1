@@ -12,6 +12,8 @@ import { modelosInterpretablesHTML } from './modelos-interpretables.js';
 import { botonOrigenHTML, enlazarOrigen } from '../trazabilidad-pantalla.js';
 import { certificadoDeSesion, certificadoHTML, enlazarCertificados } from '../certificado.js';
 import { fichaDeCalidad, fichaHTML } from '../clinico/ficha-calidad.js';
+import { conteoDe, serieHTML, textoConteo } from '../caratula.js';
+import { muestraIndicadores } from '../sesiones.js';
 
 // ---------- Fase 3: seguimiento longitudinal ----------
 
@@ -114,6 +116,31 @@ export function graficasYRedesHTML(codigo, { enSesion = false } = {}) {
   </section>`;
 }
 
+// Lo primero de Avance (v8): cada actividad, sesión por sesión, con sus dos últimos conteos en palabras. Solo
+// las sesiones cuyos resultados puede ver el terapeuta (R16) y que siguen completas en la tableta.
+export function porActividadHTML(historial, { fichas = {}, config = null } = {}) {
+  const actividades = new Map();
+  historial.forEach((h, i) => {
+    if (!muestraIndicadores(h.sesion?.modo_fase, config)) return;
+    for (const id of new Set((h.ensayos ?? []).map((r) => r.actividad))) {
+      const c = conteoDe(h.ensayos.filter((r) => r.actividad === id));
+      if (c.respuestas) actividades.set(id, [...(actividades.get(id) ?? []), { id: h.sesion.sesion_id, numero: i + 1, ...c }]);
+    }
+  });
+  if (!actividades.size) return '';
+  const una = ([id, cs]) => {
+    const nombre = fichas[id]?.nombre ?? id;
+    const [ultima, previa] = [cs.at(-1), cs.at(-2)];
+    return `<section aria-labelledby="act-${esc(id)}"><h2 id="act-${esc(id)}">${esc(nombre)}</h2>
+      <p class="nb-dicho">Sesión ${ultima.numero}: ${textoConteo(ultima)}.${previa ? ` En la ${previa.numero}, ${previa.aciertos} en ${previa.respuestas}.` : ' Es la única.'}</p>
+      ${serieHTML(cs, { titulo: `${nombre}: aciertos por sesión`, enlace: (s) => `#sesiones?sesion=${encodeURIComponent(s)}` })}</section>`;
+  };
+  // La que más se ha practicado, primero.
+  return `<div class="nb-por-actividad" data-por-actividad>${[...actividades].sort((a, b) => b[1].length - a[1].length).map(una).join('')}</div>
+    <p class="meta">Cada punto es una sesión, con su margen de error. Si los márgenes se enciman, la diferencia puede ser azar. Toca un punto para abrir la sesión.</p>`;
+}
+const abre = (titulo, dentro, atributo = '') => (dentro ? `<details class="nb-abre" ${atributo}><summary>${titulo}</summary>${dentro}</details>` : '');
+
 export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null, cabeceraNino = null, decisiones = () => [], certificados = null }) {
   const plantillas = state.plantillas;
   const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
@@ -155,15 +182,16 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
     ? `${certificado ? certificadoHTML(certificado, { abierto: true, nivel: 3 }) : ''}${clinico ? fichaDeLaSesion(historial, k, state) : ''}${sesionHTML(plantillas, historial, k, { config: state.sesion, fichas: state.fichas, reglas: reglasDe(state.items), resultados: resultados(nino.codigo), graficas: clinico })}
        <div class="acciones"><a class="boton" href="${esc(base)}" data-plantilla="ETQ-17">${esc(texto(plantillas, 'ETQ-17'))}</a></div>
        ${clinico ? graficasYRedesHTML(nino.codigo, { enSesion: true }) : ''}`
-    : `${clinico ? tableroHTML(historial, { fichas: state.fichas }) + modelosInterpretablesHTML(historial, { codigo: nino?.codigo ?? null }) : ''}${evolucion ? `<section class="nb-seccion panel-evolucion" aria-label="Evolución de los indicadores">${evolucion.replace('</p>', `</p>${LEYENDA_EVOLUCION}`)}</section>` : ''}${bandas}
-       <section class="nb-seccion panel-sesiones" aria-labelledby="panel-sesiones-titulo"><header><h2 id="panel-sesiones-titulo">Sesiones del periodo</h2>${historial.length > 4 ? periodoHTML : ''}</header>
-       ${historialHTML(plantillas, historial.slice(desde), { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${desde + i}` })}</section>`;
+    : `${clinico ? abre('Cómo respondió y cuánto tardó', tableroHTML(historial, { fichas: state.fichas })) + abre('Modelos interpretables', modelosInterpretablesHTML(historial, { codigo: nino?.codigo ?? null })) : ''}${abre('Indicadores por sesión', evolucion ? `<section class="nb-seccion panel-evolucion" aria-label="Evolución de los indicadores">${evolucion.replace('</p>', `</p>${LEYENDA_EVOLUCION}`)}</section>` : '')}${abre('Bandas y quién las cambió', bandas)}
+       ${clinico ? `<details class="nb-abre"${params.has('periodo') ? ' open' : ''}><summary>Todas las sesiones</summary>` : ''}<section class="nb-seccion panel-sesiones" aria-labelledby="panel-sesiones-titulo"><header><h2 id="panel-sesiones-titulo">Sesiones del periodo</h2>${historial.length > 4 ? periodoHTML : ''}</header>
+       ${historialHTML(plantillas, historial.slice(desde), { config: state.sesion, fichas: state.fichas, enlace: (i) => `${base}&sesion=${desde + i}` })}</section>${clinico ? '</details>' : ''}`;
   app.innerHTML = `
     <div class="adulto ancho panel-terapeuta">
       ${cabecera}
-      ${enSesion ? '' : `${kpis}${enlaces}${clinico ? graficasYRedesHTML(nino.codigo) : ''}${COMO_LEER}`}
-      ${!enSesion && clinico && resumenLongitudinal ? `<section class="nb-seccion" aria-labelledby="resumen-longitudinal-titulo"><header><h2 id="resumen-longitudinal-titulo">Resumen longitudinal</h2></header><div data-resumen-longitudinal aria-busy="true"><p class="nb-cargando" role="status">Calculando el resumen con el motor…</p></div></section>` : ''}
-      <div class="panel" id="contenido">${cuerpo}</div>
+      ${enSesion ? '' : `${perfil ? '' : kpis}${enlaces}${clinico ? porActividadHTML(historial, { fichas: state.fichas, config: state.sesion }) : ''}`}
+      ${enSesion ? '' : '<div class="nb-abren">'}
+      ${!enSesion && clinico && resumenLongitudinal ? `<details class="nb-abre"><summary>Cada habilidad, en una tabla</summary><section class="nb-seccion" aria-labelledby="resumen-longitudinal-titulo"><header><h2 id="resumen-longitudinal-titulo">Resumen longitudinal</h2></header><div data-resumen-longitudinal aria-busy="true"><p class="nb-cargando" role="status">Calculando el resumen con el motor…</p></div></section></details>` : ''}
+      <div class="panel" id="contenido">${cuerpo}</div>${enSesion ? '' : `</div>${clinico ? graficasYRedesHTML(nino.codigo) : ''}${COMO_LEER}`}
       <p class="mensaje" role="status" data-panel-mensaje></p>
     </div>`;
   if (!enSesion && clinico && resumenLongitudinal) {

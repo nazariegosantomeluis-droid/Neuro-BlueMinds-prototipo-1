@@ -94,7 +94,8 @@ test('DISP-20: gráficas y redes visibles desde el perfil del niño y desde la s
   assert.match(sesion, /Exploratoria: no indica causas/);
   const panel = leer('src/panel/panel-pantalla.js');
   assert.match(panel, /\$\{clinico \? graficasYRedesHTML\(nino\.codigo, \{ enSesion: true \}\) : ''\}/);
-  assert.match(panel, /\$\{kpis\}\$\{enlaces\}\$\{clinico \? graficasYRedesHTML\(nino\.codigo\) : ''\}\$\{COMO_LEER\}/);
+  // v8: primero cada actividad; «Gráficas y redes» y cómo leerlas van después, siempre a la vista (sin plegar).
+  assert.match(panel, /<\/div>\$\{clinico \? graficasYRedesHTML\(nino\.codigo\) : ''\}\$\{COMO_LEER\}/);
   // Fuera del modo de estudio (clinico = !enEstudio()): en el estudio no se muestran, como antes.
   assert.match(leer('src/app.js'), /renderPanel\(app, \{ state, ensayos: ensayosHistoricos, resumenes: \(\) => resumenes\.rows\(\), clinico: !enEstudio\(\)/);
   assert.match(leer('src/modelos/modelos-pantalla.js'), /if \(ctx\.ir === 'red'\) \(app\.querySelector\('\[data-modelo="red"\]'\) \?\? app\.querySelector\('#mod-global'\)\)\?\.scrollIntoView/);
