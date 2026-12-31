@@ -49,3 +49,10 @@ test('el panel entra con un desplazamiento corto que se apaga con el movimiento 
   assert.match(css, /\.nb-asistente-cabeza button \{\s*min-inline-size: 44px;\s*min-block-size: 44px;/);
   assert.match(css, /\.nb-asistente-tarea \.boton \{\s*min-height: 44px;/);
 });
+
+test('sin IA encendida, el panel pone primero lo que la tableta puede contestar y avisa cuáles la necesitan', () => {
+  const html = asistenteLateralHTML({ ruta: 'inicio', codigo: 'demo-nino' });
+  assert.ok(html.indexOf('data-tarea-lateral="resumir_sesiones"') < html.indexOf('data-tarea-lateral="plan_educativo"'));
+  assert.equal((html.match(/Necesita un modelo de IA, que está apagado/g) ?? []).length, 2);
+  assert.doesNotMatch(asistenteLateralHTML({ ruta: 'inicio', codigo: 'demo-nino', activo: true }), /está apagado/);
+});

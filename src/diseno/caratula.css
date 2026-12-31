@@ -2091,3 +2091,31 @@ body:has(.nb-entrada-pin, [data-guia-paso='directo']) .pie-version {
 .adulto.adulto :is(h1, h2, h3, h4, h5, th, dt, legend, summary, p, span, label, .etiqueta) {
   text-transform: none;
 }
+/* Panel lateral de preguntas: la misma lista que en su pantalla. */
+.adulto.nb-asistente-lateral .nb-asistente-tarea {
+  margin: 0;
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--borde);
+  border-radius: 0;
+  background: none;
+}
+.adulto.nb-asistente-lateral .nb-asistente-tareas {
+  gap: 0;
+}
+.adulto.nb-asistente-lateral .nb-asistente-tarea .nb-fila {
+  padding-inline: 0;
+}
+.adulto.nb-asistente-lateral .nb-asistente-tarea strong {
+  color: var(--titulo);
+  font-size: calc(1.125rem * var(--escala));
+}
+.adulto.nb-asistente-lateral .nb-asistente-estado {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--suave);
+}
+.adulto .alternativas {
+  gap: var(--esp-5) 3rem;
+}

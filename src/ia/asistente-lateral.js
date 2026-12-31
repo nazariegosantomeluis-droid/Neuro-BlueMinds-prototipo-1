@@ -59,7 +59,9 @@ export const enlaceTarea = (codigo, tarea) => `#aprendizaje?nino=${encodeURIComp
 // ruta: la pantalla abierta; codigo: el niño de esa pantalla (o el de demostración); etiquetaNino:
 // texto corto para decir de quién son los datos; activo: si hay un asistente configurado.
 export function asistenteLateralHTML({ ruta = 'inicio', codigo = null, etiquetaNino = '', activo = false } = {}) {
-  const tareas = tareasDeRuta(ruta);
+  // Primero lo que la tableta puede contestar ahora.
+  const ahora = (k) => activo || TAREAS_EDUCATIVAS[k].local;
+  const tareas = [...tareasDeRuta(ruta)].sort((x, y) => ahora(y) - ahora(x));
   const tarea = (k) => {
     const t = TAREAS_EDUCATIVAS[k];
     return `<li class="nb-asistente-tarea" data-tarea-lateral="${k}">
