@@ -87,7 +87,7 @@ export const NAVEGACION = Object.freeze([
   ['galeria', 'Actividades', 'principal', '#galeria'],
 ]);
 // Rutas que se señalan con otro destino de la barra (la biblioteca es parte de Actividades).
-const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', sesiones: 'ajustes', ayuda: 'ajustes', creditos: 'ajustes', ninos: 'inicio', panel: 'inicio', aprendizaje: 'inicio', clinico: 'inicio', perfil: 'inicio', 'nueva-sesion': 'inicio' };
+const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', sesiones: 'ajustes', ayuda: 'ajustes', creditos: 'ajustes', modelos: 'ajustes', revision: 'ajustes', latencia: 'ajustes', ninos: 'inicio', panel: 'inicio', aprendizaje: 'inicio', clinico: 'inicio', perfil: 'inicio', 'nueva-sesion': 'inicio' };
 
 // Estado del instrumento (v5): si la pantalla está calibrada, el marco lo dice y dibuja un centímetro que
 // se puede comprobar con una regla. Sin calibración válida no se dibuja ninguna medida.

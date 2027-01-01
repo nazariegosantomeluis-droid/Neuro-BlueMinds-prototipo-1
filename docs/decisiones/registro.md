@@ -241,3 +241,10 @@ Una entrada por decisión técnica o de producto que cambia el motor adaptativo,
 | V8-06 | El asistente son preguntas que contesta la tableta; el modelo externo es un extra y va al final | Estaba apagado y ocupaba toda la pantalla | Quitar las tareas que necesitan IA |
 | V8-07 | «Definir objetivos» y «Registrar contexto» no cuentan como propuestas de la próxima sesión | Preparan el expediente. El orden del motor no cambia: es solo dónde se muestran | Mostrarlas primero, como salen |
 | V8-08 | La carátula se queda como identidad; para leer hay puntos por sesión y una tira recta | Luis aprobó la v7, y la investigación dice que en círculo se lee más lento | Quitarla |
+| V9-01 | La página del niño es una sola hoja con cinco partes siempre a la vista; lo demás se abre en un panel al lado | Eran 17 secciones, 9 escondidas. Luis eligió la mezcla recomendada | La historia con fechas como página principal; un flujo por momentos, que necesita una agenda que AutiPal no tiene |
+| V9-02 | Las direcciones anteriores siguen sirviendo y abren el panel | Enlaces guardados, «Atrás» y recargar | Direcciones nuevas |
+| V9-03 | Los niños van siempre en el mismo orden, por nombre; lo urgente se destaca en su lugar | Un lugar fijo se aprende. Antes subía primero quien tenía algo pendiente | Reordenar cada día |
+| V9-04 | Cinco niños a la vista y los demás de lado, con botones, teclado y lista además de arrastrar | Lo pidió Luis. Arrastrar no puede ser la única manera (WCAG 2.5.7) | Renglones apretados, como en la v7 |
+| V9-05 | «Sesiones» sale de la barra: las de un niño están en su página; «Todas las sesiones», en Ajustes y en el buscador | La misma sesión estaba en dos lugares | Dejar tres destinos |
+| V9-06 | El buscador busca en la tableta, no guarda lo escrito y no muestra búsquedas recientes | La pantalla puede verla una familia | Guardar las recientes |
+| V9-07 | Ajustes es una lista que dice cómo está cada cosa y abre una a la vez | Eran 51 controles en 8.5 pantallas | Pestañas |

@@ -112,3 +112,20 @@ Sección 12 en adelante de `src/diseno/caratula.css`. Diseño y reglas en [redes
 ## Estado de las pantallas
 
 Todas las pantallas del adulto usan Sinapsis desde la fase 3: Inicio, Panel, Niños, Sesiones, Actividades (antes Galería), Biblioteca, Modelos, Ajustes, Plan de aprendizaje y los prototipos de ACT-18 y ACT-19. La pantalla del niño queda fuera a propósito (regla de arriba). Detalle y capturas en `docs/design/redesign/final-report.md`.
+
+## Una hoja por niño (v9)
+
+`src/diseno/hoja.css`, la última hoja de estilos. Diseño y reglas en [redesign/v9-una-hoja.md](redesign/v9-una-hoja.md).
+
+| Pieza | Dónde | Regla |
+| --- | --- | --- |
+| Índice de la hoja (`.nb-indice-nino`) | `src/perfil-nino.js` | Cinco partes, siempre las mismas. En vertical, una tira que se queda arriba |
+| Parte (`.nb-parte`) | `src/perfil-nino.js` | Un título y lo suyo. Sin nada, dice qué hacer |
+| Renglón (`filaHTML`) | `src/perfil-nino.js` | Nombre, una línea que dice qué hay y, si ayuda, un valor. Todo el renglón se toca |
+| Panel (`dialog.nb-lateral`) | `src/hoja-lateral.js`, `src/lugares.js` | 44rem; `data-amplio` para gráficas y mapas. Nunca dos |
+| Cambio de vista (`.nb-lateral-vistas`) | `cabeceraPanelHTML` | Solo para maneras de ver lo mismo |
+| Buscador (`dialog.nb-buscador`) | `src/buscador.js` | Enter abre el primero |
+| Niños de lado (`[data-cuantos='muchos']`) | `src/arrastre-ninos.js` | Desplazamiento del navegador con ajuste; además botones, teclado y lista |
+| Lista de Ajustes | `filasAjustes` | Cada renglón dice su estado; lo que no se sabe no se dice |
+
+Movimiento: el panel entra en 280 ms y sale en 200 ms; el buscador, 240 ms. Con movimiento reducido aparecen puestos.

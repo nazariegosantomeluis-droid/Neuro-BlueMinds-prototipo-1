@@ -104,6 +104,13 @@ test('un niño nuevo no ve cajas vacías: cada parte dice qué hacer', () => {
   assert.doesNotMatch(h, /data-seccion-nino="(habilidades|panel|modelos|recomendaciones)"/, 'sin sesiones no se ofrecen gráficas vacías');
 });
 
+test('en las fases sin indicadores (R16) la hoja lo dice, en vez de parecer vacía', () => {
+  const h = rutaVistaHTML({ codigo: 'A', ruta: ruta(), sesiones: 4, recientes: [{ id: 'S-4', fecha: '3 may', ensayos: 30 }], consentimiento: 'Vigente' });
+  assert.match(h, /Última sesión: 3 may/);
+  assert.match(h, /Los aciertos se muestran solo en la fase 3 del Protocolo/);
+  assert.doesNotMatch(h, /Todavía no hay sesiones/);
+});
+
 test('en el estudio la hoja no enlaza el motor ni habla de resultados', () => {
   const h = rutaVistaHTML({ codigo: 'A', ruta: ruta({ estudio: true }), estudio: true, sesiones: 2, recientes: [{ id: 'S-1', fecha: '3 may', ensayos: 30 }], consentimiento: 'Vigente' });
   assert.deepEqual([...h.matchAll(/id="parte-(\w+)"/g)].map((m) => m[1]), ['resumen', 'avance', 'ficha']);

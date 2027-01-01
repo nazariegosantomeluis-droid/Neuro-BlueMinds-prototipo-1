@@ -160,7 +160,7 @@ export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes 
         <p class="meta">Todas las actividades juntas, con su margen de error. Es un conteo, no una calificación del niño ni un diagnóstico. Para comparar una sola actividad, baja a Avance.</p>
         <details class="nb-leyenda"><summary>Cómo leer la carátula</summary><p>${esc(COMO_LEER_CARATULA)}</p></details>
       </section>`
-          : sesiones ? '' : '<p class="nb-vacio">Todavía no hay sesiones. Después de la primera verás aquí cómo le fue y qué sigue.</p>'
+          : sesiones ? (!estudio && recientes.length ? `<ul class="nb-filas">${filaReciente({ ...recientes[0], fecha: `Última sesión: ${recientes[0].fecha}` })}</ul>` : '') : '<p class="nb-vacio">Todavía no hay sesiones. Después de la primera verás aquí cómo le fue y qué sigue.</p>'
       }
       ${estudio ? `<div class="nb-ruta-grande">${rutaHTML(ruta)}</div><p class="meta">El Protocolo fija las sesiones y aquí no se muestran resultados.</p>` : `<ul class="nb-filas">${filaSeccion(codigo, 'asistente')}</ul>`}`,
     plan: () => `
@@ -174,7 +174,7 @@ export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes 
     avance: () =>
       estudio
         ? `${recientes.length ? `<ul class="nb-filas">${recientes.map(filaReciente).join('')}${filaSeccion(codigo, 'panel', { titulo: 'Todas sus sesiones', linea: '' })}</ul>` : '<p class="nb-vacio">Todavía no hay sesiones.</p>'}`
-        : `${porActividad || `<p class="nb-vacio">Todavía no hay sesiones con respuestas. Aquí verás un punto por cada una.</p>`}
+        : `${porActividad || `<p class="nb-vacio">${sesiones ? 'Sus sesiones están en su historia. Los aciertos se muestran solo en la fase 3 del Protocolo.' : 'Todavía no hay sesiones. Aquí verás un punto por cada una.'}</p>`}
       ${sesiones ? `<p class="meta">${cuenta(sesiones, 'sesión guardada', 'sesiones guardadas')}. Son conteos, no calificaciones del niño.</p>` : ''}
       ${historia ? `<section class="nb-historia-corta" aria-labelledby="hoja-historia"><h3 id="hoja-historia">Su historia</h3>${historia}<p><a class="nb-enlace" href="${esc(seccionDe('historia').href(codigo))}" data-seccion-nino="historia">Ver toda su historia</a></p></section>` : ''}
       ${sesiones ? `<ul class="nb-filas">${['habilidades', 'evolucion', 'panel', 'modelos'].map((id) => filaSeccion(codigo, id)).join('')}</ul>` : ''}`,

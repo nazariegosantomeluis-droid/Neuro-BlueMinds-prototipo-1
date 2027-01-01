@@ -828,7 +828,7 @@ function mostrarHoja(nino) {
     sesiones: d.propias.length,
     registrosPendientes: d.pendientes.length,
     pendientes: d.pendientes.slice(-3).reverse().map((x) => ({ id: x.id, numero: x.numero })),
-    recientes: estudio ? recientesDe(d.propias, { n: 5 }) : [],
+    recientes: recientesDe(d.propias, { n: estudio ? 5 : 1 }),
     serie: serieHTML(conteos, { actual: ultima?.id }),
     ultimas: conteos.filter((x) => x.respuestas > 0).slice(-2).reverse(),
     ultimaId: ultima?.id ?? null,
@@ -985,6 +985,7 @@ function enlazarIndice(raiz) {
   const enlaces = [...raiz.querySelectorAll('[data-ir-parte]')];
   const partes = [...raiz.querySelectorAll('[data-parte]')];
   if (!enlaces.length) return;
+  let espera = 0;
   let fijada = null; // la parte que se tocó manda hasta que termina el desplazamiento
   const marcar = (id) => {
     for (const a of enlaces) {
@@ -999,6 +1000,7 @@ function enlazarIndice(raiz) {
     if (campo.hasAttribute('data-indice-fijo') !== fijo) campo.toggleAttribute('data-indice-fijo', fijo);
   };
   const mirar = () => {
+    if (!campo.isConnected) return soltarIndice();
     fijar();
     if (fijada || lateralAbierto()) return;
     const linea = innerHeight * 0.35;
@@ -1012,7 +1014,8 @@ function enlazarIndice(raiz) {
     marcar(id);
     if (foco) parte.querySelector('h2').focus({ preventScroll: true });
     parte.scrollIntoView({ block: 'start', behavior: suave && !movimientoReducido() ? 'smooth' : 'auto' });
-    setTimeout(() => (fijada = null), 700);
+    clearTimeout(espera);
+    espera = setTimeout(() => (fijada = null), 700);
   };
   for (const a of enlaces)
     a.addEventListener('click', (e) => {
@@ -2810,6 +2813,7 @@ function renderRegistros(id, { resultados = null, modo = null, volver = 'inicio'
   const f = fila();
   if (!f) return renderInicio('La sesión ya no está en el registro de este dispositivo.');
   cerrarVentanas(); // se llega también desde el panel de la sesión
+  fijarEnPanel(false);
   scrollTo(0, 0);
   modo = modo ?? f.modo_fase;
   const fase3 = Boolean(state.sesion?.modos?.[modo]?.registroDecisiones);

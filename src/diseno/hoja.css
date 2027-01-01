@@ -243,8 +243,7 @@ dialog.nb-lateral {
   max-height: none;
   margin: 0;
   padding: 0;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
+  overflow: clip;
   border: 0;
   border-radius: var(--radio-hoja) 0 0 var(--radio-hoja);
   background: var(--hoja);
@@ -271,10 +270,15 @@ dialog.nb-lateral[data-amplio] {
 dialog.nb-lateral::backdrop {
   background: var(--velo);
 }
+dialog.nb-lateral[open] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+.nb-lateral-raiz {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
 .nb-lateral-barra {
-  position: sticky;
-  z-index: 5;
-  top: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -779,6 +783,10 @@ dialog.nb-buscador::backdrop {
     height: auto;
     overflow: visible;
     border-radius: 0;
+    display: block;
+  }
+  .nb-lateral-raiz {
+    overflow: visible;
   }
   dialog.nb-lateral::backdrop {
     display: none;

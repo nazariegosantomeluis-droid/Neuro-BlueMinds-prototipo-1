@@ -51,7 +51,6 @@ export function abrirLateral({ etiqueta = '', color = '', amplio = false, atras 
   };
   for (const a of d.getAnimations?.({ subtree: true }) ?? []) a.cancel(); // la salida anterior no lo deja afuera
   if (!d.open) d.showModal();
-  d.scrollTop = 0;
   if (animar) {
     anima(d, [FUERA, PUESTO], { duration: DURACION_PANTALLA });
     velo(d, [{ opacity: 0 }, { opacity: 1 }], { duration: DURACION_PANTALLA });
