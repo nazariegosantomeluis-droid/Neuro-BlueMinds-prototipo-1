@@ -1397,7 +1397,7 @@ function decirPropuestas() {
       siguiente();
     });
   };
-  siguiente();
+  setTimeout(siguiente, 700); // primero la pantalla y sus toques
 }
 function cuantasPorDecidir(nino) {
   const guardado = leerAprendizaje(almacen.storage, nino.codigo);

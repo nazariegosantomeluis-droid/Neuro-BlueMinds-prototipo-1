@@ -758,3 +758,55 @@ Se añadieron 13 (`test/apoyo-decision.test.js` y una en `test/asistente-lateral
 **No cambió:** criterios de medición, umbrales, algoritmos, parámetros y orden del motor, dimensiones de los estímulos, cifrado, auditoría, consentimiento, modo de estudio, compuertas DISP-07 y DISP-08 y el bloqueo de ACT-18 a ACT-20. Gasto de API: 0 USD.
 
 **Pendiente:** P-41 y P-40 en la tableta física, P-39 con cinco terapeutas. Y tres huecos que la investigación pone antes que el diseño y que necesitan decisión, porque tocan el registro o el cifrado: anular un ensayo mal registrado dejando rastro, una copia cifrada que la clínica pueda restaurar en otra tableta, y separar «petición del niño» de «petición de la familia» al terminar una sesión.
+
+## 30. v9: una hoja por niño (31 de diciembre de 2026)
+
+Rama `mejoras-v9`, desde `mejoras-v8` (`1db967c`). Luis eligió la mezcla recomendada en la investigación y pidió subirla directo a `revision-especialistas`. **Todo lo de esta sección se comprobó solo en emulación (Chromium); nada es una prueba física ni una prueba con terapeutas.**
+
+| Qué | Dónde |
+| --- | --- |
+| La página del niño en una hoja de cinco partes | `src/perfil-nino.js`, `src/app.js` |
+| Panel lateral y direcciones de siempre | `src/hoja-lateral.js`, `src/lugares.js` |
+| Su historia, con fechas | `src/su-historia.js` |
+| «Busca o pregunta» | `src/buscador.js`, `src/ia/asistente-lateral.js` |
+| Cinco niños a la vista, arrastre, botones y lista | `src/inicio-centro.js`, `src/arrastre-ninos.js` |
+| Ajustes en una lista con su estado | `src/personas-pantalla.js` |
+| Diseño, decisiones e investigación | `docs/design/redesign/v9-una-hoja.md`, V9-01 a V9-07, `docs/research/encontrar-todo-en-autipal.md` |
+
+### Resultados
+
+| Comprobación | Resultado |
+| --- | --- |
+| 59 pantallas y estados × 3 tamaños × claro y oscuro, con paneles, buscador y cada ajuste abiertos | 0 violaciones de axe (A y AA), 0 desbordes, 0 controles de menos de 44 px, 0 errores de consola |
+| 1, 4, 5, 12 y 56 niños ficticios (56 es el máximo de figuras y colores) | 0 violaciones, 0 desbordes. Con 56, el inicio se dibuja en unos 60 ms |
+| Arrastrar con el ratón, flechas del teclado, «Anteriores» y «Siguientes» | Ajusta a una columna entera; arrastrar no abre a un niño. **Con el dedo falta la tableta (P-42)** |
+| Abrir y cerrar paneles: botón, Escape, tocar fuera, «Atrás», panel desde panel y enlace directo | La hoja queda en el mismo punto y el foco vuelve al renglón que lo abrió |
+| Agregar un objetivo, decidir una propuesta y completar registros desde la hoja | La hoja se actualiza al cerrar |
+| De Niños a la pantalla del niño (tableta calibrada) | 4 toques, igual que antes |
+| Contraste alto y texto muy grande | 0 violaciones, 0 desbordes |
+| Compuertas (17 escenarios) | Idénticas a la v8 |
+| Modo de estudio con el niño ficticio | Resumen, Avance y Su ficha, sin propuesta, sin historia y sin resultados |
+| Espacio de la familia, 3 tamaños | 0 violaciones, 0 desbordes |
+| Sin conexión | 539 de 539 archivos en caché, 8 de 8 pantallas |
+| Perfil lento (4G lento y CPU ×4) | Primera carga: v8 20,3 s, v9 20,4 s. Ajustes: 199 y 93 ms. Llegar directo a «Más gráficas» con un enlace: de 394 a 638 ms, porque ahora dibuja también la hoja |
+
+**Pantalla del niño:** un bloque corto de ACT-01, ACT-02 y ACT-07, a 58 px por cm, da los mismos tamaños, colores, letra, márgenes y tiempos de transición que antes.
+
+### Fallos encontrados y corregidos
+
+| Hallazgo | Corrección |
+| --- | --- |
+| Al imprimir el informe desde el panel se repetía la primera página y se cortaba el resto | El panel corre de página en página; la hoja de abajo no se imprime |
+| En el modo de estudio, Resumen quedaba vacío | Muestra los pasos y dice que el Protocolo fija las sesiones |
+| En las fases sin indicadores, Avance parecía vacío | Dice dónde están las sesiones y por qué no hay aciertos |
+| Las esquinas del panel salían negras con el mapa | El desplazamiento va dentro del panel |
+| Calcular las propuestas al abrir el inicio lo hacía más lento en el perfil lento | Se calcula después, cuando la tableta está desocupada |
+| El resumen para la familia decía «ACT-02» delante del nombre de la actividad | Solo el nombre |
+
+### Pruebas que cambiaron
+
+Hay 25 más (`test/hoja.test.js`). Se adaptaron unas 30 que fijaban la composición anterior: tres destinos en la barra, tres grupos de secciones, el botón «Asistente», el orden de los niños y los siete grupos de Ajustes. Siguen comprobando lo mismo en el lugar nuevo: nada se pierde, lo de un niño no sale antes del PIN, el modo de estudio no enlaza el motor y todo ajuste sigue a la vista. La de `ordenarNinos` cambió de regla por la decisión V9-03.
+
+**No cambió:** criterios de medición, umbrales, algoritmos, parámetros y orden del motor, dimensiones de los estímulos, cifrado, auditoría, consentimiento, modo de estudio, compuertas DISP-07 y DISP-08 y el bloqueo de ACT-18 a ACT-20. Gasto de API: 0 USD.
+
+**Pendiente:** P-42, P-41 y P-40 en la tableta física, P-39 con cinco terapeutas. Siguen sin decidirse las tres de la sección 29: anular un ensayo dejando rastro, copia cifrada que se pueda restaurar en otra tableta y separar los motivos de terminación.
