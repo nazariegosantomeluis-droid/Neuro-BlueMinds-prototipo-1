@@ -17,8 +17,14 @@ import { movimientoReducido } from './diseno/movimiento.js';
 // sobre recorridos largos es mala; se conserva corto porque la decisión R-09 pidió que saliera solo.
 export const PASOS_INICIO = Object.freeze([
   { selector: '[data-lista-ninos] strong, [data-sin-ninos-inicio] [data-caratula]', titulo: 'Empieza por un niño', texto: 'Cada niño tiene su página, con el botón «Preparar la sesión», sus objetivos y su avance. Se abre tocando su nombre.' },
-  { selector: '.nav', titulo: 'Tres lugares', texto: 'Niños es el principio de todo. Sesiones guarda lo que ya se hizo. Actividades muestra cada tarea antes de usarla.' },
-  { selector: '[data-ayuda-enlace]', titulo: 'Si algo no se entiende', texto: 'Ayuda explica cómo es una sesión y qué significa cada abreviatura. Desde ahí se puede repetir este recorrido.' },
+  { selector: '.nav', titulo: 'Dos lugares', texto: 'Niños es el principio de todo: en la página de cada uno están sus sesiones, su plan y su avance. Actividades muestra cada tarea antes de usarla.' },
+  { selector: '[data-buscar-abrir]', titulo: 'Si no encuentras algo', texto: 'Escríbelo con tus palabras: «reporte», «calibrar», el nombre de un niño o lo que quieres hacer. Ahí están también la Ayuda y este recorrido.' },
+]);
+
+// v9: para quien ya usaba la versión anterior. Sale una sola vez, en el mismo formato, y dice dónde quedó cada cosa.
+export const PASOS_CAMBIO = Object.freeze([
+  { selector: '.nav', titulo: 'Las cosas cambiaron de lugar', texto: 'Todo lo de un niño está ahora en su página, en cinco partes: Resumen, Plan, Avance, Familia y Su ficha. Sus sesiones también están ahí, en Avance.' },
+  { selector: '[data-buscar-abrir]', titulo: 'Busca con el nombre de antes', texto: 'Escribe «Sugerencias», «Mapa de habilidades» o «Sesiones» y te lleva a su nuevo lugar. Asistente y Ayuda también están en el buscador.' },
 ]);
 
 export const invitacionHTML = () => `<aside class="nb-invitacion" data-recorrido-invitacion aria-labelledby="invitacion-titulo">

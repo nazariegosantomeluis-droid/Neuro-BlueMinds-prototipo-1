@@ -162,7 +162,7 @@ const LUGAR_NOTA = '<!--nota-->'; // y dónde va el borrador de su nota
 
 // bloquesResumidos: los de una sesión que ya salió con recibo (historial resumido, src/historia.js);
 // entonces rows está vacío y cada bloque trae sus líneas guardadas.
-function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null, descargable = rows.length > 0, bloquesResumidos = null) {
+function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null, descargable = rows.length > 0, bloquesResumidos = null, sola = false) {
   const bloques = bloquesResumidos
     ? bloquesResumidos.map((b) => ({ bloque: b.bloque, filas: [{ actividad: b.actividad, banda: b.banda, modalidad: b.modalidad }], lineas: b.lineas }))
     : bloquesDeSesion(rows);
@@ -180,7 +180,7 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
   ].filter(Boolean);
   return `
     <article class="panel sesion" data-sesion="${esc(sesion.sesion_id)}">
-      <header class="sesion-cabeza">
+      ${sola ? '' : `<header class="sesion-cabeza">
         ${nino ? `<span class="sesion-figura" data-color-nino="${esc(nino.color)}" aria-hidden="true">${iconoSVG(nino, 28)}</span>` : ''}
         <div>
           <h2>${esc(fechaLocal(sesion.inicio) || sesion.sesion_id)}</h2>
@@ -191,14 +191,14 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
           ${tipo ? `<span class="etiqueta">${tipo}</span>` : ''}
           ${!abierta && registrosPendientes(sesion) ? '<span class="etiqueta incompleta">Incompleta</span>' : ''}
         </p>
-      </header>
+      </header>`}
       ${resumenSesionHTML(sesion, rows, { abierta, resumida: Boolean(bloquesResumidos), fichas })}
       ${!abierta && registrosPendientes(sesion) ? `<div class="acciones"><button type="button" class="primario" data-completar="${esc(sesion.sesion_id)}">Completar los registros</button></div>` : ''}
-      <details class="sesion-todo"><summary>Ver la sesión</summary>
+      ${sola ? '<div class="sesion-todo">' : '<details class="sesion-todo"><summary>Ver la sesión</summary>'}
       ${notas.length ? `<p class="meta">${esc(mayuscula(notas.join(', ')))}.</p>` : ''}
       ${
         bloques.length
-          ? `<details class="sesion-detalle">
+          ? `<details class="sesion-detalle"${sola ? ' open' : ''}>
                <summary>Ver el resumen de ${bloques.length === 1 ? 'su bloque' : `sus ${bloques.length} bloques`}</summary>
                <ol class="sesion-bloques">${bloques.map((b, k) => bloqueHTML(b, sesion, fichas, indice, bloques.slice(0, k).flatMap((x) => x.filas), config)).join('')}</ol>
                <p class="ayuda">Describe lo registrado. No es un puntaje ni una interpretación clínica.${bloquesResumidos ? ' Los ensayos ya los tiene el investigador responsable (recibo cargado): aquí queda el resumen.' : ''}</p>
@@ -214,7 +214,7 @@ function sesionHTML(sesion, rows, fichas, indice, abierta, padron, config = null
           <button type="button" data-descargar-sesion="${esc(sesion.sesion_id)}" ${descargable ? '' : 'disabled'}>Descargar esta sesión (CSV)</button>
         </div>
       </details>
-      </details>
+      ${sola ? '</div>' : '</details>'}
     </article>`;
 }
 
@@ -248,6 +248,17 @@ export function renderSesiones(app, ctx) {
   const cara = (s) => (s && ctx.caratula ? ctx.caratula(s) : null);
   const campoHTML = (c) => (c ? `<div class="nb-campo-dentro"><div class="nb-perfil-id">${c.html}<div><p class="nb-perfil-nombre">${esc(c.nombre)}</p><p class="nb-caratula-pie">${esc(c.pie)}</p></div></div></div>` : '');
   const c0 = cara(primera);
+  // Cada sesión, con su nota y su certificado en su sitio.
+  const conTodo = (s, sola = false) =>
+    sesionHTML(s, visibles(s.sesion_id), state.fichas, indice, state.session?.id === s.sesion_id, padron, state.sesion, descargable(s.sesion_id), bloquesResumidos(s.sesion_id), sola)
+      .replace(LUGAR_NOTA, () => (ctx.nota && s.codigo_nino && deSesion(s.sesion_id).length ? `<details class="sesion-nota" data-nota-de="${esc(s.sesion_id)}"${sola ? ' open' : ''}><summary>Nota de la sesión</summary></details>` : ''))
+      .replace(LUGAR_CERTIFICADO, () => (ctx.certificados ? certificadoHTML(certificado(s), { descargar: descargable(s.sesion_id) }) : ''));
+  // v9: una sola sesión, en el panel de la página de su niño. ctx.sola: { id, titulo, cabeceraHTML, tiraHTML }.
+  const sola = ctx.sola ? todas.find((s) => s.sesion_id === ctx.sola.id) : null;
+  if (ctx.sola)
+    app.innerHTML = `<div class="adulto medio sesion-sola">${ctx.sola.cabeceraHTML ?? ''}<h1>${esc(ctx.sola.titulo)}</h1>
+      ${sola ? `<p class="meta">${esc(fechaLocal(sola.inicio) || '')}</p>${ctx.sola.tiraHTML ?? ''}${conTodo(sola, true)}` : '<p class="nb-vacio">Esta sesión ya no está en la tableta.</p>'}</div>`;
+  else
   app.innerHTML = `
     <div class="adulto medio">
       ${navHTML('sesiones', { campo: campoHTML(c0), color: c0?.color ?? '', codigo: c0?.codigo ?? '' })}
@@ -257,7 +268,7 @@ export function renderSesiones(app, ctx) {
           ${ocultas ? `<p class="meta">Hay ${ocultas} ensayos de actividades fuera del piloto. Se ven con el modo experto encendido.</p>` : ''}
           ${
             conBloques.length
-              ? conBloques.map((s) => sesionHTML(s, visibles(s.sesion_id), state.fichas, indice, state.session?.id === s.sesion_id, padron, state.sesion, descargable(s.sesion_id), bloquesResumidos(s.sesion_id)).replace(LUGAR_NOTA, () => (ctx.nota && s.codigo_nino && deSesion(s.sesion_id).length ? `<details class="sesion-nota" data-nota-de="${esc(s.sesion_id)}"><summary>Nota de la sesión</summary></details>` : '')).replace(LUGAR_CERTIFICADO, () => (ctx.certificados ? certificadoHTML(certificado(s), { descargar: descargable(s.sesion_id) }) : ''))).join('')
+              ? conBloques.map((s) => conTodo(s)).join('')
               : vacioHTML({ icono: 'calendario', titulo: 'Todavía no hay sesiones guardadas.', texto: 'Aquí aparecerá cada sesión en cuanto termines el primer bloque: qué midió, cuántos ensayos fueron válidos, qué apoyo se marcó y si faltan registros.', boceto: 'lista', acciones: [{ href: '#inicio?ir=nueva-sesion', texto: 'Preparar una sesión', primario: true }], atributos: 'data-sesiones-vacio' })
           }
         </div>
@@ -284,6 +295,7 @@ export function renderSesiones(app, ctx) {
       ctx.enlazarNotas?.(d);
     });
   for (const b of app.querySelectorAll('[data-completar]')) b.onclick = () => ctx.completarRegistros?.(b.dataset.completar);
+  if (ctx.sola) return;
   bindRegistro(app, () => renderSesiones(app, ctx));
   // Abrir una sesión la lleva al campo: su color, su carátula y su conteo.
   const mirar = (id) => {

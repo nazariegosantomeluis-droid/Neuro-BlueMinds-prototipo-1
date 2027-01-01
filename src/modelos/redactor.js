@@ -162,7 +162,7 @@ export const configuracionValida = (servicio, local) => servicioValido(servicio)
 export async function pedirBorrador({ servicio, local, resumen, tarea = 'informe', modo, fetch = globalThis.fetch, consentimiento = false }) {
   if (modo === 'estudio') throw new Error('En el modo de estudio el redactor con IA no se usa.');
   if (!TAREAS[tarea]) throw new Error(`Tarea desconocida: ${tarea}.`);
-  if (!configuracionValida(servicio, local)) throw new Error('El redactor con IA no está activado (Ajustes → Personas y tableta).');
+  if (!configuracionValida(servicio, local)) throw new Error('El redactor con IA no está activado (Ajustes, «Asistente de IA»).');
   const respuesta = await fetch(servicio, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(local.codigo ? { 'X-Codigo-Consultorio': local.codigo } : {}) },

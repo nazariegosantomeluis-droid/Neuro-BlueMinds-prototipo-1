@@ -6,6 +6,7 @@ import { GLOSARIO, ayudaHTML } from '../src/ayuda.js';
 import { PASOS_INICIO, pasoHTML, invitacionHTML } from '../src/recorrido.js';
 import { navHTML } from '../src/paginas.js';
 import { centroHTML } from '../src/inicio-centro.js';
+import { buscadorHTML } from '../src/buscador.js';
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
 const terminos = GLOSARIO.flatMap(([, t]) => t);
@@ -27,12 +28,14 @@ test('la página de ayuda se puede buscar y ofrece repetir el recorrido', () => 
   assert.equal((html.match(/<div class="glosario-termino"/g) ?? []).length, terminos.length);
   // La búsqueda ignora acentos: el término se guarda normalizado.
   assert.match(html, /data-termino="[^"]*intervalo de confianza/);
-  assert.match(navHTML('ayuda'), /href="#ayuda" data-ayuda-enlace aria-current="page">/);
+  // v9: se llega desde el buscador, sin escribir, y desde Ajustes, que queda marcado.
+  assert.match(buscadorHTML(), /href="#ayuda" data-ayuda-enlace/);
+  assert.match(navHTML('ayuda'), /data-ajustes-enlace aria-current="page"/);
 });
 
 // v6: tres pasos (eran siete), del contenido a la ayuda.
 test('el recorrido: tres pasos que se entienden solos, con el patrón de popover manual', () => {
-  assert.deepEqual(PASOS_INICIO.map((p) => p.selector), ['[data-lista-ninos] strong, [data-sin-ninos-inicio] [data-caratula]', '.nav', '[data-ayuda-enlace]']);
+  assert.deepEqual(PASOS_INICIO.map((p) => p.selector), ['[data-lista-ninos] strong, [data-sin-ninos-inicio] [data-caratula]', '.nav', '[data-buscar-abrir]']);
   // Cada paso señala algo que existe, con niños y sin ellos.
   assert.match(centroHTML({}), /data-sin-ninos-inicio/);
   assert.match(centroHTML({ lista: [{ codigo: 'a', nombre: 'A' }] }), /data-lista-ninos/);
@@ -60,7 +63,7 @@ test('el recorrido se abre solo la primera vez, sin mover el foco, y nunca en la
   assert.match(centroHTML({}), /data-recorrido-invitacion/);
   assert.match(invitacionHTML(), /data-recorrido-empezar>Empezar el recorrido<\/button><button type="button" data-recorrido-omitir>Ahora no/);
   const app = leer('src/app.js');
-  assert.match(app, /alDibujar: \(\) => vistaInicio === 'centro' && enlazarRecorrido\(\),/);
+  assert.match(app, /alDibujar: \(\) => \{\s*if \(vistaInicio !== 'centro'\) return;[\s\S]{0,160}enlazarRecorrido\(\);/);
   assert.match(leer('src/inicio.js'), /ctx\.alDibujar\?\.\(app\);/, 'también al redibujar desde el propio inicio');
   assert.match(app, /if \(vistaInicio === 'centro' && new URLSearchParams\(query\)\.get\('recorrido'\) === '1'\) \{/);
   assert.match(app, /if \(prefs\.get\('nbm\.recorrido', ''\) === 'visto'\) invitacion\?\.remove\(\);/);

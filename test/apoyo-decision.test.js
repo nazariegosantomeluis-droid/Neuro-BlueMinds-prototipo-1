@@ -70,7 +70,7 @@ test('para la próxima sesión: respeta el orden del motor y deja aparte lo que 
   const nada = { ...r, recomendaciones: r.recomendaciones.map((x) => ({ ...x, decidida: true })), oportunidades: { alternativas: [] } };
   assert.equal(proximaHTML({ analisis: nada, codigo: 'demo-nino' }), '');
   assert.equal(destinoDe({ regla: 'REC-11' }, 'x').href, '#aprendizaje?nino=x&vista=plan');
-  assert.match(leer('src/app.js'), /proxima: !enEstudio\(\) && historia\.length > 0/, 'en el estudio el motor no se usa');
+  assert.match(leer('src/app.js'), /proxima: !estudio && historia\.length > 0/, 'en el estudio el motor no se usa');
 });
 
 test('la nota dice solo lo registrado, coincide con los ensayos y señala lo que falta', () => {
@@ -175,5 +175,6 @@ test('avance empieza por cada actividad, en palabras y con su nombre; las fases 
   assert.doesNotMatch(h, /sesion=DN-0[1-8]"/, 'solo la fase 3');
   assert.match(h, /<a href="#sesiones\?sesion=DN-12"/);
   assert.equal(porActividadHTML(historial.slice(0, 5), { fichas, config }), '');
-  assert.match(leer('src/panel/panel-pantalla.js'), /\$\{clinico \? porActividadHTML\(/, 'nunca en el modo de estudio');
+  assert.match(leer('src/panel/panel-pantalla.js'), /\$\{clinico && !enPanel \? porActividadHTML\(/, 'nunca en el modo de estudio; en el panel lateral no se repite lo de la hoja');
+  assert.match(leer('src/app.js'), /porActividad: estudio \? '' : porActividadHTML\(historial, \{ fichas: state\.fichas, config: state\.sesion, nivel: 3 \}\)/, 'v9: va en la parte Avance de la hoja, con la misma regla');
 });

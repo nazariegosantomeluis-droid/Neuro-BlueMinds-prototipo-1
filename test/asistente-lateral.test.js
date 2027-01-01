@@ -6,14 +6,17 @@ import { asistenteLateralHTML, EN_UNA_LINEA_TAREA, TAREAS_POR_RUTA, tareasDeRuta
 import { TAREAS_EDUCATIVAS } from '../src/ia/tareas.js';
 import { GRUPOS_TAREAS } from '../src/ia/asistente-pantalla.js';
 import { navHTML } from '../src/paginas.js';
+import { buscadorHTML } from '../src/buscador.js';
 
 const leer = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-test('el botón «Asistente» está en la cabecera del terapeuta y abre un diálogo', () => {
+// v9: el botón es «Busca o pregunta»; las preguntas del asistente aparecen al abrirlo, antes de escribir.
+test('«Busca o pregunta» está en la cabecera del terapeuta y abre un diálogo con las preguntas', () => {
   const nav = navHTML('inicio');
-  assert.match(nav, /<button type="button" class="[^"]*nb-asistente-boton" data-asistente-abrir aria-haspopup="dialog">/);
+  assert.match(nav, /<button type="button" class="nb-buscar-abrir" data-buscar-abrir aria-haspopup="dialog">[\s\S]*Busca o pregunta/);
+  assert.match(leer('src/app.js'), /buscadorHTML\(\{ preguntasHTML: enEstudio\(\) \? '' : asistenteLateralHTML\(/, 'en el estudio el asistente no se usa');
   assert.match(leer('src/app.js'), /dialogo\.showModal\(\);/);
-  assert.match(leer('src/app.js'), /dialogo\.setAttribute\('aria-labelledby', 'asistente-lateral-titulo'\)/);
+  assert.match(leer('src/app.js'), /dialogo\.setAttribute\('aria-label', 'Busca o pregunta'\)/);
 });
 
 test('las diez tareas de la PR #35 tienen su línea para el terapeuta, sin quitar ni añadir ninguna', () => {
@@ -29,7 +32,7 @@ test('el panel ofrece las tareas de la pantalla abierta y lleva a la tarea de si
   assert.deepEqual(tareasDeRuta('desconocida'), ['resumir_sesiones', 'proponer_actividades', 'variantes']);
   const html = asistenteLateralHTML({ ruta: 'panel', codigo: 'demo-nino', etiquetaNino: 'Niño ficticio' });
   for (const k of TAREAS_POR_RUTA.panel) assert.ok(html.includes(`href="${enlaceTarea('demo-nino', k).replaceAll('&', '&amp;')}"`), k);
-  assert.match(html, /Datos de: <strong>Niño ficticio<\/strong>/);
+  assert.match(html, /Sobre <strong>Niño ficticio<\/strong>/);
   assert.match(html, /Usa datos del niño, sin su código/);
 });
 
@@ -39,15 +42,16 @@ test('el panel no envía nada: sin niño pide elegir uno y avisa si no hay asist
   assert.doesNotMatch(html, /Abrir esta tarea/);
   assert.match(html, /No se envía nada\./);
   assert.doesNotMatch(leer('src/ia/asistente-lateral.js'), /fetch\(|pedirTarea|enviar\(/);
-  assert.match(html, /aria-label="Cerrar el asistente"/);
+  assert.match(buscadorHTML(), /aria-label="Cerrar el buscador"/);
+  assert.doesNotMatch(leer('src/buscador.js'), /fetch\(|localStorage|setItem/, 'lo que se escribe no se envía ni se guarda');
 });
 
 test('el panel entra con un desplazamiento corto que se apaga con el movimiento reducido; botones de 44 px', () => {
-  const css = leer('src/diseno/sistema.css');
-  assert.match(css, /dialog\.nb-asistente-lateral \{[^}]*transition: translate var\(--nb-medio\)/);
-  assert.match(css, /@starting-style \{\s*dialog\.nb-asistente-lateral\[open\] \{/);
-  assert.match(css, /\.nb-asistente-cabeza button \{\s*min-inline-size: 44px;\s*min-block-size: 44px;/);
-  assert.match(css, /\.nb-asistente-tarea \.boton \{\s*min-height: 44px;/);
+  const css = leer('src/diseno/hoja.css');
+  assert.match(css, /dialog\.nb-buscador \{[^}]*transition: translate var\(--nb-medio\)/);
+  assert.match(css, /@starting-style \{\s*dialog\.nb-buscador\[open\] \{/);
+  assert.match(css, /\.nb-buscador-caja button \{\s*min-width: 2\.75rem;\s*min-height: 2\.75rem;/);
+  assert.match(css, /\.nb-filas \.nb-fila \{\s*min-height: 4rem;/, 'cada pregunta es un renglón completo');
 });
 
 test('sin IA encendida, el panel pone primero lo que la tableta puede contestar y avisa cuáles la necesitan', () => {

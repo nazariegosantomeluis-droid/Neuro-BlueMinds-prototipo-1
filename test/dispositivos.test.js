@@ -66,12 +66,17 @@ test('preservación: la fase 4 no cambia los tamaños de los estímulos ni la es
 
 test('DISP-11: al saltar a una sección, la barra fija de arriba no tapa el título', () => {
   const css = leer('src/diseno/sistema.css');
-  assert.match(css, /\.adulto :is\(\.nb-grupo-ajustes\[id\], \[data-ir\], \.nb-ajustes section\[id\]\) \{\s*scroll-margin-top: calc\(var\(--toque\) \+ var\(--esp-6\)\);/);
+  assert.match(css, /\.adulto :is\(\[data-ir\], \.nb-ajustes section\[id\]\) \{\s*scroll-margin-top: calc\(var\(--toque\) \+ var\(--esp-6\)\);/);
+  // v9: lo mismo para las cinco partes de la página del niño. La barra mide 5.5rem; la tira vertical, 3.25rem.
+  const hoja = leer('src/diseno/hoja.css');
+  const margenes = [...hoja.matchAll(/\.adulto \.nb-parte \{[^}]*scroll-margin-top: ([\d.]+)rem/g)].map((m) => Number(m[1]));
+  assert.equal(margenes.length, 2);
+  assert.ok(margenes[0] > 5.5 && margenes[1] > 3.25, margenes.join());
 });
 
 test('DISP-12: el salto a una sección del inicio se hace después de subir la página, no antes', () => {
   const app = leer('src/app.js');
-  const subir = app.indexOf('  scrollTo(0, 0);\n  if (rutaAnterior !== null');
+  const subir = app.indexOf('    scrollTo(0, 0);\n    if (rutaAnterior !== null');
   assert.ok(subir > 0);
   assert.ok(app.indexOf('  irA(irInicio);') > subir, 'irA va después de scrollTo(0, 0)');
   assert.ok(!/irA\(new URLSearchParams\(query\)\.get\('ir'\)\);\n  \}\n  scrollTo\(0, 0\);/.test(app));
@@ -80,7 +85,7 @@ test('DISP-12: el salto a una sección del inicio se hace después de subir la p
 test('DISP-14: la barra lleva pocos destinos y lo secundario sigue a un toque de donde se usa', () => {
   assert.match(leer('src/diseno/sistema.css'), /@media \(min-width: 40\.01rem\) and \(max-width: 60rem\) \{\s*\.adulto \.nav a\[data-nav='secundaria'\]:not\(\[aria-current='page'\]\) \{\s*display: none;/);
   // v6: Modelos ya no está en la barra; se abre desde Ajustes y desde la página del niño. Biblioteca, desde Actividades.
-  assert.match(leer('src/personas-pantalla.js'), /<a href="#modelos">Modelos y cálculos<\/a>/);
+  assert.match(leer('src/personas-pantalla.js'), /titulo: 'Modelos y cálculos',[^}]*href: '#modelos'/);
   assert.match(leer('src/perfil-nino.js'), /id: 'modelos'/);
   assert.match(leer('src/paginas.js'), /href="#biblioteca"/);
 });

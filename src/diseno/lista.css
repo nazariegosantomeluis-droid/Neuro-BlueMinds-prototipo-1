@@ -484,41 +484,6 @@ body:has(.nb-barra) {
   min-height: 3.5rem;
   font-size: calc(1.1875rem * var(--escala));
 }
-.adulto .nb-secciones-nino {
-  display: grid;
-  gap: 0;
-}
-.adulto .nb-secciones-nino .nb-rotulo {
-  margin: var(--esp-5) 0 var(--esp-2) var(--esp-4);
-  color: var(--suave);
-  font-size: calc(0.9375rem * var(--escala));
-  font-weight: 400;
-}
-.adulto .nb-secciones-nino .nb-fila {
-  min-height: 3.125rem;
-}
-.adulto .nb-secciones-nino .nb-fila[aria-current='page'] {
-  background-color: var(--acento);
-}
-.adulto .nb-secciones-nino .nb-fila[aria-current='page'],
-.adulto .nb-secciones-nino .nb-fila[aria-current='page'] :is(strong, span) {
-  border-color: var(--acento-texto);
-  color: var(--acento-texto);
-}
-.adulto .nb-mas {
-  margin: var(--esp-4) 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-.adulto .nb-mas > summary {
-  min-height: 2.75rem;
-  padding: 0 var(--esp-4);
-  color: var(--acento);
-  font-size: calc(1.0625rem * var(--escala));
-  font-weight: 400;
-}
 
 /* Estado de la pantalla, debajo de «Empezar sesión», que es donde importa. */
 .adulto .nb-instrumento-estado {
@@ -575,23 +540,13 @@ body:has(.nb-barra) {
     overflow-y: auto;
     scrollbar-width: thin;
   }
-  .adulto .nb-volver-nino {
-    display: none;
-  }
   .adulto:has(> .banda-ficticia) .nb-perfil-nino {
     top: 8rem;
   }
 }
 @media (max-width: 59.99rem) {
   /* Vertical: en su página se ve la lista completa; en cada sección, solo el regreso con su nombre. */
-  .adulto .nb-perfil-nino:not([data-en-seccion='ruta']) > :not(.nb-volver-nino),
-  .adulto .nb-perfil-nino[data-en-seccion='ruta'] > .nb-volver-nino,
-  .adulto .nb-perfil-nino[data-en-seccion='ruta'] [aria-current='page'] {
-    display: none;
-  }
-  .adulto .nb-perfil-nino:not([data-en-seccion='ruta']) {
-    margin-bottom: 0;
-  }
+  
   .adulto .nb-perfil-nino {
     width: 100%;
     max-width: 54rem;
@@ -1115,16 +1070,6 @@ body:has(.nb-barra) {
 }
 .adulto .nb-indice li + li a {
   border-top: 1px solid var(--borde);
-}
-.adulto .nb-grupo-ajustes > h2 {
-  margin: 0 0 var(--esp-3);
-  color: var(--titulo);
-  font-size: calc(1.375rem * var(--escala));
-  letter-spacing: -0.01em;
-  text-transform: none;
-}
-.adulto .nb-grupo-ajustes + .nb-grupo-ajustes {
-  margin-top: var(--esp-7);
 }
 .adulto .personas:has(> .nb-ajustes) > *,
 .adulto.personas > :not(.nb-barra, .saltar, .banda-ficticia) {

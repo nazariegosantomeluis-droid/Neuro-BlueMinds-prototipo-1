@@ -20,10 +20,11 @@ test('el modo experto ya no está en la cabecera: se enciende en Ajustes y la ca
   fijarModoExperto(false);
   assert.doesNotMatch(marcaHTML({ espacio: 'terapeuta' }), /data-modo-experto|data-experto-activo/);
   fijarModoExperto(true);
-  assert.match(marcaHTML({ espacio: 'terapeuta' }), /href="#ajustes\?seccion=modo" data-experto-activo>Modo experto activo</);
+  assert.match(marcaHTML({ espacio: 'terapeuta' }), /href="#ajustes\?seccion=experto" data-experto-activo>Modo experto activo</);
   assert.doesNotMatch(marcaHTML({ espacio: 'familia', sinInterruptor: true }), /data-experto-activo/, 'la familia nunca lo ve');
   fijarModoExperto(false);
   const ajustes = leer('src/personas-pantalla.js');
-  assert.match(ajustes, /id="ajustes-modo"[\s\S]*data-ajuste-experto[\s\S]*\$\{interruptorHTML\(\)\}/);
+  assert.match(ajustes, /experto: \(\) => `[\s\S]*data-ajuste-experto[\s\S]*\$\{interruptorHTML\(\)\}/);
+  assert.match(ajustes, /\['experto', 'Modo experto'\]/, 'tiene su propio renglón en Ajustes');
   assert.match(leer('src/app.js'), /if \(!e\.target\.matches\?\.\('\[data-modo-experto\]'\)\) return;/, 'el interruptor sigue funcionando donde esté');
 });

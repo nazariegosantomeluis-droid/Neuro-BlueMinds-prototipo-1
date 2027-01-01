@@ -225,7 +225,7 @@ export function registrosHTML({ marcados = [], fase3 = false, actividades = [], 
         <button type="submit" class="primario">Guardar y terminar</button>
         <button type="button" id="despues">Completar después</button>
       </div>
-      <p class="ayuda">Si los completas después, la sesión queda marcada como incompleta en «Sesiones» hasta hacerlo.</p>
+      <p class="ayuda">Si los completas después, la sesión queda marcada como incompleta en la página del niño hasta hacerlo.</p>
     </form>`;
 }
 

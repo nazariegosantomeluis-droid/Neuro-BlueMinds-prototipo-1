@@ -209,7 +209,7 @@ test('modelos del niño con el motor real: las actividades con datos, y nada de 
   const pantalla = leer('src/modelos/modelos-pantalla.js');
   assert.match(pantalla, /if \(modo === 'estudio'\) \{/);
   const app = leer('src/app.js');
-  assert.match(app, /renderModelos\(app, \{ state, nino, historial: historia, modo: modoActual\(\)/);
+  assert.match(app, /renderModelos\(raiz, \{ state, nino, historial: historia, modo: modoActual\(\)/);
   const config = JSON.parse(leer('config/modelos.json'));
   assert.equal(config.banco, null, 'no se incluye un banco calibrado sin datos reales');
   assert.equal(config.prediccion, null, 'no se incluye un modelo entrenado sin datos reales');

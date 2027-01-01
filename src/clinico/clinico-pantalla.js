@@ -136,7 +136,7 @@ export function renderClinico(app, ctx) {
                      <h3>${esc(PREGUNTAS.find((q) => q.id === p.pregunta)?.texto ?? p.pregunta)}, ${esc(p.actividad)}</h3>
                      ${resultadoHTML(p, P)}
                      ${siguiente !== null ? `<p>Siguiente bloque: <strong data-siguiente>${esc(condicion(p.pregunta, siguiente))}</strong>${p.pregunta === 'apoyo' ? '. Al terminarlo, marca su nivel de apoyo en el resumen del bloque.' : '.'}</p>` : ''}
-                     ${v.esperan.length ? '<p class="aviso">El último bloque espera su nivel de apoyo: márcalo en «Sesiones» o en el resumen del bloque.</p>' : ''}
+                     ${v.esperan.length ? '<p class="aviso">El último bloque espera su nivel de apoyo: márcalo en los registros de la sesión o en el resumen del bloque.</p>' : ''}
                      ${v.fuera.length ? `<ul class="resumen">${v.fuera.map((b) => `<li>Sesión ${esc(abreviar(b.sesion_id))}, bloque ${b.bloque}: fuera del plan (${esc(b.motivo)}).</li>`).join('')}</ul>` : ''}
                      <div class="acciones">
                        ${siguiente !== null && p.pregunta === 'audio' ? `<button type="button" class="primario" data-preparar="${k}">Preparar ese bloque</button>` : ''}

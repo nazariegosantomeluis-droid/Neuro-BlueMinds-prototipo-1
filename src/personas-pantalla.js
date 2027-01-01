@@ -53,16 +53,78 @@ export function autopruebaHTML(registro) {
     <p class="meta">${esc(datos.join(', '))}.</p>`;
 }
 
-// ---------- Fase 3: Ajustes organizados por grupos, con índice ----------
+// ---------- Ajustes (v9): una lista corta y, al lado, una cosa a la vez ----------
+// Eran 51 controles en una página de ocho pantallas. Ahora la página es una lista que dice cómo está cada cosa,
+// y cada renglón abre en el panel solo lo suyo. Todas las direcciones anteriores (#ajustes?seccion=…) siguen
+// sirviendo. amplio: el panel se abre ancho.
 export const GRUPOS_AJUSTES = Object.freeze([
-  ['preferencias', 'Preferencias y accesibilidad'],
-  ['personas', 'Personas y seguridad'],
+  ['preferencias', 'Letra, contraste y movimiento'],
+  ['tableta', 'Comprobar la tableta'],
+  ['equipo', 'Ficha del equipo'],
+  ['pin', 'Mi PIN'],
+  ['personas', 'Personas que usan la tableta'],
+  ['privacidad', 'Privacidad'],
+  ['datos', 'Copias, exportar e importar'],
   ['modo', 'Modo de uso'],
-  ['privacidad', 'Privacidad y consentimiento'],
+  ['experto', 'Modo experto'],
   ['ia', 'Asistente de IA'],
-  ['datos', 'Datos: exportar e importar'],
-  ['tableta', 'Tableta y revisión'],
+  ['revision', 'Revisión de imágenes e ítems'],
 ]);
+const AMPLIOS = ['datos', 'equipo'];
+export const ajusteAmplio = (id) => AMPLIOS.includes(id);
+const seccionAjuste = (id) => `#ajustes?seccion=${id}`;
+
+// La lista, con su estado. e: { calibrada, autoprueba ('ok' | 'no' | null), personas, preferencias, modo, experto, ia,
+// sesiones, ninos, aviso (días sin exportar), estudio }. Lo que no se sabe no se dice. claves: para el buscador.
+export function filasAjustes(e = {}) {
+  const de = Object.fromEntries(GRUPOS_AJUSTES);
+  const f = (id, linea, valor = '', extra = {}) => ({ id, titulo: de[id], linea, valor, href: seccionAjuste(id), ...extra });
+  const cuantos = (n, una, varias) => (Number.isFinite(n) ? `${n} ${n === 1 ? una : varias}` : '');
+  return [
+    ['Esta tableta', [
+      { titulo: 'Calibrar la pantalla', linea: 'Para que los tamaños sean reales. Un minuto', valor: e.calibrada === undefined ? '' : e.calibrada ? 'Calibrada' : 'Sin calibrar', falta: e.calibrada === false, href: '#calibracion', claves: 'calibracion regla tarjeta centimetro tamaño' },
+      f('tableta', 'Pantalla, reloj y audio', { ok: 'Pasó', no: 'No pasó' }[e.autoprueba] ?? '', { falta: e.autoprueba === 'no', claves: 'autoprueba latencia hz cuadros perdidos reloj' }),
+      f('preferencias', 'Solo cambia las pantallas del adulto', e.preferencias ?? '', { claves: 'accesibilidad tamaño del texto letra grande contraste alto reducir animaciones' }),
+      f('equipo', 'Para anotar las pruebas en tabletas', '', { claves: 'dispositivo ficha modelo android navegador' }),
+    ]],
+    ['Personas y datos', [
+      f('pin', 'Genera uno nuevo para ti', '', { claves: 'contraseña clave pin cambiar' }),
+      f('personas', 'Dar de alta, dar de baja, PIN de familia', cuantos(e.personas, 'persona', 'personas'), { claves: 'alta baja administrador terapeuta familia usuarios seguridad' }),
+      f('datos', 'Lo registrado en esta tableta', Number.isFinite(e.aviso) ? `${e.aviso} días sin exportar` : '', { falta: Number.isFinite(e.aviso), claves: 'copia respaldo descargar csv json importar recibo lote auditoria' }),
+      { titulo: 'Todas las sesiones', linea: 'De todos los niños', valor: cuantos(e.sesiones, 'sesión', 'sesiones'), href: '#sesiones', claves: 'historial registro' },
+      { titulo: 'Niños inscritos', linea: 'Inscribir, participación y consentimiento', valor: cuantos(e.ninos, 'niño', 'niños'), href: '#ninos', claves: 'padron inscribir agregar niño consentimiento baja codigo' },
+      f('privacidad', 'Qué guarda la tableta y cómo se borra', '', { claves: 'consentimiento borrar cifrado datos personales' }),
+    ]],
+    ['Cómo funciona', [
+      f('modo', 'Demostración o con pacientes', e.modo ?? '', { claves: 'modo clinico demostracion estudio' }),
+      f('ia', 'AutiPal funciona completa sin él', e.ia ?? '', { claves: 'inteligencia artificial redactor servidor' }),
+      f('experto', 'Para revisar sin niño', e.experto ?? '', { claves: 'experto avanzado' }),
+      f('revision', 'Lo que deciden los especialistas', '', { claves: 'ronda muestra banco especialistas' }),
+      { titulo: 'Modelos y cálculos', linea: 'Qué calcula cada uno y qué no puede concluir', href: '#modelos', claves: 'catalogo de modelos algoritmos' },
+      { titulo: 'Ayuda', linea: 'Cómo es una sesión y qué significa cada palabra', href: '#ayuda', claves: 'tutorial recorrido glosario' },
+      { titulo: 'Créditos y licencias', linea: 'Quién hizo AutiPal e imágenes usadas', href: '#creditos', claves: 'licencia autores' },
+    ]],
+  ];
+}
+
+export const ajustesHTML = (estado) => `
+    <div class="adulto medio personas" id="contenido" data-ajustes-lista>
+      ${navHTML('ajustes')}
+      ${cabeceraHTML({ titulo: 'Ajustes' })}
+      <div class="nb-ajustes">${filasAjustes(estado)
+        .map(([grupo, filas], i) => `<section aria-labelledby="ajustes-g${i}"><h2 id="ajustes-g${i}">${esc(grupo)}</h2><ul class="nb-filas">${filas
+          .map((x) => `<li><a class="nb-fila" href="${esc(x.href)}"${x.id ? ` data-ir-ajuste="${x.id}"` : ''}><span class="nb-fila-texto"><strong>${esc(x.titulo)}</strong><span>${esc(x.linea)}</span></span>${x.valor ? `<span class="nb-fila-valor${x.falta ? ' nb-falta' : ''}">${esc(x.valor)}</span>` : ''}</a></li>`)
+          .join('')}</ul></section>`)
+        .join('')}</div>
+    </div>`;
+
+// Cómo están la letra, el contraste y el movimiento, en una frase corta.
+export function resumenPreferencias({ contraste = '', texto = '', movimiento = '' } = {}) {
+  const xs = [texto === 'grande' ? 'Letra grande' : texto === 'muy-grande' ? 'Letra muy grande' : '', contraste === 'alto' ? 'contraste alto' : '', movimiento === 'reducido' ? 'sin movimiento' : ''].filter(Boolean);
+  const t = xs.join(', ');
+  return t ? t[0].toUpperCase() + t.slice(1) : 'Normal';
+}
+
 export const CLAVE_CONTRASTE = 'nbm.contraste';
 export const CLAVE_TEXTO = 'nbm.texto';
 const CONTRASTES = [['', 'Normal'], ['alto', 'Alto']];
@@ -115,7 +177,7 @@ function privacidadHTML(ctx) {
           <li>Los registros de los niños viven <strong>cifrados</strong> en esta tableta con el PIN de cada persona. No se envían a ningún servidor.</li>
           <li>Esta tableta no guarda quién es cada niño: solo un ícono y un código seudónimo.</li>
           <li>El asistente de IA, si está activado, necesita el <strong>consentimiento específico</strong> de cada niño, y el servidor no envía datos de niños a un proveedor externo hasta completar la revisión legal.${Number.isFinite(pr.consentimientosIA) ? ` Consentimientos para IA registrados: ${pr.consentimientosIA}.` : ''}</li>
-          <li>Para retirar el consentimiento de un niño: <a href="#ninos">Niños inscritos</a> → Consentimiento → Cambiar. Para borrar datos: «Datos: exportar e importar», abajo.</li>
+          <li>Para retirar el consentimiento de un niño: <a href="#ninos">Niños inscritos</a> → Consentimiento → Cambiar. Para borrar datos: <a href="#ajustes?seccion=datos">Copias, exportar e importar</a>.</li>
         </ul>
       </section>`;
 }
@@ -128,17 +190,11 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
   const yo = almacen.persona;
   const personas = await almacen.personas();
   const admin = yo?.rol === 'administrador';
-  app.innerHTML = `
-    <div class="adulto medio personas" id="contenido">
-      ${navHTML('ajustes')}
-      ${cabeceraHTML({ titulo: 'Ajustes' })}
-      <p class="${mensaje ? 'estado-ok' : 'mensaje'}" role="status" data-personas-mensaje>${esc(mensaje)}</p>
-      ${pinNuevo ? `<section class="panel">${pinGeneradoHTML(pinNuevo.pin, pinNuevo.nombre)}<div class="acciones"><button type="button" class="primario" data-pin-entregado>Ya lo anoté</button></div></section>` : ''}
-      <div class="nb-ajustes">
-      <nav class="nb-indice" aria-label="Secciones de ajustes"><ol>${GRUPOS_AJUSTES.map(([id, t]) => `<li><a href="#ajustes?seccion=${id}" data-ir-ajuste="${id}">${esc(t)}</a></li>`).join('')}<li><a href="#modelos">Modelos y cálculos</a></li><li><a href="#creditos">Créditos</a></li></ol></nav>
-      <div class="nb-ajustes-cuerpo">
-      <div class="nb-grupo-ajustes" id="ajustes-preferencias"><h2>Preferencias y accesibilidad</h2>${preferenciasHTML(ctx)}</div>
-      <div class="nb-grupo-ajustes" id="ajustes-personas"><h2>Personas y seguridad</h2>
+  // Solo se dibuja lo que se pidió. Cada id es el de siempre: #ajustes-datos, #ajustes-personas…
+  const cual = GRUPOS_AJUSTES.some(([id]) => id === ctx.seccion) ? ctx.seccion : 'preferencias';
+  const cuerpo = {
+    preferencias: () => preferenciasHTML(ctx),
+    personas: () => `
       <p class="ayuda">Cada persona abre la tableta con su propio PIN, que genera la tableta. El administrador da de alta y de baja; nadie puede ver el PIN de otra persona ni recuperarlo.</p>
       <section class="panel" aria-labelledby="personas-titulo">
         <h3 id="personas-titulo">Personas registradas</h3>
@@ -154,8 +210,7 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
         </ul>
         ${
           admin
-            ? `<form data-alta autocomplete="off">
-                 <h3>Dar de alta a una persona</h3>
+            ? `<details class="nb-abre" data-alta-plegada><summary>Dar de alta a una persona</summary><form data-alta autocomplete="off">
                  <p class="ayuda">La tableta genera su PIN de ${PIN_MINIMO} dígitos y lo muestra una sola vez para que se lo entregues. Para confirmar, escribe el tuyo.</p>
                  <label>Nombre o iniciales <input name="nombre" maxlength="${NOMBRE_MAXIMO}" required autocomplete="off"></label>
                  <label>Rol <select name="rol">${ROLES.map((r) => `<option value="${r}" ${r === 'terapeuta' ? 'selected' : ''}>${NOMBRE_ROL[r]}</option>`).join('')}</select></label>
@@ -163,10 +218,11 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
                  <p class="ayuda" data-solo-familia>Un PIN de familia abre solo el espacio de ese niño: participación y, fuera del estudio, un resumen en lenguaje sencillo. No abre la pantalla del niño ni los datos de otros niños. Registra en Niños el consentimiento de la familia antes de dárselo.</p>
                  ${campoPin('admin', 'Tu PIN (administrador)')}
                  <div class="acciones"><button type="submit" class="primario">Dar de alta</button></div>
-               </form>`
+               </form></details>`
             : '<p class="meta">Solo un administrador da de alta o de baja a las personas.</p>'
         }
-      </section>
+      </section>`,
+    pin: () => `
       <section class="panel" aria-labelledby="mi-pin-titulo">
         <h3 id="mi-pin-titulo">Cambiar mi PIN</h3>
         <form data-cambiar-pin autocomplete="off">
@@ -174,31 +230,33 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
           ${campoPin('actual', 'PIN actual')}
           <div class="acciones"><button type="submit">Generar un PIN nuevo para mí</button></div>
         </form>
-      </section>
-      </div>
-      <div class="nb-grupo-ajustes" id="ajustes-modo"><h2>Modo de uso</h2>${ctx.modo ? modoUsoHTML(ctx.modo, { admin, revision: Boolean(ctx.revision) }, esc) : ''}
+      </section>`,
+    modo: () => (ctx.modo ? modoUsoHTML(ctx.modo, { admin, revision: Boolean(ctx.revision) }, esc) : ''),
+    experto: () => `
       <section class="panel" aria-labelledby="experto-titulo" data-ajuste-experto>
         <h3 id="experto-titulo">Modo experto</h3>
         <p>${esc(AYUDA_MODO_EXPERTO)} Sirve para revisar actividades y escenarios sin niño; no cambia cómo se mide con un niño, y sus registros llevan un código que empieza con EXP-.</p>
         <p class="ayuda">Casi nadie lo necesita en el día a día. Mientras está encendido, la cabecera lo avisa.</p>
         ${interruptorHTML()}
-      </section></div>
-      <div class="nb-grupo-ajustes" id="ajustes-privacidad"><h2>Privacidad y consentimiento</h2>${privacidadHTML(ctx)}</div>
-      <div class="nb-grupo-ajustes" id="ajustes-ia"><h2>Asistente de IA</h2>${ctx.redactor?.servicio && ctx.modo !== 'estudio' ? redactorHTML(ctx.redactor.servicio, redactorActual, admin) : `<p class="nb-info" data-ia-no-disponible>${ctx.modo === 'estudio' ? 'En el modo de estudio el asistente de IA no se usa.' : 'Esta publicación no tiene servidor de IA configurado. AutiPal funciona completa sin él; las tareas con versión local siguen disponibles.'}</p>`}</div>
-      <div class="nb-grupo-ajustes" id="ajustes-datos"><h2>Datos: exportar e importar</h2>${ctx.registroHTML ? ctx.registroHTML() : '<p class="meta">Los datos se exportan desde el inicio.</p>'}</div>
-      <div class="nb-grupo-ajustes" id="ajustes-tableta"><h2>Tableta y revisión</h2>
+      </section>`,
+    privacidad: () => privacidadHTML(ctx),
+    ia: () => `${ctx.redactor?.servicio && ctx.modo !== 'estudio' ? redactorHTML(ctx.redactor.servicio, redactorActual, admin) : `<p class="nb-info" data-ia-no-disponible>${ctx.modo === 'estudio' ? 'En el modo de estudio el asistente de IA no se usa.' : 'Esta publicación no tiene servidor de IA configurado. AutiPal funciona completa sin él; las tareas con versión local siguen disponibles.'}</p>`}`,
+    datos: () => (ctx.registroHTML ? ctx.registroHTML() : '<p class="meta">Los datos se exportan desde el inicio.</p>'),
+    tableta: () => `
       <section class="panel" aria-labelledby="tableta-titulo">
         <h3 id="tableta-titulo">Autoprueba de la tableta</h3>
         <p class="ayuda">Mide cómo dibuja la pantalla (menos de 2 % de cuadros perdidos, 50 Hz o más) y la precisión del reloj. Se repite sola si cambia la versión de la aplicación o del navegador. El retraso del dedo a la pantalla se mide una vez por modelo de tableta con la prueba de latencia y una cámara lenta o un Arduino.</p>
         ${autopruebaHTML(ctx.autoprueba())}
         ${latenciaHTML(ctx.latencias, ctx.modelo, ctx.sistema)}
         <div class="acciones"><button type="button" data-repetir-autoprueba>Repetir la autoprueba</button> <a class="boton" href="#latencia">Prueba de latencia</a></div>
-      </section>
+      </section>`,
+    revision: () => `
       <section class="panel" aria-labelledby="revision-titulo">
         <h3 id="revision-titulo">Revisión clínica de ítems</h3>
         <p class="ayuda">Para registrar lo que decidan los especialistas sobre cada ítem e imagen. Lo aprobado deja de ser «propuesta».</p>
         <div class="acciones"><a class="boton" href="#revision">Ronda 1: la muestra</a> <a class="boton" href="#revision?ronda=2">Ronda 2: el resto del banco</a></div>
-      </section>
+      </section>`,
+    equipo: () => `
       ${ctx.fichaDispositivo ? `<section class="panel" aria-labelledby="ficha-titulo" data-ficha>
         <h3 id="ficha-titulo">Ficha del dispositivo para pruebas</h3>
         <p class="ayuda">Para registrar las pruebas en dispositivos físicos: modelo, sistema, navegador, pantalla y calibración. Solo describe este equipo, sin personas ni niños, y no se envía a ningún lado.</p>
@@ -214,15 +272,14 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
           <pre class="ficha-dispositivo" data-ficha-texto tabindex="0" aria-label="Ficha del dispositivo">Leyendo el dispositivo…</pre>
         </details>
         <div class="acciones"><button type="button" class="primario" data-ficha-copiar>Copiar la ficha</button> <span class="meta" data-ficha-estado role="status"></span></div>
-      </section>` : ''}
-      <section class="panel" aria-labelledby="pantalla-titulo">
-        <h3 id="pantalla-titulo">Pantalla y créditos</h3>
-        <p class="ayuda">Calibra la pantalla para que los tamaños en centímetros sean reales, y consulta quién hizo AutiPal y de dónde vienen las imágenes y los sonidos.</p>
-        <div class="acciones"><a class="boton" href="#calibracion">Calibrar la pantalla</a> <a class="boton" href="#creditos">Créditos y licencias</a></div>
-      </section>
-      </div>
-      </div>
-      </div>
+      </section>` : ''}`,
+  };
+  app.innerHTML = `
+    <div class="adulto medio personas" data-ajuste="${cual}">
+      <h1>${esc(GRUPOS_AJUSTES.find(([id]) => id === cual)[1])}</h1>
+      <p class="${mensaje ? 'estado-ok' : 'mensaje'}" role="status" data-personas-mensaje>${esc(mensaje)}</p>
+      ${pinNuevo ? `<section class="panel">${pinGeneradoHTML(pinNuevo.pin, pinNuevo.nombre)}<div class="acciones"><button type="button" class="primario" data-pin-entregado>Ya lo anoté</button></div></section>` : ''}
+      <div id="ajustes-${cual}">${cuerpo[cual]()}</div>
     </div>`;
   // Ficha del dispositivo (fase 4): se lee después de dibujar, porque algunos datos tardan.
   const ficha = app.querySelector('[data-ficha-texto]');
@@ -322,7 +379,7 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
     };
   }
   const cambio = app.querySelector('[data-cambiar-pin]');
-  cambio.onsubmit = async (e) => {
+  if (cambio) cambio.onsubmit = async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(cambio));
     const pin = generarPin();
@@ -350,14 +407,7 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
   }
   enlazarPreferencias(app, ctx);
   // Datos (exportar, importar recibos o la configuración): el mismo componente del inicio.
-  ctx.bindRegistro?.(app, () => renderPersonas(app, ctx));
-  const seccion = ctx.seccion && GRUPOS_AJUSTES.some(([id]) => id === ctx.seccion) ? app.querySelector(`#ajustes-${ctx.seccion}`) : null;
-  if (seccion) {
-    seccion.scrollIntoView({ block: 'start' });
-    const h = seccion.querySelector('h2');
-    h.tabIndex = -1;
-    h.focus({ preventScroll: true });
-  }
+  if (cual === 'datos') ctx.bindRegistro?.(app, () => renderPersonas(app, ctx));
   const modo = app.querySelector('[data-modo-clinico]');
   if (modo) {
     modo.onclick = async () => {
@@ -370,7 +420,8 @@ export async function renderPersonas(app, ctx, mensaje = '', pinNuevo = null) {
       await renderPersonas(app, { ...ctx, modo: activar ? 'clinico' : 'prototipo' }, activar ? 'Modo clínico activado.' : 'La tableta volvió a la demostración.');
     };
   }
-  app.querySelector('[data-repetir-autoprueba]').onclick = async () => {
+  const repetir = app.querySelector('[data-repetir-autoprueba]');
+  if (repetir) repetir.onclick = async () => {
     await ctx.repetirAutoprueba();
     await renderPersonas(app, ctx, 'Autoprueba repetida.');
   };

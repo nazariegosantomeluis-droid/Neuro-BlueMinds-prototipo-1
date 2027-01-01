@@ -151,7 +151,7 @@ export function puedeIniciar(nino) {
 // modo de estudio. estudio: si hay configuración firmada. clinico: si el administrador activó el modo
 // clínico (tanda 15; src/modo-uso.js), que permite pacientes reales fuera del estudio.
 export const SIN_CONFIGURACION =
-  'Esta tableta está en demostración: solo se pueden hacer sesiones con el niño de demostración, la demostración o el modo experto. Para trabajar con pacientes, el administrador activa el modo clínico en Ajustes → Personas y tableta.';
+  'Esta tableta está en demostración: solo se pueden hacer sesiones con el niño de demostración, la demostración o el modo experto. Para trabajar con pacientes, el administrador activa el modo clínico en Ajustes, en «Modo de uso».';
 
 export function participante(valor, experto, ninos, { estudio = true, clinico = false } = {}) {
   if (valor === DEMO) return experto ? { tipo: 'experto', prefijo: 'EXP', codigo: DEMO } : { tipo: 'demo', prefijo: 'DEMO', codigo: DEMO };

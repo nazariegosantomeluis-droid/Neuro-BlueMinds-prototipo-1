@@ -35,18 +35,18 @@ import { hoyLocal } from '../fecha-local.js';
 import { enLlano, nombresDe } from '../llano.js';
 
 export const VISTAS = [
-  ['resumen', 'Perfil', 'oportunidad', 'Perfil de aprendizaje'],
-  ['mapa', 'Mapa', 'mapa', 'Mapa de habilidades'],
-  ['recomendaciones', 'Recomendaciones', 'ia', 'Sugerencias'],
-  ['evolucion', 'Evolución', 'evolucion', 'Avance por periodo'],
+  ['resumen', 'Perfil', 'oportunidad', 'Cada habilidad'],
+  ['mapa', 'Mapa', 'mapa', 'Cada habilidad'],
+  ['recomendaciones', 'Recomendaciones', 'ia', 'Todas las propuestas'],
+  ['evolucion', 'Evolución', 'evolucion', 'Comparar dos fechas'],
   ['plan', 'Plan', 'plan', 'Objetivos'],
-  ['generalizacion', 'Lo uso en mi día', 'oportunidad', 'Lo uso en mi día'],
+  ['generalizacion', 'Lo uso en mi día', 'oportunidad', 'Fuera de la tableta'],
   ['contexto', 'Contexto', 'recurso', 'Contexto'],
-  ['familia', 'Para la familia', 'recurso', 'Para la familia'],
-  ['decisiones', 'Decisiones', 'lista', 'Decisiones'],
-  ['informe', 'Informe', 'informe', 'Informe'],
+  ['familia', 'Para la familia', 'recurso', 'Resumen para su familia'],
+  ['decisiones', 'Decisiones', 'lista', 'Lo que has decidido'],
+  ['informe', 'Informe', 'informe', 'Informe de avance'],
   ['asistente', 'Asistente IA', 'ia', 'Preguntas sobre su trabajo'],
-  ['habilidades', 'Lista', 'lista', 'Lista de habilidades'],
+  ['habilidades', 'Lista', 'lista', 'Cada habilidad'],
 ];
 
 export { ETIQUETA_PROCEDENCIA };
@@ -404,7 +404,7 @@ function decisionesHTML(r, guardado) {
 
 // ---------- Lote L8: resumen para la familia (plantillas cerradas, revisado y compartido por el terapeuta) ----------
 function borradorDe(r, guardado, ctx, mapa, codigo) {
-  const nombreActividad = (id) => (ctx.fichas?.[id]?.nombre ? `${id}, ${ctx.fichas[id].nombre}` : id);
+  const nombreActividad = (id) => ctx.fichas?.[id]?.nombre ?? id; // la familia lee el nombre, no el código
   const nombreHabilidad = (id) => mapa.habilidades.find((h) => h.id === id)?.nombre ?? id;
   return borradorResumen({ codigo, sesiones: (ctx.historial ?? []).map((h) => h.sesion).filter(Boolean), observaciones: r.perfil.observaciones, objetivos: guardado.objetivos, nombreActividad, nombreHabilidad });
 }

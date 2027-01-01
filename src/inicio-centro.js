@@ -44,20 +44,45 @@ export function rutaHTML(ruta) {
     .join('')}</ol>`;
 }
 
-// v7 (docs/design/redesign/v7-caratula.md): los niños SON el inicio. Cada uno es un campo de su color, con su
-// figura dentro de la carátula de su última sesión y su nombre; tocarlo abre su página. El primero, que es el
-// que toca atender, va más grande. filas: [{ codigo, nombre, color, caratulaHTML, ultima, sigue, falta,
-// ejemplo }]; caratulaHTML ya viene escapado.
-export function ordenarNinos(filas = []) {
-  return [...filas].sort((a, b) => Number(Boolean(b.falta)) - Number(Boolean(a.falta)) || String(b.ultima ?? '').localeCompare(String(a.ultima ?? '')) || a.nombre.localeCompare(b.nombre, 'es'));
+// v9 (docs/design/redesign/v9-una-hoja.md): los niños SON el inicio. Cada uno es un campo de su color, con su
+// figura dentro de la carátula de su última sesión y su nombre; tocarlo abre su página. Siempre están en el
+// mismo orden, por nombre: nadie cambia de lugar de un día a otro. Con cinco o menos se ven todos, y es más
+// grande quien tiene algo por completar o, si nadie, quien vino más recientemente. Con más de cinco se ven cinco
+// a la vez y los demás se alcanzan arrastrando, con los botones o en la lista.
+// filas: [{ codigo, nombre, color, caratulaHTML, ultima, sigue, falta, ejemplo }]; caratulaHTML ya viene escapado.
+export const NINOS_A_LA_VISTA = 5;
+export const ordenarNinos = (filas = []) => [...filas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es') || a.codigo.localeCompare(b.codigo));
+export function destacadoDe(filas = []) {
+  return [...filas].sort((a, b) => Number(Boolean(b.falta)) - Number(Boolean(a.falta)) || String(b.ultima ?? '').localeCompare(String(a.ultima ?? '')))[0]?.codigo ?? null;
 }
-export const filaNinoHTML = (n) => `<li><a class="nb-nino-campo" href="#perfil?nino=${encodeURIComponent(n.codigo)}" data-fila-nino="${esc(n.codigo)}" data-color-nino="${esc(n.color ?? '')}" data-viaja-de="${esc(n.codigo)}">
+const diceNino = (n) => n.falta || n.sigue || (n.ultima ? `Última sesión el ${fecha(n.ultima)}` : 'Primera sesión');
+export const filaNinoHTML = (n, { destacado = false } = {}) => `<li${destacado ? ' data-destacado' : ''}><a class="nb-nino-campo" href="#perfil?nino=${encodeURIComponent(n.codigo)}" data-fila-nino="${esc(n.codigo)}" data-color-nino="${esc(n.color ?? '')}" data-viaja-de="${esc(n.codigo)}" draggable="false">
         <span class="nb-campo-fondo" data-viaja="campo"></span>
         ${n.caratulaHTML ?? ''}
-        <span class="nb-nino-texto"><strong data-viaja="nombre">${esc(n.nombre)}</strong><span${n.falta ? ' class="nb-falta"' : ''}>${esc(n.falta || n.sigue || (n.ultima ? `Última sesión el ${fecha(n.ultima)}` : 'Primera sesión'))}</span>${n.ejemplo ? '<span class="nb-nino-ejemplo">Niño de ejemplo</span>' : ''}</span>
+        <span class="nb-nino-texto"><strong data-viaja="nombre">${esc(n.nombre)}</strong><span data-dice${n.falta ? ' class="nb-falta"' : ''}>${esc(diceNino(n))}</span>${n.ejemplo ? '<span class="nb-nino-ejemplo">Niño de ejemplo</span>' : ''}</span>
       </a></li>`;
 
-export function centroHTML({ entorno = 'publicacion', lista = [], pendientes = [], primeros = null, vaciaHTML = '' }) {
+// La misma lista en renglones, con filtro: para encontrar a alguien entre muchos sin arrastrar.
+export function listaNinosHTML(ninos) {
+  return `<section class="nb-lista-ninos" data-ver-lista>
+      <header><h1>Niños</h1><a class="boton" href="#inicio?ver=campos" data-ver-campos>Ver en grande</a></header>
+      <label class="ayuda-buscar"><span>Buscar por nombre</span><input type="search" autocomplete="off" data-filtrar-ninos></label>
+      <p class="meta" role="status" data-filtrados>${ninos.length} niños</p>
+      <ul class="nb-filas" data-lista-ninos data-cuantos="lista">${ninos.map((n) => `<li data-nino-lista="${esc(n.nombre)}"><a class="nb-fila" href="#perfil?nino=${encodeURIComponent(n.codigo)}" data-fila-nino="${esc(n.codigo)}"><span class="nb-lista-figura" data-color-nino="${esc(n.color ?? '')}">${n.figuraHTML ?? ''}</span><span class="nb-fila-texto"><strong>${esc(n.nombre)}</strong><span>${esc(n.falta ? n.sigue || '' : diceNino(n))}</span></span>${n.falta ? `<span class="nb-fila-valor nb-falta">${esc(n.falta)}</span>` : n.ejemplo ? '<span class="nb-fila-valor">De ejemplo</span>' : ''}</a></li>`).join('')}</ul>
+    </section>`;
+}
+export function enlazarListaNinos(raiz) {
+  const campo = raiz.querySelector('[data-filtrar-ninos]');
+  const llano = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  campo?.addEventListener('input', () => {
+    const q = llano(campo.value.trim());
+    let n = 0;
+    for (const li of raiz.querySelectorAll('[data-nino-lista]')) n += !(li.hidden = !llano(li.dataset.ninoLista).includes(q));
+    raiz.querySelector('[data-filtrados]').textContent = n ? `${n} ${n === 1 ? 'niño' : 'niños'}` : 'Ningún niño con ese nombre.';
+  });
+}
+
+export function centroHTML({ entorno = 'publicacion', lista = [], pendientes = [], primeros = null, vaciaHTML = '', enLista = false }) {
   const revision = entorno === 'revision';
   const estudio = Boolean(primeros?.estudio);
   const clinico = Boolean(primeros?.clinico);
@@ -67,12 +92,19 @@ export function centroHTML({ entorno = 'publicacion', lista = [], pendientes = [
   // La calibración ya está en «Para la primera sesión»: no se repite entre los pendientes.
   const porHacer = pendientes.filter((p) => !(pasos && p.enlace === '#calibracion'));
   const ninos = ordenarNinos(lista);
+  const muchos = ninos.length > NINOS_A_LA_VISTA;
+  const destacado = muchos ? null : destacadoDe(ninos);
   const accion = estudio ? '' : clinico && !revision ? `<a class="boton${lista.length ? '' : ' primario'}" href="#ninos?ir=inscribir">Agregar niño</a>` : lista.length && !ejemplo ? crear : '';
+  // Arrastrar nunca es la única manera: están los botones y la lista (WCAG 2.5.7).
+  const mover = muchos
+    ? `<div class="nb-mover" data-mover-ninos><button type="button" data-mover="-1" disabled>Anteriores</button><span role="status" data-cuales>1 a ${NINOS_A_LA_VISTA} de ${ninos.length}</span><button type="button" data-mover="1">Siguientes</button><a class="nb-enlace" href="#inicio?ver=lista">Ver en lista</a></div>`
+    : '';
+  if (enLista && lista.length) return `${listaNinosHTML(ninos)}<div class="nb-bajo-ninos" data-centro-acciones>${accion}</div>`;
   return `
     <h1 class="visualmente-oculto">Niños</h1>
     ${
       lista.length
-        ? `<ul class="nb-ninos" data-lista-ninos data-cuantos="${ninos.length > 9 ? 'muchos' : ninos.length}">${ninos.map(filaNinoHTML).join('')}</ul>`
+        ? `<ul class="nb-ninos" data-lista-ninos data-cuantos="${muchos ? 'muchos' : ninos.length}"${muchos ? ' tabindex="0" aria-label="Niños. Se desplaza de lado"' : ''}>${ninos.map((n) => filaNinoHTML(n, { destacado: n.codigo === destacado })).join('')}</ul>`
         : `<div class="nb-bienvenida" data-sin-ninos-inicio>
              ${vaciaHTML}
              <div>
@@ -83,7 +115,7 @@ export function centroHTML({ entorno = 'publicacion', lista = [], pendientes = [
              </div>
            </div>`
     }
-    <div class="nb-bajo-ninos" data-centro-acciones>${porHacer.length ? `<a class="nb-enlace nb-falta" href="#pendientes-titulo" data-ir-pendientes>Por hacer: ${porHacer.length}</a>` : ''}${accion}</div>
+    <div class="nb-bajo-ninos" data-centro-acciones>${mover}${porHacer.length ? `<a class="nb-enlace nb-falta" href="#pendientes-titulo" data-ir-pendientes>Por hacer: ${porHacer.length}</a>` : ''}${accion}</div>
     ${invitacionHTML()}
     ${pasos}
     ${

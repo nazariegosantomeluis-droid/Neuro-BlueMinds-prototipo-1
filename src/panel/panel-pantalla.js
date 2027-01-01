@@ -118,7 +118,7 @@ export function graficasYRedesHTML(codigo, { enSesion = false } = {}) {
 
 // Lo primero de Avance (v8): cada actividad, sesión por sesión, con sus dos últimos conteos en palabras. Solo
 // las sesiones cuyos resultados puede ver el terapeuta (R16) y que siguen completas en la tableta.
-export function porActividadHTML(historial, { fichas = {}, config = null } = {}) {
+export function porActividadHTML(historial, { fichas = {}, config = null, nivel = 2 } = {}) {
   const actividades = new Map();
   historial.forEach((h, i) => {
     if (!muestraIndicadores(h.sesion?.modo_fase, config)) return;
@@ -131,7 +131,7 @@ export function porActividadHTML(historial, { fichas = {}, config = null } = {})
   const una = ([id, cs]) => {
     const nombre = fichas[id]?.nombre ?? id;
     const [ultima, previa] = [cs.at(-1), cs.at(-2)];
-    return `<section aria-labelledby="act-${esc(id)}"><h2 id="act-${esc(id)}">${esc(nombre)}</h2>
+    return `<section aria-labelledby="act-${esc(id)}"><h${nivel} id="act-${esc(id)}">${esc(nombre)}</h${nivel}>
       <p class="nb-dicho">Sesión ${ultima.numero}: ${textoConteo(ultima)}.${previa ? ` En la ${previa.numero}, ${previa.aciertos} en ${previa.respuestas}.` : ' Es la única.'}</p>
       ${serieHTML(cs, { titulo: `${nombre}: aciertos por sesión`, enlace: (s) => `#sesiones?sesion=${encodeURIComponent(s)}` })}</section>`;
   };
@@ -141,10 +141,11 @@ export function porActividadHTML(historial, { fichas = {}, config = null } = {})
 }
 const abre = (titulo, dentro, atributo = '') => (dentro ? `<details class="nb-abre" ${atributo}><summary>${titulo}</summary>${dentro}</details>` : '');
 
-export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null, cabeceraNino = null, decisiones = () => [], certificados = null }) {
+export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico = false, sesiones, ninos, editSesion, params, auditar = () => {}, resultados = () => null, resumenLongitudinal = null, cabeceraNino = null, decisiones = () => [], certificados = null, enPanel = false }) {
   const plantillas = state.plantillas;
   const nino = ninos.rows().find((n) => n.codigo === params.get('nino'));
-  const titulo = `<h1 data-plantilla="ETQ-01">${esc(plantillas ? texto(plantillas, 'ETQ-01') : 'Avance')}</h1>`;
+  // v9: en el panel de la página del niño se llama como el renglón que lo abre; «Avance» es la parte de la hoja.
+  const titulo = enPanel && clinico ? '<h1>Más gráficas</h1>' : `<h1 data-plantilla="ETQ-01">${esc(plantillas ? texto(plantillas, 'ETQ-01') : 'Avance')}</h1>`;
   // Lote L5: con un niño, el Panel es la pestaña «Evolución» de su perfil (cabecera común con su ruta).
   const perfil = nino && cabeceraNino ? cabeceraNino(nino) : '';
   const cabecera = perfil
@@ -188,7 +189,7 @@ export function renderPanel(app, { state, ensayos, resumenes = () => [], clinico
   app.innerHTML = `
     <div class="adulto ancho panel-terapeuta">
       ${cabecera}
-      ${enSesion ? '' : `${perfil ? '' : kpis}${enlaces}${clinico ? porActividadHTML(historial, { fichas: state.fichas, config: state.sesion }) : ''}`}
+      ${enSesion ? '' : `${perfil ? '' : kpis}${enlaces}${clinico && !enPanel ? porActividadHTML(historial, { fichas: state.fichas, config: state.sesion }) : ''}`}
       ${enSesion ? '' : '<div class="nb-abren">'}
       ${!enSesion && clinico && resumenLongitudinal ? `<details class="nb-abre"><summary>Cada habilidad, en una tabla</summary><section class="nb-seccion" aria-labelledby="resumen-longitudinal-titulo"><header><h2 id="resumen-longitudinal-titulo">Resumen longitudinal</h2></header><div data-resumen-longitudinal aria-busy="true"><p class="nb-cargando" role="status">Calculando el resumen con el motor…</p></div></section></details>` : ''}
       <div class="panel" id="contenido">${cuerpo}</div>${enSesion ? '' : `</div>${clinico ? graficasYRedesHTML(nino.codigo) : ''}${COMO_LEER}`}

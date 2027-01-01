@@ -5,6 +5,7 @@
 // estilo cuando puede, y no espera a que termine para cambiar el estado); y no ocurre si el sistema
 // pide movimiento reducido o si el profesional lo desactivó en Ajustes. Este módulo no lo importa la
 // pantalla del niño ni el motor de ensayos (prueba en test/diseno.test.js).
+import { mismaHoja } from '../lugares.js';
 
 export const DURACION = Object.freeze({ rapido: 150, medio: 240, lento: 360, maximo: 450 });
 export const CURVA = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
@@ -27,7 +28,7 @@ export function aplicarPreferencia(valor, doc = globalThis.document) {
   else delete doc.documentElement.dataset.movimiento;
 }
 
-const anima = (el, frames, opciones) => {
+export const anima = (el, frames, opciones) => {
   if (!el?.animate || movimientoReducido(el.ownerDocument)) return null;
   return el.animate(frames, { duration: DURACION.medio, easing: CURVA, fill: 'backwards', ...opciones, iterations: 1 });
 };
@@ -139,6 +140,8 @@ export function debeTransicionar(enlace, { hashActual, doc = globalThis.document
   if (!href.startsWith('#') || href === hashActual || enlace.target === '_blank' || enlace.hasAttribute('download')) return false;
   // Un enlace a un elemento de la misma página («Saltar al contenido», #contenido) no es otra pantalla.
   if (enlace.classList?.contains('saltar') || doc.getElementById?.(href.slice(1).split('?')[0])) return false;
+  // v9: abrir, cambiar o cerrar un panel sobre la misma hoja no es cambiar de pantalla.
+  if (mismaHoja(hashActual, href)) return false;
   return pantallaDe(href) !== pantallaDe(hashActual);
 }
 

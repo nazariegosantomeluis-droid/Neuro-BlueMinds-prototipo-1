@@ -33,7 +33,7 @@ async def main():
         pg = await c.new_page(); errores = []; escuchar(pg, errores, {'r': 'toques'})
         faltan = []; pg.on('response', lambda x: faltan.append(x.url.split('autipal.local/')[-1]) if x.status == 404 else None)
         await preparar(pg)
-        await pg.evaluate("localStorage.setItem('nbm.recorrido', 'visto')")
+        await pg.evaluate("localStorage.setItem('nbm.recorrido', 'visto'); localStorage.setItem('nbm.cambio-v9', 'visto')")
         await pg.goto(BASE + 'index.html#calibracion'); await pg.wait_for_timeout(800)
         await pg.evaluate("(v) => { const e = document.querySelector('#cm-ajuste'); e.value = v; e.dispatchEvent(new Event('input')); }", PX)
         await pg.check('#cm-confirmo'); await pg.click('#cm-guardar'); await pg.wait_for_timeout(500)

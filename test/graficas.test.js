@@ -84,7 +84,7 @@ test('modo de estudio: el panel queda igual (sin gráficas); fuera del estudio l
   assert.match(pantalla, /graficas: clinico/);
   assert.match(pantalla, /clinico \? evolucionHTML\(/);
   assert.match(pantalla, /clinico \? fichaDeLaSesion\(/);
-  assert.match(leer('src/app.js'), /renderPanel\(app, \{[^}]*clinico: !enEstudio\(\)/);
+  assert.match(leer('src/app.js'), /renderPanel\(raiz, \{[^}]*clinico: !enEstudio\(\)/);
   assert.ok(historialHTML(plantillas, h, { config, fichas }));
 });
 

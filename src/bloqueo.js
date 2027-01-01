@@ -70,7 +70,7 @@ function renderPin(app, { configurado, personas = [], alCrear, alDesbloquear, me
       ${tituloHTML(configurado ? 'Escribe tu PIN' : 'Crea el PIN del administrador', configurado ? 'Los registros de este dispositivo están cifrados. Se bloquean tras 5 minutos sin uso.' : `Los registros de los niños se guardan cifrados (${PIN_MINIMO} dígitos o más). Sin un PIN no se pueden leer: no hay forma de recuperarlo. Después, el administrador da de alta a cada terapeuta con su propio PIN.`)}
       <form class="panel" id="form-pin" autocomplete="off">
         ${configurado ? perfilesHTML(perfil) : ''}
-        ${sinPersonas ? `<p class="nb-info" data-sin-personas>${perfil === 'familia' ? 'Todavía no hay un PIN de familia en esta tableta. El terapeuta lo genera en Ajustes → Personas, ligado al código de tu niño.' : 'No hay terapeutas registrados en esta tableta.'}</p>` : ''}
+        ${sinPersonas ? `<p class="nb-info" data-sin-personas>${perfil === 'familia' ? 'Todavía no hay un PIN de familia en esta tableta. El terapeuta lo genera en Ajustes, en «Personas que usan la tableta», ligado al código de tu niño.' : 'No hay terapeutas registrados en esta tableta.'}</p>` : ''}
         ${
           elegir
             ? `<label>¿Quién eres? <select name="persona" required><option value="">Elige tu nombre</option>${personas.map((p) => `<option value="${esc(p.id)}">${esc(p.nombre)}${p.rol === 'administrador' ? ' (administrador)' : ''}</option>`).join('')}</select></label>`

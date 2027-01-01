@@ -261,7 +261,7 @@ export async function renderModelos(app, ctx) {
   const { nino, historial, modo } = ctx;
   // Lote L5: con un niño, Modelos es una pestaña de su perfil.
   const cabecera = nino && ctx.cabeceraNino
-    ? `${navHTML('ninos')}${ctx.cabeceraNino}${cabeceraHTML({ titulo: 'Modelos', descripcion: 'Describen; no diagnostican ni deciden.', acciones: '<a class="boton" href="#modelos">Catálogo de modelos</a>' })}`
+    ? `${navHTML('ninos')}${ctx.cabeceraNino}${cabeceraHTML({ titulo: 'Cómo se calcula', descripcion: 'Describen; no diagnostican ni deciden.', acciones: '<a class="boton" href="#modelos">Catálogo de modelos</a>' })}`
     : nino
     ? `${navHTML('modelos')}${cabeceraHTML({ titulo: 'Modelos', descripcion: 'Describen; no diagnostican ni deciden.', acciones: `<a class="boton" href="#panel?nino=${encodeURIComponent(nino.codigo)}">Panel</a><a class="boton" href="#modelos">Catálogo de modelos</a>` })}`
     : `${navHTML('modelos')}${cabeceraHTML({ titulo: 'Catálogo de modelos', descripcion: 'Qué calcula cada modelo y qué no puede concluir.' })}`;
@@ -315,7 +315,7 @@ export async function renderModelos(app, ctx) {
                <details><summary>Ver lo que se manda</summary><pre class="enviar" data-enviar>${esc(JSON.stringify(resumenDe(primera), null, 1))}</pre></details>
                <div class="acciones"><button type="button" class="primario" data-redactar>Redactar un borrador</button></div>
                <div class="borrador" data-borrador hidden></div>`
-            : '<p class="ayuda">Apagado. Un administrador lo activa en Ajustes → Personas y tableta.</p>'
+            : '<p class="ayuda">Apagado. Un administrador lo activa en Ajustes, en «Asistente de IA».</p>'
         }
       </section>`
           : ''

@@ -151,12 +151,13 @@ test('lo que viaja de una pantalla a la otra es lo visible, una sola vez por nom
   assert.deepEqual(viajeros(null), []);
 });
 
-test('Niños: con más de nueve la lista se desplaza en su lugar y lo pendiente se anuncia arriba', () => {
+// v9 (docs/design/redesign/v9-una-hoja.md): cinco a la vista; antes, de seis a nueve se apretaban en renglones.
+test('Niños: con más de cinco la lista se desplaza en su lugar y lo pendiente se anuncia arriba', () => {
   const lista = (n) => Array.from({ length: n }, (_, k) => ({ codigo: `c${k}`, nombre: `N${k}`, color: 'azul' }));
-  assert.match(centroHTML({ lista: lista(9) }), /data-cuantos="9"/);
-  assert.match(centroHTML({ lista: lista(12) }), /data-cuantos="muchos"/);
+  assert.match(centroHTML({ lista: lista(5) }), /data-cuantos="5"/);
+  assert.match(centroHTML({ lista: lista(6) }), /data-cuantos="muchos"/);
   assert.match(centroHTML({ lista: lista(1), pendientes: [{ titulo: 'T', detalle: '', enlace: '#x', accion: 'A' }] }), /data-ir-pendientes>Por hacer: 1<[\s\S]*id="pendientes-titulo" tabindex="-1"/);
-  assert.match(css, /\[data-cuantos='muchos'\] \{\s*overflow-y: auto;/);
+  assert.match(leer('src/diseno/hoja.css'), /\[data-cuantos='muchos'\] \{\s*overflow: auto hidden;/);
 });
 
 test('Actividades: solo una abierta, y su dibujo pasa al campo', () => {

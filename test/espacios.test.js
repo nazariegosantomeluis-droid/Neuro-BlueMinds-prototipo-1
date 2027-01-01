@@ -83,7 +83,7 @@ test('Inicio y Nueva sesión son dos vistas: la barra marca la que está abierta
 test('al abrir están los niños y cada uno lleva a su página, donde se empieza la sesión', () => {
   const html = centroHTML({ lista: [{ codigo: 'A-07', nombre: 'Gato azul', edad: '6 años', ultima: '2026-11-12T10:00:00Z' }] });
   assert.match(html, /<h1 class=\"visualmente-oculto\">Niños<\/h1>/);
-  assert.match(html, /data-lista-ninos data-cuantos="1"><li><a class="nb-nino-campo" href="#perfil\?nino=A-07" data-fila-nino="A-07"/);
+  assert.match(html, /data-lista-ninos data-cuantos="1"><li data-destacado><a class="nb-nino-campo" href="#perfil\?nino=A-07" data-fila-nino="A-07"/);
   const pagina = cabeceraNinoHTML({ codigo: 'A-07', etiqueta: 'Gato azul' });
   assert.match(pagina, /<a class="boton primario" href="#inicio\?ir=nueva-sesion&amp;nino=A-07" data-empezar-nino>Preparar la sesión<\/a>/);
   assert.equal((pagina.match(/primario/g) ?? []).length, 1, 'un solo botón principal');

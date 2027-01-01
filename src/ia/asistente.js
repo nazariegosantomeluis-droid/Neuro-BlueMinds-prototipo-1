@@ -40,7 +40,7 @@ export function disponibilidad(tarea, { modo, servicio, local, storage, codigo =
   const t = TAREAS_EDUCATIVAS[tarea];
   if (!t) return { si: false, motivo: 'Tarea desconocida.' };
   if (modo === 'estudio') return { si: false, motivo: 'En el modo de estudio el asistente no se usa.' };
-  if (!configuracionValida(servicio, local)) return { si: false, motivo: 'El asistente IA no está configurado o está apagado (Ajustes → Personas y tableta).' };
+  if (!configuracionValida(servicio, local)) return { si: false, motivo: 'El asistente IA no está configurado o está apagado (Ajustes, «Asistente de IA»).' };
   if (t.usaNino && !consentimientoIA(storage, codigo)) return { si: false, motivo: 'Falta registrar el consentimiento para usar el asistente con los datos de este niño.' };
   if (usadasHoy(storage, ahora) >= PRESUPUESTO_DIARIO) return { si: false, motivo: `Se alcanzó el límite de ${PRESUPUESTO_DIARIO} tareas de IA por día en esta tableta.` };
   return { si: true };
@@ -113,7 +113,7 @@ export function tareaLocal(tarea, f, { storage = null, ahora = Date.now() } = {}
     }
     case 'oportunidades_generalizacion': {
       const e = construirEntrada('oportunidades_generalizacion', f);
-      bloques = e.habilidades.length ? e.habilidades.map((h) => b('propuesta', `${h.titulo}: buscar una situación cotidiana distinta de la tableta${e.contextos_registrados.some((c) => c.habilidad === h.habilidad) ? ' además de los contextos ya registrados' : ''} y registrarla en «Lo uso en mi día».`)) : [b('observacion', 'Ninguna habilidad tiene todavía dominio en la tarea.')];
+      bloques = e.habilidades.length ? e.habilidades.map((h) => b('propuesta', `${h.titulo}: buscar una situación cotidiana distinta de la tableta${e.contextos_registrados.some((c) => c.habilidad === h.habilidad) ? ' además de los contextos ya registrados' : ''} y registrarla en «Fuera de la tableta».`)) : [b('observacion', 'Ninguna habilidad tiene todavía dominio en la tarea.')];
       break;
     }
     case 'informe_longitudinal':

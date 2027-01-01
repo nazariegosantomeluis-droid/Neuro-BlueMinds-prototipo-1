@@ -23,10 +23,10 @@ const contraste = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-test('la barra: marca, tres destinos y tres enlaces, todo con su nombre; «Saltar al contenido» sigue primero', () => {
+test('la barra: marca, dos destinos, el buscador y Ajustes, todo con su nombre; «Saltar al contenido» sigue primero', () => {
   const h = navHTML('inicio');
   assert.ok(h.indexOf('class="saltar"') < h.indexOf('class="nb-barra"'), 'el enlace de salto va antes de la barra');
-  for (const t of ['>Niños</a>', '>Sesiones</a>', '>Actividades</a>', '>Ayuda</a>', '>Ajustes</a>']) assert.ok(h.includes(t), t);
+  for (const t of ['>Niños</a>', '>Actividades</a>', '>Busca o pregunta</span>', '>Ajustes</a>']) assert.ok(h.includes(t), t);
   assert.match(h, /No es una herramienta diagnóstica/, 'el aviso está en todas las pantallas');
   assert.doesNotMatch(h, /nb-marco|nb-instrumento-estado/, 'sin marco lateral');
 });
@@ -71,7 +71,7 @@ test('lista.css solo compone el espacio del adulto: no toca la pantalla del niñ
   assert.doesNotMatch(css, /\.(nino|stage|estimulo|opcion|muestra)(?![\w-])/, 'sin selectores de la pantalla del niño');
   assert.doesNotMatch(css, /--(cm|objetivo|opcion|lado)\s*:/, 'lee --cm, nunca lo cambia');
   const hojas = [...leer('index.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(hojas.slice(-2), ['src/diseno/lista.css', 'src/diseno/caratula.css'], 'van al final, sobre el sistema de diseño');
+  assert.deepEqual(hojas.slice(-3), ['src/diseno/lista.css', 'src/diseno/caratula.css', 'src/diseno/hoja.css'], 'van al final, sobre el sistema de diseño');
   assert.match(leer('sw-archivos.json'), /src\/diseno\/lista\.css/, 'disponible sin conexión');
 });
 
@@ -150,8 +150,8 @@ test('una sesión del niño de demostración se lista con su nombre y conserva l
 });
 
 test('desde la página del niño se llega a una sesión concreta, ya abierta', () => {
-  assert.match(leer('src/perfil-nino.js'), /href="#sesiones\?sesion=\$\{encodeURIComponent\(r\.id\)\}"/);
-  assert.match(leer('src/app.js'), /renderSesiones\(app, \{ pedida: new URLSearchParams\(query\)\.get\('sesion'\)/);
+  assert.match(leer('src/perfil-nino.js'), /const enlaceSesion = \(id\) => `#sesiones\?sesion=\$\{encodeURIComponent\(id\)\}`;/);
+  assert.match(leer('src/app.js'), /renderSesiones\(app, \{ pedida: params\.get\('sesion'\)/);
   assert.match(leer('src/sesiones.js'), /x\.dataset\.sesion === ctx\.pedida/, 'se compara, no se arma un selector con texto de la dirección');
 });
 
@@ -168,7 +168,7 @@ test('ningún botón queda vacío: solo se oculta el icono de los que llevan su 
   const regla = css.match(/([^{}]*button[^{}]*> svg[^{}]*)\{\s*display: none;/)[1];
   assert.match(regla, /:not\(\[aria-label\]\)/);
   // Las ventanas se cierran con la palabra, no con una equis.
-  for (const f of ['src/trazabilidad-pantalla.js', 'src/ia/asistente-lateral.js', 'src/inteligencia/mapa-pantalla.js']) assert.match(leer(f), /aria-label="Cerrar[^"]*">Cerrar<\/button>/, f);
+  for (const f of ['src/trazabilidad-pantalla.js', 'src/buscador.js', 'src/inteligencia/mapa-pantalla.js']) assert.match(leer(f), /aria-label="Cerrar[^"]*">Cerrar<\/button>/, f);
 });
 
 test('«Tamaño del texto» de Ajustes agranda también esta hoja', () => {

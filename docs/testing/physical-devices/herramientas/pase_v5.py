@@ -30,9 +30,14 @@ RUTAS = [
     ('galeria', 'galeria', None), ('galeria-items', 'galeria?actividad=ACT-02&ver=items', None),
     ('biblioteca', 'biblioteca', None), ('prototipo-18', 'prototipo?actividad=ACT-18', None), ('prototipo-19', 'prototipo?actividad=ACT-19', None),
     ('modelos', 'modelos', None), ('modelos-nino', f'modelos?{N}', None), ('clinico', f'clinico?{N}', None),
-    ('ajustes', 'ajustes', None), ('ajustes-equipo', 'ajustes', "document.querySelector('[data-ficha]').scrollIntoView()"),
+    ('ajustes', 'ajustes', None), *[(f'ajustes-{k}', f'ajustes?seccion={k}', None) for k in ('preferencias', 'tableta', 'equipo', 'pin', 'personas', 'privacidad', 'datos', 'modo', 'experto', 'ia', 'revision')],
+    # v9: las partes de la hoja, sus paneles propios y el buscador antes y después de escribir.
+    ('hoja-plan', f'perfil?{N}&parte=plan', None), ('hoja-avance', f'perfil?{N}&parte=avance', None), ('hoja-ficha', f'perfil?{N}&parte=ficha', None),
+    ('historia', f'perfil?{N}&vista=historia', None), ('sesion-panel', f'perfil?{N}&sesion=DN-10', None),
+    ('buscador-resultados', f'perfil?{N}', "(() => { document.querySelector('[data-buscar-abrir]').click(); setTimeout(() => { const c = document.querySelector('[data-buscar]'); c.value = 'informe'; c.dispatchEvent(new Event('input', { bubbles: true })); }, 200); })()"),
+    ('buscador-nada', 'inicio', "(() => { document.querySelector('[data-buscar-abrir]').click(); setTimeout(() => { const c = document.querySelector('[data-buscar]'); c.value = 'zzzz'; c.dispatchEvent(new Event('input', { bubbles: true })); }, 200); })()"),
     ('calibracion', 'calibracion', None), ('ayuda', 'ayuda', None), ('creditos', 'creditos', None), ('revision', 'revision', None), ('latencia', 'latencia', None),
-    ('asistente-lateral', 'inicio', "document.querySelector('[data-asistente-abrir]').click()"),
+    ('buscador', 'inicio', "document.querySelector('[data-buscar-abrir]').click()"),
 ]
 CERRAR = "document.querySelectorAll('dialog[open]').forEach((d) => d.close())"
 MOVIMIENTO = """() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity || (a.effect?.getTiming().duration || 0) > 450).length"""
@@ -64,7 +69,7 @@ async def recorrer(b, w, h, esquema):
         if CAPTURAS: await pg.screenshot(path=str(OUT / f'{nombre}-{w}-{"oscuro" if esquema == "dark" else "claro"}.png'))
     await medir('entrada')
     await preparar(pg)
-    await pg.evaluate("localStorage.setItem('nbm.recorrido', 'visto')")
+    await pg.evaluate("localStorage.setItem('nbm.recorrido', 'visto'); localStorage.setItem('nbm.cambio-v9', 'visto')")
     for nombre, ruta, js in RUTAS:
         actual['r'] = nombre
         await pg.evaluate(CERRAR); await pg.evaluate("location.hash = '#creditos'"); await pg.wait_for_timeout(120)
@@ -88,7 +93,7 @@ async def lento(b):
     ESTADO.update(latencia_ms=150, kbps=1600, bytes=0, peticiones=0); t = time.perf_counter()
     await pg.goto(BASE + 'index.html'); await pg.wait_for_selector('input[name=nombre]', timeout=120000)
     r = {'primera_carga_ms': round((time.perf_counter() - t) * 1000), 'bytes': ESTADO['bytes'], 'peticiones': ESTADO['peticiones']}
-    ESTADO.update(latencia_ms=0, kbps=0); await preparar(pg); await pg.evaluate("localStorage.setItem('nbm.recorrido', 'visto')"); ESTADO.update(latencia_ms=150, kbps=1600)
+    ESTADO.update(latencia_ms=0, kbps=0); await preparar(pg); await pg.evaluate("localStorage.setItem('nbm.recorrido', 'visto'); localStorage.setItem('nbm.cambio-v9', 'visto')"); ESTADO.update(latencia_ms=150, kbps=1600)
     r['navegacion_ms'] = {}
     for ruta in ('inicio', 'ninos', 'sesiones', 'galeria', 'modelos', 'ajustes', f'panel?{N}'):
         await pg.evaluate("location.hash = '#creditos'"); await pg.wait_for_timeout(400)

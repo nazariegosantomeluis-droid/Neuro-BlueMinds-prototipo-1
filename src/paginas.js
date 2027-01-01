@@ -57,7 +57,7 @@ export const marcaHTML = ({ sinInterruptor = false, espacio = '' } = {}) => `
     <div class="marca-pie">
     ${espacio in ESPACIOS ? `<span class="nb-espacio" data-espacio-etiqueta="${espacio}">${icono(espacio)}<span>${ESPACIOS[espacio]}</span></span>` : ''}
     <span class="marca-etiqueta" data-modo-uso-etiqueta="${modoVisible}">${NOMBRE_MODO[modoVisible]}</span>
-    ${sinInterruptor || !modoExpertoActivo() ? '' : '<a class="marca-etiqueta nb-experto-activo" href="#ajustes?seccion=modo" data-experto-activo>Modo experto activo</a>'}
+    ${sinInterruptor || !modoExpertoActivo() ? '' : '<a class="marca-etiqueta nb-experto-activo" href="#ajustes?seccion=experto" data-experto-activo>Modo experto activo</a>'}
     <p class="marca-linea">${LINEA_HERRAMIENTA}</p>
     <p class="aviso marca-aviso">${AVISO_PROTOTIPO}</p>
     </div>
@@ -79,16 +79,15 @@ export const bandaRevisionHTML = () =>
     ? '<p class="banda-ficticia" role="note" data-banda-ficticia><strong>DATOS FICTICIOS DE DEMOSTRACIÓN</strong> · Entorno de revisión para especialistas. No es un entorno clínico: no introduzcas datos de niños reales.</p>'
     : '';
 
-// Navegación (v6, docs/design/redesign/v6-lista.md): tres secciones con su nombre siempre a la vista. La
-// lista de niños es el inicio; todo lo de un niño (sesión, objetivos, avance, mapa, modelos) se hace desde
-// su página, así que «Nueva sesión» y «Modelos» ya no son secciones. [id, nombre, grupo, enlace].
+// Navegación (v9, docs/design/redesign/v9-una-hoja.md): dos lugares con su nombre siempre a la vista. Todo lo
+// de un niño, sus sesiones también, está en su página; lo de la tableta, en Ajustes (ahí siguen «Todas las
+// sesiones»). Para lo demás está el buscador. [id, nombre, grupo, enlace].
 export const NAVEGACION = Object.freeze([
   ['inicio', 'Niños', 'principal', '#inicio'],
-  ['sesiones', 'Sesiones', 'principal', '#sesiones'],
   ['galeria', 'Actividades', 'principal', '#galeria'],
 ]);
 // Rutas que se señalan con otro destino de la barra (la biblioteca es parte de Actividades).
-const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', ninos: 'inicio', panel: 'inicio', aprendizaje: 'inicio', clinico: 'inicio', perfil: 'inicio', 'nueva-sesion': 'inicio' };
+const DESTINO_DE = { biblioteca: 'galeria', prototipo: 'galeria', sesiones: 'ajustes', ayuda: 'ajustes', creditos: 'ajustes', ninos: 'inicio', panel: 'inicio', aprendizaje: 'inicio', clinico: 'inicio', perfil: 'inicio', 'nueva-sesion': 'inicio' };
 
 // Estado del instrumento (v5): si la pantalla está calibrada, el marco lo dice y dibuja un centímetro que
 // se puede comprobar con una regla. Sin calibración válida no se dibuja ninguna medida.
@@ -106,7 +105,13 @@ export const instrumentoHTML = () =>
 // v7: a la izquierda, sobre el campo de color, van las secciones; el logo va arriba a la derecha. campo: lo
 // que se dibuja dentro del campo en las pantallas que no son de un niño (las de un niño traen el suyo,
 // cabeceraNinoHTML); color: el del niño al que se refiere, si hay uno.
-export const navHTML = (actual, { campo = '', color = '', codigo = '' } = {}) => `
+//
+// Dentro de un panel (src/hoja-lateral.js) la pantalla de siempre se dibuja sin barra ni campo: ya están en la
+// hoja de abajo.
+let enPanel = false;
+export const fijarEnPanel = (si) => (enPanel = Boolean(si));
+const LUPA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.4 15.4 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+export const navHTML = (actual, { campo = '', color = '', codigo = '' } = {}) => enPanel ? '' : `
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   ${bandaRevisionHTML()}
   <div class="nb-campo nb-campo-pagina" data-color-nino="${esc(color)}" data-viaja-de="${esc(codigo)}"><span class="nb-campo-fondo" data-viaja="campo"></span>${campo}</div>
@@ -115,7 +120,7 @@ export const navHTML = (actual, { campo = '', color = '', codigo = '' } = {}) =>
   <nav class="nav" aria-label="Secciones">
     ${NAVEGACION.map(([id, label, grupo, href]) => `<a href="${href}" data-nav="${grupo}" data-destino="${id}" ${id === (DESTINO_DE[actual] ?? actual) ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
   </nav>
-  <div class="nb-enlaces-cabecera"><button type="button" class="nb-ajustes-enlace nb-ayuda-enlace nb-asistente-boton" data-asistente-abrir aria-haspopup="dialog">Asistente</button><a class="nb-ajustes-enlace nb-ayuda-enlace" href="#ayuda" data-ayuda-enlace ${actual === 'ayuda' ? 'aria-current="page"' : ''}>Ayuda</a><a class="nb-ajustes-enlace" href="#ajustes" data-ajustes-enlace ${actual === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</a></div>
+  <div class="nb-enlaces-cabecera"><button type="button" class="nb-buscar-abrir" data-buscar-abrir aria-haspopup="dialog">${LUPA}<span class="nb-buscar-largo">Busca o pregunta</span><span class="nb-buscar-corto">Buscar</span></button><a class="nb-ajustes-enlace" href="#ajustes" data-ajustes-enlace ${(DESTINO_DE[actual] ?? actual) === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</a></div>
   </div>`;
 
 // Cabecera de página (fase 3): rótulo pequeño, título, una línea que dice para qué sirve y, si hace

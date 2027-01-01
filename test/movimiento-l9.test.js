@@ -21,7 +21,11 @@ const doc = ({ reducido = false, vt = true, ids = [] } = {}) => ({
 
 test('hay transición al cambiar de pantalla desde el espacio del adulto', () => {
   assert.equal(debeTransicionar(enlace('#perfil?nino=x'), { hashActual: '#ninos', doc: doc() }), true);
-  assert.equal(debeTransicionar(enlace('#panel?nino=x'), { hashActual: '#perfil?nino=x', doc: doc() }), true);
+  assert.equal(debeTransicionar(enlace('#panel?nino=x'), { hashActual: '#perfil?nino=y', doc: doc() }), true);
+  // v9: desde la hoja del mismo niño se abre un panel; la pantalla no cambia y no hay dos movimientos a la vez.
+  for (const a of ['#panel?nino=x', '#aprendizaje?nino=x&vista=mapa', '#perfil?nino=x&vista=historia', '#sesiones?sesion=S-1']) assert.equal(debeTransicionar(enlace(a), { hashActual: '#perfil?nino=x', doc: doc() }), false, a);
+  assert.equal(debeTransicionar(enlace('#ajustes?seccion=pin'), { hashActual: '#ajustes', doc: doc() }), false);
+  assert.equal(debeTransicionar(enlace('#ajustes'), { hashActual: '#perfil?nino=x', doc: doc() }), true);
 });
 
 test('no hay transición entre secciones de una misma pantalla, ni a la misma dirección', () => {

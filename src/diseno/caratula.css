@@ -291,37 +291,6 @@ body:has(.adulto) {
   background: #ffffff;
   color: var(--campo, var(--campo-tinta));
 }
-.adulto .nb-campo .nb-filas {
-  overflow: visible;
-  border-radius: 0;
-}
-.adulto .nb-campo .nb-fila {
-  min-height: 2.875rem;
-  padding-inline: 0;
-}
-.adulto .nb-campo .nb-fila[aria-current='page'] {
-  scroll-margin-block: 2rem;
-}
-.adulto .nb-campo .nb-fila::after {
-  content: none;
-}
-.adulto .nb-campo .nb-fila:hover {
-  background-color: transparent;
-  text-decoration: underline;
-}
-.adulto .nb-campo .nb-fila[aria-current='page'] {
-  background-color: #ffffff;
-  margin-inline: -0.875rem;
-  padding-inline: 0.875rem;
-  border-radius: 0.5rem;
-}
-.adulto .nb-campo .nb-fila[aria-current='page'] :is(strong, span) {
-  color: var(--campo);
-  font-weight: 700;
-}
-.adulto .nb-campo .nb-mas > summary {
-  padding-inline: 0;
-}
 .adulto .nb-campo :focus-visible {
   outline-color: #ffffff;
 }
@@ -343,7 +312,6 @@ body:has(.adulto) {
     margin-inline: 0;
   }
   /* Su página, las sesiones, las actividades y el cierre: el campo es la mitad de la pantalla. */
-  .adulto:has(> .nb-perfil-nino[data-en-seccion='ruta']),
   .adulto:has(> .sesiones-lista, > .inicio-columnas > .sesiones-lista),
   .adulto:has(> .nb-campo-pagina .nb-campo-dibujo),
   .adulto.nb-dos {
@@ -417,7 +385,7 @@ body:has(.adulto) {
     padding: 0 var(--margen-campo);
     color: #ffffff;
   }
-  .adulto:not(:has(> .nb-perfil-nino, > .nb-campo-pagina .nb-perfil-id)) > :is(.nb-cabecera-pagina, .titulo-pagina) :is(h1, p, .nb-supra, .nb-volver) {
+  .adulto:is(:has(> .nb-barra), .nb-dos):not(:has(> .nb-perfil-nino, > .nb-campo-pagina .nb-perfil-id)) > :is(.nb-cabecera-pagina, .titulo-pagina) :is(h1, p, .nb-supra, .nb-volver) {
     color: #ffffff;
   }
   .adulto > :is(.nb-cabecera-pagina, .titulo-pagina) h1 {
@@ -472,21 +440,6 @@ body:has(.adulto) {
   }
   .adulto .nb-perfil-nino {
     display: block;
-  }
-  .adulto.adulto .nb-perfil-nino:not([data-en-seccion='ruta']) > .nb-campo-dentro {
-    display: block;
-  }
-  .adulto.adulto .nb-perfil-nino:not([data-en-seccion='ruta']) > .nb-campo-fondo {
-    display: block;
-  }
-  .adulto .nb-perfil-nino:not([data-en-seccion='ruta']) .nb-campo-dentro > :not(.nb-volver-nino) {
-    display: none;
-  }
-  .adulto.adulto > .nb-perfil-nino:not([data-en-seccion='ruta']) {
-    padding-bottom: 0.75rem;
-  }
-  .adulto .nb-perfil-nino:not([data-en-seccion='ruta']) .nb-volver {
-    margin: 0;
   }
   .adulto.adulto > :is(.nb-cabecera-pagina, .titulo-pagina, h1) {
     margin-top: var(--esp-5);
@@ -670,17 +623,6 @@ body:has(.adulto) {
     --caratula: min(100%, 19rem);
     margin-block: auto;
   }
-  .adulto .nb-ninos > li:first-child .nb-nino-campo {
-    padding-inline: var(--margen-campo);
-  }
-  .adulto .nb-ninos > li:first-child .nb-caratula {
-    --caratula: min(100%, 27rem, calc(100dvh - 27.5rem));
-    margin-block: 0;
-  }
-  .adulto .nb-ninos > li:first-child strong {
-    font-size: calc(clamp(3rem, 5vw, 4.25rem) * var(--escala));
-    max-width: 5em;
-  }
   /* Un solo niño: su campo es toda la pantalla. */
   .adulto .nb-ninos[data-cuantos='1'] .nb-nino-campo {
     flex-direction: row;
@@ -692,35 +634,10 @@ body:has(.adulto) {
     --caratula: min(46vw, calc(100dvh - 14rem));
   }
   /* De seis en adelante: el primero conserva su lugar y los demás se acomodan en renglones. */
-  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7'], [data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) {
-    grid-auto-flow: row;
-    grid-template-columns: minmax(0, 1.75fr) repeat(4, minmax(0, 1fr));
-    grid-template-rows: none;
-    grid-auto-rows: minmax(0, 1fr);
-  }
-  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7']) {
-    grid-template-columns: minmax(0, 1.75fr) repeat(3, minmax(0, 1fr));
-  }
+  
   .adulto .nb-ninos[data-cuantos='muchos'] {
     overflow-y: auto; /* más de nueve: la lista se desplaza dentro de su espacio */
     grid-auto-rows: minmax(20.5rem, 1fr);
-  }
-  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7'], [data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) > li:first-child {
-    grid-row: span 2;
-  }
-  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7'], [data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) > li:not(:first-child) .nb-nino-campo {
-    gap: 1rem;
-    padding: 1.5rem 1.25rem;
-  }
-  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7'], [data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) > li:not(:first-child) .nb-caratula {
-    --caratula: min(70%, 11rem);
-  }
-  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7'], [data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) > li:not(:first-child) strong {
-    font-size: calc(1.5rem * var(--escala));
-  }
-  .adulto .nb-ninos:is([data-cuantos='6'], [data-cuantos='7']) > li:is(:nth-child(-n + 4)):not(:first-child) .nb-nino-campo,
-  .adulto .nb-ninos:is([data-cuantos='8'], [data-cuantos='9'], [data-cuantos='muchos']) > li:is(:nth-child(-n + 5)):not(:first-child) .nb-nino-campo {
-    padding-top: 5.5rem;
   }
   .adulto .nb-bienvenida {
     display: flex;
@@ -747,15 +664,6 @@ body:has(.adulto) {
   .adulto .nb-nino-campo .nb-caratula {
     --caratula: 8.5rem;
   }
-  .adulto .nb-ninos > li:first-child .nb-nino-campo {
-    padding-block: 8rem 2.5rem;
-  }
-  .adulto .nb-ninos > li:first-child .nb-caratula {
-    --caratula: min(44vw, 21rem);
-  }
-  .adulto .nb-ninos > li:first-child strong {
-    font-size: calc(clamp(2rem, 7vw, 3.5rem) * var(--escala));
-  }
   .adulto .nb-bienvenida {
     display: grid;
     justify-items: start;
@@ -771,13 +679,9 @@ body:has(.adulto) {
 .adulto .nb-campo .nb-volver {
   margin: 0 0 var(--esp-3);
 }
-.adulto .nb-perfil-nino:not([data-en-seccion='ruta']) .nb-perfil-id,
 .adulto .nb-campo .nb-perfil-id {
   gap: var(--esp-4);
   margin: 0 0 var(--esp-5);
-}
-.adulto .nb-perfil-nino:not([data-en-seccion='ruta']) {
-  --caratula: 5.5rem;
 }
 .adulto .nb-perfil-nombre {
   color: #ffffff;
@@ -786,50 +690,8 @@ body:has(.adulto) {
 .adulto .nb-campo .nb-perfil-empezar {
   gap: 0.375rem;
 }
-.adulto .nb-secciones-nino .nb-rotulo {
-  margin-inline-start: 0;
-}
-.adulto .nb-perfil-nino .nb-secciones-nino .nb-grupo-secciones:first-child .nb-rotulo {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 /* En la hoja, dos columnas de enlaces grandes. */
-.adulto #contenido > .nb-secciones-nino {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 0 2.5rem;
-  margin-top: var(--esp-6);
-}
-.adulto #contenido > .nb-secciones-nino .nb-rotulo {
-  margin: 0;
-  color: var(--titulo);
-  font-size: calc(1.25rem * var(--escala));
-  font-weight: 700;
-}
-.adulto #contenido > .nb-secciones-nino .nb-filas {
-  border-radius: 0;
-}
-.adulto #contenido > .nb-secciones-nino .nb-fila {
-  padding-inline: 0 0.25rem;
-}
-.adulto #contenido > .nb-secciones-nino li:has(> [data-seccion-nino='ruta']) {
-  display: none;
-}
-.adulto #contenido > .nb-secciones-nino li:has(> [data-seccion-nino='ruta']) + li > .nb-fila {
-  background-image: none;
-}
-.adulto #contenido > .nb-secciones-nino .nb-mas {
-  grid-column: 1 / -1;
-}
-.adulto #contenido > .nb-secciones-nino .nb-mas .nb-filas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 0 2.5rem;
-}
-.adulto #contenido > .nb-secciones-nino .nb-mas > summary,
+
 .adulto .nb-pasos-trabajo > summary,
 .adulto .nb-leyenda > summary {
   padding-inline: 0;
@@ -858,17 +720,11 @@ body:has(.adulto) {
   margin: 0;
 }
 @media (min-width: 60rem) {
-  .adulto .nb-perfil-nino[data-en-seccion='ruta'] .nb-campo-dentro,
   .adulto .nb-campo-pagina .nb-campo-dentro:has(.nb-caratula) {
     display: flex;
     flex-direction: column;
     padding-inline: 0;
   }
-  .adulto .nb-perfil-nino[data-en-seccion='ruta'] .nb-volver {
-    align-self: flex-start;
-    margin-inline-start: var(--margen-campo);
-  }
-  .adulto .nb-perfil-nino[data-en-seccion='ruta'] .nb-perfil-id,
   .adulto .nb-campo-pagina .nb-perfil-id {
     flex: 1;
     display: flex;
@@ -878,20 +734,12 @@ body:has(.adulto) {
     gap: 1.5rem;
     margin: 0;
   }
-  .adulto .nb-perfil-nino[data-en-seccion='ruta'] .nb-caratula,
   .adulto .nb-campo-pagina .nb-caratula {
     --caratula: min(calc(var(--campo-ancho) - 3rem), calc(100dvh - 28.5rem * var(--escala)));
     align-self: center;
   }
-  .adulto :is(.nb-perfil-nino[data-en-seccion='ruta'], .nb-campo-pagina) .nb-perfil-id > div {
+  .adulto .nb-campo-pagina .nb-perfil-id > div {
     padding-inline: var(--margen-campo);
-  }
-  .adulto .nb-perfil-nino[data-en-seccion='ruta'] .nb-perfil-nombre {
-    width: fit-content;
-    max-width: 5.5em;
-    font-size: calc(3rem * var(--escala));
-    letter-spacing: -0.035em;
-    line-height: 0.95;
   }
   .adulto .nb-campo-pagina .nb-perfil-nombre {
     font-size: calc(2.25rem * var(--escala));
@@ -911,10 +759,10 @@ body:has(.adulto) {
   .adulto .nb-campo .nb-perfil-id {
     margin: 0;
   }
-  .adulto :is(.nb-perfil-nino[data-en-seccion='ruta'], .nb-campo-pagina) .nb-caratula {
+  .adulto .nb-campo-pagina .nb-caratula {
     --caratula: min(38vw, 17rem);
   }
-  .adulto :is(.nb-perfil-nino[data-en-seccion='ruta'], .nb-campo-pagina) .nb-perfil-nombre {
+  .adulto .nb-campo-pagina .nb-perfil-nombre {
     font-size: calc(clamp(1.75rem, 6vw, 3rem) * var(--escala));
     line-height: 1;
   }
@@ -1618,33 +1466,6 @@ body:has(.nb-entrada-pin, [data-guia-paso='directo']) .pie-version {
   .adulto .nb-ficha-actividad .nb-ficha-esquema {
     display: none;
   }
-  .adulto .nb-ajustes {
-    display: block;
-  }
-  .adulto .nb-ajustes > .nb-indice {
-    position: fixed;
-    z-index: 8;
-    top: 6.5rem;
-    bottom: 12rem;
-    left: 0;
-    box-sizing: border-box;
-    width: var(--campo-ancho);
-    margin: 0;
-    padding: 0 var(--margen-campo);
-    overflow-y: auto;
-  }
-  .adulto .nb-ajustes > .nb-indice ol {
-    border-radius: 0;
-    background: none;
-  }
-  .adulto .nb-ajustes > .nb-indice a {
-    padding-inline: 0;
-    background: none;
-    color: #ffffff;
-  }
-  .adulto .nb-ajustes > .nb-indice li + li a {
-    border-color: var(--campo-linea);
-  }
 }
 
 /* ---------- 11. Paso de una pantalla a otra ---------- */
@@ -2092,30 +1913,7 @@ body:has(.nb-entrada-pin, [data-guia-paso='directo']) .pie-version {
   text-transform: none;
 }
 /* Panel lateral de preguntas: la misma lista que en su pantalla. */
-.adulto.nb-asistente-lateral .nb-asistente-tarea {
-  margin: 0;
-  padding: 0.25rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--borde);
-  border-radius: 0;
-  background: none;
-}
-.adulto.nb-asistente-lateral .nb-asistente-tareas {
-  gap: 0;
-}
-.adulto.nb-asistente-lateral .nb-asistente-tarea .nb-fila {
-  padding-inline: 0;
-}
-.adulto.nb-asistente-lateral .nb-asistente-tarea strong {
-  color: var(--titulo);
-  font-size: calc(1.125rem * var(--escala));
-}
-.adulto.nb-asistente-lateral .nb-asistente-estado {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--suave);
-}
+
 .adulto .alternativas {
   gap: var(--esp-5) 3rem;
 }

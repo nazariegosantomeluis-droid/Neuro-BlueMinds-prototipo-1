@@ -15,7 +15,7 @@ import { resumenSesionHTML } from '../src/sesiones.js';
 import { actividadesDelCatalogo, catalogoEducativoHTML, estadoDe } from '../src/catalogo-educativo.js';
 import { catalogoModelosHTML, USO_MODELO } from '../src/modelos/modelos-pantalla.js';
 import { MODELOS } from '../src/inteligencia/registro-modelos.js';
-import { GRUPOS_AJUSTES, aplicarPreferenciasVisuales } from '../src/personas-pantalla.js';
+import { GRUPOS_AJUSTES, filasAjustes, aplicarPreferenciasVisuales } from '../src/personas-pantalla.js';
 import { resumenPadronHTML } from '../src/ninos-pantalla.js';
 
 const j = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
@@ -24,16 +24,20 @@ const fichas = Object.fromEntries(readdirSync(new URL('../fichas/', import.meta.
 const mapa = j('config/mapa-habilidades.json');
 const items = j('items/items.json').items;
 
-test('navegación: tres destinos con su nombre y Asistente, Ayuda y Ajustes aparte', () => {
-  // v6 (docs/design/redesign/v6-lista.md): se empieza por el niño. «Nueva sesión» está en su página y
-  // Modelos se abre desde ahí y desde Ajustes.
-  assert.deepEqual(NAVEGACION.map(([id, nombre]) => [id, nombre]), [['inicio', 'Niños'], ['sesiones', 'Sesiones'], ['galeria', 'Actividades']]);
-  const h = navHTML('sesiones');
+test('navegación: dos destinos con su nombre, y el buscador y Ajustes aparte', () => {
+  // v9 (docs/design/redesign/v9-una-hoja.md): las sesiones de un niño están en su página; «Todas las sesiones» y
+  // Modelos se abren desde Ajustes y desde el buscador.
+  assert.deepEqual(NAVEGACION.map(([id, nombre]) => [id, nombre]), [['inicio', 'Niños'], ['galeria', 'Actividades']]);
+  const h = navHTML('inicio');
   const barra = h.slice(h.indexOf('<nav class="nav"'), h.indexOf('</nav>'));
-  assert.equal((barra.match(/<a href="#/g) ?? []).length, 3, 'tres destinos en la barra');
+  assert.equal((barra.match(/<a href="#/g) ?? []).length, 2, 'dos destinos en la barra');
   assert.doesNotMatch(barra, /<svg/, 'con su nombre, sin iconos de adorno');
   assert.equal((h.match(/data-ajustes-enlace/g) ?? []).length, 1, 'y el enlace de Ajustes fuera de la barra');
-  assert.match(h, /data-destino="sesiones" aria-current="page">Sesiones/);
+  assert.match(h, /data-destino="inicio" aria-current="page">Niños/);
+  assert.match(h, /data-buscar-abrir/);
+  const filas = filasAjustes().flatMap(([, xs]) => xs.map((x) => x.href));
+  for (const href of ['#sesiones', '#ninos', '#modelos', '#ayuda', '#creditos', '#calibracion']) assert.ok(filas.includes(href), `${href} sigue a la vista en Ajustes`);
+  assert.match(navHTML('sesiones'), /data-ajustes-enlace aria-current="page"/);
   assert.equal((h.match(/aria-current/g) ?? []).length, 1);
   assert.match(navHTML('biblioteca'), /data-destino="galeria" aria-current="page">Actividades/, 'la biblioteca es parte de Actividades');
   assert.match(navHTML('ajustes'), /href="#ajustes" data-ajustes-enlace aria-current="page"/);
@@ -58,7 +62,9 @@ test('centro de orientación: solo lo pendiente que existe, en orden, y sin dato
   const lista = [{ codigo: 'cod-secreto', nombre: 'Estrella verde', ultima: '2026-11-05T10:00:00Z', falta: 'Faltan registros' }, { codigo: 'b', nombre: 'Luna roja', ultima: '2026-11-09T10:00:00Z' }];
   const sin = centroHTML({ lista, pendientes: [] });
   assert.doesNotMatch(sin, /data-pendientes/, 'sin pendientes no hay sección vacía');
-  assert.ok(sin.indexOf('Estrella verde') < sin.indexOf('Luna roja'), 'primero quien tiene algo por completar');
+  // v9: el lugar de cada niño es fijo (por nombre); quien tiene algo por completar se destaca donde está.
+  assert.ok(sin.indexOf('Estrella verde') < sin.indexOf('Luna roja'), 'por nombre');
+  assert.match(sin, /data-destacado><a[^>]*data-fila-nino="cod-secreto"/, 'se destaca quien tiene algo por completar, aunque no sea el más reciente');
   assert.doesNotMatch(sin, />[^<]*cod-secreto/, 'el código no se escribe en pantalla');
   assert.doesNotMatch(sin, /nb-kpi/, 'sin cifras sueltas');
   const con = centroHTML({ lista, pendientes: p });
@@ -151,8 +157,10 @@ test('catálogo de modelos: 31 componentes, ninguno validado con niños, ningún
   for (const campo of ['Propósito', 'Datos', 'Requisitos', 'Funcionamiento', 'Resultado', 'No puede concluir', 'Implementación', 'Validación']) assert.match(h, new RegExp(`<dt>${campo}</dt>`));
 });
 
-test('ajustes: siete grupos; contraste y texto solo en las pantallas del adulto', () => {
-  assert.deepEqual(GRUPOS_AJUSTES.map(([id]) => id), ['preferencias', 'personas', 'modo', 'privacidad', 'ia', 'datos', 'tableta']);
+test('ajustes: cada cosa en su renglón; las direcciones de siempre siguen; contraste y texto solo en las pantallas del adulto', () => {
+  const ids = GRUPOS_AJUSTES.map(([id]) => id);
+  for (const id of ['preferencias', 'personas', 'modo', 'privacidad', 'ia', 'datos', 'tableta']) assert.ok(ids.includes(id), `#ajustes?seccion=${id}`);
+  assert.equal(new Set(ids).size, ids.length);
   const raiz = { dataset: {} };
   aplicarPreferenciasVisuales({ contraste: 'alto', texto: 'grande' }, raiz);
   assert.deepEqual({ ...raiz.dataset }, { contraste: 'alto', texto: 'grande' });
@@ -162,8 +170,8 @@ test('ajustes: siete grupos; contraste y texto solo en las pantallas del adulto'
   for (const regla of css.match(/html\[data-(texto|contraste)[^{]*\{/g)) assert.match(regla, /\.adulto/, `solo el adulto: ${regla}`);
   const p = leer('src/personas-pantalla.js');
   assert.match(p, /data-preferencia="\$\{nombre\}"/);
-  assert.match(p, /id="ajustes-datos"/);
-  assert.match(p, /ctx\.bindRegistro\?\.\(app/, 'exportar e importar funcionan también desde Ajustes');
+  assert.match(p, /<div id="ajustes-\$\{cual\}">\$\{cuerpo\[cual\]\(\)\}<\/div>/, 'solo se dibuja la sección pedida, con su id de siempre');
+  assert.match(p, /if \(cual === 'datos'\) ctx\.bindRegistro\?\.\(app/, 'exportar e importar funcionan también desde Ajustes');
   assert.match(leer('src/app.js'), /aplicarPreferenciasVisuales\(\{ contraste: prefs\.get\(CLAVE_CONTRASTE/);
 });
 
