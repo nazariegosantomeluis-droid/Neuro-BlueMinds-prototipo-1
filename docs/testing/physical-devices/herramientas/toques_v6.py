@@ -40,7 +40,7 @@ async def main():
 
         r = {}
         for nombre, ajuste in (('contraste-alto', {'contraste': 'alto'}), ('texto-muy-grande', {'texto': 'muy-grande'}), ('normal', {})):
-            await pg.goto(BASE + 'index.html#ajustes'); await pg.wait_for_timeout(700)
+            await pg.goto(BASE + 'index.html#ajustes?seccion=preferencias'); await pg.wait_for_timeout(900)
             for campo, valor in {'contraste': '', 'texto': '', **ajuste}.items():
                 await pg.evaluate("([n, v]) => { const e = document.querySelector(`[data-preferencia=${n}][value='${v}']`); if (!e.checked) e.click(); }", [campo, valor])
             await pg.wait_for_timeout(300)

@@ -162,10 +162,10 @@ export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes 
       </section>`
           : sesiones ? '' : '<p class="nb-vacio">Todavía no hay sesiones. Después de la primera verás aquí cómo le fue y qué sigue.</p>'
       }
-      ${estudio ? '' : `<ul class="nb-filas">${filaSeccion(codigo, 'asistente')}</ul>`}`,
+      ${estudio ? `<div class="nb-ruta-grande">${rutaHTML(ruta)}</div><p class="meta">El Protocolo fija las sesiones y aquí no se muestran resultados.</p>` : `<ul class="nb-filas">${filaSeccion(codigo, 'asistente')}</ul>`}`,
     plan: () => `
-      <ul class="nb-filas">${objetivos.map((o) => filaHTML({ href: seccionDe('plan').href(codigo), titulo: o.descripcion, linea: o.linea, valor: o.estado, atributos: 'data-objetivo-hoja' })).join('')}${decisiones ? filaSeccion(codigo, 'decisiones', { linea: ultimaDecision, valor: String(decisiones) }) : ''}${sesiones ? filaSeccion(codigo, 'recomendaciones') : ''}</ul>
       ${objetivos.length ? '' : '<p class="nb-vacio">Todavía no tiene objetivos. Con uno o dos basta para empezar.</p>'}
+      <ul class="nb-filas">${objetivos.map((o) => filaHTML({ href: seccionDe('plan').href(codigo), titulo: o.descripcion, linea: o.linea, valor: o.estado, atributos: 'data-objetivo-hoja' })).join('')}${decisiones ? filaSeccion(codigo, 'decisiones', { linea: ultimaDecision, valor: String(decisiones) }) : ''}${sesiones ? filaSeccion(codigo, 'recomendaciones') : ''}</ul>
       <div class="acciones"><a class="boton" href="${esc(seccionDe('plan').href(codigo))}&amp;ir=nuevo" data-agregar-objetivo>Agregar un objetivo</a></div>
       <details class="nb-pasos-trabajo"><summary>Ver los pasos del trabajo</summary>
         <div class="nb-ruta-grande">${rutaHTML(ruta)}</div>
@@ -173,9 +173,7 @@ export function rutaVistaHTML({ codigo, ruta, sesiones = 0, registrosPendientes 
       </details>`,
     avance: () =>
       estudio
-        ? `<p class="meta">El Protocolo fija las sesiones y aquí no se muestran resultados.</p>
-      <div class="nb-ruta-grande">${rutaHTML(ruta)}</div>
-      ${recientes.length ? `<ul class="nb-filas">${recientes.map(filaReciente).join('')}${filaSeccion(codigo, 'panel', { titulo: 'Todas sus sesiones', linea: '' })}</ul>` : '<p class="nb-vacio">Todavía no hay sesiones.</p>'}`
+        ? `${recientes.length ? `<ul class="nb-filas">${recientes.map(filaReciente).join('')}${filaSeccion(codigo, 'panel', { titulo: 'Todas sus sesiones', linea: '' })}</ul>` : '<p class="nb-vacio">Todavía no hay sesiones.</p>'}`
         : `${porActividad || `<p class="nb-vacio">Todavía no hay sesiones con respuestas. Aquí verás un punto por cada una.</p>`}
       ${sesiones ? `<p class="meta">${cuenta(sesiones, 'sesión guardada', 'sesiones guardadas')}. Son conteos, no calificaciones del niño.</p>` : ''}
       ${historia ? `<section class="nb-historia-corta" aria-labelledby="hoja-historia"><h3 id="hoja-historia">Su historia</h3>${historia}<p><a class="nb-enlace" href="${esc(seccionDe('historia').href(codigo))}" data-seccion-nino="historia">Ver toda su historia</a></p></section>` : ''}

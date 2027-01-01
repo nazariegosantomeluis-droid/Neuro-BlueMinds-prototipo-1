@@ -108,6 +108,7 @@ test('en el estudio la hoja no enlaza el motor ni habla de resultados', () => {
   const h = rutaVistaHTML({ codigo: 'A', ruta: ruta({ estudio: true }), estudio: true, sesiones: 2, recientes: [{ id: 'S-1', fecha: '3 may', ensayos: 30 }], consentimiento: 'Vigente' });
   assert.deepEqual([...h.matchAll(/id="parte-(\w+)"/g)].map((m) => m[1]), ['resumen', 'avance', 'ficha']);
   assert.doesNotMatch(h, /#aprendizaje|#modelos|#clinico|vista=historia|acierto/);
+  assert.match(h, /id="parte-resumen"[\s\S]*El Protocolo fija las sesiones[\s\S]*id="parte-avance"/, 'Resumen no queda vacío');
   const app = leer('src/app.js');
   assert.match(app, /params\.get\('vista'\) === 'historia' && !enEstudio\(\)/, 'ni escribiendo la dirección');
   assert.match(app, /historia: estudio \? '' : historiaCortaHTML/);
@@ -284,4 +285,10 @@ test('quien ya usaba la versión anterior ve una sola vez qué cambió de lugar;
   // Las dos preferencias nuevas son de la tableta: no guardan nada de un niño.
   assert.match(app, /const CLAVE_CAMBIO = 'nbm\.cambio-v9';/);
   assert.match(app, /prefs\.set\(CLAVE_INICIO, ver === 'lista' \? 'lista' : ''\);/);
+});
+
+test('imprimir desde un panel imprime el panel, sin la hoja de abajo y sin repetirse en cada página', () => {
+  const papel = css.slice(css.lastIndexOf('@media print'));
+  assert.match(papel, /> :not\(dialog\.nb-lateral\),[\s\S]*display: none !important/);
+  assert.match(papel, /dialog\.nb-lateral\[open\] \{\s*position: absolute;[\s\S]*height: auto;\s*overflow: visible;/);
 });

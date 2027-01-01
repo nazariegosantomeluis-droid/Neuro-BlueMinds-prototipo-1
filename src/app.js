@@ -1002,7 +1002,8 @@ function enlazarIndice(raiz) {
     fijar();
     if (fijada || lateralAbierto()) return;
     const linea = innerHeight * 0.35;
-    marcar((partes.findLast((p) => p.getBoundingClientRect().top <= linea) ?? partes[0]).dataset.parte);
+    const abajo = scrollY < 8 ? partes[0] : partes.findLast((p) => p.getBoundingClientRect().top <= linea);
+    marcar((abajo ?? partes[0]).dataset.parte);
   };
   const ir = (id, { suave = true, foco = true } = {}) => {
     const parte = partes.find((p) => p.dataset.parte === id);
